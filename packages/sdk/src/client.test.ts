@@ -26,6 +26,16 @@ const product = {
   deliveryMethods: ['R2'],
   fileCount: 2,
   requiresGithub: false,
+  listed: true,
+  featured: false,
+  tagline: null,
+  badge: null,
+  highlights: [],
+  benefits: [],
+  faq: [],
+  demoUrl: null,
+  videoUrl: null,
+  gallery: [],
 };
 
 type FetchArgs = [string, RequestInit & { next?: { tags?: string[] } }];
