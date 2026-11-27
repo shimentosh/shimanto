@@ -9,8 +9,8 @@ export type ContentOsLocale = keyof typeof contentOsCopy;
 
 /**
  * Where each version of Content OS is sold. Bangladesh gets the Bangla pages at a local price in
- * taka (bKash, Nagad); everyone else gets English in dollars. `src/proxy.ts` sends visitors to
- * theirs by country, so there's no language switch on the pages.
+ * taka (bKash, Nagad); everyone else gets English in dollars. The two sets of pages are separate
+ * and open to anyone; `src/proxy.ts` only keeps the taka product's checkout inside Bangladesh.
  */
 export interface ContentOsMarket {
   lang: ContentOsLocale;
