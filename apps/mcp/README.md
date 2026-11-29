@@ -45,6 +45,6 @@ its admin stops it at once.
   `create_manual_order`, `delivery_action`
 - **Customers:** `list_customers`, `get_customer`, `customer_action`
 - **Inbox:** `list_tickets`, `get_ticket`, `reply_ticket`, `set_ticket_status`, `list_reviews`,
-  `moderate_review`, `list_leads`, `get_lead`, `update_lead`
+  `moderate_review`, `add_review`, `edit_review`, `delete_review`, `list_leads`, `get_lead`, `update_lead`
 
 Prices you send are normal units (`49` = $49). Raw amounts the API returns are cents.

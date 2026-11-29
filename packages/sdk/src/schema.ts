@@ -1501,7 +1501,7 @@ export interface paths {
         };
         get: operations["AdminReviews_list"];
         put?: never;
-        post?: never;
+        post: operations["AdminReviews_add"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1518,10 +1518,10 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        delete?: never;
+        delete: operations["AdminReviews_remove"];
         options?: never;
         head?: never;
-        patch: operations["AdminReviews_status"];
+        patch: operations["AdminReviews_update"];
         trace?: never;
     };
     "/v1/admin/dashboard": {
@@ -9273,6 +9273,7 @@ export interface operations {
                     "application/json": {
                         count: number;
                         average: number | null;
+                        breakdown?: number[];
                         reviews: {
                             id: string;
                             rating: number;
@@ -9280,6 +9281,8 @@ export interface operations {
                             displayName: string;
                             headline: string | null;
                             date: string;
+                            verified: boolean;
+                            source: string | null;
                         }[];
                     };
                 };
@@ -9327,7 +9330,8 @@ export interface operations {
                                 id: string;
                                 email: string;
                                 name: string | null;
-                            };
+                            } | null;
+                            source: string | null;
                         }[];
                         nextCursor: string | null;
                     };
@@ -9349,7 +9353,113 @@ export interface operations {
             };
         };
     };
-    AdminReviews_status: {
+    AdminReviews_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    productId: string;
+                    rating: number;
+                    body: string;
+                    displayName: string;
+                    headline?: string;
+                    source: string;
+                    date?: string;
+                    /**
+                     * @default APPROVED
+                     * @enum {string}
+                     */
+                    status?: "PENDING" | "APPROVED" | "HIDDEN";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        rating: number;
+                        body: string;
+                        displayName: string;
+                        headline: string | null;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "HIDDEN";
+                        createdAt: string;
+                        updatedAt: string;
+                        approvedAt: string | null;
+                        product: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        };
+                        customer: {
+                            id: string;
+                            email: string;
+                            name: string | null;
+                        } | null;
+                        source: string | null;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminReviews_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminReviews_update: {
         parameters: {
             query?: never;
             header?: never;
@@ -9362,7 +9472,13 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    status: "PENDING" | "APPROVED" | "HIDDEN";
+                    status?: "PENDING" | "APPROVED" | "HIDDEN";
+                    rating?: number;
+                    body?: string;
+                    displayName?: string;
+                    headline?: string | null;
+                    source?: string;
+                    date?: string;
                 };
             };
         };
@@ -9393,7 +9509,8 @@ export interface operations {
                             id: string;
                             email: string;
                             name: string | null;
-                        };
+                        } | null;
+                        source: string | null;
                     };
                 };
             };

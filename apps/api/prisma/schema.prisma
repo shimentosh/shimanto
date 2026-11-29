@@ -583,10 +583,14 @@ model Delivery {
 
 /// One review per customer per product, written from the portal by someone who owns it.
 /// Public only once APPROVED; an edit sends it back to PENDING.
+/// A review: written by a customer who owns the product (customerId set, "verified buyer"), or added
+/// by an admin from a real review given elsewhere (customerId null, `source` says where).
 model ProductReview {
   id          String       @id @default(cuid())
   productId   String
-  customerId  String
+  customerId  String?
+  /// Where an admin-added review was given, e.g. "Facebook", "WhatsApp", "Email". Null for portal reviews.
+  source      String?
   /// 1 to 5 stars.
   rating      Int
   body        String
@@ -599,8 +603,8 @@ model ProductReview {
   createdAt   DateTime     @default(now())
   updatedAt   DateTime     @updatedAt
 
-  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  product  Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
 
   @@unique([productId, customerId])
   @@index([productId, status])

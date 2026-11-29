@@ -135,6 +135,29 @@ describe('shimanto MCP server', () => {
     expect(calls.at(-1)?.body).toMatchObject({ code: 'FIRST100', value: 1000, autoApply: true });
   });
 
+  it('adds a real review to a product, shown via its source', async () => {
+    const { call, calls } = await setup();
+    await call('add_review', {
+      product: 'content-os',
+      rating: 5,
+      body: 'Views tripled in a month.',
+      displayName: 'Rafi H.',
+      source: 'Facebook',
+      date: '2026-11-02',
+    });
+    expect(calls.at(-1)).toMatchObject({
+      method: 'POST',
+      path: '/v1/admin/reviews',
+      body: {
+        productId: 'p1',
+        rating: 5,
+        source: 'Facebook',
+        date: '2026-11-02',
+        status: 'APPROVED',
+      },
+    });
+  });
+
   it('makes a one-person free access link for a product', async () => {
     const { call, calls } = await setup();
     const res = JSON.parse(

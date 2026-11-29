@@ -125,13 +125,19 @@ export function ReviewsView() {
                   <p className="text-ink-soft text-sm">
                     Shown as <span className="text-ink">{review.displayName}</span>
                     {review.headline && ` · ${review.headline}`}
-                    {' · by '}
-                    <Link
-                      href={`/customers/${review.customer.id}`}
-                      className="hover:text-ink underline underline-offset-4"
-                    >
-                      {review.customer.email}
-                    </Link>
+                    {review.customer ? (
+                      <>
+                        {' · by '}
+                        <Link
+                          href={`/customers/${review.customer.id}`}
+                          className="hover:text-ink underline underline-offset-4"
+                        >
+                          {review.customer.email}
+                        </Link>
+                      </>
+                    ) : (
+                      ` · added by an admin, via ${review.source ?? 'elsewhere'}`
+                    )}
                     {' · '}
                     {formatRelative(review.updatedAt)}
                   </p>

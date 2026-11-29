@@ -1,12 +1,13 @@
-import { Controller, Delete, Get, HttpCode, Param, Patch, Put } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Param, Patch, Post, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
+  AdminReviewInputSchema,
   AdminReviewSchema,
+  AdminReviewUpdateSchema,
   CustomerReviewSchema,
   ProductReviewsSchema,
   ReviewInputSchema,
-  ReviewStatusInputSchema,
   ReviewStatusSchema,
   SlugSchema,
   pageSchema,
@@ -79,13 +80,31 @@ export class AdminReviewsController {
     return this.reviews.list(query);
   }
 
-  @Patch(':id')
-  @ApiZodResponse(AdminReviewSchema)
-  status(
-    @Param('id') id: string,
-    @ZodBody(ReviewStatusInputSchema) body: z.output<typeof ReviewStatusInputSchema>,
+  /** Adds a real review someone gave elsewhere (Facebook, WhatsApp…), shown with its source. */
+  @Post()
+  @ApiZodResponse(AdminReviewSchema, 201)
+  add(
+    @ZodBody(AdminReviewInputSchema) body: z.output<typeof AdminReviewInputSchema>,
     @CurrentUser() user: AuthUser,
   ) {
-    return this.reviews.setStatus(id, body.status, { type: 'user', id: user.id });
+    return this.reviews.addReview(body, { type: 'user', id: user.id });
+  }
+
+  /** Status for any review; wording, name, source and date only for reviews an admin added. */
+  @Patch(':id')
+  @ApiZodResponse(AdminReviewSchema)
+  update(
+    @Param('id') id: string,
+    @ZodBody(AdminReviewUpdateSchema) body: z.output<typeof AdminReviewUpdateSchema>,
+    @CurrentUser() user: AuthUser,
+  ) {
+    return this.reviews.update(id, body, { type: 'user', id: user.id });
+  }
+
+  /** Deletes a review an admin added; customers' reviews can only be hidden. */
+  @Delete(':id')
+  @HttpCode(204)
+  async remove(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    await this.reviews.deleteAdded(id, { type: 'user', id: user.id });
   }
 }
