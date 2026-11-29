@@ -16,6 +16,14 @@ import { absoluteUrl } from '@/lib/site';
 import { PriceTag } from '@/components/store/price-tag';
 import { getStoreProducts, isStoreOpen, livePrice } from '@/lib/store';
 
+/**
+ * Re-rendered every 5 minutes. The Docker build has no API_URL, so the build-time page has only
+ * the products described in code; without this it would stay that way forever, because no
+ * tagged fetch ran for the API's publish webhook to refresh. After the first live render, the
+ * `products` tag keeps it current on every admin change.
+ */
+export const revalidate = 300;
+
 export const metadata = pageMetadata({
   title: 'Products',
   description:

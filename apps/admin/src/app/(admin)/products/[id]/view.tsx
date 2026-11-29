@@ -4,6 +4,7 @@ import type { AdminProduct } from '@shimanto/types';
 import {
   ActionButton,
   ConfirmDialog,
+  CopyButton,
   ErrorState,
   LoadingState,
   Notice,
@@ -126,6 +127,7 @@ export function ProductView() {
         }
       />
       <div className="mb-6 grid gap-3">
+        {product.status === 'PUBLISHED' && <ProductLinks slug={product.slug} />}
         {created && !action.success && !action.error && (
           <Notice tone="success">
             Product created as a draft. Add its files or repository, then publish.
@@ -161,5 +163,51 @@ export function ProductView() {
         }}
       />
     </>
+  );
+}
+
+/**
+ * Links to share a product, each with Copy and Open: its page, straight to checkout (the store's
+ * cart: the product is already in it, automatic offers applied), and the same with ad tracking.
+ */
+function ProductLinks({ slug }: { slug: string }) {
+  const links = [
+    {
+      label: 'Product page',
+      hint: 'Its page in the store.',
+      url: `${SITE_URL}/products/${slug}`,
+    },
+    {
+      label: 'Checkout (cart)',
+      hint: 'Straight to checkout with this product in the cart.',
+      url: `${SITE_URL}/checkout?items=${slug}`,
+    },
+    {
+      label: 'Checkout for Facebook ads',
+      hint: 'The same, tagged so Analytics shows which sales came from your ads.',
+      url: `${SITE_URL}/checkout?items=${slug}&utm_source=facebook&utm_medium=paid_social&utm_campaign=${slug}`,
+    },
+  ];
+  return (
+    <div className="ring-ink/10 rounded-2xl p-4 ring-1">
+      <p className="text-sm font-medium">Links</p>
+      <ul className="divide-ink/10 mt-2 divide-y">
+        {links.map((link) => (
+          <li key={link.label} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-[15px] font-medium">{link.label}</p>
+              <p className="text-ink-soft text-sm">{link.hint}</p>
+              <code className="text-ink-soft mt-1 block truncate font-mono text-[13px]">
+                {link.url}
+              </code>
+            </div>
+            <CopyButton value={link.url} label="Copy" />
+            <ActionButton size="sm" variant="secondary" icon="external" href={link.url} external>
+              Open
+            </ActionButton>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

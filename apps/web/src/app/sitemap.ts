@@ -5,6 +5,9 @@ import { tools } from '@/content/tools';
 import { absoluteUrl } from '@/lib/site';
 import { getStoreProducts } from '@/lib/store';
 
+/** Lists store products from the API, which the Docker build can't reach: rebuilt hourly. */
+export const revalidate = 3600;
+
 const staticRoutes = [
   '/',
   '/about',
