@@ -14,7 +14,28 @@ export interface StoreTier extends ProductTier {
   amount?: number;
   currency: string;
   priceLabel?: string;
+  /** The admin's compare-at price, struck through, while it's above the real price. */
+  wasLabel?: string;
+  /** Whole percent off against `wasLabel`, e.g. 20. */
+  saving?: number;
   purchasable: boolean;
+}
+
+/**
+ * An automatic offer from the store (a coupon set to apply itself, e.g. "first 100 buyers"),
+ * priced as checkout will charge it. Ends by itself when its uses run out or it expires.
+ */
+export interface StoreOffer {
+  /** Minor units, after the discount. */
+  amount: number;
+  priceLabel: string;
+  /** "The first 100": total uses, or null with no limit. */
+  limit: number | null;
+  /** Uses left, or null with no limit. */
+  remaining: number | null;
+  endsAt: string | null;
+  /** Short label from the admin (the coupon's description), e.g. "Early-bird". */
+  label?: string;
 }
 
 export interface StoreProduct extends Omit<ProductContent, 'tiers'> {
@@ -23,6 +44,12 @@ export interface StoreProduct extends Omit<ProductContent, 'tiers'> {
   amount?: number;
   currency: string;
   priceLabel?: string;
+  /** Struck-through compare-at price; for tiered products, the cheapest tier's. */
+  wasLabel?: string;
+  /** The compare-at price in minor units, while it's above the price. */
+  wasAmount?: number;
+  /** Whole percent off against `wasLabel`. */
+  saving?: number;
   /** "From $29" for tiered products. */
   fromPrice: boolean;
   fileCount?: number;
@@ -39,6 +66,8 @@ export interface StoreProduct extends Omit<ProductContent, 'tiers'> {
   /** YouTube id, played over the first gallery image. */
   videoId?: string;
   demoUrl?: string;
+  /** An automatic offer running now, or undefined. */
+  offer?: StoreOffer;
 }
 
 /** Minor units → major units ("1900" USD → 19), respecting zero-decimal currencies. */
@@ -142,6 +171,20 @@ function genericContent(api: PublicProduct): ProductContent {
   };
 }
 
+/** A struck-through "was" price and percent off, only while the compare-at price is really higher. */
+function markdown(
+  amount: number | undefined,
+  compareAt: number | null | undefined,
+  currency: string,
+): { wasLabel?: string; wasAmount?: number; saving?: number } {
+  if (amount === undefined || !compareAt || compareAt <= amount) return {};
+  return {
+    wasLabel: formatPrice(compareAt, currency),
+    wasAmount: compareAt,
+    saving: Math.round((1 - amount / compareAt) * 100),
+  };
+}
+
 function merge(content: ProductContent, api: Map<string, PublicProduct>): StoreProduct {
   const own = api.get(content.slug);
   const tiers = content.tiers?.map((tier): StoreTier => {
@@ -153,6 +196,7 @@ function merge(content: ProductContent, api: Map<string, PublicProduct>): StoreP
       amount,
       currency,
       priceLabel: amount === undefined ? undefined : formatPrice(amount, currency),
+      ...markdown(amount, t?.compareAtPrice, currency),
       purchasable: Boolean(t) && !content.sample,
     };
   });
@@ -175,6 +219,9 @@ function merge(content: ProductContent, api: Map<string, PublicProduct>): StoreP
     amount,
     currency,
     priceLabel: amount === undefined ? undefined : formatPrice(amount, currency),
+    ...(tiers
+      ? { wasLabel: cheapest?.wasLabel, saving: cheapest?.saving }
+      : markdown(amount, own?.compareAtPrice, currency)),
     fromPrice: Boolean(tiers && tiers.length > 1),
     fileCount: own?.fileCount,
     cover: own?.cover ? { url: own.cover.url, alt: own.cover.alt ?? content.name } : undefined,
@@ -191,6 +238,17 @@ function merge(content: ProductContent, api: Map<string, PublicProduct>): StoreP
     })),
     videoId: (own?.videoUrl && youtubeId(own.videoUrl)) || undefined,
     demoUrl: own?.demoUrl ?? undefined,
+    offer:
+      !tiers && own?.offer
+        ? {
+            amount: own.offer.price,
+            priceLabel: formatPrice(own.offer.price, currency),
+            limit: own.offer.limit,
+            remaining: own.offer.remaining,
+            endsAt: own.offer.endsAt,
+            label: own.offer.label ?? undefined,
+          }
+        : undefined,
   };
 }
 
@@ -238,6 +296,41 @@ export async function getStoreProduct(slug: string): Promise<StoreProduct | unde
  */
 export function isStoreOpen(products: StoreProduct[]): boolean {
   return products.some((p) => p.status === 'available');
+}
+
+/**
+ * What a buyer pays right now. A running offer wins over the list price (checkout charges it), with
+ * the regular price struck through and "37 of 100 left" when it's limited.
+ */
+export function livePrice(product: StoreProduct): {
+  label: string;
+  amount?: number;
+  wasLabel?: string;
+  saving?: number;
+  note?: string;
+} {
+  const offer = product.offer;
+  if (!offer) {
+    return {
+      label: priceLine(product),
+      amount: product.amount,
+      wasLabel: product.wasLabel,
+      saving: product.saving,
+    };
+  }
+  const regular = product.wasAmount ?? product.amount;
+  const off = regular !== undefined && regular > offer.amount;
+  const left =
+    offer.limit !== null && offer.remaining !== null
+      ? `${offer.remaining} of ${offer.limit} left`
+      : undefined;
+  return {
+    label: offer.priceLabel,
+    amount: offer.amount,
+    wasLabel: off ? formatPrice(regular, product.currency) : undefined,
+    saving: off ? Math.round((1 - offer.amount / regular) * 100) : undefined,
+    note: [offer.label, left].filter(Boolean).join(' · ') || undefined,
+  };
 }
 
 /** Price line for cards and buy bars: "$29", "From $29", "Free", or a status. */

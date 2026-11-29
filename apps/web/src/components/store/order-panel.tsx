@@ -4,6 +4,7 @@ import { type Accent, Button, Chip, accentBg, cn } from '@shimanto/ui';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { analytics } from '@/components/analytics/analytics';
+import { PriceTag } from './price-tag';
 
 export interface OrderOption {
   slug: string;
@@ -11,6 +12,11 @@ export interface OrderOption {
   blurb?: string;
   features: string[];
   priceLabel?: string;
+  /** Struck-through compare-at price and percent off, when the product is discounted. */
+  wasLabel?: string;
+  saving?: number;
+  /** A running offer's line, e.g. "Early-bird · 37 of 100 left". */
+  note?: string;
   /** Minor units, for analytics (add_to_cart). */
   amount?: number;
   currency?: string;
@@ -94,7 +100,14 @@ export function OrderPanel({
                   </Chip>
                 )}
               </div>
-              <p className="mt-4 text-5xl font-medium tracking-[-0.05em]">{o.priceLabel ?? '—'}</p>
+              <p className="mt-4 text-5xl font-medium tracking-[-0.05em]">
+                <PriceTag
+                  label={o.priceLabel ?? '—'}
+                  wasLabel={o.wasLabel}
+                  saving={o.saving}
+                  tone={tone}
+                />
+              </p>
               <p className="text-ink-soft mt-1 text-sm">
                 {o.priceLabel === 'Free'
                   ? 'No card needed'
@@ -102,6 +115,7 @@ export function OrderPanel({
                     ? 'One-time payment'
                     : 'Pricing announced at launch'}
               </p>
+              {o.note && <p className="mt-1 text-sm font-medium">{o.note}</p>}
               {o.blurb && <p className="mt-4">{o.blurb}</p>}
               {o.features.length > 0 && (
                 <ul className="mt-5 space-y-2.5">
@@ -127,8 +141,14 @@ export function OrderPanel({
               {tiered && <span className="text-ink-soft"> · {option.name}</span>}
             </p>
             <p className="mt-3 text-4xl font-medium tracking-[-0.04em]">
-              {option.priceLabel ?? '—'}
+              <PriceTag
+                label={option.priceLabel ?? '—'}
+                wasLabel={option.wasLabel}
+                saving={option.saving}
+                tone={tone}
+              />
             </p>
+            {option.note && <p className="mt-1 text-sm font-medium">{option.note}</p>}
             <Button
               href={`/checkout?items=${encodeURIComponent(option.slug)}`}
               className={cn(

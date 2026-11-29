@@ -21,6 +21,7 @@ import {
 import { unprocessable } from '../common/validate.js';
 import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { toCustomerReview } from '../reviews/reviews.service.js';
 
 /**
  * Everything the customer portal shows. Every query is scoped by the signed-in customer's id
@@ -65,7 +66,11 @@ export class AccountService {
   }
 
   async products(customerId: string): Promise<OwnedProduct[]> {
-    const connected = await this.githubConnected(customerId);
+    const [connected, reviews] = await Promise.all([
+      this.githubConnected(customerId),
+      this.prisma.productReview.findMany({ where: { customerId } }),
+    ]);
+    const reviewOf = new Map(reviews.map((r) => [r.productId, toCustomerReview(r)]));
     const items = await this.prisma.orderItem.findMany({
       where: { order: { customerId, status: { in: ENTITLED_ORDER } } },
       include: {
@@ -91,6 +96,7 @@ export class AccountService {
         deliveries: item.deliveries.map((d) =>
           toDeliveryView(d, { orderActive: true, githubConnected: connected }),
         ),
+        review: reviewOf.get(item.productId) ?? null,
       });
     }
     return owned;

@@ -13,7 +13,8 @@ import { productCategories } from '@/content/catalog';
 import { kindLabel } from '@/content/products';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
-import { getStoreProducts, isStoreOpen, priceLine } from '@/lib/store';
+import { PriceTag } from '@/components/store/price-tag';
+import { getStoreProducts, isStoreOpen, livePrice } from '@/lib/store';
 
 export const metadata = pageMetadata({
   title: 'Products',
@@ -146,7 +147,13 @@ export default async function ProductsPage() {
                   <li key={h}>✓ {h}</li>
                 ))}
               </ul>
-              <p className="mt-6 text-2xl font-medium">{priceLine(featured)}</p>
+              <p className="mt-6 text-2xl font-medium">
+                <PriceTag
+                  label={livePrice(featured).label}
+                  wasLabel={livePrice(featured).wasLabel}
+                  saving={livePrice(featured).saving}
+                />
+              </p>
             </div>
           </Link>
         </Section>

@@ -7,6 +7,7 @@ import {
   ProductTypeSchema,
   TicketStatusSchema,
 } from './enums.js';
+import { CustomerReviewSchema } from './reviews.js';
 
 /** Customer passwords: long enough to matter, short enough to hash quickly. */
 export const PasswordSchema = z
@@ -110,6 +111,8 @@ export const OwnedProductSchema = z.object({
   purchasedAt: z.string(),
   orderNumber: z.number().int(),
   deliveries: z.array(DeliveryViewSchema),
+  /** The customer's review of this product, if they wrote one. */
+  review: CustomerReviewSchema.nullable(),
 });
 export type OwnedProduct = z.infer<typeof OwnedProductSchema>;
 

@@ -1,6 +1,6 @@
 'use client';
 
-import type { DeliveryView, OwnedProduct } from '@shimanto/types';
+import type { CustomerReview, DeliveryView, OwnedProduct } from '@shimanto/types';
 import {
   ActionButton,
   EmptyState,
@@ -12,6 +12,7 @@ import {
 } from '@shimanto/ui';
 import Link from 'next/link';
 import { DeliveryBlock } from '@/components/delivery';
+import { ReviewBlock } from '@/components/review';
 import { SITE_URL } from '@/lib/config';
 import { useApi } from '@/lib/use-api';
 
@@ -26,6 +27,11 @@ export function ProductsView() {
         deliveries: p.deliveries.map((d) => (d.id === next.id ? next : d)),
       })),
     );
+  };
+
+  const setReview = (productId: string, review: CustomerReview | null) => {
+    if (!data) return;
+    setData(data.map((p) => (p.productId === productId ? { ...p, review } : p)));
   };
 
   return (
@@ -76,6 +82,12 @@ export function ProductsView() {
                 ) : (
                   <p className="text-ink-soft text-[15px]">Preparing your delivery…</p>
                 )}
+                <ReviewBlock
+                  productId={p.productId}
+                  productName={p.name}
+                  review={p.review}
+                  onChange={(review) => setReview(p.productId, review)}
+                />
               </div>
             </li>
           ))}

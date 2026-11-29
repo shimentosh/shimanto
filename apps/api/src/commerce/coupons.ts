@@ -17,6 +17,7 @@ import type { AuthUser } from '../auth/auth.types.js';
 import { AdminAuth, CurrentUser } from '../auth/guards.js';
 import { unprocessable } from '../common/validate.js';
 import { ApiZodResponse, ZodBody } from '../common/zod.js';
+import { JobsService } from '../jobs/jobs.types.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -36,6 +37,7 @@ function toCoupon(c: Prisma.CouponGetPayload<{ include: typeof include }>): Coup
     expiresAt: c.expiresAt?.toISOString() ?? null,
     usageLimit: c.usageLimit,
     usedCount: c.usedCount,
+    autoApply: c.autoApply,
     products: c.products,
     createdAt: c.createdAt.toISOString(),
   };
@@ -46,6 +48,7 @@ export class CouponsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly jobs: JobsService,
   ) {}
 
   async list(): Promise<Coupon[]> {
@@ -68,7 +71,14 @@ export class CouponsService {
             ? new Date(input.expiresAt)
             : null,
       usageLimit: input.usageLimit === undefined ? undefined : input.usageLimit,
+      autoApply: input.autoApply,
     };
+  }
+
+  /** Automatic offers show on product pages: refresh them when one changes. */
+  private refreshOffers(...wasOrIsAuto: boolean[]) {
+    if (!wasOrIsAuto.some(Boolean)) return;
+    return this.jobs.enqueue('web.revalidate', { tags: ['products'] });
   }
 
   private async assertProducts(ids: string[] = []) {
@@ -99,6 +109,7 @@ export class CouponsService {
         include,
       });
       await this.audit.record(actor, 'coupon.create', 'Coupon', coupon.id, { code: coupon.code });
+      await this.refreshOffers(coupon.autoApply);
       return toCoupon(coupon);
     } catch (error) {
       this.conflict(error);
@@ -124,6 +135,7 @@ export class CouponsService {
         include,
       });
       await this.audit.record(actor, 'coupon.update', 'Coupon', id, { fields: Object.keys(input) });
+      await this.refreshOffers(before.autoApply, coupon.autoApply);
       return toCoupon(coupon);
     } catch (error) {
       this.conflict(error);
@@ -142,6 +154,7 @@ export class CouponsService {
     }
     await this.prisma.coupon.delete({ where: { id } });
     await this.audit.record(actor, 'coupon.delete', 'Coupon', id, { code: coupon.code });
+    await this.refreshOffers(coupon.autoApply);
   }
 }
 
@@ -158,6 +171,7 @@ const CouponUpdateSchema = z.object({
   active: z.boolean().optional(),
   expiresAt: z.iso.datetime().nullish(),
   usageLimit: z.number().int().min(1).nullish(),
+  autoApply: z.boolean().optional(),
   productIds: z.array(z.string()).max(100).optional(),
 });
 

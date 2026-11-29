@@ -10,8 +10,10 @@ import { YouTubeLite } from '@/components/page/youtube-lite';
 import { CancelledNotice } from '@/components/store/cancelled-notice';
 import { type OrderOption, OrderPanel } from '@/components/store/order-panel';
 import { TrackViewItem } from '@/components/analytics/analytics';
+import { PriceTag } from '@/components/store/price-tag';
 import { ProductArt } from '@/components/store/product-art';
 import { ProductCard, StatusChip } from '@/components/store/product-card';
+import { ProductReviews } from '@/components/store/product-reviews';
 import { kindLabel } from '@/content/products';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl, site } from '@/lib/site';
@@ -20,7 +22,7 @@ import {
   getStoreProduct,
   getStoreProducts,
   majorUnits,
-  priceLine,
+  livePrice,
 } from '@/lib/store';
 import { ventures } from '@/content/catalog';
 
@@ -85,19 +87,26 @@ function orderOptions(product: StoreProduct): OrderOption[] {
       blurb: t.blurb,
       features: t.features,
       priceLabel: t.priceLabel,
+      wasLabel: t.wasLabel,
+      saving: t.saving,
       amount: t.amount,
       currency: t.currency,
       purchasable: t.purchasable,
       highlight: t.highlight,
     }));
   }
+  // What checkout charges right now: a running offer wins over the list price.
+  const live = livePrice(product);
   return [
     {
       slug: product.slug,
       name: kindLabel[product.kind],
       features: product.included ?? product.highlights,
-      priceLabel: product.priceLabel,
-      amount: product.amount,
+      priceLabel: product.priceLabel === undefined ? undefined : live.label,
+      wasLabel: live.wasLabel,
+      saving: live.saving,
+      note: live.note,
+      amount: live.amount,
       currency: product.currency,
       purchasable: product.purchasable,
     },
@@ -109,13 +118,14 @@ export default async function ProductPage({ params }: Props) {
   const [product, all] = await Promise.all([getStoreProduct(slug), getStoreProducts()]);
   if (!product) notFound();
   const tone = product.world;
+  const live = livePrice(product);
   const faq = faqFor(product);
   const related = all
     .filter((p) => p.slug !== product.slug && p.status === product.status)
     .slice(0, 3);
   const buyLabel =
     product.status === 'available'
-      ? product.amount === 0
+      ? live.amount === 0
         ? 'Get it free'
         : 'Buy now'
       : product.status === 'sample'
@@ -129,7 +139,7 @@ export default async function ProductPage({ params }: Props) {
           item={{
             item_id: product.slug,
             item_name: product.name,
-            price: product.amount ?? 0,
+            price: live.amount ?? 0,
             quantity: 1,
             item_category: product.kind,
           }}
@@ -145,11 +155,11 @@ export default async function ProductPage({ params }: Props) {
             description: product.summary || product.tagline,
             url: absoluteUrl(`/products/${product.slug}`),
             brand: { '@type': 'Person', name: site.name },
-            ...(product.amount !== undefined && product.status === 'available'
+            ...(live.amount !== undefined && product.status === 'available'
               ? {
                   offers: {
                     '@type': 'Offer',
-                    price: majorUnits(product.amount, product.currency),
+                    price: majorUnits(live.amount, product.currency),
                     priceCurrency: product.currency,
                     availability: 'https://schema.org/InStock',
                     url: absoluteUrl(`/products/${product.slug}`),
@@ -215,9 +225,17 @@ export default async function ProductPage({ params }: Props) {
               </ul>
               <div className="border-ink/10 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t pt-6">
                 <div className="mr-auto">
-                  <p className="text-3xl font-medium tracking-[-0.03em]">{priceLine(product)}</p>
+                  <p className="text-3xl font-medium tracking-[-0.03em]">
+                    <PriceTag
+                      label={live.label}
+                      wasLabel={live.wasLabel}
+                      saving={live.saving}
+                      tone={tone}
+                    />
+                  </p>
+                  {live.note && <p className="mt-1 text-sm font-medium">{live.note}</p>}
                   <p className="text-ink-soft text-sm">
-                    {product.priceLabel && product.amount !== 0
+                    {product.priceLabel && live.amount !== 0
                       ? `${product.currency} · one-time payment`
                       : product.status === 'coming-soon'
                         ? 'Pricing announced at launch'
@@ -391,6 +409,9 @@ export default async function ProductPage({ params }: Props) {
         </Container>
       </section>
 
+      {/* Reviews from customers, once any are approved */}
+      <ProductReviews slug={product.slug} />
+
       {/* FAQ */}
       <Section divided labelledBy="faq-title">
         <div className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
@@ -466,7 +487,12 @@ export default async function ProductPage({ params }: Props) {
       <div className="bg-canvas/95 border-ink/10 fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 border-t px-5 py-3 backdrop-blur md:hidden">
         <span className="min-w-0 truncate font-medium">
           {product.name}
-          <span className="text-ink-soft ml-2 text-sm">{priceLine(product)}</span>
+          <PriceTag
+            label={live.label}
+            wasLabel={live.wasLabel}
+            compact
+            className="text-ink-soft ml-2 text-sm"
+          />
         </span>
         <Button href="#order" className="shrink-0 px-4 py-2 text-sm">
           {product.status === 'available' ? 'Buy' : 'Details'}

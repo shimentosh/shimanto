@@ -19,6 +19,7 @@ import {
   type ProductInput,
   ProductInputSchema,
   ProductUpdateSchema,
+  type ProductOffer,
   type PublicProduct,
   PublicProductSchema,
   SlugSchema,
@@ -36,9 +37,13 @@ import { JobsService } from '../jobs/jobs.types.js';
 import { toPublicMedia } from '../media/media.mapper.js';
 import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { type CouponRule, priceCart } from './pricing.js';
 import { ENTITLED_ORDER } from './status.js';
 
 const images = { orderBy: { order: 'asc' }, include: { media: true } } as const;
+
+/** An automatic offer: the pricing rule plus the label set in the admin. */
+type OfferRule = CouponRule & { description: string | null };
 
 const adminInclude = {
   cover: true,
@@ -77,24 +82,65 @@ export class ProductsService {
 
   /** Published and listed. Unlisted products are only reachable by slug. */
   async publicList(): Promise<PublicProduct[]> {
-    const products = await this.prisma.product.findMany({
-      where: { status: 'PUBLISHED', visibility: 'LISTED' },
-      include: publicInclude,
-      orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }, { createdAt: 'desc' }],
-    });
-    return products.map((p) => this.toPublic(p));
+    const [products, offers] = await Promise.all([
+      this.prisma.product.findMany({
+        where: { status: 'PUBLISHED', visibility: 'LISTED' },
+        include: publicInclude,
+        orderBy: [{ featured: 'desc' }, { publishedAt: 'desc' }, { createdAt: 'desc' }],
+      }),
+      this.autoOffers(),
+    ]);
+    return products.map((p) => this.toPublic(p, offers));
   }
 
   async publicGet(slug: string): Promise<PublicProduct> {
-    const product = await this.prisma.product.findFirst({
-      where: { slug, status: 'PUBLISHED' },
-      include: publicInclude,
-    });
+    const [product, offers] = await Promise.all([
+      this.prisma.product.findFirst({
+        where: { slug, status: 'PUBLISHED' },
+        include: publicInclude,
+      }),
+      this.autoOffers(),
+    ]);
     if (!product) throw new NotFoundException(`No product "${slug}"`);
-    return this.toPublic(product);
+    return this.toPublic(product, offers);
   }
 
-  private toPublic(p: PublicRow): PublicProduct {
+  /** Active coupons set to apply themselves: the store's automatic offers. */
+  private async autoOffers(): Promise<OfferRule[]> {
+    const rows = await this.prisma.coupon.findMany({
+      where: { autoApply: true, active: true },
+      include: { products: { select: { id: true } } },
+    });
+    return rows.map((row) => ({ ...row, productIds: row.products.map((p) => p.id) }));
+  }
+
+  /**
+   * The offer a buyer of this product gets right now, priced exactly as checkout will price it
+   * (the lowest price if several apply), or null.
+   */
+  private offerFor(p: PublicRow, rules: OfferRule[]): ProductOffer | null {
+    let best: ProductOffer | null = null;
+    for (const rule of rules) {
+      let cart;
+      try {
+        cart = priceCart([{ product: p, quantity: 1 }], rule);
+      } catch {
+        continue;
+      }
+      if (cart.couponError || cart.discount <= 0) continue;
+      if (best && cart.total >= best.price) continue;
+      best = {
+        price: cart.total,
+        limit: rule.usageLimit,
+        remaining: rule.usageLimit === null ? null : Math.max(0, rule.usageLimit - rule.usedCount),
+        endsAt: rule.expiresAt?.toISOString() ?? null,
+        label: rule.description,
+      };
+    }
+    return best;
+  }
+
+  private toPublic(p: PublicRow, offers: OfferRule[]): PublicProduct {
     return {
       slug: p.slug,
       name: p.name,
@@ -117,6 +163,7 @@ export class ProductsService {
       requiresGithub: p.deliverGithub,
       listed: p.visibility === 'LISTED',
       ...this.salesPage(p),
+      offer: this.offerFor(p, offers),
     };
   }
 
@@ -155,6 +202,7 @@ export class ProductsService {
       cover: toPublicMedia(p.cover, this.storage.publicUrl),
       features: p.features,
       requirements: p.requirements,
+      paymentMethods: p.paymentMethods,
       version: p.version,
       deliverFiles: p.deliverFiles,
       deliverGithub: p.deliverGithub,
@@ -212,6 +260,7 @@ export class ProductsService {
           coverId: input.coverId ?? null,
           features: input.features,
           requirements: input.requirements,
+          paymentMethods: input.paymentMethods,
           version: input.version ?? null,
           deliverFiles: input.deliverFiles,
           deliverGithub: input.deliverGithub,
@@ -290,6 +339,7 @@ export class ProductsService {
             coverId: input.coverId,
             features: input.features,
             requirements: input.requirements,
+            paymentMethods: input.paymentMethods,
             version: input.version,
             deliverFiles: input.deliverFiles,
             deliverGithub: input.deliverGithub,

@@ -111,6 +111,41 @@ export class OrdersService {
     };
   }
 
+  /**
+   * The coupon for a checkout: the code the buyer typed, or with no code, the best automatic
+   * offer (a coupon set to apply itself) that's valid for these lines.
+   */
+  async couponFor(
+    code: string | null | undefined,
+    lines: CartLine[],
+  ): Promise<{ rule: CouponRule | null; unknown: boolean }> {
+    if (code) return this.coupon(code);
+    const productIds = lines.map((l) => l.product.id);
+    const rows = await this.prisma.coupon.findMany({
+      where: {
+        autoApply: true,
+        active: true,
+        OR: [{ products: { none: {} } }, { products: { some: { id: { in: productIds } } } }],
+      },
+      include: { products: { select: { id: true } } },
+    });
+    let best: CouponRule | null = null;
+    let bestDiscount = 0;
+    for (const row of rows) {
+      const rule = { ...row, productIds: row.products.map((p) => p.id) };
+      try {
+        const cart = priceCart(lines, rule);
+        if (!cart.couponError && cart.discount > bestDiscount) {
+          best = rule;
+          bestDiscount = cart.discount;
+        }
+      } catch {
+        // An invalid cart (mixed currencies…): the regular pricing below reports it.
+      }
+    }
+    return { rule: best, unknown: false };
+  }
+
   price(lines: CartLine[], coupon: { rule: CouponRule | null; unknown: boolean }): PricedCart {
     try {
       return priceCart(lines, coupon.rule, new Date(), coupon.unknown);
@@ -187,10 +222,12 @@ export class OrdersService {
     // Accounts created for a guest or by an admin get one welcome with a sign-in link.
     if (!order.customer.passwordHash) await this.customers.sendAccessWelcome(order.customer);
     if (order.couponId) {
-      await this.prisma.coupon.update({
+      const coupon = await this.prisma.coupon.update({
         where: { id: order.couponId },
         data: { usedCount: { increment: 1 } },
       });
+      // An automatic offer's "X left" (and whether it's still on) shows on product pages.
+      if (coupon.autoApply) await this.jobs.enqueue('web.revalidate', { tags: ['products'] });
     }
     await this.audit.record(
       opts.actor ?? SYSTEM,

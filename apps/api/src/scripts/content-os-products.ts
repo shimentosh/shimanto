@@ -12,12 +12,25 @@
 import 'reflect-metadata';
 import { existsSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
-import { ProductInputSchema } from '@shimanto/types';
+import { CouponInputSchema, ProductInputSchema } from '@shimanto/types';
 import { AppModule } from '../app.module.js';
+import { CouponsService } from '../commerce/coupons.js';
 import { ProductsService } from '../commerce/products.js';
 import { loadEnv } from '../config/env.js';
 import { MediaService } from '../media/media.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+
+/** Early-bird pricing for the English product: an automatic offer, no code needed. */
+const EARLY_BIRD = {
+  code: 'EARLYBIRD',
+  type: 'FIXED',
+  value: 1000,
+  currency: 'USD',
+  usageLimit: 100,
+  // Applies itself at checkout and shows on the product's pages; switch it off in the admin.
+  autoApply: true,
+  description: 'Early-bird',
+} as const;
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
@@ -56,7 +69,9 @@ const products = [
       name: 'Content OS',
       type: 'SOFTWARE',
       version: '1.0',
-      price: 11900,
+      // $49 launch price against a $99 regular value; the first 100 buyers pay $39 (EARLY_BIRD).
+      price: 4900,
+      compareAtPrice: 9900,
       currency: 'USD',
       visibility: 'LISTED',
       featured: true,
@@ -176,8 +191,8 @@ const products = [
       name: 'Content OS (বাংলাদেশ)',
       type: 'SOFTWARE',
       version: '1.0',
-      price: 500000,
-      compareAtPrice: 1450000,
+      price: 160000,
+      compareAtPrice: 200000,
       currency: 'BDT',
       visibility: 'UNLISTED',
       featured: false,
@@ -267,7 +282,7 @@ const products = [
           a: 'হ্যাঁ। প্রতিটা পেজের ভাষা আলাদা সেট করা যায়, বাংলা পেজে বাংলা ঠিকমতো দেখানোর মতো টাইপোগ্রাফি আর বাংলা ট্রান্সক্রিপশন আছে',
         },
       ],
-      demoUrl: 'https://shimanto.xyz/bn/content-os/features',
+      demoUrl: 'https://shimanto.xyz/content-os/bn/features',
       deliverGithub: true,
       ...GITHUB,
     },
@@ -319,6 +334,17 @@ async function main() {
       const input = ProductInputSchema.parse({ ...product.input, coverId, galleryIds });
       await productsService.create(input, actor);
       console.log(`Content OS products: created ${slug} as a draft.`);
+    }
+
+    // The early-bird offer: $10 off the English product for the first 100 buyers, so they pay
+    // $39. The usage limit is what makes "first 100" true; the sales page stops showing the offer
+    // once checkout stops accepting it.
+    const english = await prisma.product.findUnique({ where: { slug: 'content-os' } });
+    if (english && !(await prisma.coupon.findUnique({ where: { code: EARLY_BIRD.code } }))) {
+      await app
+        .get(CouponsService)
+        .create(CouponInputSchema.parse({ ...EARLY_BIRD, productIds: [english.id] }), actor);
+      console.log(`Content OS products: created the ${EARLY_BIRD.code} coupon.`);
     }
   } finally {
     await app.close();

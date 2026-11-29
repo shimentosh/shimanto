@@ -1,7 +1,8 @@
 import { Chip } from '@shimanto/ui';
 import Link from 'next/link';
 import { kindLabel } from '@/content/products';
-import { type StoreProduct, priceLine } from '@/lib/store';
+import { type StoreProduct, livePrice } from '@/lib/store';
+import { PriceTag } from './price-tag';
 import { ProductArt } from './product-art';
 
 export function StatusChip({ product, className }: { product: StoreProduct; className?: string }) {
@@ -25,6 +26,7 @@ export function ProductCard({
   product: StoreProduct;
   headingLevel?: 'h2' | 'h3';
 }) {
+  const live = livePrice(product);
   return (
     <Link
       href={`/products/${product.slug}`}
@@ -50,7 +52,9 @@ export function ProductCard({
         {product.name}
       </Heading>
       <p className="text-ink-soft mt-1 line-clamp-2">{product.tagline}</p>
-      <p className="mt-3 text-lg font-medium">{priceLine(product)}</p>
+      <p className="mt-3 text-lg font-medium">
+        <PriceTag label={live.label} wasLabel={live.wasLabel} saving={live.saving} />
+      </p>
     </Link>
   );
 }

@@ -218,6 +218,9 @@ export class FakeGitHub extends GitHubClient {
   async checkRepository(owner: string, repo: string) {
     return { ok: true, message: `ok ${owner}/${repo}` };
   }
+  async repositories() {
+    return [{ owner: 'acme', name: 'saas-starter', private: true }];
+  }
   authorizeUrl(state: string, redirectUri: string) {
     return `https://github.test/login/oauth/authorize?state=${state}&redirect_uri=${encodeURIComponent(redirectUri)}`;
   }

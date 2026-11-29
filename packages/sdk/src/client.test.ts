@@ -36,6 +36,7 @@ const product = {
   demoUrl: null,
   videoUrl: null,
   gallery: [],
+  offer: null,
 };
 
 type FetchArgs = [string, RequestInit & { next?: { tags?: string[] } }];

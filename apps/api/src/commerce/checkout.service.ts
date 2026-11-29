@@ -52,6 +52,17 @@ export interface CheckoutOutcome {
  * payment page, or (manual) payment instructions, confirmed later by an admin.
  * Prices always come from the database; the browser only sends product slugs and a coupon code.
  */
+/**
+ * The payment methods every product in the cart allows, or null when none of them limits it.
+ * A product with an empty list takes every method.
+ */
+export function allowedMethods(products: Array<{ paymentMethods: string[] }>): Set<string> | null {
+  const limited = products.filter((p) => p.paymentMethods.length > 0);
+  if (!limited.length) return null;
+  const [first, ...rest] = limited.map((p) => p.paymentMethods);
+  return new Set(first!.filter((id) => rest.every((ids) => ids.includes(id))));
+}
+
 @Injectable()
 export class CheckoutService {
   private readonly logger = new Logger('Checkout');
@@ -88,17 +99,30 @@ export class CheckoutService {
   }
 
   async quote(input: CheckoutQuoteInput): Promise<CheckoutQuote> {
-    const { lines } = await this.cart(input.items);
-    const cart = this.orders.price(lines, await this.orders.coupon(input.couponCode));
+    const { lines, products } = await this.cart(input.items);
+    const cart = this.orders.price(lines, await this.orders.couponFor(input.couponCode, lines));
     return this.toQuote(
       cart,
-      cart.total > 0 ? await this.paymentOptions(cart.currency) : [],
+      cart.total > 0
+        ? await this.paymentOptions(cart.currency, allowedMethods([...products.values()]))
+        : [],
       (await this.paymentConfig.manual()).windowHours,
     );
   }
 
-  /** Ways to pay in this currency, in a fixed order: card, PayPal, then the manual methods. */
-  private async paymentOptions(currency: string): Promise<PaymentOption[]> {
+  /**
+   * Ways to pay in this currency, in a fixed order: card, PayPal, then the manual methods. With
+   * `allowed`, only those (the products' own payment method choice).
+   */
+  private async paymentOptions(
+    currency: string,
+    allowed: Set<string> | null = null,
+  ): Promise<PaymentOption[]> {
+    const options = await this.allPaymentOptions(currency);
+    return allowed ? options.filter((o) => allowed.has(o.id)) : options;
+  }
+
+  private async allPaymentOptions(currency: string): Promise<PaymentOption[]> {
     const [card, paypal, manual] = await Promise.all([
       this.payments.enabled(),
       this.paypal.enabled(),
@@ -179,12 +203,15 @@ export class CheckoutService {
     }
 
     const { lines, products } = await this.cart(input.items);
-    const cart = this.orders.price(lines, await this.orders.coupon(input.couponCode));
+    const cart = this.orders.price(lines, await this.orders.couponFor(input.couponCode, lines));
     if (input.couponCode && cart.couponError) unprocessable(cart.couponError, 'couponCode');
     const paid = cart.total > 0;
     let option: PaymentOption | undefined;
     if (paid) {
-      const options = await this.paymentOptions(cart.currency);
+      const options = await this.paymentOptions(
+        cart.currency,
+        allowedMethods([...products.values()]),
+      );
       if (!options.length) unprocessable('Payments are not set up yet. Please check back soon.');
       option = input.paymentOption ? options.find((o) => o.id === input.paymentOption) : options[0];
       if (!option) {

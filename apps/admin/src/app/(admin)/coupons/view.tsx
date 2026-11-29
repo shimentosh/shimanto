@@ -33,6 +33,7 @@ interface FormState {
   active: boolean;
   expiresAt: string;
   usageLimit: string;
+  autoApply: boolean;
   productIds: string[];
 }
 
@@ -45,6 +46,7 @@ const empty: FormState = {
   active: true,
   expiresAt: '',
   usageLimit: '',
+  autoApply: false,
   productIds: [],
 };
 
@@ -75,6 +77,7 @@ export function CouponsView() {
             active: coupon.active,
             expiresAt: coupon.expiresAt ? coupon.expiresAt.slice(0, 10) : '',
             usageLimit: coupon.usageLimit ? String(coupon.usageLimit) : '',
+            autoApply: coupon.autoApply,
             productIds: coupon.products.map((p) => p.id),
           },
     );
@@ -92,6 +95,7 @@ export function CouponsView() {
       active: form.active,
       expiresAt: form.expiresAt ? new Date(`${form.expiresAt}T23:59:59Z`).toISOString() : null,
       usageLimit: form.usageLimit ? Number(form.usageLimit) : null,
+      autoApply: form.autoApply,
       productIds: form.productIds,
     };
     const res = await action.run(
@@ -153,6 +157,11 @@ export function CouponsView() {
                   className="text-left font-mono font-medium hover:underline"
                 >
                   {c.code}
+                  {c.autoApply && (
+                    <span className="bg-spark/30 text-ink ml-2 rounded-full px-2 py-0.5 font-sans text-xs font-medium">
+                      Automatic
+                    </span>
+                  )}
                 </button>
               ),
             },
@@ -353,6 +362,12 @@ export function CouponsView() {
             description="Inactive coupons can’t be used."
             checked={form.active}
             onChange={(e) => setForm({ ...form, active: e.target.checked })}
+          />
+          <Checkbox
+            label="Automatic offer"
+            description="Applied at checkout without a code, and shown on the product pages with its price and how many are left (e.g. “First 100 buyers pay $39 · 37 left”). The description above becomes its label, e.g. “Early-bird”. It ends by itself when the usage limit or expiry date is reached."
+            checked={form.autoApply}
+            onChange={(e) => setForm({ ...form, autoApply: e.target.checked })}
           />
         </div>
       </Dialog>

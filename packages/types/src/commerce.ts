@@ -96,6 +96,24 @@ const salesPage = {
 };
 
 /** What the public site needs to render a product: sales info, price and how it is delivered. */
+/**
+ * A limited offer on a product, applied at checkout without a code: what a buyer pays now, and
+ * how many of the offer are left (null when it has no usage limit).
+ */
+export const ProductOfferSchema = z.object({
+  /** Minor units, after the discount. */
+  price: z.number().int(),
+  /** Uses in total ("the first 100"), or null with no limit. */
+  limit: z.number().int().nullable(),
+  /** Uses left, or null with no limit. */
+  remaining: z.number().int().nullable(),
+  /** When it ends, or null. */
+  endsAt: z.string().nullable(),
+  /** Short label set in the admin (the coupon's description), or null. */
+  label: z.string().nullable(),
+});
+export type ProductOffer = z.infer<typeof ProductOfferSchema>;
+
 export const PublicProductSchema = z.object({
   slug: z.string(),
   name: z.string(),
@@ -127,6 +145,8 @@ export const PublicProductSchema = z.object({
   demoUrl: z.string().nullable(),
   videoUrl: z.string().nullable(),
   gallery: z.array(PublicMediaSchema),
+  /** An automatic offer running now (a coupon set to apply itself), or null. */
+  offer: ProductOfferSchema.nullable(),
 });
 export type PublicProduct = z.infer<typeof PublicProductSchema>;
 
@@ -149,6 +169,11 @@ export const ProductInputSchema = z
     coverId: z.string().nullish(),
     features: z.array(z.string().trim().min(1).max(200)).max(30).default([]),
     requirements: z.array(z.string().trim().min(1).max(200)).max(30).default([]),
+    /**
+     * Payment methods buyers can use for this product, by checkout option id ("stripe", "paypal",
+     * "manual:bkash"…). Empty = every method set up for its currency.
+     */
+    paymentMethods: z.array(z.string().trim().min(1).max(80)).max(30).default([]),
     version: z.string().trim().max(40).nullish(),
     deliverFiles: z.boolean().default(false),
     deliverGithub: z.boolean().default(false),
@@ -197,6 +222,7 @@ export const ProductUpdateSchema = z.object({
   coverId: z.string().nullish(),
   features: z.array(z.string().trim().min(1).max(200)).max(30).optional(),
   requirements: z.array(z.string().trim().min(1).max(200)).max(30).optional(),
+  paymentMethods: z.array(z.string().trim().min(1).max(80)).max(30).optional(),
   version: z.string().trim().max(40).nullish(),
   deliverFiles: z.boolean().optional(),
   deliverGithub: z.boolean().optional(),
@@ -240,6 +266,8 @@ export const AdminProductSchema = z.object({
   cover: PublicMediaSchema.nullable(),
   features: z.array(z.string()),
   requirements: z.array(z.string()),
+  /** Allowed payment method ids; empty = every method. */
+  paymentMethods: z.array(z.string()),
   version: z.string().nullable(),
   deliverFiles: z.boolean(),
   deliverGithub: z.boolean(),
@@ -543,6 +571,11 @@ export const CouponInputSchema = z
     active: z.boolean().default(true),
     expiresAt: z.iso.datetime().nullish(),
     usageLimit: z.number().int().min(1).nullish(),
+    /**
+     * An automatic offer: applied at checkout without a code, and shown on the product pages
+     * ("First 100 buyers pay $39 · 37 left") while it's valid.
+     */
+    autoApply: z.boolean().default(false),
     productIds: z.array(z.string()).max(100).default([]),
   })
   .superRefine((c, ctx) => {
@@ -563,6 +596,7 @@ export const CouponSchema = z.object({
   expiresAt: z.string().nullable(),
   usageLimit: z.number().int().nullable(),
   usedCount: z.number().int(),
+  autoApply: z.boolean(),
   products: z.array(z.object({ id: z.string(), name: z.string() })),
   createdAt: z.string(),
 });

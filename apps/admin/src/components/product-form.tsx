@@ -1,6 +1,11 @@
 'use client';
 
-import type { AdminProduct, IntegrationCheck } from '@shimanto/types';
+import type {
+  AdminProduct,
+  GitHubRepositories,
+  IntegrationCheck,
+  PaymentSettingsView,
+} from '@shimanto/types';
 import {
   ActionButton,
   Checkbox,
@@ -16,6 +21,7 @@ import {
 import { type FormEvent, type ReactNode, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { useApi } from '@/lib/use-api';
 import { type Pair, PairList, filledPairs } from './pair-list';
 import { type GalleryImage, ProductGallery } from './product-gallery';
 import { ProductFiles } from './product-files';
@@ -116,6 +122,7 @@ export function ProductForm({
     deliverGithub: product?.deliverGithub ?? false,
     githubOwner: product?.githubOwner ?? '',
     githubRepo: product?.githubRepo ?? '',
+    paymentMethods: product?.paymentMethods ?? [],
     visibility: product?.visibility ?? 'LISTED',
     featured: product?.featured ?? false,
     tagline: product?.tagline ?? '',
@@ -141,12 +148,84 @@ export function ProductForm({
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [coverAlt, setCoverAlt] = useState('');
   const [repoCheck, setRepoCheck] = useState<IntegrationCheck | null>(null);
+  const [typeRepo, setTypeRepo] = useState(false);
   const action = useAction();
+
+  // Repositories the store's GitHub App or token can reach, so the admin picks one from a list.
+  const repos = useApi<GitHubRepositories>(
+    form.deliverGithub ? '/v1/admin/settings/github/repositories' : null,
+  );
+  const repoList = repos.data?.repositories ?? [];
+  const currentRepo =
+    form.githubOwner && form.githubRepo ? `${form.githubOwner}/${form.githubRepo}` : '';
+  const pickRepo = !typeRepo && repoList.length > 0;
+
+  // Every payment method that's connected, and whether it works in this product's currency.
+  const payments = useApi<PaymentSettingsView>('/v1/admin/settings/payments');
+  const paymentChoices = payments.data
+    ? [
+        ...(payments.data.stripe.active
+          ? [{ id: 'stripe', name: 'Card (Stripe)', fits: true }]
+          : []),
+        ...(payments.data.paypal.active
+          ? [
+              {
+                id: 'paypal',
+                name: 'PayPal',
+                fits: payments.data.paypal.currencies.includes(form.currency),
+              },
+            ]
+          : []),
+        ...payments.data.manual.methods
+          .filter((m) => m.enabled)
+          .map((m) => ({
+            id: `manual:${m.id}`,
+            name: m.name,
+            fits: m.currencies.length === 0 || m.currencies.includes(form.currency),
+          })),
+      ]
+    : [];
+  // A method chosen earlier but switched off since stays listed, so it can be unticked.
+  const staleMethods = form.paymentMethods.filter((id) => !paymentChoices.some((c) => c.id === id));
+  const toggleMethod = (id: string, on: boolean) =>
+    set('paymentMethods')(
+      on ? [...form.paymentMethods, id] : form.paymentMethods.filter((m) => m !== id),
+    );
+  const noFittingMethod =
+    form.paymentMethods.length > 0 &&
+    !paymentChoices.some((c) => c.fits && form.paymentMethods.includes(c.id));
 
   const set =
     <K extends keyof typeof form>(key: K) =>
     (value: (typeof form)[K]) =>
       setForm((f) => ({ ...f, [key]: value }));
+
+  // The discount is derived from the two prices, so there's no third value to fall out of sync.
+  const regular = Number(form.compareAtPrice);
+  const paying = Number(form.price);
+  const discount = {
+    on: regular > 0 && paying > 0 && regular > paying,
+    invalid: form.compareAtPrice !== '' && regular > 0 && regular <= paying,
+    percent:
+      regular > 0 && regular > paying ? String(Math.round((1 - paying / regular) * 100)) : '',
+  };
+
+  /** Typing a percent keeps the regular price (taken from the current price the first time) and sets the sale price. */
+  const applyDiscount = (percent: string) => {
+    const pct = Number(percent);
+    const base = regular > 0 ? regular : paying;
+    if (!base) return;
+    if (!pct) {
+      setForm((f) => ({ ...f, price: toMajor(Math.round(base * 100)), compareAtPrice: '' }));
+      return;
+    }
+    const sale = Math.round(base * (100 - pct)) / 100;
+    setForm((f) => ({
+      ...f,
+      compareAtPrice: toMajor(Math.round(base * 100)),
+      price: toMajor(Math.round(sale * 100)),
+    }));
+  };
 
   const uploadCover = async () => {
     if (!coverFile) return;
@@ -182,6 +261,7 @@ export function ProductForm({
       deliverGithub: form.deliverGithub,
       githubOwner: form.githubOwner.trim() || null,
       githubRepo: form.githubRepo.trim() || null,
+      paymentMethods: form.paymentMethods,
       visibility: form.visibility,
       featured: form.featured,
       tagline: form.tagline.trim() || null,
@@ -382,47 +462,142 @@ export function ProductForm({
         </div>
       </Section>
 
-      <Section title="Price">
-        <div className="grid gap-5 sm:grid-cols-3">
-          <Field label="Price" error={f.price} hint="0 = free (still a normal order).">
-            {(p) => (
-              <Input
-                {...p}
-                inputMode="decimal"
-                value={form.price}
-                onChange={(e) => set('price')(e.target.value.replace(/[^\d.]/g, ''))}
-              />
-            )}
-          </Field>
-          <Field
-            label="Compare-at price"
-            optional
-            error={f.compareAtPrice}
-            hint="Shown struck through."
-          >
-            {(p) => (
-              <Input
-                {...p}
-                inputMode="decimal"
-                value={form.compareAtPrice}
-                onChange={(e) => set('compareAtPrice')(e.target.value.replace(/[^\d.]/g, ''))}
-              />
-            )}
-          </Field>
-          <Field label="Currency" error={f.currency}>
-            {(p) => (
-              <Select
-                {...p}
-                value={form.currency}
-                onChange={(e) => set('currency')(e.target.value)}
-              >
-                {['USD', 'EUR', 'GBP', 'BDT', 'INR'].map((c) => (
-                  <option key={c}>{c}</option>
-                ))}
-              </Select>
-            )}
-          </Field>
+      <Section
+        title="Price & discount"
+        description="To run a sale, enter a discount: the regular price is kept and shown struck through on the store."
+      >
+        <div className="grid gap-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              label="Regular price"
+              optional
+              error={f.compareAtPrice}
+              hint="The price before the discount. Leave empty for no sale."
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="decimal"
+                  value={form.compareAtPrice}
+                  onChange={(e) => set('compareAtPrice')(e.target.value.replace(/[^\d.]/g, ''))}
+                  placeholder="No sale"
+                />
+              )}
+            </Field>
+            <Field label="Discount" optional hint="Percent off the regular price.">
+              {(p) => (
+                <div className="relative">
+                  <Input
+                    {...p}
+                    inputMode="numeric"
+                    value={discount.percent}
+                    onChange={(e) => applyDiscount(e.target.value.replace(/\D/g, '').slice(0, 2))}
+                    placeholder="0"
+                    className="pr-10"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="text-ink-soft pointer-events-none absolute inset-y-0 right-4 grid place-items-center"
+                  >
+                    %
+                  </span>
+                </div>
+              )}
+            </Field>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              label={discount.on ? 'Sale price' : 'Price'}
+              error={f.price}
+              hint="What buyers pay. 0 = free (still a normal order)."
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="decimal"
+                  value={form.price}
+                  onChange={(e) => set('price')(e.target.value.replace(/[^\d.]/g, ''))}
+                />
+              )}
+            </Field>
+            <Field label="Currency" error={f.currency}>
+              {(p) => (
+                <Select
+                  {...p}
+                  value={form.currency}
+                  onChange={(e) => set('currency')(e.target.value)}
+                >
+                  {['USD', 'EUR', 'GBP', 'BDT', 'INR'].map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          </div>
+          {discount.on && (
+            <Notice tone="success">
+              Buyers pay {form.price} {form.currency}, shown with {form.compareAtPrice}{' '}
+              {form.currency} struck through ({discount.percent}% off).
+            </Notice>
+          )}
+          {discount.invalid && (
+            <Notice tone="danger">
+              The regular price has to be higher than the price buyers pay. Raise it, or clear it to
+              end the sale.
+            </Notice>
+          )}
         </div>
+      </Section>
+
+      <Section
+        title="Payment methods"
+        description={`How buyers can pay for this product. Tick none to offer every method that's set up for ${form.currency}.`}
+      >
+        {payments.loading && !payments.data ? (
+          <p className="text-ink-soft text-sm">Loading payment methods…</p>
+        ) : paymentChoices.length === 0 && staleMethods.length === 0 ? (
+          <p className="text-ink-soft text-sm">
+            No payment method is connected yet. Set them up in Settings → Payments.
+          </p>
+        ) : (
+          <div className="grid gap-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {paymentChoices.map((choice) => (
+                <Checkbox
+                  key={choice.id}
+                  label={choice.name}
+                  description={
+                    choice.fits ? undefined : `Not offered for ${form.currency} payments.`
+                  }
+                  disabled={!choice.fits && !form.paymentMethods.includes(choice.id)}
+                  checked={form.paymentMethods.includes(choice.id)}
+                  onChange={(e) => toggleMethod(choice.id, e.target.checked)}
+                />
+              ))}
+              {staleMethods.map((id) => (
+                <Checkbox
+                  key={id}
+                  label={id}
+                  description="Not connected any more. Untick to remove."
+                  checked
+                  onChange={() => toggleMethod(id, false)}
+                />
+              ))}
+            </div>
+            {form.paymentMethods.length === 0 ? (
+              <p className="text-ink-soft text-sm">
+                Every method set up for {form.currency} is offered.
+              </p>
+            ) : (
+              noFittingMethod && (
+                <Notice tone="danger">
+                  None of the ticked methods works for {form.currency}, so nobody could pay. Tick
+                  one that does, or untick all to offer every method.
+                </Notice>
+              )
+            )}
+          </div>
+        )}
       </Section>
 
       <Section
@@ -656,28 +831,81 @@ export function ProductForm({
             />
             {form.deliverGithub && (
               <div className="border-ink/10 mt-4 ml-7 grid gap-4 border-l pl-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field label="Owner (user or organisation)" error={f.githubOwner}>
+                {pickRepo ? (
+                  <Field
+                    label="Repository"
+                    error={f.githubRepo ?? f.githubOwner}
+                    hint={`${repoList.length} ${repoList.length === 1 ? 'repository' : 'repositories'} the store's GitHub connection can reach.`}
+                  >
                     {(p) => (
-                      <Input
+                      <Select
                         {...p}
-                        value={form.githubOwner}
-                        onChange={(e) => set('githubOwner')(e.target.value.trim())}
-                        placeholder="acme"
-                      />
+                        value={currentRepo}
+                        onChange={(e) => {
+                          const [owner = '', repo = ''] = e.target.value.split('/');
+                          setRepoCheck(null);
+                          setForm((prev) => ({ ...prev, githubOwner: owner, githubRepo: repo }));
+                        }}
+                      >
+                        <option value="">Choose a repository…</option>
+                        {currentRepo &&
+                          !repoList.some((r) => `${r.owner}/${r.name}` === currentRepo) && (
+                            <option value={currentRepo}>{currentRepo} (not in the list)</option>
+                          )}
+                        {repoList.map((r) => (
+                          <option key={`${r.owner}/${r.name}`} value={`${r.owner}/${r.name}`}>
+                            {r.owner}/{r.name}
+                            {r.private ? ' · private' : ''}
+                          </option>
+                        ))}
+                      </Select>
                     )}
                   </Field>
-                  <Field label="Repository" error={f.githubRepo}>
-                    {(p) => (
-                      <Input
-                        {...p}
-                        value={form.githubRepo}
-                        onChange={(e) => set('githubRepo')(e.target.value.trim())}
-                        placeholder="saas-starter"
-                      />
-                    )}
-                  </Field>
-                </div>
+                ) : (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Owner (user or organisation)" error={f.githubOwner}>
+                      {(p) => (
+                        <Input
+                          {...p}
+                          value={form.githubOwner}
+                          onChange={(e) => set('githubOwner')(e.target.value.trim())}
+                          placeholder="acme"
+                        />
+                      )}
+                    </Field>
+                    <Field label="Repository" error={f.githubRepo}>
+                      {(p) => (
+                        <Input
+                          {...p}
+                          value={form.githubRepo}
+                          onChange={(e) => set('githubRepo')(e.target.value.trim())}
+                          placeholder="saas-starter"
+                        />
+                      )}
+                    </Field>
+                  </div>
+                )}
+                {repos.loading && !repos.data ? (
+                  <p className="text-ink-soft text-sm">Loading repositories from GitHub…</p>
+                ) : repos.data && !repos.data.configured ? (
+                  <p className="text-ink-soft text-sm">
+                    GitHub isn’t connected, so there’s no list: type the owner and repository.
+                  </p>
+                ) : repos.data?.error ? (
+                  <p className="text-create text-sm">
+                    Couldn’t load repositories: {repos.data.error}
+                  </p>
+                ) : (
+                  repoList.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setTypeRepo((v) => !v)}
+                      className="text-ink-soft hover:text-ink justify-self-start text-sm underline underline-offset-4"
+                    >
+                      {typeRepo ? 'Pick from the list instead' : 'Type it in instead'}
+                    </button>
+                  )
+                )}
                 <div className="flex flex-wrap items-center gap-3">
                   <ActionButton
                     size="sm"

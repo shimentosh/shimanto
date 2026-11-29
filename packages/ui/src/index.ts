@@ -115,6 +115,7 @@ export {
   Tabs,
   type PageHeaderProps,
 } from './app/page';
+export { StarInput, Stars } from './app/stars';
 export {
   StatusBadge,
   statusLabel,

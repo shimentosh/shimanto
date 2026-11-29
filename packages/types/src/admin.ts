@@ -240,6 +240,8 @@ export const AdminDashboardSchema = z.object({
   deliveriesNeedingAttention: z.number().int(),
   /** Manual payments with proof sent, waiting for an admin to confirm or reject. */
   paymentsToVerify: z.number().int(),
+  /** Product reviews waiting for approval. */
+  pendingReviews: z.number().int(),
   recentOrders: z.array(AdminOrderSummarySchema),
   recentCustomers: z.array(AdminCustomerSummarySchema),
   tickets: z.array(
@@ -471,6 +473,23 @@ export const TestEmailInputSchema = z.object({ to: z.email().max(254) });
 
 export const IntegrationCheckSchema = z.object({ ok: z.boolean(), message: z.string() });
 export type IntegrationCheck = z.infer<typeof IntegrationCheckSchema>;
+
+/** A repository the store's GitHub App or token can reach: the choices for GitHub delivery. */
+export const GitHubRepositorySchema = z.object({
+  owner: z.string(),
+  name: z.string(),
+  private: z.boolean(),
+});
+export type GitHubRepository = z.infer<typeof GitHubRepositorySchema>;
+
+export const GitHubRepositoriesSchema = z.object({
+  /** False when GitHub delivery isn't set up: no App and no token. */
+  configured: z.boolean(),
+  repositories: z.array(GitHubRepositorySchema),
+  /** Why the list couldn't be loaded, or null. */
+  error: z.string().nullable(),
+});
+export type GitHubRepositories = z.infer<typeof GitHubRepositoriesSchema>;
 
 /** Keyset page of anything. */
 export function pageSchema<T extends z.ZodType>(item: T) {

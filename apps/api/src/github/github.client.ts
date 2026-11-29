@@ -8,6 +8,12 @@ export type InviteResult =
   /** The user already has access to the repository (collaborator or org member). */
   | { kind: 'collaborator' };
 
+export interface GitHubRepo {
+  owner: string;
+  name: string;
+  private: boolean;
+}
+
 export interface GitHubIdentity {
   id: string;
   login: string;
@@ -45,6 +51,8 @@ export abstract class GitHubClient {
   abstract removeCollaborator(owner: string, repo: string, login: string): Promise<void>;
   /** Checks the configured credentials can manage this repository's collaborators. */
   abstract checkRepository(owner: string, repo: string): Promise<{ ok: boolean; message: string }>;
+  /** Repositories the App (every installation) or the token can reach, for the admin to pick. */
+  abstract repositories(): Promise<GitHubRepo[]>;
 
   abstract authorizeUrl(state: string, redirectUri: string): string;
   /** Exchanges an OAuth code for the user's identity. The user token is used once and dropped. */
@@ -251,6 +259,58 @@ export class HttpGitHubClient extends GitHubClient {
     } catch (error) {
       return { ok: false, message: (error as Error).message };
     }
+  }
+
+  async repositories(): Promise<GitHubRepo[]> {
+    type Row = { name: string; private: boolean; owner: { login: string } };
+    const toRepo = (r: Row): GitHubRepo => ({
+      owner: r.owner.login,
+      name: r.name,
+      private: r.private,
+    });
+    // A few pages are plenty for a store; GitHub caps a page at 100.
+    const pages = async (path: string, token: string, pick: (body: unknown) => Row[]) => {
+      const all: Row[] = [];
+      for (let page = 1; page <= 5; page++) {
+        const res = await this.request('GET', `${path}&per_page=100&page=${page}`, token);
+        await this.ensureOk(res, 'Could not list repositories');
+        const rows = pick(await res.json());
+        all.push(...rows);
+        if (rows.length < 100) break;
+      }
+      return all;
+    };
+
+    if (this.mode === 'token') {
+      const rows = await pages(
+        '/user/repos?affiliation=owner,collaborator,organization_member&sort=updated',
+        this.env.GITHUB_TOKEN!,
+        (body) => body as Row[],
+      );
+      return rows.map(toRepo);
+    }
+    if (this.mode !== 'app') throw new GitHubError('GitHub delivery is not configured');
+
+    const res = await this.request('GET', '/app/installations?per_page=100', this.appJwt());
+    await this.ensureOk(res, 'Could not list the App installations');
+    const installations = (await res.json()) as Array<{ id: number }>;
+    const repos: GitHubRepo[] = [];
+    for (const installation of installations) {
+      const tokenRes = await this.request(
+        'POST',
+        `/app/installations/${installation.id}/access_tokens`,
+        this.appJwt(),
+      );
+      await this.ensureOk(tokenRes, 'Could not create an installation token');
+      const { token } = (await tokenRes.json()) as { token: string };
+      const rows = await pages(
+        '/installation/repositories?',
+        token,
+        (body) => (body as { repositories: Row[] }).repositories,
+      );
+      repos.push(...rows.map(toRepo));
+    }
+    return repos;
   }
 
   // ───────────── OAuth (customer identity) ─────────────

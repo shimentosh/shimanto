@@ -25,6 +25,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         { label: 'Customers', href: '/customers', icon: 'users' },
         { label: 'Analytics', href: '/analytics', icon: 'chart' },
         { label: 'Support', href: '/tickets', icon: 'chat', badge: data?.openTickets || null },
+        { label: 'Reviews', href: '/reviews', icon: 'heart', badge: data?.pendingReviews || null },
       ],
     },
     {
