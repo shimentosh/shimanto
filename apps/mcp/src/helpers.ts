@@ -56,6 +56,7 @@ export interface ProductRow {
   status: string;
   visibility: string;
   featured: boolean;
+  comingSoon?: boolean;
   price: number;
   compareAtPrice: number | null;
   currency: string;

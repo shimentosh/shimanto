@@ -290,6 +290,52 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
       ]);
     });
 
+    it('waits on a product sent by hand until an admin marks it delivered', async () => {
+      const kit = await product({
+        slug: 'license-kit',
+        name: 'License Kit',
+        price: 0,
+        deliverManual: true,
+        manualNote: 'Your license key by email within one working day.',
+      }).expect(201);
+      await publish(kit.body.id).expect(200);
+      const pub = await h.http.get('/v1/products/license-kit').expect(200);
+      expect(pub.body).toMatchObject({
+        deliveryMethods: ['MANUAL'],
+        requiresGithub: false,
+        manualNote: 'Your license key by email within one working day.',
+      });
+
+      const res = await checkout({
+        items: [{ slug: 'license-kit' }],
+        email: 'hands@example.com',
+        name: 'Hands',
+      }).expect(200);
+      const where = { number: res.body.orderNumber };
+      const order = await h.prisma.order.findUniqueOrThrow({
+        where,
+        include: { deliveries: true },
+      });
+      expect(order).toMatchObject({ status: 'PROCESSING', fulfillmentStatus: 'PROCESSING' });
+      expect(order.deliveries).toMatchObject([{ type: 'MANUAL', status: 'PENDING' }]);
+      const confirmation = mailsTo(h, 'hands@example.com').find((m) =>
+        m.subject.includes(`#${order.number}`),
+      );
+      expect(confirmation?.text).toContain('License Kit: Your license key by email');
+
+      const id = order.deliveries[0]!.id;
+      await h.http.post(`/v1/admin/deliveries/${id}/retry`).set('Cookie', admin).expect(422);
+      const done = await h.http
+        .post(`/v1/admin/deliveries/${id}/delivered`)
+        .set('Cookie', admin)
+        .expect(200);
+      expect(done.body).toMatchObject({ type: 'MANUAL', status: 'READY' });
+      expect(await h.prisma.order.findUniqueOrThrow({ where })).toMatchObject({
+        status: 'COMPLETED',
+        fulfillmentStatus: 'COMPLETED',
+      });
+    });
+
     it('never duplicates a free claim', async () => {
       const first = await h.prisma.order.findFirstOrThrow({
         where: { customer: { email: 'fan@example.com' } },
@@ -1225,7 +1271,7 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
     it('shows a dashboard summary', async () => {
       const res = await h.http.get('/v1/admin/dashboard').set('Cookie', admin).expect(200);
       expect(res.body.revenue).toEqual({ USD: 4900 });
-      expect(res.body.products).toEqual({ published: 2, total: 3 });
+      expect(res.body.products).toEqual({ published: 3, total: 4 });
       expect(res.body.recentOrders.length).toBeGreaterThan(0);
     });
 

@@ -72,6 +72,8 @@ export interface OrderFilter {
 }
 
 const SYSTEM: Actor = { type: 'system' };
+/** What buyers read about a hand-sent product whose admin left the note empty. */
+const MANUAL_FALLBACK = 'we send this to you by hand and email you when it is on its way.';
 
 /**
  * Orders are the single source of truth for what a customer bought. Checkout, $0 claims and
@@ -265,7 +267,13 @@ export class OrdersService {
   async mailData(orderId: string): Promise<{ email: string; mail: OrderMailData }> {
     const order = await this.prisma.order.findUniqueOrThrow({
       where: { id: orderId },
-      include: { customer: true, items: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        customer: true,
+        items: {
+          orderBy: { createdAt: 'asc' },
+          include: { product: { select: { deliverManual: true, manualNote: true } } },
+        },
+      },
     });
     return {
       email: order.customer.email,
@@ -283,6 +291,9 @@ export class OrdersService {
         currency: order.currency,
         couponCode: order.couponCode,
         orderUrl: `${this.env.PORTAL_URL}/orders/${order.number}`,
+        deliveryNotes: order.items
+          .filter((i) => i.product.deliverManual)
+          .map((i) => `${i.productName}: ${i.product.manualNote ?? MANUAL_FALLBACK}`),
       },
     };
   }

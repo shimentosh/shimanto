@@ -136,6 +136,7 @@ function specsFor(api: PublicProduct): ProductContent['specs'] {
         ? `${api.fileCount} download${api.fileCount === 1 ? '' : 's'}`
         : 'Download'),
     api.requiresGithub && 'Private GitHub repository',
+    api.deliveryMethods.includes('MANUAL') && (api.manualNote ?? 'Sent to you by hand'),
   ].filter(Boolean);
   return [
     ...(api.version ? [{ label: 'Version', value: api.version }] : []),
@@ -197,7 +198,7 @@ function merge(content: ProductContent, api: Map<string, PublicProduct>): StoreP
       currency,
       priceLabel: amount === undefined ? undefined : formatPrice(amount, currency),
       ...markdown(amount, t?.compareAtPrice, currency),
-      purchasable: Boolean(t) && !content.sample,
+      purchasable: Boolean(t) && !t?.comingSoon && !content.sample,
     };
   });
 
@@ -207,11 +208,12 @@ function merge(content: ProductContent, api: Map<string, PublicProduct>): StoreP
     : undefined;
   const amount = tiers ? cheapest?.amount : (own?.price ?? content.price);
   const currency = (tiers ? cheapest?.currency : own?.currency) ?? content.currency ?? 'USD';
+  // On sale once it's in the admin, published and not marked "coming soon" there.
   const purchasable = content.sample
     ? false
     : tiers
       ? tiers.some((t) => t.purchasable)
-      : Boolean(own);
+      : Boolean(own) && !own?.comingSoon;
 
   return {
     ...content,
@@ -252,15 +254,21 @@ function merge(content: ProductContent, api: Map<string, PublicProduct>): StoreP
   };
 }
 
-/** Every product in the store: code-described ones first, then API-only ones. */
+/**
+ * Every product in the store, all from the admin: what's published there is what shows, "coming
+ * soon" included (a setting on the product). Sales copy written in code only enriches a product
+ * the admin has; on its own it never puts a product in the store. Samples stay dev-only.
+ */
 export async function getStoreProducts(): Promise<StoreProduct[]> {
   const apiList = (await fetchApiProducts()) ?? [];
   const api = new Map(apiList.map((p) => [p.slug, p]));
+  const inAdmin = (c: (typeof productContent)[number]) =>
+    c.sample || api.has(c.slug) || Boolean(c.tiers?.some((t) => api.has(t.slug)));
   const described = new Set(productContent.map((p) => p.slug));
   const extras = apiList
     .filter((p) => !described.has(p.slug) && !tierSlugs.has(p.slug))
     .map(genericContent);
-  return [...productContent, ...extras].map((content) => merge(content, api));
+  return [...productContent.filter(inAdmin), ...extras].map((content) => merge(content, api));
 }
 
 /** One published product by slug, listed or not (the API list leaves unlisted ones out). */
@@ -285,7 +293,7 @@ export async function getStoreProduct(slug: string): Promise<StoreProduct | unde
   if (found?.status === 'available' || found?.status === 'sample') return found;
   // Not in the list: maybe unlisted. Ask for it by slug.
   const api = await fetchApiProduct(slug);
-  if (!api) return found;
+  if (!api) return found?.status === 'coming-soon' ? found : undefined;
   const content = productContent.find((p) => p.slug === slug) ?? genericContent(api);
   return merge(content, new Map([[slug, api]]));
 }

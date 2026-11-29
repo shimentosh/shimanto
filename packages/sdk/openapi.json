@@ -4063,7 +4063,8 @@
                           "type": "string",
                           "enum": [
                             "R2",
-                            "GITHUB"
+                            "GITHUB",
+                            "MANUAL"
                           ]
                         }
                       },
@@ -4075,10 +4076,19 @@
                       "requiresGithub": {
                         "type": "boolean"
                       },
+                      "manualNote": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "listed": {
                         "type": "boolean"
                       },
                       "featured": {
+                        "type": "boolean"
+                      },
+                      "comingSoon": {
+                        "default": false,
                         "type": "boolean"
                       },
                       "tagline": {
@@ -4273,8 +4283,10 @@
                       "deliveryMethods",
                       "fileCount",
                       "requiresGithub",
+                      "manualNote",
                       "listed",
                       "featured",
+                      "comingSoon",
                       "tagline",
                       "badge",
                       "highlights",
@@ -4447,7 +4459,8 @@
                         "type": "string",
                         "enum": [
                           "R2",
-                          "GITHUB"
+                          "GITHUB",
+                          "MANUAL"
                         ]
                       }
                     },
@@ -4459,10 +4472,19 @@
                     "requiresGithub": {
                       "type": "boolean"
                     },
+                    "manualNote": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "listed": {
                       "type": "boolean"
                     },
                     "featured": {
+                      "type": "boolean"
+                    },
+                    "comingSoon": {
+                      "default": false,
                       "type": "boolean"
                     },
                     "tagline": {
@@ -4657,8 +4679,10 @@
                     "deliveryMethods",
                     "fileCount",
                     "requiresGithub",
+                    "manualNote",
                     "listed",
                     "featured",
+                    "comingSoon",
                     "tagline",
                     "badge",
                     "highlights",
@@ -4738,6 +4762,9 @@
                         ]
                       },
                       "featured": {
+                        "type": "boolean"
+                      },
+                      "comingSoon": {
                         "type": "boolean"
                       },
                       "tagline": {
@@ -4982,6 +5009,13 @@
                       "deliverGithub": {
                         "type": "boolean"
                       },
+                      "deliverManual": {
+                        "type": "boolean"
+                      },
+                      "manualNote": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "githubOwner": {
                         "nullable": true,
                         "type": "string"
@@ -5058,6 +5092,7 @@
                       "status",
                       "visibility",
                       "featured",
+                      "comingSoon",
                       "tagline",
                       "badge",
                       "highlights",
@@ -5076,6 +5111,8 @@
                       "version",
                       "deliverFiles",
                       "deliverGithub",
+                      "deliverManual",
+                      "manualNote",
                       "githubOwner",
                       "githubRepo",
                       "files",
@@ -5215,6 +5252,15 @@
                     "default": false,
                     "type": "boolean"
                   },
+                  "deliverManual": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "manualNote": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
                   "githubOwner": {
                     "nullable": true,
                     "type": "string",
@@ -5263,6 +5309,10 @@
                     ]
                   },
                   "featured": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "comingSoon": {
                     "default": false,
                     "type": "boolean"
                   },
@@ -5418,6 +5468,9 @@
                     "featured": {
                       "type": "boolean"
                     },
+                    "comingSoon": {
+                      "type": "boolean"
+                    },
                     "tagline": {
                       "nullable": true,
                       "type": "string"
@@ -5660,6 +5713,13 @@
                     "deliverGithub": {
                       "type": "boolean"
                     },
+                    "deliverManual": {
+                      "type": "boolean"
+                    },
+                    "manualNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -5736,6 +5796,7 @@
                     "status",
                     "visibility",
                     "featured",
+                    "comingSoon",
                     "tagline",
                     "badge",
                     "highlights",
@@ -5754,6 +5815,8 @@
                     "version",
                     "deliverFiles",
                     "deliverGithub",
+                    "deliverManual",
+                    "manualNote",
                     "githubOwner",
                     "githubRepo",
                     "files",
@@ -5854,6 +5917,9 @@
                     "featured": {
                       "type": "boolean"
                     },
+                    "comingSoon": {
+                      "type": "boolean"
+                    },
                     "tagline": {
                       "nullable": true,
                       "type": "string"
@@ -6096,6 +6162,13 @@
                     "deliverGithub": {
                       "type": "boolean"
                     },
+                    "deliverManual": {
+                      "type": "boolean"
+                    },
+                    "manualNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -6172,6 +6245,7 @@
                     "status",
                     "visibility",
                     "featured",
+                    "comingSoon",
                     "tagline",
                     "badge",
                     "highlights",
@@ -6190,6 +6264,8 @@
                     "version",
                     "deliverFiles",
                     "deliverGithub",
+                    "deliverManual",
+                    "manualNote",
                     "githubOwner",
                     "githubRepo",
                     "files",
@@ -6330,6 +6406,14 @@
                   "deliverGithub": {
                     "type": "boolean"
                   },
+                  "deliverManual": {
+                    "type": "boolean"
+                  },
+                  "manualNote": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300
+                  },
                   "githubOwner": {
                     "nullable": true,
                     "type": "string",
@@ -6376,6 +6460,9 @@
                     ]
                   },
                   "featured": {
+                    "type": "boolean"
+                  },
+                  "comingSoon": {
                     "type": "boolean"
                   },
                   "tagline": {
@@ -6521,6 +6608,9 @@
                     "featured": {
                       "type": "boolean"
                     },
+                    "comingSoon": {
+                      "type": "boolean"
+                    },
                     "tagline": {
                       "nullable": true,
                       "type": "string"
@@ -6763,6 +6853,13 @@
                     "deliverGithub": {
                       "type": "boolean"
                     },
+                    "deliverManual": {
+                      "type": "boolean"
+                    },
+                    "manualNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -6839,6 +6936,7 @@
                     "status",
                     "visibility",
                     "featured",
+                    "comingSoon",
                     "tagline",
                     "badge",
                     "highlights",
@@ -6857,6 +6955,8 @@
                     "version",
                     "deliverFiles",
                     "deliverGithub",
+                    "deliverManual",
+                    "manualNote",
                     "githubOwner",
                     "githubRepo",
                     "files",
@@ -6992,6 +7092,9 @@
                     "featured": {
                       "type": "boolean"
                     },
+                    "comingSoon": {
+                      "type": "boolean"
+                    },
                     "tagline": {
                       "nullable": true,
                       "type": "string"
@@ -7234,6 +7337,13 @@
                     "deliverGithub": {
                       "type": "boolean"
                     },
+                    "deliverManual": {
+                      "type": "boolean"
+                    },
+                    "manualNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -7310,6 +7420,7 @@
                     "status",
                     "visibility",
                     "featured",
+                    "comingSoon",
                     "tagline",
                     "badge",
                     "highlights",
@@ -7328,6 +7439,8 @@
                     "version",
                     "deliverFiles",
                     "deliverGithub",
+                    "deliverManual",
+                    "manualNote",
                     "githubOwner",
                     "githubRepo",
                     "files",
@@ -7428,6 +7541,9 @@
                     "featured": {
                       "type": "boolean"
                     },
+                    "comingSoon": {
+                      "type": "boolean"
+                    },
                     "tagline": {
                       "nullable": true,
                       "type": "string"
@@ -7670,6 +7786,13 @@
                     "deliverGithub": {
                       "type": "boolean"
                     },
+                    "deliverManual": {
+                      "type": "boolean"
+                    },
+                    "manualNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -7746,6 +7869,7 @@
                     "status",
                     "visibility",
                     "featured",
+                    "comingSoon",
                     "tagline",
                     "badge",
                     "highlights",
@@ -7764,6 +7888,8 @@
                     "version",
                     "deliverFiles",
                     "deliverGithub",
+                    "deliverManual",
+                    "manualNote",
                     "githubOwner",
                     "githubRepo",
                     "files",
@@ -7864,6 +7990,9 @@
                     "featured": {
                       "type": "boolean"
                     },
+                    "comingSoon": {
+                      "type": "boolean"
+                    },
                     "tagline": {
                       "nullable": true,
                       "type": "string"
@@ -8106,6 +8235,13 @@
                     "deliverGithub": {
                       "type": "boolean"
                     },
+                    "deliverManual": {
+                      "type": "boolean"
+                    },
+                    "manualNote": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -8182,6 +8318,7 @@
                     "status",
                     "visibility",
                     "featured",
+                    "comingSoon",
                     "tagline",
                     "badge",
                     "highlights",
@@ -8200,6 +8337,8 @@
                     "version",
                     "deliverFiles",
                     "deliverGithub",
+                    "deliverManual",
+                    "manualNote",
                     "githubOwner",
                     "githubRepo",
                     "files",
@@ -8891,7 +9030,8 @@
                               "type": "string",
                               "enum": [
                                 "R2",
-                                "GITHUB"
+                                "GITHUB",
+                                "MANUAL"
                               ]
                             }
                           }
@@ -10621,7 +10761,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -11539,7 +11680,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -12348,7 +12490,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -13139,7 +13282,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -13930,7 +14074,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -14741,7 +14886,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -15593,7 +15739,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -16384,7 +16531,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -16677,7 +16825,142 @@
                       "type": "string",
                       "enum": [
                         "R2",
-                        "GITHUB"
+                        "GITHUB",
+                        "MANUAL"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "ACTION_REQUIRED",
+                        "READY",
+                        "INVITATION_SENT",
+                        "ACCEPTED",
+                        "EXPIRED",
+                        "FAILED",
+                        "REVOKED"
+                      ]
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "productName": {
+                      "type": "string"
+                    },
+                    "githubOwner": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "githubRepo": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "githubLogin": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "githubInvitationId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "attempts": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "lastError": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lastSyncedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "deliveredAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "revokedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "status",
+                    "productId",
+                    "productName",
+                    "githubOwner",
+                    "githubRepo",
+                    "githubLogin",
+                    "githubInvitationId",
+                    "attempts",
+                    "lastError",
+                    "lastSyncedAt",
+                    "deliveredAt",
+                    "revokedAt",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · orders"
+        ]
+      }
+    },
+    "/v1/admin/deliveries/{id}/delivered": {
+      "post": {
+        "operationId": "AdminDeliveries_delivered",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "R2",
+                        "GITHUB",
+                        "MANUAL"
                       ]
                     },
                     "status": {
@@ -16810,7 +17093,8 @@
                       "type": "string",
                       "enum": [
                         "R2",
-                        "GITHUB"
+                        "GITHUB",
+                        "MANUAL"
                       ]
                     },
                     "status": {
@@ -16960,7 +17244,8 @@
                       "type": "string",
                       "enum": [
                         "R2",
-                        "GITHUB"
+                        "GITHUB",
+                        "MANUAL"
                       ]
                     },
                     "status": {
@@ -17594,7 +17879,8 @@
                                   "type": "string",
                                   "enum": [
                                     "R2",
-                                    "GITHUB"
+                                    "GITHUB",
+                                    "MANUAL"
                                   ]
                                 },
                                 "status": {
@@ -17685,6 +17971,11 @@
                                     "canRetry"
                                   ],
                                   "additionalProperties": false
+                                },
+                                "note": {
+                                  "default": null,
+                                  "nullable": true,
+                                  "type": "string"
                                 }
                               },
                               "required": [
@@ -17695,7 +17986,8 @@
                                 "productName",
                                 "deliveredAt",
                                 "files",
-                                "github"
+                                "github",
+                                "note"
                               ],
                               "additionalProperties": false
                             }
@@ -18135,7 +18427,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -18226,6 +18519,11 @@
                               "canRetry"
                             ],
                             "additionalProperties": false
+                          },
+                          "note": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -18236,7 +18534,8 @@
                           "productName",
                           "deliveredAt",
                           "files",
-                          "github"
+                          "github",
+                          "note"
                         ],
                         "additionalProperties": false
                       }
@@ -18652,7 +18951,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -18743,6 +19043,11 @@
                               "canRetry"
                             ],
                             "additionalProperties": false
+                          },
+                          "note": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -18753,7 +19058,8 @@
                           "productName",
                           "deliveredAt",
                           "files",
-                          "github"
+                          "github",
+                          "note"
                         ],
                         "additionalProperties": false
                       }
@@ -19001,7 +19307,8 @@
                               "type": "string",
                               "enum": [
                                 "R2",
-                                "GITHUB"
+                                "GITHUB",
+                                "MANUAL"
                               ]
                             },
                             "status": {
@@ -19092,6 +19399,11 @@
                                 "canRetry"
                               ],
                               "additionalProperties": false
+                            },
+                            "note": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "string"
                             }
                           },
                           "required": [
@@ -19102,7 +19414,8 @@
                             "productName",
                             "deliveredAt",
                             "files",
-                            "github"
+                            "github",
+                            "note"
                           ],
                           "additionalProperties": false
                         }
@@ -19353,7 +19666,8 @@
                       "type": "string",
                       "enum": [
                         "R2",
-                        "GITHUB"
+                        "GITHUB",
+                        "MANUAL"
                       ]
                     },
                     "status": {
@@ -19444,6 +19758,11 @@
                         "canRetry"
                       ],
                       "additionalProperties": false
+                    },
+                    "note": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -19454,7 +19773,8 @@
                     "productName",
                     "deliveredAt",
                     "files",
-                    "github"
+                    "github",
+                    "note"
                   ],
                   "additionalProperties": false
                 }
@@ -19503,7 +19823,8 @@
                       "type": "string",
                       "enum": [
                         "R2",
-                        "GITHUB"
+                        "GITHUB",
+                        "MANUAL"
                       ]
                     },
                     "status": {
@@ -19594,6 +19915,11 @@
                         "canRetry"
                       ],
                       "additionalProperties": false
+                    },
+                    "note": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -19604,7 +19930,8 @@
                     "productName",
                     "deliveredAt",
                     "files",
-                    "github"
+                    "github",
+                    "note"
                   ],
                   "additionalProperties": false
                 }
@@ -24334,7 +24661,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {
@@ -24846,7 +25174,8 @@
                             "type": "string",
                             "enum": [
                               "R2",
-                              "GITHUB"
+                              "GITHUB",
+                              "MANUAL"
                             ]
                           },
                           "status": {

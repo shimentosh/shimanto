@@ -93,6 +93,9 @@ export class CheckoutService {
     const lines: CartLine[] = items.map((item) => {
       const product = bySlug.get(item.slug);
       if (!product) throw new NotFoundException(`"${item.slug}" is not available`);
+      if (product.comingSoon) {
+        throw new NotFoundException(`"${product.name}" is coming soon and not on sale yet`);
+      }
       return { product, quantity: item.quantity ?? 1 };
     });
     return { lines, products: bySlug };

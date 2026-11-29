@@ -42,6 +42,11 @@ export function Checkout() {
   const [me, setMe] = useState<CustomerMe | null | undefined>(undefined);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
+  // Bumped to price the cart again: by the automatic retries, or by "Try again".
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
+  const autoRetries = useRef(0);
+  // False when retrying can't help (the product isn't for sale).
+  const [quoteRetryable, setQuoteRetryable] = useState(true);
   const [couponInput, setCouponInput] = useState(params.get('coupon') ?? '');
   const [coupon, setCoupon] = useState(params.get('coupon') ?? '');
   const [email, setEmail] = useState('');
@@ -83,9 +88,11 @@ export function Checkout() {
   useEffect(() => {
     if (!items.length) return;
     let cancelledReq = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
     api.post<CheckoutQuote>('/v1/checkout/quote', { items, couponCode: coupon || undefined }).then(
       (value) => {
         if (cancelledReq) return;
+        autoRetries.current = 0;
         setQuote(value);
         setQuoteError(null);
         // begin_checkout once per checkout page (not again when a coupon re-prices it).
@@ -108,17 +115,24 @@ export function Checkout() {
       },
       (e: unknown) => {
         if (cancelledReq) return;
+        const unavailable = e instanceof ApiError && e.status === 404;
+        // A blip (network, a restarting server): try again quietly before showing an error.
+        if (!unavailable && autoRetries.current < 2) {
+          autoRetries.current += 1;
+          retryTimer = setTimeout(() => setQuoteAttempt((n) => n + 1), 1200 * autoRetries.current);
+          return;
+        }
+        setQuoteRetryable(!unavailable);
         setQuoteError(
-          e instanceof ApiError && e.status === 404
-            ? 'This product isn’t available to buy right now.'
-            : errorMessage(e),
+          unavailable ? 'This product isn’t available to buy right now.' : errorMessage(e),
         );
       },
     );
     return () => {
       cancelledReq = true;
+      clearTimeout(retryTimer);
     };
-  }, [items, coupon]);
+  }, [items, coupon, quoteAttempt]);
 
   // Same on server and client (no hydration mismatch): back to this checkout after signing in.
   const returnUrl = `${PUBLIC_SITE_URL}/checkout?${params.toString()}`;
@@ -433,7 +447,9 @@ export function Checkout() {
                     ? 'Opening PayPal…'
                     : 'Starting payment…'
               : !quote
-                ? 'Loading…'
+                ? quoteError
+                  ? 'Price unavailable'
+                  : 'Loading…'
                 : free
                   ? 'Get it free'
                   : manual
@@ -471,9 +487,22 @@ export function Checkout() {
               <p role="alert" className="font-medium">
                 {quoteError}
               </p>
-              <Button href="/products" variant="secondary" className="mt-4">
-                Back to the store
-              </Button>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {quoteRetryable && (
+                  <Button
+                    onClick={() => {
+                      autoRetries.current = 0;
+                      setQuoteError(null);
+                      setQuoteAttempt((n) => n + 1);
+                    }}
+                  >
+                    Try again
+                  </Button>
+                )}
+                <Button href="/products" variant="secondary">
+                  Back to the store
+                </Button>
+              </div>
             </div>
           ) : !quote ? (
             <div className="mt-6 space-y-3" aria-hidden="true">
@@ -504,6 +533,11 @@ export function Checkout() {
                         {item.deliveryMethods.includes('GITHUB') && (
                           <span className="inline-flex items-center gap-1">
                             <Icon name="github" className="size-3.5" /> GitHub repository
+                          </span>
+                        )}
+                        {item.deliveryMethods.includes('MANUAL') && (
+                          <span className="inline-flex items-center gap-1">
+                            <Icon name="send" className="size-3.5" /> Sent to you by hand
                           </span>
                         )}
                       </p>

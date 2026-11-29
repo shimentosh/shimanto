@@ -22,6 +22,8 @@ export interface OrderMailData {
   currency: string;
   couponCode?: string | null;
   orderUrl: string;
+  /** Products sent by hand: "Name: what arrives and when", one line each. */
+  deliveryNotes?: string[];
 }
 
 function orderLines(d: OrderMailData): Pick<EmailContent, 'items' | 'details'> {
@@ -159,6 +161,7 @@ export const templates = {
       greeting: hello(d.name),
       paragraphs: [
         'Thanks! Your order is confirmed. We’re delivering it now; you’ll get an email for each product as it becomes available.',
+        ...(d.deliveryNotes ?? []),
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
@@ -174,6 +177,7 @@ export const templates = {
       greeting: hello(d.name),
       paragraphs: [
         'Your order is confirmed; no payment was needed. We’re delivering it to your account now.',
+        ...(d.deliveryNotes ?? []),
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
@@ -189,6 +193,7 @@ export const templates = {
       greeting: hello(d.name),
       paragraphs: [
         'Thanks for your purchase. Your payment went through and your order is being delivered.',
+        ...(d.deliveryNotes ?? []),
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },

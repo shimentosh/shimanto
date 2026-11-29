@@ -158,6 +158,12 @@ describe('shimanto MCP server', () => {
     });
   });
 
+  it('marks a product as coming soon', async () => {
+    const { call, calls } = await setup();
+    await call('update_product', { product: 'content-os', comingSoon: true });
+    expect(calls.at(-1)).toMatchObject({ method: 'PATCH', body: { comingSoon: true } });
+  });
+
   it('makes a one-person free access link for a product', async () => {
     const { call, calls } = await setup();
     const res = JSON.parse(

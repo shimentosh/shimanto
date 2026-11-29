@@ -134,9 +134,13 @@ export const PublicProductSchema = z.object({
   fileCount: z.number().int(),
   /** Delivered as GitHub repository access: the buyer needs a connected GitHub account. */
   requiresGithub: z.boolean(),
+  /** Sent by hand after payment: what the buyer gets and when. Null when not sent by hand. */
+  manualNote: z.string().nullable().default(null),
   /** False for unlisted products: reachable by link, kept out of listings and search. */
   listed: z.boolean(),
   featured: z.boolean(),
+  /** Announced, not on sale yet. Missing (an older API) means on sale as usual. */
+  comingSoon: z.boolean().default(false),
   tagline: z.string().nullable(),
   badge: z.string().nullable(),
   highlights: z.array(z.string()),
@@ -177,11 +181,17 @@ export const ProductInputSchema = z
     version: z.string().trim().max(40).nullish(),
     deliverFiles: z.boolean().default(false),
     deliverGithub: z.boolean().default(false),
+    /** Sent by hand after payment (a license key, an install); an admin marks it delivered. */
+    deliverManual: z.boolean().default(false),
+    /** What a manual delivery is and when it arrives, shown to buyers. */
+    manualNote: z.string().trim().max(300).nullish(),
     githubOwner: GitHubOwnerSchema.nullish(),
     githubRepo: GitHubRepoSchema.nullish(),
     files: z.array(ProductFileInputSchema).max(50).default([]),
     visibility: salesPage.visibility.default('LISTED'),
     featured: salesPage.featured.default(false),
+    /** In the store as "coming soon": early access, not for sale; checkout refuses it. */
+    comingSoon: z.boolean().default(false),
     tagline: salesPage.tagline,
     badge: salesPage.badge,
     highlights: salesPage.highlights.default([]),
@@ -226,11 +236,14 @@ export const ProductUpdateSchema = z.object({
   version: z.string().trim().max(40).nullish(),
   deliverFiles: z.boolean().optional(),
   deliverGithub: z.boolean().optional(),
+  deliverManual: z.boolean().optional(),
+  manualNote: z.string().trim().max(300).nullish(),
   githubOwner: GitHubOwnerSchema.nullish(),
   githubRepo: GitHubRepoSchema.nullish(),
   files: z.array(ProductFileInputSchema).max(50).optional(),
   visibility: salesPage.visibility.optional(),
   featured: salesPage.featured.optional(),
+  comingSoon: z.boolean().optional(),
   tagline: salesPage.tagline,
   badge: salesPage.badge,
   highlights: salesPage.highlights.optional(),
@@ -252,6 +265,7 @@ export const AdminProductSchema = z.object({
   status: ProductStatusSchema,
   visibility: ProductVisibilitySchema,
   featured: z.boolean(),
+  comingSoon: z.boolean(),
   tagline: z.string().nullable(),
   badge: z.string().nullable(),
   highlights: z.array(z.string()),
@@ -271,6 +285,8 @@ export const AdminProductSchema = z.object({
   version: z.string().nullable(),
   deliverFiles: z.boolean(),
   deliverGithub: z.boolean(),
+  deliverManual: z.boolean(),
+  manualNote: z.string().nullable(),
   githubOwner: z.string().nullable(),
   githubRepo: z.string().nullable(),
   files: z.array(
@@ -481,6 +497,8 @@ export const DeliveryViewSchema = z.object({
       canRetry: z.boolean(),
     })
     .nullable(),
+  /** MANUAL deliveries: what is sent by hand and when (from the product). */
+  note: z.string().nullable().default(null),
 });
 export type DeliveryView = z.infer<typeof DeliveryViewSchema>;
 

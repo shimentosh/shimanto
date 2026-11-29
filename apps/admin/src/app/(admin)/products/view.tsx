@@ -122,7 +122,12 @@ function Delivery({ product }: { product: AdminProduct }) {
           <span className="truncate">{product.githubRepo ?? '—'}</span>
         </span>
       )}
-      {!product.deliverFiles && !product.deliverGithub && '—'}
+      {product.deliverManual && (
+        <span className="inline-flex items-center gap-1">
+          <Icon name="send" className="size-3.5" /> By hand
+        </span>
+      )}
+      {!product.deliverFiles && !product.deliverGithub && !product.deliverManual && '—'}
     </span>
   );
 }

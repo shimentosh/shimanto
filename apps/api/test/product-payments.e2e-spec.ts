@@ -66,6 +66,31 @@ describe('Per-product payment methods and the repository picker (e2e)', () => {
     expect(await optionIds(h, ['limited', 'other-limit'])).toEqual([]);
   });
 
+  it('shows a coming-soon product in the store but never sells it', async () => {
+    const product = await h.prisma.product.findUniqueOrThrow({ where: { slug: 'open' } });
+    const res = await h.http
+      .patch(`/v1/admin/products/${product.id}`)
+      .set('Cookie', admin)
+      .send({ comingSoon: true })
+      .expect(200);
+    expect(res.body.comingSoon).toBe(true);
+    const pub = await h.http.get('/v1/products/open').expect(200);
+    expect(pub.body.comingSoon).toBe(true);
+    await h.http
+      .post('/v1/checkout/quote')
+      .send({ items: [{ slug: 'open' }] })
+      .expect(404);
+    await h.http
+      .patch(`/v1/admin/products/${product.id}`)
+      .set('Cookie', admin)
+      .send({ comingSoon: false })
+      .expect(200);
+    await h.http
+      .post('/v1/checkout/quote')
+      .send({ items: [{ slug: 'open' }] })
+      .expect(200);
+  });
+
   it('lists the repositories GitHub delivery can use', async () => {
     const res = await h.http
       .get('/v1/admin/settings/github/repositories')

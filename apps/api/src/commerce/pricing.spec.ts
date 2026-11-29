@@ -151,4 +151,19 @@ describe('priceCart', () => {
     expect(cart.requiresGithub).toBe(true);
     expect(cart.items[0]!.deliveryMethods).toEqual(['R2', 'GITHUB']);
   });
+
+  it('lists a product sent by hand as a manual delivery, without asking for GitHub', () => {
+    const cart = priceCart(
+      [
+        {
+          product: product('a', 19700, { deliverFiles: false, deliverManual: true }),
+          quantity: 1,
+        },
+      ],
+      null,
+      now,
+    );
+    expect(cart.requiresGithub).toBe(false);
+    expect(cart.items[0]!.deliveryMethods).toEqual(['MANUAL']);
+  });
 });

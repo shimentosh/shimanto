@@ -138,6 +138,30 @@ export function DeliveryBlock({
     );
   }
 
+  if (delivery.type === 'MANUAL') {
+    const sent = delivery.status === 'READY';
+    return (
+      <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Icon name="send" className="text-ink-soft size-4" />
+          <span className="text-sm font-medium">Sent to you by hand</span>
+          <StatusBadge
+            status={delivery.status}
+            label={sent ? 'Delivered' : delivery.status === 'PENDING' ? 'On its way' : undefined}
+          />
+        </div>
+        <p className="text-ink-soft mt-2 text-[15px]">
+          {delivery.status === 'REVOKED'
+            ? 'This delivery was cancelled.'
+            : sent
+              ? 'We’ve sent it. Check your email, and contact support if anything is missing.'
+              : (delivery.note ??
+                'We send this to you by hand and email you when it’s on its way.')}
+        </p>
+      </div>
+    );
+  }
+
   const gh = delivery.github;
   return (
     <div>

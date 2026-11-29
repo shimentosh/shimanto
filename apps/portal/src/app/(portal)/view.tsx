@@ -203,7 +203,7 @@ export function DashboardView() {
                         <StatusBadge
                           key={d.id}
                           status={d.status}
-                          label={`${d.type === 'R2' ? 'Files' : 'GitHub'}: ${d.status === 'READY' ? 'ready' : d.status.toLowerCase().replace(/_/g, ' ')}`}
+                          label={`${d.type === 'R2' ? 'Files' : d.type === 'MANUAL' ? 'By hand' : 'GitHub'}: ${d.status === 'READY' ? (d.type === 'MANUAL' ? 'delivered' : 'ready') : d.status.toLowerCase().replace(/_/g, ' ')}`}
                         />
                       ))}
                     </div>

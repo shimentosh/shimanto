@@ -41,7 +41,8 @@ const withContext = {
 
 /**
  * Turns an entitled order into deliveries, one per order item and delivery method:
- * private R2 files (READY at once) and GitHub repository access (invitation via the App).
+ * private R2 files (READY at once), GitHub repository access (invitation via the App) and
+ * manual deliveries (PENDING until an admin sends it by hand and marks it delivered).
  * Every step is idempotent: deliveries are unique per item + type, work on a delivery is claimed
  * with an optimistic lock, and emails carry idempotency keys, so retries never duplicate.
  */
@@ -79,6 +80,7 @@ export class FulfillmentService implements OnModuleInit {
       const types: DeliveryType[] = [
         ...(item.product.deliverFiles ? (['R2'] as const) : []),
         ...(item.product.deliverGithub ? (['GITHUB'] as const) : []),
+        ...(item.product.deliverManual ? (['MANUAL'] as const) : []),
       ];
       for (const type of types) {
         await this.prisma.delivery.upsert({
@@ -107,6 +109,8 @@ export class FulfillmentService implements OnModuleInit {
     const readyFiles: string[] = [];
     let fileCount = 0;
     for (const delivery of pending) {
+      // Sent by hand: it waits, PENDING, until an admin marks it delivered.
+      if (delivery.type === 'MANUAL') continue;
       if (delivery.type === 'R2') {
         const count = await this.deliverFiles(delivery);
         if (count > 0) {
@@ -331,6 +335,9 @@ export class FulfillmentService implements OnModuleInit {
     if (!ENTITLED_ORDER.includes(delivery.order.status)) {
       unprocessable('This order is not active, so it can’t be delivered');
     }
+    if (delivery.type === 'MANUAL') {
+      unprocessable('This one is sent by hand: send it, then mark it delivered');
+    }
     const allowed: DeliveryStatus[] = opts.allowRevoked ? [...RETRYABLE, 'REVOKED'] : RETRYABLE;
     if (!allowed.includes(delivery.status)) {
       unprocessable(
@@ -350,6 +357,32 @@ export class FulfillmentService implements OnModuleInit {
       orderId: delivery.orderId,
       from: delivery.status,
     });
+    return this.prisma.delivery.findUniqueOrThrow({ where: { id: deliveryId } });
+  }
+
+  /**
+   * A manual delivery was sent by hand (license key, install…): it counts as delivered from now.
+   * Also undoes a revoke, for when access was given back.
+   */
+  async markDelivered(deliveryId: string, actor: Actor) {
+    const delivery = await this.load(deliveryId);
+    if (delivery.type !== 'MANUAL') {
+      unprocessable('Only deliveries sent by hand can be marked delivered');
+    }
+    if (!ENTITLED_ORDER.includes(delivery.order.status)) {
+      unprocessable('This order is not active, so it can’t be delivered');
+    }
+    if (delivery.status !== 'READY') {
+      await this.prisma.delivery.update({
+        where: { id: deliveryId },
+        data: { status: 'READY', lastError: null, deliveredAt: new Date(), revokedAt: null },
+      });
+      await this.recompute(delivery.orderId);
+      await this.audit.record(actor, 'delivery.delivered', 'Delivery', deliveryId, {
+        orderId: delivery.orderId,
+        from: delivery.status,
+      });
+    }
     return this.prisma.delivery.findUniqueOrThrow({ where: { id: deliveryId } });
   }
 

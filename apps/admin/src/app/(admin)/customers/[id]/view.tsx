@@ -171,7 +171,12 @@ export function CustomerView() {
             {
               key: 'type',
               header: 'Type',
-              cell: (d) => (d.type === 'R2' ? 'Files' : `GitHub ${d.githubOwner}/${d.githubRepo}`),
+              cell: (d) =>
+                d.type === 'R2'
+                  ? 'Files'
+                  : d.type === 'MANUAL'
+                    ? 'Sent by hand'
+                    : `GitHub ${d.githubOwner}/${d.githubRepo}`,
             },
             { key: 'status', header: 'Status', cell: (d) => <StatusBadge status={d.status} /> },
             {

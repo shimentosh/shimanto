@@ -120,11 +120,14 @@ export function ProductForm({
     currency: product?.currency ?? 'USD',
     deliverFiles: product?.deliverFiles ?? true,
     deliverGithub: product?.deliverGithub ?? false,
+    deliverManual: product?.deliverManual ?? false,
+    manualNote: product?.manualNote ?? '',
     githubOwner: product?.githubOwner ?? '',
     githubRepo: product?.githubRepo ?? '',
     paymentMethods: product?.paymentMethods ?? [],
     visibility: product?.visibility ?? 'LISTED',
     featured: product?.featured ?? false,
+    comingSoon: product?.comingSoon ?? false,
     tagline: product?.tagline ?? '',
     badge: product?.badge ?? '',
     highlights: (product?.highlights ?? []).join('\n'),
@@ -259,11 +262,14 @@ export function ProductForm({
       coverId: cover.id,
       deliverFiles: form.deliverFiles,
       deliverGithub: form.deliverGithub,
+      deliverManual: form.deliverManual,
+      manualNote: form.manualNote.trim() || null,
       githubOwner: form.githubOwner.trim() || null,
       githubRepo: form.githubRepo.trim() || null,
       paymentMethods: form.paymentMethods,
       visibility: form.visibility,
       featured: form.featured,
+      comingSoon: form.comingSoon,
       tagline: form.tagline.trim() || null,
       badge: form.badge.trim() || null,
       highlights: lines(form.highlights),
@@ -450,12 +456,18 @@ export function ProductForm({
                 />
               )}
             </Field>
-            <div className="sm:pt-8">
+            <div className="grid gap-4 sm:pt-8">
               <Checkbox
                 label="Featured"
                 description="Shown first in the store."
                 checked={form.featured}
                 onChange={(e) => set('featured')(e.target.checked)}
+              />
+              <Checkbox
+                label="Coming soon"
+                description="Shown in the store with early access instead of a buy button. Nobody can buy it until you untick this."
+                checked={form.comingSoon}
+                onChange={(e) => set('comingSoon')(e.target.checked)}
               />
             </div>
           </div>
@@ -800,7 +812,7 @@ export function ProductForm({
 
       <Section
         title="Delivery"
-        description="How buyers receive the product after a paid or $0 order. Choose one or both."
+        description="How buyers receive the product after a paid or $0 order. Choose one or more."
       >
         <div className="grid gap-6">
           <div>
@@ -942,6 +954,35 @@ export function ProductForm({
                 <p className="text-ink-soft text-sm">
                   Customers never choose the repository; only this setting is used.
                 </p>
+              </div>
+            )}
+          </div>
+          <div>
+            <Checkbox
+              label="Sent by hand"
+              description="You send it yourself after payment, like a license key or an install. The order waits until you mark it delivered."
+              checked={form.deliverManual}
+              onChange={(e) => set('deliverManual')(e.target.checked)}
+            />
+            {form.deliverManual && (
+              <div className="border-ink/10 mt-4 ml-7 border-l pl-5">
+                <Field
+                  label="What buyers get, and when"
+                  optional
+                  error={f.manualNote}
+                  hint="Shown on the order, in the buyer's portal and in the confirmation email."
+                >
+                  {(p) => (
+                    <Textarea
+                      {...p}
+                      rows={2}
+                      maxLength={300}
+                      value={form.manualNote}
+                      onChange={(e) => set('manualNote')(e.target.value)}
+                      placeholder="Your license key and the installer, by email within one working day."
+                    />
+                  )}
+                </Field>
               </div>
             )}
           </div>

@@ -285,7 +285,7 @@ export class AdminOrdersController {
 
 const RevokeInput = z.object({ reason: z.string().trim().max(300).default('Revoked by admin') });
 
-/** Delivery actions on an order: retry, sync with GitHub, revoke. */
+/** Delivery actions on an order: retry, sync with GitHub, mark a hand-sent one delivered, revoke. */
 @ApiTags('admin · orders')
 @AdminAuth()
 @Controller('admin/deliveries')
@@ -309,6 +309,15 @@ export class AdminDeliveriesController {
   @ApiZodResponse(AdminDeliverySchema)
   async retry(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     await this.fulfillment.retry(id, actor(user), { allowRevoked: true });
+    return this.view(id);
+  }
+
+  /** A delivery sent by hand (MANUAL) went out: mark it delivered. */
+  @Post(':id/delivered')
+  @HttpCode(200)
+  @ApiZodResponse(AdminDeliverySchema)
+  async delivered(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    await this.fulfillment.markDelivered(id, actor(user));
     return this.view(id);
   }
 

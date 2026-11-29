@@ -52,6 +52,10 @@ const productFields = {
     .optional()
     .describe('UNLISTED = only people with the link can buy'),
   featured: z.boolean().optional().describe('Shown first in the store'),
+  comingSoon: z
+    .boolean()
+    .optional()
+    .describe('Show it as coming soon: listed in the store, but nobody can buy it yet'),
   highlights: z
     .array(z.string().max(120))
     .max(4)
@@ -77,6 +81,17 @@ const productFields = {
   videoUrl: z.string().url().nullish().describe('YouTube link, plays over the first gallery image'),
   deliverFiles: z.boolean().optional().describe('Buyers download private files from the portal'),
   deliverGithub: z.boolean().optional().describe('Buyers get invited to a private GitHub repo'),
+  deliverManual: z
+    .boolean()
+    .optional()
+    .describe('Sent by hand after payment (license key, install). Mark it delivered in the admin'),
+  manualNote: z
+    .string()
+    .max(300)
+    .nullish()
+    .describe(
+      'What a hand-sent product is and when it arrives, e.g. "License key by email within a day"',
+    ),
   githubOwner: z.string().nullish(),
   githubRepo: z.string().nullish(),
   paymentMethods: z
@@ -120,6 +135,7 @@ export const registerCatalog: Register = (server, { api, siteUrl }) => {
     status: p.status,
     visibility: p.visibility,
     featured: p.featured,
+    comingSoon: p.comingSoon ?? false,
     price: show(p.price, p.currency),
     regularPrice: show(p.compareAtPrice, p.currency),
     discount:

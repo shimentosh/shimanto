@@ -93,6 +93,8 @@ enum OrderSource {
 enum DeliveryType {
   R2
   GITHUB
+  /// Sent by hand (a license key, an install): PENDING until an admin marks it delivered (READY).
+  MANUAL
 }
 
 enum DeliveryStatus {
@@ -256,6 +258,9 @@ model Product {
   visibility     ProductVisibility @default(LISTED)
   /// Shown first in the store, with a "Featured" mark.
   featured       Boolean           @default(false)
+  /// Shown in the store as "coming soon": early access instead of a buy button, and checkout
+  /// refuses it. For announcing a product before it's on sale.
+  comingSoon     Boolean           @default(false)
   /// Headline under the name on the sales page.
   tagline        String?
   /// Short label on the card and page, e.g. "New" or "Bestseller".
@@ -281,9 +286,12 @@ model Product {
   /// Empty = every method set up for the product's currency.
   paymentMethods String[]          @default([])
   version        String?
-  /// Delivery configuration: private R2 files, a GitHub repository, or both.
+  /// Delivery configuration: private R2 files, a GitHub repository, sent by hand, or a mix.
   deliverFiles   Boolean           @default(false)
   deliverGithub  Boolean           @default(false)
+  deliverManual  Boolean           @default(false)
+  /// Manual delivery: what the buyer gets and when, e.g. "License key by email within a day".
+  manualNote     String?
   /// Trusted repository, set by an admin only. Never taken from customer input.
   githubOwner    String?
   githubRepo     String?

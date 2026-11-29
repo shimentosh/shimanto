@@ -158,10 +158,13 @@ export class ProductsService {
       deliveryMethods: [
         ...(p.deliverFiles ? (['R2'] as const) : []),
         ...(p.deliverGithub ? (['GITHUB'] as const) : []),
+        ...(p.deliverManual ? (['MANUAL'] as const) : []),
       ],
       fileCount: p.deliverFiles ? p._count.files : 0,
       requiresGithub: p.deliverGithub,
+      manualNote: p.deliverManual ? p.manualNote : null,
       listed: p.visibility === 'LISTED',
+      comingSoon: p.comingSoon,
       ...this.salesPage(p),
       offer: this.offerFor(p, offers),
     };
@@ -195,6 +198,7 @@ export class ProductsService {
       type: p.type,
       status: p.status,
       visibility: p.visibility,
+      comingSoon: p.comingSoon,
       ...this.salesPage(p),
       price: p.price,
       compareAtPrice: p.compareAtPrice,
@@ -206,6 +210,8 @@ export class ProductsService {
       version: p.version,
       deliverFiles: p.deliverFiles,
       deliverGithub: p.deliverGithub,
+      deliverManual: p.deliverManual,
+      manualNote: p.manualNote,
       githubOwner: p.githubOwner,
       githubRepo: p.githubRepo,
       files: p.files.map((f) => ({
@@ -264,11 +270,14 @@ export class ProductsService {
           version: input.version ?? null,
           deliverFiles: input.deliverFiles,
           deliverGithub: input.deliverGithub,
+          deliverManual: input.deliverManual,
+          manualNote: input.manualNote ?? null,
           githubOwner: input.githubOwner ?? null,
           githubRepo: input.githubRepo ?? null,
           files: { create: await this.fileRows(input.files) },
           visibility: input.visibility,
           featured: input.featured,
+          comingSoon: input.comingSoon,
           tagline: input.tagline ?? null,
           badge: input.badge ?? null,
           highlights: input.highlights,
@@ -343,10 +352,13 @@ export class ProductsService {
             version: input.version,
             deliverFiles: input.deliverFiles,
             deliverGithub: input.deliverGithub,
+            deliverManual: input.deliverManual,
+            manualNote: input.manualNote,
             githubOwner: input.githubOwner,
             githubRepo: input.githubRepo,
             visibility: input.visibility,
             featured: input.featured,
+            comingSoon: input.comingSoon,
             tagline: input.tagline,
             badge: input.badge,
             highlights: input.highlights,
@@ -377,9 +389,9 @@ export class ProductsService {
 
   /** A published product must be deliverable: every enabled method fully configured. */
   private assertPublishable(product: AdminRow) {
-    if (!product.deliverFiles && !product.deliverGithub) {
+    if (!product.deliverFiles && !product.deliverGithub && !product.deliverManual) {
       unprocessable(
-        'Choose how buyers receive this product: files, a GitHub repository, or both',
+        'Choose how buyers receive this product: files, a GitHub repository or sent by hand',
         'deliverFiles',
       );
     }

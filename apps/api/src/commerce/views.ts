@@ -68,6 +68,7 @@ export const deliveryInclude = {
   product: {
     select: {
       name: true,
+      manualNote: true,
       files: { orderBy: { order: 'asc' }, include: { media: true } },
     },
   },
@@ -120,6 +121,7 @@ export function toDeliveryView(
                 (d.status === 'ACTION_REQUIRED' && ctx.githubConnected)),
           }
         : null,
+    note: d.type === 'MANUAL' ? d.product.manualNote : null,
   };
 }
 

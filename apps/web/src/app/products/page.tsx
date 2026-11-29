@@ -10,7 +10,7 @@ import { ProductArt } from '@/components/store/product-art';
 import { ProductCard, StatusChip } from '@/components/store/product-card';
 import { StoreBrowser } from '@/components/store/store-browser';
 import { productCategories } from '@/content/catalog';
-import { kindLabel } from '@/content/products';
+import { type ProductKind, kindLabel } from '@/content/products';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
 import { PriceTag } from '@/components/store/price-tag';
@@ -33,14 +33,14 @@ export const metadata = pageMetadata({
 
 const promises = [
   {
-    title: 'Instant access',
-    body: 'Your download link arrives by email right after payment.',
+    title: 'Clear delivery',
+    body: 'Each product says how it arrives: files, repository access or a license, and when.',
     icon: 'bolt' as const,
     tone: 'build' as const,
   },
   {
     title: 'Secure checkout',
-    body: 'Payments run through Stripe. Card details never touch this site.',
+    body: 'You pay on the payment provider’s own secure page. Card details never touch this site.',
     icon: 'lock' as const,
     tone: 'signal' as const,
   },
@@ -52,10 +52,26 @@ const promises = [
   },
 ];
 
+/** Which store department each product kind belongs to (names as in `productCategories`). */
+const departmentOf: Record<ProductKind, string> = {
+  software: 'Software',
+  saas: 'SaaS',
+  ebook: 'Digital products',
+  course: 'Digital products',
+  digital: 'Digital products',
+  template: 'Templates',
+  'source-code': 'Source code',
+  system: 'AI systems',
+  service: 'Services',
+};
+
 export default async function ProductsPage() {
   const products = await getStoreProducts();
   const featured = products.find((p) => p.featured && p.status !== 'sample') ?? products[0];
   const open = isStoreOpen(products);
+  // Only the departments something is in: an empty one isn't worth a tile.
+  const inStore = new Set(products.map((p) => departmentOf[p.kind]));
+  const departments = productCategories.filter((c) => inStore.has(c.name));
   const earlyAccess = '/collaborate?intent=PRODUCT_COLLABORATION';
 
   return (
@@ -190,14 +206,14 @@ export default async function ProductsPage() {
         </Section>
       )}
 
-      {open && (
+      {departments.length > 1 && (
         <Section divided labelledBy="departments-title">
           <SectionTitle
             id="departments-title"
             eyebrow="Departments"
             title="What the store carries."
           />
-          <CategoryGrid label="Store departments" items={productCategories} className="mt-8" />
+          <CategoryGrid label="Store departments" items={departments} className="mt-8" />
         </Section>
       )}
       <Section className="pb-24 md:pb-32">

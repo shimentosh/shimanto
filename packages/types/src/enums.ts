@@ -100,8 +100,11 @@ export type PaymentProvider = z.infer<typeof PaymentProviderSchema>;
 export const OrderSourceSchema = z.enum(['CHECKOUT', 'ADMIN']);
 export type OrderSource = z.infer<typeof OrderSourceSchema>;
 
-/** How a product reaches the buyer: private R2 files and/or GitHub repository access. */
-export const DeliveryTypeSchema = z.enum(['R2', 'GITHUB']);
+/**
+ * How a product reaches the buyer: private R2 files, GitHub repository access, or sent by hand
+ * (MANUAL: a license key or an install, pending until an admin marks it delivered).
+ */
+export const DeliveryTypeSchema = z.enum(['R2', 'GITHUB', 'MANUAL']);
 export type DeliveryType = z.infer<typeof DeliveryTypeSchema>;
 
 export const DeliveryStatusSchema = z.enum([

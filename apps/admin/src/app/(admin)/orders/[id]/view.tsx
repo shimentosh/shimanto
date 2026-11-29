@@ -76,13 +76,19 @@ function DeliveryRow({
 }) {
   const [revoking, setRevoking] = useState(false);
   const [reason, setReason] = useState('');
-  const retryable = ['PENDING', 'ACTION_REQUIRED', 'FAILED', 'EXPIRED', 'REVOKED'].includes(
-    d.status,
-  );
-  const act = async (kind: 'retry' | 'refresh') => {
+  const manual = d.type === 'MANUAL';
+  // Sent by hand: no retry, just "mark delivered" once it went out.
+  const retryable =
+    !manual && ['PENDING', 'ACTION_REQUIRED', 'FAILED', 'EXPIRED', 'REVOKED'].includes(d.status);
+  const act = async (kind: 'retry' | 'refresh' | 'delivered') => {
     const res = await run(() => api.post(`/v1/admin/deliveries/${d.id}/${kind}`), {
       key: `${kind}:${d.id}`,
-      success: kind === 'retry' ? 'Delivery retried.' : 'Status synced with GitHub.',
+      success:
+        kind === 'retry'
+          ? 'Delivery retried.'
+          : kind === 'delivered'
+            ? 'Marked as delivered.'
+            : 'Status synced with GitHub.',
     });
     if (res) onChange();
   };
@@ -92,10 +98,13 @@ function DeliveryRow({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-medium">
-            <Icon name={d.type === 'R2' ? 'download' : 'github'} className="text-ink-soft size-4" />
+            <Icon
+              name={d.type === 'R2' ? 'download' : manual ? 'send' : 'github'}
+              className="text-ink-soft size-4"
+            />
             {d.productName}
             <span className="text-ink-soft text-sm font-normal">
-              {d.type === 'R2' ? 'Files' : 'GitHub repository'}
+              {d.type === 'R2' ? 'Files' : manual ? 'Sent by hand' : 'GitHub repository'}
             </span>
             <StatusBadge status={d.status} />
           </p>
@@ -154,6 +163,16 @@ function DeliveryRow({
                 Sync status
               </ActionButton>
             )}
+          {manual && d.status !== 'READY' && (
+            <ActionButton
+              size="sm"
+              icon="check"
+              loading={busy === `delivered:${d.id}`}
+              onClick={() => void act('delivered')}
+            >
+              Mark delivered
+            </ActionButton>
+          )}
           {retryable && (
             <ActionButton
               size="sm"
@@ -178,7 +197,9 @@ function DeliveryRow({
         description={
           d.type === 'R2'
             ? 'The customer can no longer download these files.'
-            : 'The pending invitation is cancelled, or the collaborator removed (unless another active order grants the same repository).'
+            : manual
+              ? 'It is marked revoked here. Anything you sent by hand, like a license key, you deactivate yourself.'
+              : 'The pending invitation is cancelled, or the collaborator removed (unless another active order grants the same repository).'
         }
         confirmLabel="Revoke access"
         tone="danger"

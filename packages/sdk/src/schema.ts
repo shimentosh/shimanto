@@ -980,6 +980,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/deliveries/{id}/delivered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminDeliveries_delivered"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/deliveries/{id}/refresh": {
         parameters: {
             query?: never;
@@ -3746,11 +3762,15 @@ export interface operations {
                         version: string | null;
                         features: string[];
                         requirements: string[];
-                        deliveryMethods: ("R2" | "GITHUB")[];
+                        deliveryMethods: ("R2" | "GITHUB" | "MANUAL")[];
                         fileCount: number;
                         requiresGithub: boolean;
+                        /** @default null */
+                        manualNote: string | null;
                         listed: boolean;
                         featured: boolean;
+                        /** @default false */
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -3835,11 +3855,15 @@ export interface operations {
                         version: string | null;
                         features: string[];
                         requirements: string[];
-                        deliveryMethods: ("R2" | "GITHUB")[];
+                        deliveryMethods: ("R2" | "GITHUB" | "MANUAL")[];
                         fileCount: number;
                         requiresGithub: boolean;
+                        /** @default null */
+                        manualNote: string | null;
                         listed: boolean;
                         featured: boolean;
+                        /** @default false */
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -3907,6 +3931,7 @@ export interface operations {
                         /** @enum {string} */
                         visibility: "LISTED" | "UNLISTED";
                         featured: boolean;
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -3957,6 +3982,8 @@ export interface operations {
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
+                        deliverManual: boolean;
+                        manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
                         files: {
@@ -4026,6 +4053,9 @@ export interface operations {
                     deliverFiles?: boolean;
                     /** @default false */
                     deliverGithub?: boolean;
+                    /** @default false */
+                    deliverManual?: boolean;
+                    manualNote?: string | null;
                     githubOwner?: string | null;
                     githubRepo?: string | null;
                     /** @default [] */
@@ -4041,6 +4071,8 @@ export interface operations {
                     visibility?: "LISTED" | "UNLISTED";
                     /** @default false */
                     featured?: boolean;
+                    /** @default false */
+                    comingSoon?: boolean;
                     tagline?: string | null;
                     badge?: string | null;
                     /** @default [] */
@@ -4084,6 +4116,7 @@ export interface operations {
                         /** @enum {string} */
                         visibility: "LISTED" | "UNLISTED";
                         featured: boolean;
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -4134,6 +4167,8 @@ export interface operations {
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
+                        deliverManual: boolean;
+                        manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
                         files: {
@@ -4198,6 +4233,7 @@ export interface operations {
                         /** @enum {string} */
                         visibility: "LISTED" | "UNLISTED";
                         featured: boolean;
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -4248,6 +4284,8 @@ export interface operations {
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
+                        deliverManual: boolean;
+                        manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
                         files: {
@@ -4343,6 +4381,8 @@ export interface operations {
                     version?: string | null;
                     deliverFiles?: boolean;
                     deliverGithub?: boolean;
+                    deliverManual?: boolean;
+                    manualNote?: string | null;
                     githubOwner?: string | null;
                     githubRepo?: string | null;
                     files?: {
@@ -4353,6 +4393,7 @@ export interface operations {
                     /** @enum {string} */
                     visibility?: "LISTED" | "UNLISTED";
                     featured?: boolean;
+                    comingSoon?: boolean;
                     tagline?: string | null;
                     badge?: string | null;
                     highlights?: string[];
@@ -4392,6 +4433,7 @@ export interface operations {
                         /** @enum {string} */
                         visibility: "LISTED" | "UNLISTED";
                         featured: boolean;
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -4442,6 +4484,8 @@ export interface operations {
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
+                        deliverManual: boolean;
+                        manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
                         files: {
@@ -4506,6 +4550,7 @@ export interface operations {
                         /** @enum {string} */
                         visibility: "LISTED" | "UNLISTED";
                         featured: boolean;
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -4556,6 +4601,8 @@ export interface operations {
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
+                        deliverManual: boolean;
+                        manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
                         files: {
@@ -4620,6 +4667,7 @@ export interface operations {
                         /** @enum {string} */
                         visibility: "LISTED" | "UNLISTED";
                         featured: boolean;
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -4670,6 +4718,8 @@ export interface operations {
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
+                        deliverManual: boolean;
+                        manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
                         files: {
@@ -4734,6 +4784,7 @@ export interface operations {
                         /** @enum {string} */
                         visibility: "LISTED" | "UNLISTED";
                         featured: boolean;
+                        comingSoon: boolean;
                         tagline: string | null;
                         badge: string | null;
                         highlights: string[];
@@ -4784,6 +4835,8 @@ export interface operations {
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
+                        deliverManual: boolean;
+                        manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
                         files: {
@@ -5084,7 +5137,7 @@ export interface operations {
                             quantity: number;
                             discount: number;
                             total: number;
-                            deliveryMethods: ("R2" | "GITHUB")[];
+                            deliveryMethods: ("R2" | "GITHUB" | "MANUAL")[];
                         }[];
                         subtotal: number;
                         discount: number;
@@ -5521,7 +5574,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -5749,7 +5802,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -5943,7 +5996,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -6131,7 +6184,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -6319,7 +6372,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -6513,7 +6566,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -6740,7 +6793,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -6928,7 +6981,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -7037,7 +7090,61 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        type: "R2" | "GITHUB";
+                        type: "R2" | "GITHUB" | "MANUAL";
+                        /** @enum {string} */
+                        status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
+                        productId: string;
+                        productName: string;
+                        githubOwner: string | null;
+                        githubRepo: string | null;
+                        githubLogin: string | null;
+                        githubInvitationId: string | null;
+                        attempts: number;
+                        lastError: string | null;
+                        lastSyncedAt: string | null;
+                        deliveredAt: string | null;
+                        revokedAt: string | null;
+                        createdAt: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDeliveries_delivered: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        /** @enum {string} */
+                        type: "R2" | "GITHUB" | "MANUAL";
                         /** @enum {string} */
                         status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                         productId: string;
@@ -7091,7 +7198,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        type: "R2" | "GITHUB";
+                        type: "R2" | "GITHUB" | "MANUAL";
                         /** @enum {string} */
                         status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                         productId: string;
@@ -7152,7 +7259,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        type: "R2" | "GITHUB";
+                        type: "R2" | "GITHUB" | "MANUAL";
                         /** @enum {string} */
                         status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                         productId: string;
@@ -7382,7 +7489,7 @@ export interface operations {
                             deliveries: {
                                 id: string;
                                 /** @enum {string} */
-                                type: "R2" | "GITHUB";
+                                type: "R2" | "GITHUB" | "MANUAL";
                                 /** @enum {string} */
                                 status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                                 productId: string;
@@ -7402,6 +7509,8 @@ export interface operations {
                                     url: string | null;
                                     canRetry: boolean;
                                 } | null;
+                                /** @default null */
+                                note: string | null;
                             }[];
                             review: {
                                 id: string;
@@ -7531,7 +7640,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -7551,6 +7660,8 @@ export interface operations {
                                 url: string | null;
                                 canRetry: boolean;
                             } | null;
+                            /** @default null */
+                            note: string | null;
                         }[];
                         manualPayment: {
                             method: {
@@ -7661,7 +7772,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -7681,6 +7792,8 @@ export interface operations {
                                 url: string | null;
                                 canRetry: boolean;
                             } | null;
+                            /** @default null */
+                            note: string | null;
                         }[];
                         manualPayment: {
                             method: {
@@ -7751,7 +7864,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -7771,6 +7884,8 @@ export interface operations {
                                 url: string | null;
                                 canRetry: boolean;
                             } | null;
+                            /** @default null */
+                            note: string | null;
                         }[];
                         review: {
                             id: string;
@@ -7885,7 +8000,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        type: "R2" | "GITHUB";
+                        type: "R2" | "GITHUB" | "MANUAL";
                         /** @enum {string} */
                         status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                         productId: string;
@@ -7905,6 +8020,8 @@ export interface operations {
                             url: string | null;
                             canRetry: boolean;
                         } | null;
+                        /** @default null */
+                        note: string | null;
                     };
                 };
             };
@@ -7937,7 +8054,7 @@ export interface operations {
                     "application/json": {
                         id: string;
                         /** @enum {string} */
-                        type: "R2" | "GITHUB";
+                        type: "R2" | "GITHUB" | "MANUAL";
                         /** @enum {string} */
                         status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                         productId: string;
@@ -7957,6 +8074,8 @@ export interface operations {
                             url: string | null;
                             canRetry: boolean;
                         } | null;
+                        /** @default null */
+                        note: string | null;
                     };
                 };
             };
@@ -9773,7 +9892,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
@@ -9910,7 +10029,7 @@ export interface operations {
                         deliveries: {
                             id: string;
                             /** @enum {string} */
-                            type: "R2" | "GITHUB";
+                            type: "R2" | "GITHUB" | "MANUAL";
                             /** @enum {string} */
                             status: "PENDING" | "ACTION_REQUIRED" | "READY" | "INVITATION_SENT" | "ACCEPTED" | "EXPIRED" | "FAILED" | "REVOKED";
                             productId: string;
