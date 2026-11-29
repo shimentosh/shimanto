@@ -15,13 +15,167 @@ import {
   formatMoney,
   humanize,
 } from '@shimanto/ui';
-import { useState } from 'react';
+import Link from 'next/link';
+import { useState, useSyncExternalStore } from 'react';
 import { useApi } from '@/lib/use-api';
+
+type ViewMode = 'grid' | 'list';
+const VIEW_KEY = 'admin-products-view';
+
+// The grid/list choice, remembered in this browser. Read through useSyncExternalStore so the
+// server render (grid) and the stored choice never fight during hydration.
+const viewStore = {
+  subscribe(onChange: () => void) {
+    window.addEventListener('storage', onChange);
+    window.addEventListener('admin-products-view', onChange);
+    return () => {
+      window.removeEventListener('storage', onChange);
+      window.removeEventListener('admin-products-view', onChange);
+    };
+  },
+  get: (): ViewMode => (localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'),
+  set(mode: ViewMode) {
+    localStorage.setItem(VIEW_KEY, mode);
+    window.dispatchEvent(new Event('admin-products-view'));
+  },
+};
+
+/** The cover, or a soft tile with the product's initial when there's none yet. */
+function Cover({ product, className }: { product: AdminProduct; className?: string }) {
+  return (
+    <span
+      className={`bg-canvas-2 ring-ink/10 relative block overflow-hidden ring-1 ${className ?? ''}`}
+    >
+      {product.cover ? (
+        // eslint-disable-next-line @next/next/no-img-element -- admin thumbnails of R2 covers
+        <img
+          src={product.cover.url}
+          alt=""
+          loading="lazy"
+          className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <span className="text-ink-soft grid size-full place-items-center bg-gradient-to-br from-white/[0.06] to-transparent text-2xl font-medium">
+          {product.name.slice(0, 1)}
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** "$39" with "$49" struck through and "20% off" while a discount runs. */
+function Price({ product }: { product: AdminProduct }) {
+  const sale = product.compareAtPrice !== null && product.compareAtPrice > product.price;
+  return (
+    <span className="inline-flex flex-wrap items-baseline justify-end gap-x-2">
+      <span className="font-medium tabular-nums">
+        {formatMoney(product.price, product.currency, { free: 'Free' })}
+      </span>
+      {sale && (
+        <>
+          <s className="text-ink-soft text-sm tabular-nums">
+            {formatMoney(product.compareAtPrice!, product.currency)}
+          </s>
+          <span className="text-build text-xs font-semibold">
+            {Math.round((1 - product.price / product.compareAtPrice!) * 100)}% off
+          </span>
+        </>
+      )}
+    </span>
+  );
+}
+
+function Tags({ product }: { product: AdminProduct }) {
+  return (
+    <>
+      {product.featured && (
+        <span className="rounded-pill bg-[#F5B83D]/15 px-2 py-0.5 text-xs font-medium text-[#F5B83D]">
+          ★ Featured
+        </span>
+      )}
+      {product.badge && (
+        <span className="rounded-pill bg-ink/[0.07] px-2 py-0.5 text-xs font-medium">
+          {product.badge}
+        </span>
+      )}
+      {product.visibility === 'UNLISTED' && (
+        <span className="rounded-pill text-ink-soft px-2 py-0.5 text-xs ring-1 ring-current/30">
+          Unlisted
+        </span>
+      )}
+    </>
+  );
+}
+
+function Delivery({ product }: { product: AdminProduct }) {
+  return (
+    <span className="text-ink-soft inline-flex items-center gap-3 text-sm">
+      {product.deliverFiles && (
+        <span className="inline-flex items-center gap-1">
+          <Icon name="file" className="size-4" />
+          {product.files.length}
+        </span>
+      )}
+      {product.deliverGithub && (
+        <span className="inline-flex min-w-0 items-center gap-1">
+          <Icon name="github" className="size-4 shrink-0" />
+          <span className="truncate">{product.githubRepo ?? '—'}</span>
+        </span>
+      )}
+      {!product.deliverFiles && !product.deliverGithub && '—'}
+    </span>
+  );
+}
+
+function ProductGrid({ rows }: { rows: AdminProduct[] }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {rows.map((p) => (
+        <li key={p.id}>
+          <Link
+            href={`/products/${p.id}`}
+            className="group rounded-card ring-ink/10 hover:ring-ink/25 focus-visible:ring-ink block overflow-hidden ring-1 transition-shadow hover:shadow-[0_24px_50px_-30px_rgba(0,0,0,0.8)]"
+          >
+            <span className="relative block">
+              <Cover product={p} className="aspect-[16/10] w-full" />
+              <span className="absolute top-3 left-3">
+                <StatusBadge status={p.status} />
+              </span>
+            </span>
+            <span className="block p-5">
+              <span className="flex items-start justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="block truncate text-lg font-medium tracking-[-0.02em]">
+                    {p.name}
+                  </span>
+                  <span className="text-ink-soft block truncate text-sm">/{p.slug}</span>
+                </span>
+                <Price product={p} />
+              </span>
+              <span className="mt-3 flex flex-wrap gap-1.5">
+                <Tags product={p} />
+              </span>
+              <span className="border-ink/10 mt-4 flex items-center justify-between gap-3 border-t pt-4 text-sm">
+                <span className="text-ink-soft">
+                  {humanize(p.type)} ·{' '}
+                  <span className="text-ink font-medium tabular-nums">{p.sales}</span>{' '}
+                  {p.sales === 1 ? 'sale' : 'sales'}
+                </span>
+                <Delivery product={p} />
+              </span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function ProductsView() {
   const { data, error, loading, reload } = useApi<AdminProduct[]>('/v1/admin/products');
   const [status, setStatus] = useState<'' | 'PUBLISHED' | 'DRAFT' | 'ARCHIVED'>('');
   const [q, setQ] = useState('');
+  const view = useSyncExternalStore(viewStore.subscribe, viewStore.get, (): ViewMode => 'grid');
 
   const rows = (data ?? []).filter(
     (p) =>
@@ -52,18 +206,40 @@ export function ProductsView() {
             { value: 'ARCHIVED', label: 'Archived' },
           ]}
         />
-        <SearchInput
-          className="w-full sm:w-72"
-          placeholder="Search products"
-          aria-label="Search products"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-        />
+        <div className="flex w-full items-center gap-2 sm:w-auto">
+          <SearchInput
+            className="w-full sm:w-72"
+            placeholder="Search products"
+            aria-label="Search products"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          <div
+            role="group"
+            aria-label="View"
+            className="bg-ink/[0.05] flex shrink-0 rounded-full p-1"
+          >
+            {(['grid', 'list'] as const).map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                aria-pressed={view === mode}
+                aria-label={mode === 'grid' ? 'Grid view' : 'List view'}
+                onClick={() => viewStore.set(mode)}
+                className={`grid size-9 place-items-center rounded-full transition-colors ${view === mode ? 'bg-canvas text-ink shadow-sm' : 'text-ink-soft hover:text-ink'}`}
+              >
+                <Icon name={mode === 'grid' ? 'grid' : 'list'} className="size-4" />
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       {loading && !data ? (
         <LoadingState rows={6} />
       ) : error ? (
         <ErrorState message={error} onRetry={reload} />
+      ) : view === 'grid' && rows.length > 0 ? (
+        <ProductGrid rows={rows} />
       ) : (
         <DataTable
           caption="Products"
@@ -89,20 +265,15 @@ export function ProductsView() {
               key: 'name',
               header: 'Product',
               cell: (p) => (
-                <div className="min-w-0">
-                  <p className="truncate">
-                    {p.featured && (
-                      <span aria-label="Featured" title="Featured" className="mr-1.5">
-                        ★
-                      </span>
-                    )}
-                    {p.name}
-                  </p>
-                  <p className="text-ink-soft truncate text-sm font-normal">
-                    /{p.slug}
-                    {p.visibility === 'UNLISTED' && ' · Unlisted'}
-                    {p.badge && ` · `}
-                  </p>
+                <div className="flex min-w-0 items-center gap-4">
+                  <Cover product={p} className="aspect-[16/10] w-20 shrink-0 rounded-lg" />
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{p.name}</p>
+                    <p className="text-ink-soft mt-0.5 flex flex-wrap items-center gap-1.5 text-sm font-normal">
+                      <span className="truncate">/{p.slug}</span>
+                      <Tags product={p} />
+                    </p>
+                  </div>
                 </div>
               ),
             },
@@ -111,23 +282,7 @@ export function ProductsView() {
               key: 'delivery',
               header: 'Delivery',
               hideOnMobile: true,
-              cell: (p) => (
-                <span className="text-ink-soft inline-flex items-center gap-3 text-sm">
-                  {p.deliverFiles && (
-                    <span className="inline-flex items-center gap-1">
-                      <Icon name="file" className="size-4" />
-                      {p.files.length}
-                    </span>
-                  )}
-                  {p.deliverGithub && (
-                    <span className="inline-flex items-center gap-1">
-                      <Icon name="github" className="size-4" />
-                      {p.githubRepo ?? '—'}
-                    </span>
-                  )}
-                  {!p.deliverFiles && !p.deliverGithub && '—'}
-                </span>
-              ),
+              cell: (p) => <Delivery product={p} />,
             },
             {
               key: 'sales',
@@ -141,7 +296,7 @@ export function ProductsView() {
               key: 'price',
               header: 'Price',
               align: 'right',
-              cell: (p) => formatMoney(p.price, p.currency, { free: 'Free' }),
+              cell: (p) => <Price product={p} />,
             },
           ]}
         />
