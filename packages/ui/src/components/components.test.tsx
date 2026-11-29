@@ -128,7 +128,7 @@ describe('ThemeToggle', () => {
 
     fireEvent.click(toggle);
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(localStorage.getItem('theme')).toBe('light');
+    expect(localStorage.getItem('shimanto-theme')).toBe('light');
     expect(toggle.getAttribute('aria-pressed')).toBe('false');
   });
 });

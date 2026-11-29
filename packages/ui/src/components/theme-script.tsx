@@ -1,4 +1,5 @@
-export const THEME_STORAGE_KEY = 'theme';
+// Renamed from 'theme' when dark became the default, so light picks saved under the old system-following toggle don't stick.
+export const THEME_STORAGE_KEY = 'shimanto-theme';
 
 /**
  * Inline, render-blocking script for `<head>`: it applies a stored theme choice before first paint,
