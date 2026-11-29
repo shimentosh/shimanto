@@ -1,4 +1,4 @@
-import { Controller, Get, Header, Param, Patch, Post, Req } from '@nestjs/common';
+import { Controller, Get, Header, Param, Patch, Post } from '@nestjs/common';
 import { ApiProduces, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
@@ -10,7 +10,6 @@ import {
   LeadStatusSchema,
   LeadUpdateInputSchema,
 } from '@shimanto/types';
-import type { Request } from 'express';
 import { z } from 'zod';
 import type { AuthUser } from '../auth/auth.types.js';
 import { AdminAuth, CurrentUser } from '../auth/guards.js';
@@ -34,8 +33,8 @@ export class PublicLeadsController {
   @Post()
   @Throttle({ default: LEADS_THROTTLE })
   @ApiZodResponse(LeadCreatedSchema, 201, 'Lead received')
-  create(@ZodBody(LeadCreateInputSchema) body: LeadCreateInput, @Req() req: Request) {
-    return this.leads.create(body, req.ip);
+  create(@ZodBody(LeadCreateInputSchema) body: LeadCreateInput) {
+    return this.leads.create(body);
   }
 }
 

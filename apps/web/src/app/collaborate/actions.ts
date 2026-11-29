@@ -7,7 +7,7 @@ export type SubmitLeadResult =
 
 /**
  * Validates the collaborate form with the shared schema and forwards it to the API
- * (`POST /v1/leads`), which verifies Turnstile, rate-limits, stores the Lead and sends the emails.
+ * (`POST /v1/leads`), which rate-limits, stores the Lead and sends the emails.
  */
 export async function submitLead(input: unknown): Promise<SubmitLeadResult> {
   const parsed = LeadCreateInputSchema.safeParse(input);

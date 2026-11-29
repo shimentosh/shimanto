@@ -44,7 +44,6 @@ describe('checkout', () => {
     const parsed = CheckoutInputSchema.parse({
       items: [{ slug: 'saas-kit', price: 1 }],
       couponCode: 'launch-50',
-      turnstileToken: 't',
     });
     expect(parsed.items).toEqual([{ slug: 'saas-kit', quantity: 1 }]);
     expect(parsed.couponCode).toBe('LAUNCH-50');

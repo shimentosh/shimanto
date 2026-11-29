@@ -19,7 +19,6 @@ const lead = {
   locale: 'bn',
   source: '/collaborate',
   utm: { utm_source: 'linkedin' },
-  turnstileToken: 'pass',
 };
 
 describe('Leads (e2e)', () => {
@@ -56,11 +55,7 @@ describe('Leads (e2e)', () => {
     expect(await h.prisma.lead.count()).toBe(before);
   });
 
-  it('rejects failed human verification and invalid input', async () => {
-    await h.http
-      .post('/v1/leads')
-      .send({ ...lead, turnstileToken: 'bot' })
-      .expect(400);
+  it('rejects invalid input', async () => {
     const res = await h.http
       .post('/v1/leads')
       .send({ ...lead, email: 'nope', message: 'short' })

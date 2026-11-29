@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   ConflictException,
   ForbiddenException,
   Inject,
@@ -21,7 +20,6 @@ import { AnalyticsService } from '../analytics/analytics.service.js';
 import type { TrackingContext } from '../analytics/events.js';
 import { TrackingSettingsService } from '../analytics/tracking-settings.service.js';
 import { hashPassword } from '../auth/crypto.js';
-import { TurnstileService } from '../common/turnstile.service.js';
 import { unprocessable } from '../common/validate.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
@@ -76,7 +74,6 @@ export class CheckoutService {
     private readonly paymentConfig: PaymentConfigService,
     private readonly paymentEvents: PaymentsService,
     private readonly manualPayments: ManualPaymentsService,
-    private readonly turnstile: TurnstileService,
     private readonly analytics: AnalyticsService,
     private readonly tracking: TrackingSettingsService,
     private readonly storage: StorageService,
@@ -104,8 +101,15 @@ export class CheckoutService {
   async quote(input: CheckoutQuoteInput): Promise<CheckoutQuote> {
     const { lines, products } = await this.cart(input.items);
     const cart = this.orders.price(lines, await this.orders.couponFor(input.couponCode, lines));
+    const covers = new Map(
+      [...products.values()].map((p) => [
+        p.id,
+        toPublicMedia(p.cover, this.storage.publicUrl)?.url ?? null,
+      ]),
+    );
     return this.toQuote(
       cart,
+      covers,
       cart.total > 0
         ? await this.paymentOptions(cart.currency, allowedMethods([...products.values()]))
         : [],
@@ -166,12 +170,16 @@ export class CheckoutService {
 
   private toQuote(
     cart: PricedCart,
+    covers: Map<string, string | null>,
     paymentOptions: PaymentOption[],
     paymentWindowHours: number,
   ): CheckoutQuote {
     return {
       currency: cart.currency,
-      items: cart.items,
+      items: cart.items.map((item) => ({
+        ...item,
+        imageUrl: covers.get(item.productId) ?? null,
+      })),
       subtotal: cart.subtotal,
       discount: cart.discount,
       total: cart.total,
@@ -201,10 +209,6 @@ export class CheckoutService {
         },
       };
     }
-    if (!(await this.turnstile.verify(input.turnstileToken, ctx.ip))) {
-      throw new BadRequestException('Human verification failed. Please try again.');
-    }
-
     const { lines, products } = await this.cart(input.items);
     const cart = this.orders.price(lines, await this.orders.couponFor(input.couponCode, lines));
     if (input.couponCode && cart.couponError) unprocessable(cart.couponError, 'couponCode');

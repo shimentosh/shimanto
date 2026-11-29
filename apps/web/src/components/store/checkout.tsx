@@ -7,15 +7,12 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { type FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { analytics } from '@/components/analytics/analytics';
-import { Turnstile } from '@/components/page/turnstile';
 import { PORTAL_URL, PUBLIC_API_URL, PUBLIC_SITE_URL } from '@/lib/public-env';
 import { formatPrice } from '@/lib/store';
-import { type ManualProofDraft, PaymentOptions } from './payment-options';
+import { CheckoutSummary } from './checkout-summary';
+import { type ManualProofDraft, PaymentOptions, inputClass } from './payment-options';
 
 const api = createHttpClient({ baseUrl: PUBLIC_API_URL });
-
-const inputClass =
-  'border-ink/15 placeholder:text-ink-soft/70 rounded-button w-full border bg-transparent px-4 py-3 text-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--signal)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--create)]';
 
 type Blocked = { kind: 'account-exists' } | { kind: 'owned'; message: string } | null;
 
@@ -54,8 +51,6 @@ export function Checkout() {
   const [withPassword, setWithPassword] = useState(false);
   const [password, setPassword] = useState('');
   const [website, setWebsite] = useState('');
-  const [token, setToken] = useState<string>();
-  const [resetSignal, setResetSignal] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -149,10 +144,6 @@ export function Checkout() {
         setFields({ email: 'Enter the email for your receipt and account.' });
         return;
       }
-      if (!token) {
-        setError('Please complete the quick human check.');
-        return;
-      }
       setBusy(true);
       const utm = Object.fromEntries([...params].filter(([k]) => k.startsWith('utm_')));
       try {
@@ -167,7 +158,6 @@ export function Checkout() {
                 password: withPassword && password ? password : undefined,
               }),
           locale: 'en',
-          turnstileToken: token,
           utm: Object.keys(utm).length ? utm : undefined,
           attribution: analytics.attributionPayload(),
           ...(quote.paymentRequired && option ? { paymentOption: option.id } : {}),
@@ -208,8 +198,6 @@ export function Checkout() {
             Object.keys(byField).length ? 'Please check the highlighted fields.' : errorMessage(e),
           );
         }
-        setResetSignal((n) => n + 1);
-        setToken(undefined);
         setBusy(false);
       }
     },
@@ -217,7 +205,6 @@ export function Checkout() {
       quote,
       me,
       email,
-      token,
       params,
       items,
       name,
@@ -249,21 +236,89 @@ export function Checkout() {
   const manual = !free && option?.type === 'manual';
   const paypal = !free && option?.type === 'paypal';
   const cannotPay = Boolean(quote && !free && !option);
+  const total = quote ? money(quote.total, quote.currency) : null;
+
+  const label = busy
+    ? free
+      ? 'Claiming…'
+      : manual
+        ? 'Placing order…'
+        : paypal
+          ? 'Opening PayPal…'
+          : 'Starting payment…'
+    : !quote
+      ? quoteError
+        ? 'Price unavailable'
+        : 'Loading…'
+      : free
+        ? 'Get it free'
+        : manual
+          ? 'Place order'
+          : paypal
+            ? 'Continue to PayPal'
+            : `Pay ${total}`;
+
+  const note = free
+    ? 'No card needed.'
+    : manual
+      ? `Nothing is charged here. Pay with ${option?.name}, we confirm it, usually within a day.`
+      : paypal
+        ? 'You approve the payment on PayPal and come straight back.'
+        : 'You pay on Stripe’s secure page. Card details never touch this site.';
 
   return (
-    <div className="grid gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
-      <div>
-        <p className="text-ink-soft font-mono text-xs tracking-[0.2em] uppercase">Checkout</p>
-        <h1 className="mt-3 text-[clamp(36px,5vw,56px)] leading-[1.02] font-medium tracking-[-0.045em]">
-          {free ? 'Claim it in a minute.' : 'Almost yours.'}
-        </h1>
-        {cancelled && (
-          <p role="status" className="bg-spark/30 mt-6 rounded-[14px] px-4 py-3">
-            Payment was cancelled, nothing was charged. You can try again below.
-          </p>
-        )}
+    <div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <button
+            type="button"
+            onClick={() => (window.history.length > 1 ? router.back() : router.push('/products'))}
+            className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+          >
+            <Icon name="arrowLeft" className="size-4" />
+            Back
+          </button>
+          <h1 className="mt-3 text-[clamp(32px,4.5vw,52px)] leading-[1.02] font-medium tracking-[-0.045em]">
+            {free ? 'Claim it in a minute.' : 'Almost yours.'}
+          </h1>
+        </div>
+        <p className="text-ink-soft rounded-pill bg-ink/[0.05] hidden items-center gap-2 px-3.5 py-2 text-sm sm:inline-flex">
+          <Icon name="lock" className="text-build size-4" />
+          Secure checkout
+        </p>
+      </div>
 
-        <form onSubmit={submit} className="mt-10 space-y-6" noValidate>
+      {cancelled && (
+        <p role="status" className="bg-spark/15 mt-6 flex gap-2 rounded-2xl px-4 py-3">
+          <Icon name="info" className="mt-0.5 size-4 shrink-0" />
+          Payment was cancelled, nothing was charged. You can try again below.
+        </p>
+      )}
+
+      <div className="mt-8 grid items-start gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] lg:gap-12">
+        <aside className="lg:sticky lg:top-28 lg:order-2">
+          <CheckoutSummary
+            quote={quote}
+            quoteError={quoteError}
+            retryable={quoteRetryable}
+            onRetry={() => {
+              autoRetries.current = 0;
+              setQuoteError(null);
+              setQuoteAttempt((n) => n + 1);
+            }}
+            coupon={coupon}
+            couponInput={couponInput}
+            onCouponInput={setCouponInput}
+            onApplyCoupon={() => setCoupon(couponInput.trim())}
+            onRemoveCoupon={() => {
+              setCoupon('');
+              setCouponInput('');
+            }}
+            me={me}
+          />
+        </aside>
+
+        <form onSubmit={submit} className="grid gap-5 lg:order-1" noValidate>
           {/* Honeypot: hidden from people and assistive tech. */}
           <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
             <label>
@@ -277,140 +332,171 @@ export function Checkout() {
             </label>
           </div>
 
-          {me === undefined ? (
-            <div className="bg-ink/[0.05] h-28 animate-pulse rounded-[16px]" aria-hidden="true" />
-          ) : me ? (
-            <div className="border-ink/10 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border px-5 py-4">
-              <div>
-                <p className="text-ink-soft text-sm">Signed in as</p>
-                <p className="text-lg font-medium">
-                  {me.name ? `${me.name} · ${me.email}` : me.email}
-                </p>
-              </div>
-              <a
-                href={`${PORTAL_URL}/`}
-                className="text-ink-soft hover:text-ink text-sm font-medium underline underline-offset-4"
-              >
-                Your account
-              </a>
-            </div>
-          ) : (
-            <fieldset className="space-y-5">
-              <legend className="mb-1 text-xl font-medium tracking-[-0.02em]">Your details</legend>
-              <p className="text-ink-soft -mt-2 text-[15px]">
-                Have an account?{' '}
-                <a href={loginHref} className="text-ink font-medium underline underline-offset-4">
-                  Sign in
-                </a>
-              </p>
-              <div>
-                <label htmlFor={`${id}-email`} className="mb-2 block font-medium">
-                  Email
-                </label>
-                <input
-                  id={`${id}-email`}
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  aria-invalid={Boolean(fields.email)}
-                  aria-describedby={`${id}-email-help`}
-                  className={inputClass}
-                />
-                <p
-                  id={`${id}-email-help`}
-                  className={cn(
-                    'mt-2 text-sm',
-                    fields.email ? 'font-medium text-[var(--create)]' : 'text-ink-soft',
-                  )}
+          <Section
+            n={1}
+            title="Your details"
+            action={
+              me === null && (
+                <a
+                  href={loginHref}
+                  className="text-ink-soft hover:text-ink text-sm font-medium underline underline-offset-4"
                 >
-                  {fields.email ??
-                    'Your receipt goes here, and your purchase lives in an account for this email.'}
-                </p>
-              </div>
-              <div>
-                <label htmlFor={`${id}-name`} className="mb-2 block font-medium">
-                  Name <span className="text-ink-soft font-normal">(optional)</span>
-                </label>
-                <input
-                  id={`${id}-name`}
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  type="checkbox"
-                  className="accent-ink mt-1.5 size-4"
-                  checked={withPassword}
-                  onChange={(e) => setWithPassword(e.target.checked)}
-                />
-                <span>
-                  <span className="font-medium">Create a password now</span>
-                  <span className="text-ink-soft block text-sm">
-                    Optional. Otherwise we email you a sign-in link.
-                  </span>
+                  Have an account? Sign in
+                </a>
+              )
+            }
+          >
+            {me === undefined ? (
+              <div
+                className="bg-ink/[0.05] h-[60px] animate-pulse rounded-2xl"
+                aria-hidden="true"
+              />
+            ) : me ? (
+              <div className="bg-ink/[0.03] ring-ink/10 flex items-center gap-3 rounded-2xl px-4 py-3 ring-1">
+                <span className="bg-signal/20 text-signal grid size-10 shrink-0 place-items-center rounded-full font-semibold">
+                  {(me.name ?? me.email).slice(0, 1).toUpperCase()}
                 </span>
-              </label>
-              {withPassword && (
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{me.name ?? me.email}</p>
+                  {me.name && <p className="text-ink-soft truncate text-sm">{me.email}</p>}
+                </div>
+                <span className="rounded-pill bg-build/15 text-build inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold">
+                  <Icon name="check" className="size-3" />
+                  Signed in
+                </span>
+              </div>
+            ) : (
+              <div className="grid gap-4">
                 <div>
-                  <label htmlFor={`${id}-password`} className="mb-2 block font-medium">
-                    Password
+                  <label htmlFor={`${id}-email`} className="mb-1.5 block text-sm font-medium">
+                    Email
                   </label>
-                  <input
-                    id={`${id}-password`}
-                    type="password"
-                    autoComplete="new-password"
-                    minLength={8}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    aria-invalid={Boolean(fields.password)}
-                    aria-describedby={`${id}-password-help`}
-                    className={inputClass}
-                  />
+                  <div className="relative">
+                    <Icon
+                      name="mail"
+                      className="text-ink-soft pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2"
+                    />
+                    <input
+                      id={`${id}-email`}
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      aria-invalid={Boolean(fields.email)}
+                      aria-describedby={`${id}-email-help`}
+                      className={cn(inputClass, 'pl-11')}
+                    />
+                  </div>
                   <p
-                    id={`${id}-password-help`}
+                    id={`${id}-email-help`}
                     className={cn(
-                      'mt-2 text-sm',
-                      fields.password ? 'font-medium text-[var(--create)]' : 'text-ink-soft',
+                      'mt-1.5 text-sm',
+                      fields.email ? 'font-medium text-[var(--create)]' : 'text-ink-soft',
                     )}
                   >
-                    {fields.password ?? 'At least 8 characters.'}
+                    {fields.email ?? 'Your receipt and downloads go here.'}
                   </p>
                 </div>
-              )}
-            </fieldset>
-          )}
+                <div>
+                  <label htmlFor={`${id}-name`} className="mb-1.5 block text-sm font-medium">
+                    Name <span className="text-ink-soft font-normal">(optional)</span>
+                  </label>
+                  <input
+                    id={`${id}-name`}
+                    autoComplete="name"
+                    placeholder="Your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+                <label className="flex cursor-pointer items-center justify-between gap-4">
+                  <span>
+                    <span className="block text-sm font-medium">Create a password now</span>
+                    <span className="text-ink-soft block text-sm">
+                      Or sign in later with an email link.
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    className="peer sr-only"
+                    checked={withPassword}
+                    onChange={(e) => setWithPassword(e.target.checked)}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'relative h-7 w-12 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--signal)]',
+                      withPassword ? 'bg-build' : 'bg-ink/15',
+                    )}
+                  >
+                    <span
+                      className={cn(
+                        'absolute top-1 left-1 size-5 rounded-full bg-white shadow transition-transform',
+                        withPassword && 'translate-x-5',
+                      )}
+                    />
+                  </span>
+                </label>
+                {withPassword && (
+                  <div>
+                    <label htmlFor={`${id}-password`} className="mb-1.5 block text-sm font-medium">
+                      Password
+                    </label>
+                    <input
+                      id={`${id}-password`}
+                      type="password"
+                      autoComplete="new-password"
+                      minLength={8}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      aria-invalid={Boolean(fields.password)}
+                      aria-describedby={`${id}-password-help`}
+                      className={inputClass}
+                    />
+                    <p
+                      id={`${id}-password-help`}
+                      className={cn(
+                        'mt-1.5 text-sm',
+                        fields.password ? 'font-medium text-[var(--create)]' : 'text-ink-soft',
+                      )}
+                    >
+                      {fields.password ?? 'At least 8 characters.'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
 
-          {blocked?.kind === 'account-exists' && (
-            <div role="alert" className="bg-signal/10 rounded-[14px] px-4 py-3">
-              <p className="font-medium">You already have an account with this email.</p>
-              <p className="text-ink-soft mt-1 text-[15px]">
-                <a href={loginHref} className="text-ink font-medium underline underline-offset-4">
-                  Sign in
-                </a>{' '}
-                to check out. Forgot your password? You can reset it there.
-              </p>
-            </div>
-          )}
-          {blocked?.kind === 'owned' && (
-            <div role="alert" className="bg-build/20 rounded-[14px] px-4 py-3">
-              <p className="font-medium">{blocked.message}</p>
-              <a
-                href={`${PORTAL_URL}/products`}
-                className="mt-1 inline-block font-medium underline underline-offset-4"
-              >
-                Open your products
-              </a>
-            </div>
-          )}
+            {blocked?.kind === 'account-exists' && (
+              <div role="alert" className="bg-signal/10 mt-4 rounded-2xl px-4 py-3">
+                <p className="font-medium">You already have an account with this email.</p>
+                <p className="text-ink-soft mt-1 text-[15px]">
+                  <a href={loginHref} className="text-ink font-medium underline underline-offset-4">
+                    Sign in
+                  </a>{' '}
+                  to check out. Forgot your password? You can reset it there.
+                </p>
+              </div>
+            )}
+            {blocked?.kind === 'owned' && (
+              <div role="alert" className="bg-build/15 mt-4 rounded-2xl px-4 py-3">
+                <p className="font-medium">{blocked.message}</p>
+                <a
+                  href={`${PORTAL_URL}/products`}
+                  className="mt-1 inline-block font-medium underline underline-offset-4"
+                >
+                  Open your products
+                </a>
+              </div>
+            )}
+          </Section>
 
           {quote && !free && (
-            <fieldset>
-              <legend className="mb-3 text-xl font-medium tracking-[-0.02em]">Payment</legend>
+            <Section n={2} title="Payment">
               <PaymentOptions
                 options={quote.paymentOptions}
                 selected={option}
@@ -421,222 +507,108 @@ export function Checkout() {
                 proof={manualProof}
                 onProof={setManualProof}
               />
-            </fieldset>
+            </Section>
           )}
 
-          <Turnstile onToken={setToken} resetSignal={resetSignal} />
-
           {error && (
-            <p role="alert" className="font-medium text-[var(--create)]">
+            <p
+              role="alert"
+              className="flex gap-2 rounded-2xl bg-[var(--create)]/10 px-4 py-3 font-medium text-[var(--create)]"
+            >
+              <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
               {error}
             </p>
           )}
 
-          <Button
-            variant="buy"
-            type="submit"
-            disabled={busy || !quote || me === undefined || cannotPay}
-            className="w-full justify-center py-3 text-lg sm:w-auto"
-          >
-            {busy
-              ? free
-                ? 'Claiming…'
-                : manual
-                  ? 'Placing order…'
-                  : paypal
-                    ? 'Opening PayPal…'
-                    : 'Starting payment…'
-              : !quote
-                ? quoteError
-                  ? 'Price unavailable'
-                  : 'Loading…'
-                : free
-                  ? 'Get it free'
-                  : manual
-                    ? `Place order · ${money(quote.total, quote.currency)}`
-                    : paypal
-                      ? 'Continue to PayPal'
-                      : `Pay ${money(quote.total, quote.currency)}`}
-          </Button>
-          <p className="text-ink-soft text-sm">
-            {free
-              ? 'No card needed. Your order goes through the same secure process as any purchase.'
-              : manual
-                ? `Nothing is charged now. You pay by ${option?.name} and we confirm it, usually within a day.`
-                : paypal
-                  ? 'You’ll approve the payment on PayPal and come straight back here.'
-                  : 'You’ll pay on Stripe’s secure page. Card details never touch this site.'}{' '}
-            By continuing you agree to the{' '}
-            <Link href="/legal/terms" className="underline underline-offset-4">
-              terms
-            </Link>{' '}
-            and{' '}
-            <Link href="/legal/refund" className="underline underline-offset-4">
-              refund policy
-            </Link>
-            .
-          </p>
-        </form>
-      </div>
-
-      <aside className="lg:pt-16">
-        <div className="bg-paper rounded-[24px] p-6 md:p-8">
-          <h2 className="text-xl font-medium tracking-[-0.02em]">Order summary</h2>
-          {quoteError ? (
-            <div className="mt-6">
-              <p role="alert" className="font-medium">
-                {quoteError}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {quoteRetryable && (
-                  <Button
-                    onClick={() => {
-                      autoRetries.current = 0;
-                      setQuoteError(null);
-                      setQuoteAttempt((n) => n + 1);
-                    }}
-                  >
-                    Try again
-                  </Button>
-                )}
-                <Button href="/products" variant="secondary">
-                  Back to the store
-                </Button>
-              </div>
-            </div>
-          ) : !quote ? (
-            <div className="mt-6 space-y-3" aria-hidden="true">
-              <div className="bg-ink/[0.06] h-6 animate-pulse rounded" />
-              <div className="bg-ink/[0.06] h-6 w-2/3 animate-pulse rounded" />
-            </div>
-          ) : (
-            <>
-              <ul className="divide-ink/[0.07] mt-6 divide-y">
-                {quote.items.map((item) => (
-                  <li
-                    key={item.productId}
-                    className="flex items-start justify-between gap-4 py-3 first:pt-0"
-                  >
-                    <div>
-                      <p className="font-medium">
-                        {item.name}
-                        {item.quantity > 1 && (
-                          <span className="text-ink-soft font-normal"> × {item.quantity}</span>
-                        )}
-                      </p>
-                      <p className="text-ink-soft mt-0.5 flex flex-wrap gap-x-3 text-sm">
-                        {item.deliveryMethods.includes('R2') && (
-                          <span className="inline-flex items-center gap-1">
-                            <Icon name="download" className="size-3.5" /> Download
-                          </span>
-                        )}
-                        {item.deliveryMethods.includes('GITHUB') && (
-                          <span className="inline-flex items-center gap-1">
-                            <Icon name="github" className="size-3.5" /> GitHub repository
-                          </span>
-                        )}
-                        {item.deliveryMethods.includes('MANUAL') && (
-                          <span className="inline-flex items-center gap-1">
-                            <Icon name="send" className="size-3.5" /> Sent to you by hand
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    <div className="text-right tabular-nums">
-                      {item.discount > 0 && (
-                        <p className="text-ink-soft text-sm line-through">
-                          {money(item.unitPrice * item.quantity, quote.currency)}
-                        </p>
-                      )}
-                      <p>{money(item.total, quote.currency)}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              <form
-                className="border-ink/10 mt-4 flex gap-2 border-t pt-4"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setCoupon(couponInput.trim());
-                }}
-              >
-                <label htmlFor={`${id}-coupon`} className="sr-only">
-                  Coupon code
-                </label>
-                <input
-                  id={`${id}-coupon`}
-                  placeholder="Coupon code"
-                  value={couponInput}
-                  onChange={(e) => setCouponInput(e.target.value)}
-                  className="border-ink/15 rounded-button min-w-0 flex-1 border bg-transparent px-3 py-2 uppercase outline-none focus-visible:ring-2 focus-visible:ring-[var(--signal)]"
-                />
-                <button
-                  type="submit"
-                  className="border-ink/20 hover:border-ink/50 rounded-pill border px-4 font-medium"
-                >
-                  Apply
-                </button>
-              </form>
-              {quote.couponError && coupon && (
-                <p role="alert" className="mt-2 text-sm font-medium text-[var(--create)]">
-                  {quote.couponError}
-                </p>
-              )}
-              {quote.coupon && (
-                <p className="mt-2 flex items-center justify-between text-sm">
-                  <span>
-                    Coupon <strong>{quote.coupon.code}</strong> applied
-                  </span>
-                  <button
-                    type="button"
-                    className="text-ink-soft hover:text-ink underline underline-offset-4"
-                    onClick={() => {
-                      setCoupon('');
-                      setCouponInput('');
-                    }}
-                  >
-                    Remove
-                  </button>
-                </p>
-              )}
-
-              <dl className="border-ink/10 mt-4 space-y-1.5 border-t pt-4 tabular-nums">
-                {quote.discount > 0 && (
-                  <>
-                    <div className="text-ink-soft flex justify-between">
-                      <dt>Subtotal</dt>
-                      <dd>{money(quote.subtotal, quote.currency)}</dd>
-                    </div>
-                    <div className="text-ink-soft flex justify-between">
-                      <dt>Discount</dt>
-                      <dd>−{money(quote.discount, quote.currency)}</dd>
-                    </div>
-                  </>
-                )}
-                <div className="flex justify-between text-xl font-medium">
-                  <dt>Total</dt>
-                  <dd>{money(quote.total, quote.currency)}</dd>
-                </div>
-              </dl>
-
-              {quote.requiresGithub && (
-                <div className="bg-canvas mt-6 flex gap-3 rounded-[14px] p-4 text-[15px]">
-                  <Icon name="github" className="mt-0.5 size-5" />
-                  <p>
-                    <span className="font-medium">Includes private GitHub repository access.</span>{' '}
-                    <span className="text-ink-soft">
-                      {me?.github.connected
-                        ? `We’ll invite @${me.github.login} right after checkout.`
-                        : 'After checkout, connect your GitHub account in your account page and the invitation is sent automatically.'}
-                    </span>
+          {/* On phones the pay button rides along at the bottom of the screen. */}
+          <div className="border-ink/10 bg-canvas/85 sticky bottom-0 z-20 -mx-4 border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-xl sm:-mx-0 sm:rounded-3xl sm:border sm:px-4 sm:pb-3 lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+            <div className="flex items-center gap-4">
+              {total && (
+                <div className="shrink-0 lg:hidden">
+                  <p className="text-ink-soft text-xs">Total</p>
+                  <p className="text-xl font-semibold tracking-[-0.02em] tabular-nums">
+                    {free ? 'Free' : total}
                   </p>
                 </div>
               )}
-            </>
-          )}
-        </div>
-      </aside>
+              <Button
+                variant="buy"
+                type="submit"
+                disabled={busy || !quote || me === undefined || cannotPay}
+                className="flex-1 justify-center py-3.5 text-lg lg:w-full lg:py-4"
+              >
+                {label}
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid gap-3">
+            <ul className="text-ink-soft flex flex-wrap gap-x-5 gap-y-2 text-sm">
+              <li className="inline-flex items-center gap-1.5">
+                <Icon name="lock" className="text-build size-4" />
+                Secure
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <Icon name="bolt" className="text-build size-4" />
+                Delivered to your account
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <Icon name="chat" className="text-build size-4" />
+                Real support
+              </li>
+            </ul>
+            <p className="text-ink-soft text-sm">
+              {note} By continuing you agree to the{' '}
+              <Link href="/legal/terms" className="underline underline-offset-4">
+                terms
+              </Link>{' '}
+              and{' '}
+              <Link href="/legal/refund" className="underline underline-offset-4">
+                refund policy
+              </Link>
+              .
+            </p>
+          </div>
+        </form>
+      </div>
     </div>
+  );
+}
+
+/** A numbered step card of the checkout form. */
+function Section({
+  n,
+  title,
+  action,
+  children,
+}: {
+  n: number;
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  const id = useId();
+  return (
+    <section
+      aria-labelledby={id}
+      className="bg-ink/[0.02] ring-ink/10 min-w-0 rounded-3xl p-5 ring-1 sm:p-7"
+    >
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h2
+          id={id}
+          className="flex items-center gap-3 text-lg font-medium tracking-[-0.02em] sm:text-xl"
+        >
+          <span
+            aria-hidden="true"
+            className="bg-ink text-canvas grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums"
+          >
+            {n}
+          </span>
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
   );
 }

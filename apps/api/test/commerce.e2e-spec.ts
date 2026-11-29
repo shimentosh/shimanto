@@ -71,7 +71,7 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
   const checkout = (body: Record<string, unknown>, cookie?: string) => {
     const req = h.http.post('/v1/checkout');
     if (cookie) req.set('Cookie', cookie);
-    return req.send({ turnstileToken: 'pass', ...body });
+    return req.send(body);
   };
   const webhook = (event: Record<string, unknown>, signature = 'valid') =>
     h.http.post('/v1/webhooks/stripe').set('stripe-signature', signature).send(event);
@@ -350,12 +350,7 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
       ).toBe(1);
     });
 
-    it('rejects bots, unknown products and invalid coupons', async () => {
-      await checkout({
-        items: [{ slug: 'starter-kit' }],
-        email: 'a@b.co',
-        turnstileToken: 'bot',
-      }).expect(400);
+    it('rejects unknown products and invalid coupons', async () => {
       await checkout({ items: [{ slug: 'empty' }], email: 'a@b.co' }).expect(404);
       const bad = await checkout({
         items: [{ slug: 'content-os' }],

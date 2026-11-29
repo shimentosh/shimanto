@@ -3068,7 +3068,6 @@ export interface operations {
                     utm?: {
                         [key: string]: string;
                     };
-                    turnstileToken: string;
                     website?: string;
                 };
             };
@@ -5138,6 +5137,7 @@ export interface operations {
                             discount: number;
                             total: number;
                             deliveryMethods: ("R2" | "GITHUB" | "MANUAL")[];
+                            imageUrl?: string | null;
                         }[];
                         subtotal: number;
                         discount: number;
@@ -5207,7 +5207,6 @@ export interface operations {
                      * @enum {string}
                      */
                     locale?: "en" | "bn";
-                    turnstileToken: string;
                     utm?: {
                         [key: string]: string;
                     };

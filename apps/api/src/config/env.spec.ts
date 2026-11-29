@@ -1,4 +1,4 @@
-import { TURNSTILE_TEST_SECRET, loadEnv } from './env.js';
+import { loadEnv } from './env.js';
 
 const required = {
   DATABASE_URL: 'postgresql://x@localhost/x',
@@ -12,7 +12,6 @@ describe('loadEnv', () => {
     expect(env.PORT).toBe(4000);
     expect(env.CORS_ORIGINS).toEqual(['http://localhost:3100']);
     expect(env.JOBS_DRIVER).toBe('bullmq');
-    expect(env.TURNSTILE_SECRET_KEY).toBe(TURNSTILE_TEST_SECRET);
   });
 
   it('prefers API_PORT over PORT so web and api never share a port', () => {
@@ -45,9 +44,9 @@ describe('loadEnv', () => {
     expect(() => loadEnv({})).toThrow(/DATABASE_URL/);
   });
 
-  it('refuses placeholder secrets and the Turnstile test key in production', () => {
+  it('refuses placeholder secrets in production', () => {
     expect(() => loadEnv({ ...required, NODE_ENV: 'production' })).toThrow(
-      /JWT_ACCESS_SECRET[\s\S]*REVALIDATE_SECRET[\s\S]*TURNSTILE_SECRET_KEY/,
+      /JWT_ACCESS_SECRET[\s\S]*REVALIDATE_SECRET/,
     );
     const strong = 'x'.repeat(40);
     expect(() =>
@@ -56,7 +55,6 @@ describe('loadEnv', () => {
         NODE_ENV: 'production',
         JWT_ACCESS_SECRET: strong,
         REVALIDATE_SECRET: strong,
-        TURNSTILE_SECRET_KEY: 'real-key',
       }),
     ).not.toThrow();
   });

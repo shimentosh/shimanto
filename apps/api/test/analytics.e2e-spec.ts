@@ -36,7 +36,7 @@ describe('Analytics & attribution (e2e)', () => {
   const checkout = (body: Record<string, unknown>, cookie?: string) => {
     const req = h.http.post('/v1/checkout');
     if (cookie) req.set('Cookie', cookie);
-    return req.send({ turnstileToken: 'pass', ...body });
+    return req.send(body);
   };
   const paidWebhook = (orderId: string, amount: number, id = `evt_${orderId}`) =>
     h.http

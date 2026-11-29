@@ -24,7 +24,6 @@ export const LeadCreateInputSchema = z.object({
   /** Page path the form was submitted from. */
   source: z.string().max(300).optional(),
   utm: z.record(z.string().max(40), z.string().max(200)).optional(),
-  turnstileToken: z.string().min(1).max(4096),
   website: honeypot,
 });
 export type LeadCreateInput = z.infer<typeof LeadCreateInputSchema>;

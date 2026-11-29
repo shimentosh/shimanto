@@ -76,7 +76,6 @@ describe('createApiClient', () => {
       items: [{ slug: 'content-os' }],
       email: 'a@b.co',
       locale: 'en',
-      turnstileToken: 't',
     });
     expect(result).toEqual({
       kind: 'redirect',

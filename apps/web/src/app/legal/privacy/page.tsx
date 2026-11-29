@@ -41,7 +41,6 @@ export default function PrivacyPage() {
           heading: 'Services that process data',
           paragraphs: ['A few trusted providers handle data on my behalf, only as needed:'],
           list: [
-            'Cloudflare Turnstile, to check form submissions come from people, not bots.',
             'The payment provider (such as Stripe) for checkout.',
             'An email provider to send replies, receipts and the newsletter.',
             'Hosting and database providers that run the site.',

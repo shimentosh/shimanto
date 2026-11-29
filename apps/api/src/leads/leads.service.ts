@@ -1,8 +1,7 @@
-import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import type { LeadCreateInput } from '@shimanto/types';
 import { type Actor, AuditService } from '../audit/audit.service.js';
 import { cursorArgs, paginate } from '../common/cursor.js';
-import { TurnstileService } from '../common/turnstile.service.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 import type { LeadIntent, LeadStatus, Prisma } from '../generated/prisma/client.js';
@@ -26,19 +25,14 @@ export class LeadsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly jobs: JobsService,
-    private readonly turnstile: TurnstileService,
     private readonly audit: AuditService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
-  /** Public submission: honeypot → Turnstile → store → notify Shimanto + auto-reply. */
-  async create(input: LeadCreateInput, ip?: string): Promise<{ ok: true }> {
+  /** Public submission: honeypot → store (the controller rate-limits) → notify Shimanto + auto-reply. */
+  async create(input: LeadCreateInput): Promise<{ ok: true }> {
     // Bots that fill the hidden field get a normal-looking success and nothing is stored.
     if (input.website) return { ok: true };
-
-    if (!(await this.turnstile.verify(input.turnstileToken, ip))) {
-      throw new BadRequestException('Human verification failed. Please try again.');
-    }
 
     const lead = await this.prisma.lead.create({
       data: {

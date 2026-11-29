@@ -55,13 +55,12 @@ message when a required one is missing.
 
 **Required**
 
-| Variable                                     | Value                                              |
-| -------------------------------------------- | -------------------------------------------------- |
-| `DATABASE_URL`                               | Dokploy Postgres internal URL + `?schema=public`   |
-| `REDIS_URL`                                  | Dokploy Redis internal URL                         |
-| `JWT_ACCESS_SECRET`, `REVALIDATE_SECRET`     | Two different `openssl rand -base64 48` values     |
-| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Cloudflare Turnstile site for `shimanto.xyz`       |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`              | First super admin (password ≥ 12 chars), used once |
+| Variable                                 | Value                                              |
+| ---------------------------------------- | -------------------------------------------------- |
+| `DATABASE_URL`                           | Dokploy Postgres internal URL + `?schema=public`   |
+| `REDIS_URL`                              | Dokploy Redis internal URL                         |
+| `JWT_ACCESS_SECRET`, `REVALIDATE_SECRET` | Two different `openssl rand -base64 48` values     |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`          | First super admin (password ≥ 12 chars), used once |
 
 **Optional** (defaults in [`infra/dokploy.env.example`](../infra/dokploy.env.example)):
 `SETTINGS_ENCRYPTION_KEY` (strongly recommended: encrypts the payment and storage keys entered

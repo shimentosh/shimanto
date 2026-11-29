@@ -4,7 +4,6 @@ import { BUDGET_RANGES, type LeadIntent, TIMELINES } from '@shimanto/types';
 import { type Accent, Button, accentBg, cn } from '@shimanto/ui';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { submitLead } from '@/app/collaborate/actions';
-import { TURNSTILE_KEY, Turnstile } from './turnstile';
 
 export type PublicIntent = Exclude<LeadIntent, 'SUPPORT'>;
 
@@ -82,7 +81,7 @@ const inputClass =
 
 /**
  * Intent-based multi-step lead form (brief §5 /collaborate): intent → details → project → send.
- * Honeypot + Turnstile here, rate-limit and verification in the API.
+ * Honeypot here, rate-limit in the API.
  */
 export function CollaborateForm({ initialIntent }: { initialIntent?: PublicIntent }) {
   const formId = useId();
@@ -91,10 +90,8 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
   const [fields, setFields] = useState<Fields>(empty);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
-  const [token, setToken] = useState<string>();
   const [done, setDone] = useState(false);
   const [pending, startTransition] = useTransition();
-  const [resetSignal, setResetSignal] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   const needsProject = intent ? PROJECT_INTENTS.includes(intent) : false;
@@ -132,10 +129,6 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
       setErrors({ message: 'A little more detail please (10+ characters).' });
       return;
     }
-    if (!token) {
-      setFormError('Please complete the quick human check.');
-      return;
-    }
     setFormError(undefined);
     const utm = Object.fromEntries(
       [...new URLSearchParams(window.location.search)].filter(([k]) => k.startsWith('utm_')),
@@ -152,7 +145,6 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
         locale: 'en',
         source: window.location.pathname,
         utm: Object.keys(utm).length ? utm : undefined,
-        turnstileToken: token,
         website: fields.website,
       });
       if (result.ok) {
@@ -161,7 +153,6 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
       }
       setFormError(result.error);
       setErrors(result.fieldErrors ?? {});
-      setResetSignal((n) => n + 1);
     });
   }
 
@@ -366,7 +357,6 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
                 className={cn(inputClass, 'resize-y')}
               />
             </Field>
-            <Turnstile onToken={setToken} resetSignal={resetSignal} className="mt-6" />
           </div>
         )}
 
@@ -385,7 +375,7 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
             >
               ‹ Back
             </button>
-            <Button type="submit" disabled={pending || (step === lastStep && !TURNSTILE_KEY)}>
+            <Button type="submit" disabled={pending}>
               {step === lastStep ? (pending ? 'Sending…' : 'Send message') : 'Continue'}
             </Button>
           </div>

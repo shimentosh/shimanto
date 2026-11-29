@@ -23,7 +23,7 @@ describe('GitHub repository delivery (e2e)', () => {
     h.http
       .post('/v1/checkout')
       .set('Cookie', cookie)
-      .send({ turnstileToken: 'pass', items: [{ slug }] });
+      .send({ items: [{ slug }] });
   const delivery = (email: string, productSlug = 'saas-kit') =>
     h.prisma.delivery.findFirstOrThrow({
       where: { customer: { email }, type: 'GITHUB', product: { slug: productSlug } },

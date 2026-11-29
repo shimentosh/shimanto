@@ -2515,11 +2515,6 @@
                       "maxLength": 200
                     }
                   },
-                  "turnstileToken": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4096
-                  },
                   "website": {
                     "type": "string",
                     "maxLength": 500
@@ -2529,8 +2524,7 @@
                   "intent",
                   "name",
                   "email",
-                  "message",
-                  "turnstileToken"
+                  "message"
                 ]
               }
             }
@@ -9034,6 +9028,10 @@
                                 "MANUAL"
                               ]
                             }
+                          },
+                          "imageUrl": {
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -9318,11 +9316,6 @@
                       "bn"
                     ]
                   },
-                  "turnstileToken": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 4096
-                  },
                   "utm": {
                     "type": "object",
                     "additionalProperties": {
@@ -9497,8 +9490,7 @@
                   }
                 },
                 "required": [
-                  "items",
-                  "turnstileToken"
+                  "items"
                 ]
               }
             }

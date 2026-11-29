@@ -338,6 +338,8 @@ export const QuoteLineSchema = z.object({
   discount: z.number().int(),
   total: z.number().int(),
   deliveryMethods: z.array(DeliveryTypeSchema),
+  /** The product's cover, for the order summary. */
+  imageUrl: z.string().nullable().optional(),
 });
 
 // ───────────── Payment options ─────────────
@@ -425,7 +427,6 @@ export const CheckoutInputSchema = z.object({
   name: z.string().trim().max(120).optional(),
   password: z.string().min(8).max(200).optional(),
   locale: LocaleSchema.default('en'),
-  turnstileToken: z.string().min(1).max(4096),
   utm: z.record(z.string().max(40), z.string().max(200)).optional(),
   /** First/last touch, anonymous ids and consent from the browser (optional). */
   attribution: AttributionInputSchema.optional(),

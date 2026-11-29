@@ -1,13 +1,10 @@
 import { z } from 'zod';
 
-/** Cloudflare's documented always-pass test secret, so local dev works without a Turnstile account. */
-export const TURNSTILE_TEST_SECRET = '1x0000000000000000000000000000000AA';
-
 const bool = z.enum(['true', 'false', '1', '0']).transform((v) => v === 'true' || v === '1');
 
 /**
  * Environment contract for the API. Validated once at boot so a misconfigured deploy fails fast.
- * Production refuses placeholder secrets and the Turnstile test key.
+ * Production refuses placeholder secrets.
  */
 export const EnvSchema = z
   .object({
@@ -57,7 +54,6 @@ export const EnvSchema = z
     /** Where new-lead notifications go. Unset = notifications skipped (with a warning). */
     NOTIFY_EMAIL: z.email().optional(),
 
-    TURNSTILE_SECRET_KEY: z.string().default(TURNSTILE_TEST_SECRET),
     LEADS_RATE_LIMIT_PER_MINUTE: z.coerce.number().int().positive().default(5),
 
     /** S3-compatible storage. For Cloudflare R2: https://<account-id>.r2.cloudflarestorage.com, region `auto`. */
@@ -188,13 +184,6 @@ export const EnvSchema = z
         code: 'custom',
         path: ['GITHUB_CLIENT_SECRET'],
         message: 'required when GITHUB_CLIENT_ID is set',
-      });
-    }
-    if (env.TURNSTILE_SECRET_KEY === TURNSTILE_TEST_SECRET) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['TURNSTILE_SECRET_KEY'],
-        message: 'test key not allowed in production',
       });
     }
   });

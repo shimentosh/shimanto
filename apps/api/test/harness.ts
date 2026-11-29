@@ -25,7 +25,6 @@ import {
   ga4Provider,
   metaCapiProvider,
 } from '../src/analytics/providers.js';
-import { TurnstileService } from '../src/common/turnstile.service.js';
 import {
   GitHubClient,
   GitHubError,
@@ -37,13 +36,6 @@ import { InlineJobsService } from '../src/jobs/jobs.drivers.js';
 import { JobsService } from '../src/jobs/jobs.types.js';
 import { StorageService } from '../src/media/storage.service.js';
 import { PrismaService } from '../src/prisma/prisma.service.js';
-
-/** Turnstile: token "pass" is human, anything else is a bot. No network. */
-export class FakeTurnstile {
-  async verify(token: string) {
-    return token === 'pass';
-  }
-}
 
 /** In-memory object storage. */
 export class FakeStorage {
@@ -314,8 +306,6 @@ export async function createHarness(
   const github = new FakeGitHub();
   const analytics = new FakeAnalytics();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(env)] })
-    .overrideProvider(TurnstileService)
-    .useValue(new FakeTurnstile())
     .overrideProvider(StorageService)
     .useValue(storage)
     .overrideProvider(PaymentsGateway)
