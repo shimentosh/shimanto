@@ -20,7 +20,8 @@ export interface CustomerTokenPayload {
   sv: number;
 }
 
-export type AuthedRequest = Request & { user?: AuthUser; customerId?: string };
+/** `apiKeyId` is set when an admin API key (not a browser session) signed the request. */
+export type AuthedRequest = Request & { user?: AuthUser; customerId?: string; apiKeyId?: string };
 
 export const ACCESS_COOKIE = 'sx_at';
 export const REFRESH_COOKIE = 'sx_rt';

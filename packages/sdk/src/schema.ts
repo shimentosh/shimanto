@@ -260,6 +260,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/api-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminApiKeys_list"];
+        put?: never;
+        post: operations["AdminApiKeys_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/api-keys/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AdminApiKeys_revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1428,6 +1460,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/account/reviews/{productId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["CustomerReviews_save"];
+        post?: never;
+        delete: operations["CustomerReviews_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/products/{slug}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicReviews_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminReviews_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/reviews/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminReviews_status"];
+        trace?: never;
+    };
     "/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -1630,6 +1726,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminSettings_checkPaypal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/settings/github/repositories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSettings_githubRepositories"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2590,6 +2702,131 @@ export interface operations {
             };
         };
     };
+    AdminApiKeys_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        prefix: string;
+                        lastUsedAt: string | null;
+                        expiresAt: string | null;
+                        revokedAt: string | null;
+                        createdAt: string;
+                    }[];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminApiKeys_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    name: string;
+                    expiresInDays?: number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        prefix: string;
+                        lastUsedAt: string | null;
+                        expiresAt: string | null;
+                        revokedAt: string | null;
+                        createdAt: string;
+                        key: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminApiKeys_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     Health_get: {
         parameters: {
             query?: never;
@@ -3541,6 +3778,13 @@ export interface operations {
                                 height: number;
                             }[];
                         }[];
+                        offer: {
+                            price: number;
+                            limit: number | null;
+                            remaining: number | null;
+                            endsAt: string | null;
+                            label: string | null;
+                        } | null;
                     }[];
                 };
             };
@@ -3623,6 +3867,13 @@ export interface operations {
                                 height: number;
                             }[];
                         }[];
+                        offer: {
+                            price: number;
+                            limit: number | null;
+                            remaining: number | null;
+                            endsAt: string | null;
+                            label: string | null;
+                        } | null;
                     };
                 };
             };
@@ -3702,6 +3953,7 @@ export interface operations {
                         } | null;
                         features: string[];
                         requirements: string[];
+                        paymentMethods: string[];
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
@@ -3767,6 +4019,8 @@ export interface operations {
                     features?: string[];
                     /** @default [] */
                     requirements?: string[];
+                    /** @default [] */
+                    paymentMethods?: string[];
                     version?: string | null;
                     /** @default false */
                     deliverFiles?: boolean;
@@ -3876,6 +4130,7 @@ export interface operations {
                         } | null;
                         features: string[];
                         requirements: string[];
+                        paymentMethods: string[];
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
@@ -3989,6 +4244,7 @@ export interface operations {
                         } | null;
                         features: string[];
                         requirements: string[];
+                        paymentMethods: string[];
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
@@ -4083,6 +4339,7 @@ export interface operations {
                     coverId?: string | null;
                     features?: string[];
                     requirements?: string[];
+                    paymentMethods?: string[];
                     version?: string | null;
                     deliverFiles?: boolean;
                     deliverGithub?: boolean;
@@ -4181,6 +4438,7 @@ export interface operations {
                         } | null;
                         features: string[];
                         requirements: string[];
+                        paymentMethods: string[];
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
@@ -4294,6 +4552,7 @@ export interface operations {
                         } | null;
                         features: string[];
                         requirements: string[];
+                        paymentMethods: string[];
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
@@ -4407,6 +4666,7 @@ export interface operations {
                         } | null;
                         features: string[];
                         requirements: string[];
+                        paymentMethods: string[];
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
@@ -4520,6 +4780,7 @@ export interface operations {
                         } | null;
                         features: string[];
                         requirements: string[];
+                        paymentMethods: string[];
                         version: string | null;
                         deliverFiles: boolean;
                         deliverGithub: boolean;
@@ -4584,6 +4845,7 @@ export interface operations {
                         expiresAt: string | null;
                         usageLimit: number | null;
                         usedCount: number;
+                        autoApply: boolean;
                         products: {
                             id: string;
                             name: string;
@@ -4629,6 +4891,8 @@ export interface operations {
                     /** Format: date-time */
                     expiresAt?: string | null;
                     usageLimit?: number | null;
+                    /** @default false */
+                    autoApply?: boolean;
                     /** @default [] */
                     productIds?: string[];
                 };
@@ -4653,6 +4917,7 @@ export interface operations {
                         expiresAt: string | null;
                         usageLimit: number | null;
                         usedCount: number;
+                        autoApply: boolean;
                         products: {
                             id: string;
                             name: string;
@@ -4732,6 +4997,7 @@ export interface operations {
                     /** Format: date-time */
                     expiresAt?: string | null;
                     usageLimit?: number | null;
+                    autoApply?: boolean;
                     productIds?: string[];
                 };
             };
@@ -4755,6 +5021,7 @@ export interface operations {
                         expiresAt: string | null;
                         usageLimit: number | null;
                         usedCount: number;
+                        autoApply: boolean;
                         products: {
                             id: string;
                             name: string;
@@ -7136,6 +7403,17 @@ export interface operations {
                                     canRetry: boolean;
                                 } | null;
                             }[];
+                            review: {
+                                id: string;
+                                rating: number;
+                                body: string;
+                                displayName: string;
+                                headline: string | null;
+                                /** @enum {string} */
+                                status: "PENDING" | "APPROVED" | "HIDDEN";
+                                createdAt: string;
+                                updatedAt: string;
+                            } | null;
                         }[];
                         downloadCount: number;
                         actionRequired: number;
@@ -7494,6 +7772,17 @@ export interface operations {
                                 canRetry: boolean;
                             } | null;
                         }[];
+                        review: {
+                            id: string;
+                            rating: number;
+                            body: string;
+                            displayName: string;
+                            headline: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "HIDDEN";
+                            createdAt: string;
+                            updatedAt: string;
+                        } | null;
                     }[];
                 };
             };
@@ -8890,6 +9179,240 @@ export interface operations {
             };
         };
     };
+    CustomerReviews_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    rating: number;
+                    body: string;
+                    displayName: string;
+                    headline?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        rating: number;
+                        body: string;
+                        displayName: string;
+                        headline: string | null;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "HIDDEN";
+                        createdAt: string;
+                        updatedAt: string;
+                    };
+                };
+            };
+            /** @description Not signed in as a customer */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomerReviews_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                productId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in as a customer */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicReviews_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        count: number;
+                        average: number | null;
+                        reviews: {
+                            id: string;
+                            rating: number;
+                            body: string;
+                            displayName: string;
+                            headline: string | null;
+                            date: string;
+                        }[];
+                    };
+                };
+            };
+        };
+    };
+    AdminReviews_list: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "HIDDEN";
+                q?: string;
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            id: string;
+                            rating: number;
+                            body: string;
+                            displayName: string;
+                            headline: string | null;
+                            /** @enum {string} */
+                            status: "PENDING" | "APPROVED" | "HIDDEN";
+                            createdAt: string;
+                            updatedAt: string;
+                            approvedAt: string | null;
+                            product: {
+                                id: string;
+                                name: string;
+                                slug: string;
+                            };
+                            customer: {
+                                id: string;
+                                email: string;
+                                name: string | null;
+                            };
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminReviews_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    status: "PENDING" | "APPROVED" | "HIDDEN";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        rating: number;
+                        body: string;
+                        displayName: string;
+                        headline: string | null;
+                        /** @enum {string} */
+                        status: "PENDING" | "APPROVED" | "HIDDEN";
+                        createdAt: string;
+                        updatedAt: string;
+                        approvedAt: string | null;
+                        product: {
+                            id: string;
+                            name: string;
+                            slug: string;
+                        };
+                        customer: {
+                            id: string;
+                            email: string;
+                            name: string | null;
+                        };
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminDashboard_get: {
         parameters: {
             query?: never;
@@ -8922,6 +9445,7 @@ export interface operations {
                         openTickets: number;
                         deliveriesNeedingAttention: number;
                         paymentsToVerify: number;
+                        pendingReviews: number;
                         recentOrders: {
                             id: string;
                             number: number;
@@ -10065,6 +10589,48 @@ export interface operations {
                     "application/json": {
                         ok: boolean;
                         message: string;
+                    };
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminSettings_githubRepositories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        configured: boolean;
+                        repositories: {
+                            owner: string;
+                            name: string;
+                            private: boolean;
+                        }[];
+                        error: string | null;
                     };
                 };
             };

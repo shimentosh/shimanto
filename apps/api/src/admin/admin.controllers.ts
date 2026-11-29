@@ -25,6 +25,8 @@ import {
   GeneralSettingsSchema,
   GitHubOwnerSchema,
   GitHubRepoSchema,
+  GitHubRepositoriesSchema,
+  type GitHubRepositories,
   IntegrationCheckSchema,
   OkSchema,
   PaymentSettingsUpdateSchema,
@@ -38,7 +40,7 @@ import { z } from 'zod';
 import { customerTouch } from '../analytics/attribution.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
-import { AdminAuth, Auth, CurrentUser } from '../auth/guards.js';
+import { AdminAuth, Auth, CurrentUser, SessionOnly } from '../auth/guards.js';
 import { PaymentConfigService } from '../commerce/payment-config.service.js';
 import { PaymentsGateway } from '../commerce/payments.gateway.js';
 import { PaypalGateway } from '../commerce/paypal.gateway.js';
@@ -84,6 +86,7 @@ export class AdminDashboardController {
       openTickets,
       attention,
       toVerify,
+      pendingReviews,
       recent,
       recentCustomers,
       tickets,
@@ -115,6 +118,7 @@ export class AdminDashboardController {
       this.prisma.payment.count({
         where: { provider: 'MANUAL', status: 'PENDING', submittedAt: { not: null } },
       }),
+      this.prisma.productReview.count({ where: { status: 'PENDING' } }),
       this.prisma.order.findMany({
         where: { NOT: { status: 'CANCELLED', paidAt: null, source: 'CHECKOUT' } },
         include: adminOrderSummaryInclude,
@@ -145,6 +149,7 @@ export class AdminDashboardController {
       openTickets,
       deliveriesNeedingAttention: attention,
       paymentsToVerify: toVerify,
+      pendingReviews,
       recentOrders: recent.map(toAdminOrderSummary),
       recentCustomers: recentCustomers.map(toAdminCustomerSummary),
       tickets: tickets.map((t) => ({
@@ -285,6 +290,7 @@ const RepoCheckInput = z.object({ owner: GitHubOwnerSchema, repo: GitHubRepoSche
 /** Store settings. Integration secrets live in environment variables and are never returned. */
 @ApiTags('admin · settings')
 @AdminAuth()
+@SessionOnly()
 @Controller('admin/settings')
 export class AdminSettingsController {
   constructor(
@@ -426,6 +432,22 @@ export class AdminSettingsController {
   @ApiZodResponse(IntegrationCheckSchema)
   checkPaypal() {
     return this.paypal.check();
+  }
+
+  /** Repositories GitHub delivery can use, for the product form's picker. */
+  @Get('github/repositories')
+  @ApiZodResponse(GitHubRepositoriesSchema)
+  async githubRepositories(): Promise<GitHubRepositories> {
+    if (!this.github.mode) return { configured: false, repositories: [], error: null };
+    try {
+      const repositories = await this.github.repositories();
+      repositories.sort((a, b) =>
+        `${a.owner}/${a.name}`.localeCompare(`${b.owner}/${b.name}`, 'en'),
+      );
+      return { configured: true, repositories, error: null };
+    } catch (error) {
+      return { configured: true, repositories: [], error: (error as Error).message };
+    }
   }
 
   /** Can the configured GitHub App / token invite collaborators to this repository? */

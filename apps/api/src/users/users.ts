@@ -13,7 +13,7 @@ import { z } from 'zod';
 import { type Actor, AuditService } from '../audit/audit.service.js';
 import { hashPassword } from '../auth/crypto.js';
 import type { AuthUser } from '../auth/auth.types.js';
-import { Auth, CurrentUser } from '../auth/guards.js';
+import { Auth, CurrentUser, SessionOnly } from '../auth/guards.js';
 import { ZodBody } from '../common/zod.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
@@ -106,6 +106,7 @@ export class UsersService {
 
 @ApiTags('admin · users')
 @Auth('SUPER_ADMIN')
+@SessionOnly()
 @Controller('admin/users')
 export class AdminUsersController {
   constructor(private readonly users: UsersService) {}

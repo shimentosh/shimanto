@@ -8,3 +8,5 @@ export * from './admin.js';
 export * from './analytics.js';
 export * from './email-templates.js';
 export * from './email-settings.js';
+export * from './reviews.js';
+export * from './api-keys.js';

@@ -18,7 +18,7 @@ import type { Request } from 'express';
 import { z } from 'zod';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CustomerSessionService } from '../auth/customer-session.service.js';
-import { AdminAuth, Auth, CurrentUser } from '../auth/guards.js';
+import { AdminAuth, Auth, CurrentUser, SessionOnly } from '../auth/guards.js';
 import { unprocessable } from '../common/validate.js';
 import { ApiZodResponse, ZodBody, ZodQuery } from '../common/zod.js';
 import { ENV } from '../config/config.module.js';
@@ -128,6 +128,7 @@ export class AdminAnalyticsController {
 /** Admin → Settings → Analytics & Tracking. Secrets are env-only and never returned. */
 @ApiTags('admin · analytics')
 @AdminAuth()
+@SessionOnly()
 @Controller('admin/tracking')
 export class AdminTrackingController {
   constructor(

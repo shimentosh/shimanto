@@ -18,6 +18,7 @@ import {
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
+import { ApiKeysSettings } from '@/components/api-keys-settings';
 import { PaymentsSettings } from '@/components/payments/payments-settings';
 import { CheckButton, Env } from '@/components/settings-controls';
 import { EmailDeliverySettings } from '@/components/email-settings';
@@ -29,7 +30,7 @@ import { useAdmin } from '@/lib/session';
 import { useAction } from '@/lib/use-action';
 import { useApi } from '@/lib/use-api';
 
-type Tab = 'general' | 'payments' | 'emails' | 'storage' | 'github' | 'tracking';
+type Tab = 'general' | 'payments' | 'emails' | 'storage' | 'github' | 'tracking' | 'api';
 
 function Configured({
   ok,
@@ -206,6 +207,7 @@ export function SettingsView() {
     { id: 'storage', label: 'Storage' },
     { id: 'github', label: 'GitHub' },
     { id: 'tracking', label: 'Analytics & Tracking' },
+    { id: 'api', label: 'API & MCP' },
   ];
 
   return (
@@ -235,6 +237,8 @@ export function SettingsView() {
         <StorageSettings />
       ) : tab === 'tracking' ? (
         <TrackingSettingsPanel />
+      ) : tab === 'api' ? (
+        <ApiKeysSettings />
       ) : (
         <GithubSettings settings={data} />
       )}

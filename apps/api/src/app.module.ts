@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { LoggerModule } from 'nestjs-pino';
 import { AdminModule } from './admin/admin.module.js';
 import { AnalyticsModule } from './analytics/analytics.module.js';
+import { ApiKeysModule } from './api-keys/api-keys.js';
 import { AdminAuditController } from './audit/audit.controller.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CommerceModule } from './commerce/commerce.module.js';
@@ -21,6 +22,7 @@ import { LeadsModule } from './leads/leads.module.js';
 import { MediaModule } from './media/media.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SettingsModule } from './settings/settings.module.js';
+import { ReviewsModule } from './reviews/reviews.module.js';
 import { SupportModule } from './support/support.module.js';
 import { AdminUsersController, UsersService } from './users/users.js';
 
@@ -73,6 +75,7 @@ export class AppModule {
         SettingsModule,
         AnalyticsModule,
         AuthModule,
+        ApiKeysModule,
         HealthModule,
         MediaModule,
         LeadsModule,
@@ -80,6 +83,7 @@ export class AppModule {
         CommerceModule,
         FilesModule,
         SupportModule,
+        ReviewsModule,
         AdminModule,
       ],
       controllers: [AdminUsersController, AdminAuditController],

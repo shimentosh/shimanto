@@ -1989,6 +1989,216 @@
         ]
       }
     },
+    "/v1/admin/api-keys": {
+      "get": {
+        "operationId": "AdminApiKeys_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "prefix": {
+                        "type": "string"
+                      },
+                      "lastUsedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "expiresAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "revokedAt": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "prefix",
+                      "lastUsedAt",
+                      "expiresAt",
+                      "revokedAt",
+                      "createdAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · api keys"
+        ]
+      },
+      "post": {
+        "operationId": "AdminApiKeys_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "expiresInDays": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3650
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "prefix": {
+                      "type": "string"
+                    },
+                    "lastUsedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "revokedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "prefix",
+                    "lastUsedAt",
+                    "expiresAt",
+                    "revokedAt",
+                    "createdAt",
+                    "key"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · api keys"
+        ]
+      }
+    },
+    "/v1/admin/api-keys/{id}": {
+      "delete": {
+        "operationId": "AdminApiKeys_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · api keys"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "Health_get",
@@ -4005,6 +4215,45 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      "offer": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "price": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "limit": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "remaining": {
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "endsAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "label": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "price",
+                          "limit",
+                          "remaining",
+                          "endsAt",
+                          "label"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -4033,7 +4282,8 @@
                       "faq",
                       "demoUrl",
                       "videoUrl",
-                      "gallery"
+                      "gallery",
+                      "offer"
                     ],
                     "additionalProperties": false
                   }
@@ -4349,6 +4599,45 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "offer": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "price": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "limit": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "remaining": {
+                          "nullable": true,
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "endsAt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "label": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "price",
+                        "limit",
+                        "remaining",
+                        "endsAt",
+                        "label"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -4377,7 +4666,8 @@
                     "faq",
                     "demoUrl",
                     "videoUrl",
-                    "gallery"
+                    "gallery",
+                    "offer"
                   ],
                   "additionalProperties": false
                 }
@@ -4676,6 +4966,12 @@
                           "type": "string"
                         }
                       },
+                      "paymentMethods": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "version": {
                         "nullable": true,
                         "type": "string"
@@ -4776,6 +5072,7 @@
                       "cover",
                       "features",
                       "requirements",
+                      "paymentMethods",
                       "version",
                       "deliverFiles",
                       "deliverGithub",
@@ -4893,6 +5190,16 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200
+                    }
+                  },
+                  "paymentMethods": {
+                    "default": [],
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
                     }
                   },
                   "version": {
@@ -5337,6 +5644,12 @@
                         "type": "string"
                       }
                     },
+                    "paymentMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "version": {
                       "nullable": true,
                       "type": "string"
@@ -5437,6 +5750,7 @@
                     "cover",
                     "features",
                     "requirements",
+                    "paymentMethods",
                     "version",
                     "deliverFiles",
                     "deliverGithub",
@@ -5766,6 +6080,12 @@
                         "type": "string"
                       }
                     },
+                    "paymentMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "version": {
                       "nullable": true,
                       "type": "string"
@@ -5866,6 +6186,7 @@
                     "cover",
                     "features",
                     "requirements",
+                    "paymentMethods",
                     "version",
                     "deliverFiles",
                     "deliverGithub",
@@ -5987,6 +6308,15 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200
+                    }
+                  },
+                  "paymentMethods": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
                     }
                   },
                   "version": {
@@ -6417,6 +6747,12 @@
                         "type": "string"
                       }
                     },
+                    "paymentMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "version": {
                       "nullable": true,
                       "type": "string"
@@ -6517,6 +6853,7 @@
                     "cover",
                     "features",
                     "requirements",
+                    "paymentMethods",
                     "version",
                     "deliverFiles",
                     "deliverGithub",
@@ -6881,6 +7218,12 @@
                         "type": "string"
                       }
                     },
+                    "paymentMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "version": {
                       "nullable": true,
                       "type": "string"
@@ -6981,6 +7324,7 @@
                     "cover",
                     "features",
                     "requirements",
+                    "paymentMethods",
                     "version",
                     "deliverFiles",
                     "deliverGithub",
@@ -7310,6 +7654,12 @@
                         "type": "string"
                       }
                     },
+                    "paymentMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "version": {
                       "nullable": true,
                       "type": "string"
@@ -7410,6 +7760,7 @@
                     "cover",
                     "features",
                     "requirements",
+                    "paymentMethods",
                     "version",
                     "deliverFiles",
                     "deliverGithub",
@@ -7739,6 +8090,12 @@
                         "type": "string"
                       }
                     },
+                    "paymentMethods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "version": {
                       "nullable": true,
                       "type": "string"
@@ -7839,6 +8196,7 @@
                     "cover",
                     "features",
                     "requirements",
+                    "paymentMethods",
                     "version",
                     "deliverFiles",
                     "deliverGithub",
@@ -7933,6 +8291,9 @@
                         "minimum": -9007199254740991,
                         "maximum": 9007199254740991
                       },
+                      "autoApply": {
+                        "type": "boolean"
+                      },
                       "products": {
                         "type": "array",
                         "items": {
@@ -7967,6 +8328,7 @@
                       "expiresAt",
                       "usageLimit",
                       "usedCount",
+                      "autoApply",
                       "products",
                       "createdAt"
                     ],
@@ -8049,6 +8411,10 @@
                     "minimum": 1,
                     "maximum": 9007199254740991
                   },
+                  "autoApply": {
+                    "default": false,
+                    "type": "boolean"
+                  },
                   "productIds": {
                     "default": [],
                     "maxItems": 100,
@@ -8119,6 +8485,9 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "autoApply": {
+                      "type": "boolean"
+                    },
                     "products": {
                       "type": "array",
                       "items": {
@@ -8153,6 +8522,7 @@
                     "expiresAt",
                     "usageLimit",
                     "usedCount",
+                    "autoApply",
                     "products",
                     "createdAt"
                   ],
@@ -8241,6 +8611,9 @@
                     "minimum": 1,
                     "maximum": 9007199254740991
                   },
+                  "autoApply": {
+                    "type": "boolean"
+                  },
                   "productIds": {
                     "maxItems": 100,
                     "type": "array",
@@ -8305,6 +8678,9 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "autoApply": {
+                      "type": "boolean"
+                    },
                     "products": {
                       "type": "array",
                       "items": {
@@ -8339,6 +8715,7 @@
                     "expiresAt",
                     "usageLimit",
                     "usedCount",
+                    "autoApply",
                     "products",
                     "createdAt"
                   ],
@@ -17322,6 +17699,55 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "review": {
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "rating": {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              "body": {
+                                "type": "string"
+                              },
+                              "displayName": {
+                                "type": "string"
+                              },
+                              "headline": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "PENDING",
+                                  "APPROVED",
+                                  "HIDDEN"
+                                ]
+                              },
+                              "createdAt": {
+                                "type": "string"
+                              },
+                              "updatedAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "rating",
+                              "body",
+                              "displayName",
+                              "headline",
+                              "status",
+                              "createdAt",
+                              "updatedAt"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -17332,7 +17758,8 @@
                           "version",
                           "purchasedAt",
                           "orderNumber",
-                          "deliveries"
+                          "deliveries",
+                          "review"
                         ],
                         "additionalProperties": false
                       }
@@ -18679,6 +19106,55 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      "review": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "displayName": {
+                            "type": "string"
+                          },
+                          "headline": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "APPROVED",
+                              "HIDDEN"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "rating",
+                          "body",
+                          "displayName",
+                          "headline",
+                          "status",
+                          "createdAt",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
                       }
                     },
                     "required": [
@@ -18689,7 +19165,8 @@
                       "version",
                       "purchasedAt",
                       "orderNumber",
-                      "deliveries"
+                      "deliveries",
+                      "review"
                     ],
                     "additionalProperties": false
                   }
@@ -22164,6 +22641,586 @@
         ]
       }
     },
+    "/v1/account/reviews/{productId}": {
+      "put": {
+        "operationId": "CustomerReviews_save",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "rating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 1500
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  },
+                  "headline": {
+                    "type": "string",
+                    "maxLength": 80
+                  }
+                },
+                "required": [
+                  "rating",
+                  "body",
+                  "displayName"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "rating": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "HIDDEN"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "rating",
+                    "body",
+                    "displayName",
+                    "headline",
+                    "status",
+                    "createdAt",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in as a customer"
+          }
+        },
+        "security": [
+          {
+            "sx_cs": []
+          }
+        ],
+        "tags": [
+          "customer · reviews"
+        ]
+      },
+      "delete": {
+        "operationId": "CustomerReviews_remove",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "401": {
+            "description": "Not signed in as a customer"
+          }
+        },
+        "security": [
+          {
+            "sx_cs": []
+          }
+        ],
+        "tags": [
+          "customer · reviews"
+        ]
+      }
+    },
+    "/v1/products/{slug}/reviews": {
+      "get": {
+        "operationId": "PublicReviews_list",
+        "parameters": [
+          {
+            "name": "slug",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "average": {
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "reviews": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "displayName": {
+                            "type": "string"
+                          },
+                          "headline": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "rating",
+                          "body",
+                          "displayName",
+                          "headline",
+                          "date"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "count",
+                    "average",
+                    "reviews"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/v1/admin/reviews": {
+      "get": {
+        "operationId": "AdminReviews_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "HIDDEN"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "rating": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "displayName": {
+                            "type": "string"
+                          },
+                          "headline": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "PENDING",
+                              "APPROVED",
+                              "HIDDEN"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "approvedAt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "product": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "slug"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "customer": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "email",
+                              "name"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "rating",
+                          "body",
+                          "displayName",
+                          "headline",
+                          "status",
+                          "createdAt",
+                          "updatedAt",
+                          "approvedAt",
+                          "product",
+                          "customer"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · reviews"
+        ]
+      }
+    },
+    "/v1/admin/reviews/{id}": {
+      "patch": {
+        "operationId": "AdminReviews_status",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "PENDING",
+                      "APPROVED",
+                      "HIDDEN"
+                    ]
+                  }
+                },
+                "required": [
+                  "status"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "rating": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "displayName": {
+                      "type": "string"
+                    },
+                    "headline": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "APPROVED",
+                        "HIDDEN"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    },
+                    "updatedAt": {
+                      "type": "string"
+                    },
+                    "approvedAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "product": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "slug"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "customer": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "email",
+                        "name"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "rating",
+                    "body",
+                    "displayName",
+                    "headline",
+                    "status",
+                    "createdAt",
+                    "updatedAt",
+                    "approvedAt",
+                    "product",
+                    "customer"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · reviews"
+        ]
+      }
+    },
     "/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminDashboard_get",
@@ -22238,6 +23295,11 @@
                       "maximum": 9007199254740991
                     },
                     "paymentsToVerify": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "pendingReviews": {
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
@@ -22488,6 +23550,7 @@
                     "openTickets",
                     "deliveriesNeedingAttention",
                     "paymentsToVerify",
+                    "pendingReviews",
                     "recentOrders",
                     "recentCustomers",
                     "tickets"
@@ -25614,6 +26677,79 @@
                   "required": [
                     "ok",
                     "message"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · settings"
+        ]
+      }
+    },
+    "/v1/admin/settings/github/repositories": {
+      "get": {
+        "operationId": "AdminSettings_githubRepositories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "configured": {
+                      "type": "boolean"
+                    },
+                    "repositories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "owner": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "private": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "owner",
+                          "name",
+                          "private"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "error": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "configured",
+                    "repositories",
+                    "error"
                   ],
                   "additionalProperties": false
                 }

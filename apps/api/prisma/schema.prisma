@@ -131,6 +131,13 @@ enum TicketStatus {
   CLOSED
 }
 
+/// A product review waits for an admin before it's public; HIDDEN keeps it off the site.
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  HIDDEN
+}
+
 enum MessageAuthor {
   CUSTOMER
   ADMIN
@@ -183,6 +190,7 @@ model User {
   media           Media[]
   ordersCreated   Order[]
   supportMessages SupportMessage[]
+  apiKeys         ApiKey[]
 }
 
 /// Rotating refresh tokens. Each login starts a family; every refresh replaces the token.
@@ -269,6 +277,9 @@ model Product {
   coverId        String?
   features       String[]          @default([])
   requirements   String[]          @default([])
+  /// Payment methods buyers can use, by checkout option id ("stripe", "paypal", "manual:bkash").
+  /// Empty = every method set up for the product's currency.
+  paymentMethods String[]          @default([])
   version        String?
   /// Delivery configuration: private R2 files, a GitHub repository, or both.
   deliverFiles   Boolean           @default(false)
@@ -287,6 +298,7 @@ model Product {
   deliveries Delivery[]
   coupons    Coupon[]        @relation("CouponProducts")
   tickets    SupportTicket[]
+  reviews    ProductReview[]
 }
 
 /// Screenshots for the sales page gallery, in order. Each is a public image Media.
@@ -356,6 +368,7 @@ model Customer {
   deliveries  Delivery[]
   tickets     SupportTicket[]
   emailEvents EmailEvent[]
+  reviews     ProductReview[]
 }
 
 /// Single-use, expiring tokens (stored hashed): email sign-in links, verification, password reset.
@@ -388,6 +401,8 @@ model Coupon {
   expiresAt   DateTime?
   usageLimit  Int?
   usedCount   Int        @default(0)
+  /// Applied at checkout without a code and shown on product pages while it's valid.
+  autoApply   Boolean    @default(false)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -562,6 +577,34 @@ model Delivery {
   @@index([customerId, type])
   @@index([githubOwner, githubRepo, githubUserId])
   @@index([status])
+}
+
+// ─────────────────────────────── Reviews ───────────────────────────────
+
+/// One review per customer per product, written from the portal by someone who owns it.
+/// Public only once APPROVED; an edit sends it back to PENDING.
+model ProductReview {
+  id          String       @id @default(cuid())
+  productId   String
+  customerId  String
+  /// 1 to 5 stars.
+  rating      Int
+  body        String
+  /// The name shown with the review, chosen by the customer (e.g. "Nadia K.").
+  displayName String
+  /// Optional line under the name, e.g. "History channel on YouTube".
+  headline    String?
+  status      ReviewStatus @default(PENDING)
+  approvedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, customerId])
+  @@index([productId, status])
+  @@index([status, createdAt])
 }
 
 // ─────────────────────────────── Support ───────────────────────────────
@@ -766,4 +809,22 @@ model AnalyticsDelivery {
 
   @@unique([eventId, provider])
   @@index([status])
+}
+
+/// Long-lived admin API keys for the MCP server and scripts. A key acts as its user, with that
+/// user's role. Only a SHA-256 hash is stored; the full key is shown once, at creation.
+model ApiKey {
+  id         String    @id @default(cuid())
+  name       String
+  /// The start of the key ("sxk_ab12cd34"), so it can be recognised in the list.
+  prefix     String
+  hash       String    @unique
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastUsedAt DateTime?
+  expiresAt  DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }

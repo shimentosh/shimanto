@@ -16,13 +16,22 @@ import {
   ApiForbiddenResponse,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import type { Role } from '@shimanto/types';
+import { API_KEY_PREFIX, type Role } from '@shimanto/types';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AuthService, toAuthUser } from './auth.service.js';
 import { ACCESS_COOKIE, type AuthUser, type AuthedRequest, CUSTOMER_COOKIE } from './auth.types.js';
 import { CustomerSessionService } from './customer-session.service.js';
+import { sha256 } from './crypto.js';
 
 const ROLES_KEY = 'roles';
+const SESSION_ONLY_KEY = 'sessionOnly';
+
+/**
+ * Marks endpoints an admin API key may not call, only a signed-in admin: making keys, managing
+ * users, and settings (payment, storage and email credentials). A leaked key can then neither
+ * keep itself alive nor redirect money or mail.
+ */
+export const SessionOnly = () => SetMetadata(SESSION_ONLY_KEY, true);
 
 function bearer(req: AuthedRequest): string | undefined {
   const header = req.headers.authorization;
@@ -44,14 +53,10 @@ export class AuthGuard implements CanActivate {
     const token = bearer(req);
     if (!token) throw new UnauthorizedException('Not signed in');
 
-    let sub: string;
-    try {
-      ({ sub } = await this.auth.verifyAccessToken(token));
-    } catch {
-      throw new UnauthorizedException('Session expired');
-    }
-    // Look the user up so role changes and disabling take effect immediately, not at token expiry.
-    const user = await this.prisma.user.findUnique({ where: { id: sub } });
+    const user = token.startsWith(API_KEY_PREFIX)
+      ? await this.userForApiKey(token, req, context)
+      : await this.userForSession(token);
+    // Disabling the admin also stops their API keys, at once.
     if (!user || user.disabledAt) throw new UnauthorizedException('Not signed in');
     req.user = toAuthUser(user);
 
@@ -62,6 +67,42 @@ export class AuthGuard implements CanActivate {
     if (roles?.length && !roles.includes(user.role))
       throw new ForbiddenException('Insufficient role');
     return true;
+  }
+
+  private async userForSession(token: string) {
+    let sub: string;
+    try {
+      ({ sub } = await this.auth.verifyAccessToken(token));
+    } catch {
+      throw new UnauthorizedException('Session expired');
+    }
+    // Look the user up so role changes and disabling take effect immediately, not at token expiry.
+    return this.prisma.user.findUnique({ where: { id: sub } });
+  }
+
+  private async userForApiKey(token: string, req: AuthedRequest, context: ExecutionContext) {
+    const key = await this.prisma.apiKey.findUnique({
+      where: { hash: sha256(token) },
+      include: { user: true },
+    });
+    if (!key || key.revokedAt || (key.expiresAt && key.expiresAt <= new Date())) {
+      throw new UnauthorizedException('Invalid or revoked API key');
+    }
+    const sessionOnly = this.reflector.getAllAndOverride<boolean | undefined>(SESSION_ONLY_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (sessionOnly) {
+      throw new ForbiddenException('API keys can’t do this. Sign in to the admin instead.');
+    }
+    req.apiKeyId = key.id;
+    // Record use at most once a minute; never hold the request up for it.
+    if (!key.lastUsedAt || Date.now() - key.lastUsedAt.getTime() > 60_000) {
+      void this.prisma.apiKey
+        .update({ where: { id: key.id }, data: { lastUsedAt: new Date() } })
+        .catch(() => undefined);
+    }
+    return key.user;
   }
 }
 

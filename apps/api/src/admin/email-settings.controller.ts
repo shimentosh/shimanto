@@ -9,7 +9,7 @@ import {
 } from '@shimanto/types';
 import type { z } from 'zod';
 import type { AuthUser } from '../auth/auth.types.js';
-import { AdminAuth, Auth, CurrentUser } from '../auth/guards.js';
+import { AdminAuth, Auth, CurrentUser, SessionOnly } from '../auth/guards.js';
 import { ApiZodResponse, ZodBody } from '../common/zod.js';
 import { EmailConfigService } from '../mail/email-config.service.js';
 
@@ -19,6 +19,7 @@ import { EmailConfigService } from '../mail/email-config.service.js';
  */
 @ApiTags('admin · settings')
 @AdminAuth()
+@SessionOnly()
 @Controller('admin/settings/email')
 export class AdminEmailSettingsController {
   constructor(private readonly config: EmailConfigService) {}
