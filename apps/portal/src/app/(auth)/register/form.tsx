@@ -2,11 +2,17 @@
 
 import { ApiError } from '@shimanto/sdk';
 import type { CustomerMe } from '@shimanto/types';
-import { Field, Input } from '@shimanto/ui';
+import { Field } from '@shimanto/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { AuthHeading, FormError, SubmitButton, useFormSubmit } from '@/components/auth-form';
+import {
+  AuthInput,
+  AuthHeading,
+  FormError,
+  SubmitButton,
+  useFormSubmit,
+} from '@/components/auth-form';
 import { analytics } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { safeNext } from '@/lib/config';
@@ -74,12 +80,22 @@ export function RegisterForm() {
         )}
         <Field label="Name" error={fields.name}>
           {(f) => (
-            <Input {...f} autoComplete="name" required value={form.name} onChange={set('name')} />
+            <AuthInput
+              icon="user"
+              placeholder="Your name"
+              {...f}
+              autoComplete="name"
+              required
+              value={form.name}
+              onChange={set('name')}
+            />
           )}
         </Field>
         <Field label="Email" error={fields.email}>
           {(f) => (
-            <Input
+            <AuthInput
+              icon="mail"
+              placeholder="you@example.com"
               {...f}
               type="email"
               autoComplete="email"
@@ -91,7 +107,8 @@ export function RegisterForm() {
         </Field>
         <Field label="Password" error={fields.password} hint="At least 8 characters.">
           {(f) => (
-            <Input
+            <AuthInput
+              icon="key"
               {...f}
               type="password"
               autoComplete="new-password"
@@ -104,7 +121,8 @@ export function RegisterForm() {
         </Field>
         <Field label="Confirm password" error={fields.confirmPassword}>
           {(f) => (
-            <Input
+            <AuthInput
+              icon="key"
               {...f}
               type="password"
               autoComplete="new-password"

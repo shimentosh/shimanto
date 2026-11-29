@@ -1,11 +1,17 @@
 'use client';
 
 import type { CustomerMe } from '@shimanto/types';
-import { Field, Input, Notice } from '@shimanto/ui';
+import { Field, Notice } from '@shimanto/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { AuthHeading, FormError, SubmitButton, useFormSubmit } from '@/components/auth-form';
+import {
+  AuthInput,
+  AuthHeading,
+  FormError,
+  SubmitButton,
+  useFormSubmit,
+} from '@/components/auth-form';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 
@@ -55,7 +61,8 @@ export function ResetForm() {
         )}
         <Field label="New password" error={fields.password} hint="At least 8 characters.">
           {(f) => (
-            <Input
+            <AuthInput
+              icon="key"
               {...f}
               type="password"
               autoComplete="new-password"
@@ -67,7 +74,8 @@ export function ResetForm() {
         </Field>
         <Field label="Confirm new password" error={fields.confirmPassword}>
           {(f) => (
-            <Input
+            <AuthInput
+              icon="key"
               {...f}
               type="password"
               autoComplete="new-password"

@@ -1,11 +1,17 @@
 'use client';
 
 import type { CustomerMe } from '@shimanto/types';
-import { Field, Input, Notice } from '@shimanto/ui';
+import { Field, Icon, Notice, cn } from '@shimanto/ui';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
-import { AuthHeading, FormError, SubmitButton, useFormSubmit } from '@/components/auth-form';
+import {
+  AuthInput,
+  AuthHeading,
+  FormError,
+  SubmitButton,
+  useFormSubmit,
+} from '@/components/auth-form';
 import { analytics } from '@/lib/analytics';
 import { api } from '@/lib/api';
 import { SITE_URL, safeNext } from '@/lib/config';
@@ -59,12 +65,46 @@ export function LoginForm() {
         </Notice>
       )}
 
+      <div
+        role="group"
+        aria-label="How to sign in"
+        className="bg-ink/[0.05] mb-6 grid grid-cols-2 gap-1 rounded-2xl p-1"
+      >
+        {(
+          [
+            ['password', 'key', 'Password'],
+            ['link', 'mail', 'Email link'],
+          ] as const
+        ).map(([value, icon, label]) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={mode === value}
+            onClick={() => {
+              setMode(value);
+              setLinkSent(false);
+            }}
+            className={cn(
+              'inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-medium transition',
+              mode === value
+                ? 'bg-canvas text-ink shadow-[0_1px_2px_rgba(0,0,0,0.25)]'
+                : 'text-ink-soft hover:text-ink',
+            )}
+          >
+            <Icon name={icon} className="size-4" />
+            {label}
+          </button>
+        ))}
+      </div>
+
       {mode === 'password' ? (
         <form onSubmit={onPassword} className="grid gap-5" noValidate>
           <FormError error={error} />
           <Field label="Email" error={fields.email}>
             {(f) => (
-              <Input
+              <AuthInput
+                icon="mail"
+                placeholder="you@example.com"
                 {...f}
                 type="email"
                 autoComplete="email"
@@ -76,7 +116,8 @@ export function LoginForm() {
           </Field>
           <Field label="Password" error={fields.password}>
             {(f) => (
-              <Input
+              <AuthInput
+                icon="key"
                 {...f}
                 type="password"
                 autoComplete="current-password"
@@ -110,7 +151,9 @@ export function LoginForm() {
             hint="We’ll email you a one-time link. No password needed."
           >
             {(f) => (
-              <Input
+              <AuthInput
+                icon="mail"
+                placeholder="you@example.com"
                 {...f}
                 type="email"
                 autoComplete="email"
@@ -125,18 +168,18 @@ export function LoginForm() {
       )}
 
       <div className="border-ink/10 mt-8 grid gap-3 border-t pt-6 text-[15px]">
-        <button
-          type="button"
-          onClick={() => {
-            setMode(mode === 'password' ? 'link' : 'password');
-            setLinkSent(false);
-          }}
-          className="text-left font-medium underline decoration-1 underline-offset-4 hover:decoration-2"
-        >
-          {mode === 'password'
-            ? 'Bought as a guest? Get a sign-in link instead'
-            : 'Sign in with a password'}
-        </button>
+        {mode === 'password' && (
+          <p className="text-ink-soft">
+            Bought as a guest?{' '}
+            <button
+              type="button"
+              onClick={() => setMode('link')}
+              className="text-ink font-medium underline decoration-1 underline-offset-4"
+            >
+              Get a sign-in link
+            </button>
+          </p>
+        )}
         <p className="text-ink-soft">
           New here?{' '}
           <Link

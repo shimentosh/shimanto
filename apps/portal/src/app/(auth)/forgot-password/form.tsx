@@ -1,10 +1,16 @@
 'use client';
 
-import { Field, Input, Notice } from '@shimanto/ui';
+import { Field, Notice } from '@shimanto/ui';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
-import { AuthHeading, FormError, SubmitButton, useFormSubmit } from '@/components/auth-form';
+import {
+  AuthInput,
+  AuthHeading,
+  FormError,
+  SubmitButton,
+  useFormSubmit,
+} from '@/components/auth-form';
 import { api } from '@/lib/api';
 
 export function ForgotForm() {
@@ -34,7 +40,9 @@ export function ForgotForm() {
           <FormError error={error} />
           <Field label="Email" error={fields.email}>
             {(f) => (
-              <Input
+              <AuthInput
+                icon="mail"
+                placeholder="you@example.com"
                 {...f}
                 type="email"
                 autoComplete="email"
