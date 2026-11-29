@@ -254,7 +254,7 @@ export const featuresEn: FeaturesCopy = {
         icon: 'calendar',
         path: '/studio/shimanto/scheduler',
         title: 'A posting plan that fills itself.',
-        body: 'Your posting times, the posts going out this week and a queue ready behind them.',
+        body: 'Your posting times, what to post each day this week and a queue ready behind it.',
         image: '/content-os/studio/scheduler.webp',
         points: [
           {
@@ -447,7 +447,7 @@ export const featuresEn: FeaturesCopy = {
     title: 'The full list.',
     rest: 'Nothing hidden.',
     contextTitle: 'What it remembers, per page',
-    platformsTitle: 'Where it posts',
+    platformsTitle: 'Where it grows you',
   },
   final: {
     title: 'Seen enough?',

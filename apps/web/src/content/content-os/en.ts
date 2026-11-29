@@ -2,17 +2,17 @@ import type { ContentOsCopy } from './types';
 
 export const en: ContentOsCopy = {
   meta: {
-    title: 'Content OS: the content bot that knows your brand',
+    title: 'Content OS: run a cash cow channel with AI',
     description:
-      'Tell Content OS what to post. It makes carousels, text posts, graphics, reels and YouTube videos in your brand, checks them, and hands you files ready to post. {price}, one-time, lifetime updates.',
+      'For faceless and cash cow channels on YouTube, TikTok, Instagram and Facebook. Content OS finds the ideas, writes the scripts, voices and renders every video inside Claude Code or Codex. One prompt to install. {price}, one-time.',
   },
 
   nav: {
     links: [
-      { href: '#memory', label: 'Brain', icon: 'cpu' },
-      { href: '#makes', label: 'Makes', icon: 'spark' },
+      { href: '#channels', label: 'Channels', icon: 'users' },
       { href: '#demos', label: 'Demos', icon: 'play' },
-      { href: '#how', label: 'How', icon: 'compass' },
+      { href: '#grow', label: 'Grow', icon: 'chart' },
+      { href: '#install', label: 'Install', icon: 'rocket' },
       { href: '#pricing', label: 'Pricing', icon: 'tag' },
       { href: '#faq', label: 'FAQ', icon: 'chat' },
     ],
@@ -22,48 +22,72 @@ export const en: ContentOsCopy = {
       { href: '/content-os/features', label: 'Features', icon: 'grid' },
       { href: '/content-os/guides', label: 'Guides', icon: 'book' },
     ],
-    buy: 'Get it · {price}',
+    buy: 'Order · {price}',
   },
 
   hero: {
-    badge: 'Meet Content OS · your content bot',
-    title: { line1: 'Tell it what to post.', line2: 'It makes it.' },
+    badge: 'Content OS · for cash cow channels',
+    title: { line1: 'Start the channel.', line2: 'It makes the videos.' },
     intro:
-      'A content bot that knows your brand. Ask for a carousel, a post, a reel or a YouTube video. Get files ready to post.',
-    buy: 'Get Content OS · {price}',
+      'A content bot for faceless channels. It finds the idea, writes the script, voices it and renders the video. You upload and grow.',
+    buy: 'Order Content OS · {price}',
     watch: 'Watch it work',
     points: [
       { text: 'One-time payment', icon: 'tag' },
+      { text: 'Installs with one prompt', icon: 'spark' },
+      { text: 'Runs in Claude or Codex', icon: 'cpu' },
       { text: 'Lifetime updates', icon: 'repeat' },
-      { text: 'Runs on your computer', icon: 'monitor' },
-      { text: 'Your files, your data', icon: 'lock' },
     ],
     stats: [
       { value: '{videos}', label: 'video demos', icon: 'video' },
-      { value: '39', label: 'design layouts', icon: 'grid' },
-      { value: '7', label: 'platforms', icon: 'globe' },
+      { value: '200+', label: 'video formats', icon: 'grid' },
+      { value: '1', label: 'prompt to install', icon: 'spark' },
       { value: '28', label: 'quality checks', icon: 'shield' },
     ],
     videoLabel: 'Play the Content OS story (1 min 44 s, no sound)',
-    videoCaption: 'One idea to approved posts, in 100 seconds.',
+    videoCaption: 'One idea to finished videos, in 100 seconds.',
   },
 
   bot: {
     name: 'Content OS',
-    status: 'knows 3 brands',
-    placeholder: 'Ask for a carousel, a post, a reel…',
+    status: 'runs 3 channels',
+    placeholder: 'Ask for a video, a Short, ideas…',
     you: 'You',
     label:
-      'An example chat: you ask Content OS for a carousel, a reel, a text post or a YouTube video, it reads your brand and history, and replies with the finished files.',
+      'An example chat: you ask Content OS for a YouTube video, a Short, a carousel or a post, it reads the channel’s brain and past videos, and replies with the finished files.',
     pause: 'Pause the chat',
     play: 'Play the chat',
     chats: [
       {
-        chip: 'Carousel',
-        chipIcon: { icon: 'grid' },
-        prompt: 'Make a carousel about 5 tasks I should never hand to AI',
+        chip: 'YouTube',
+        chipIcon: { platform: 'YouTube' },
+        prompt: 'Make today’s long video for my channel',
         steps: [
-          'Reading your brand notebook',
+          'Reading the channel’s brain: niche, voice, past videos',
+          'Topic picked from what’s working in the niche',
+          'Script with sources, chapters and voiceover',
+          'Rendered at 16:9, thumbnail included',
+        ],
+        reply: 'Video, thumbnail, title and description ready. Three Shorts cut from it, too.',
+        show: 'youtube',
+      },
+      {
+        chip: 'Short',
+        chipIcon: { platform: 'TikTok' },
+        prompt: 'Turn this week’s biggest story into a 40-second Short',
+        steps: [
+          'A hook for the first 2 seconds',
+          'Script, voice and 6 scenes',
+          'Rendered at 9:16, captions inside the safe areas',
+        ],
+        reply: 'Ready for TikTok, Reels and Shorts. Want two more angles on it?',
+        show: 'reel',
+      },
+      {
+        chip: 'Carousel',
+        chipIcon: { platform: 'Instagram' },
+        prompt: 'Make a carousel about 5 tasks you should never hand to AI',
+        steps: [
           'Checking the last 30 posts so it doesn’t repeat',
           '3 concepts scored, the strongest picked',
           '9 slides designed and checked',
@@ -72,86 +96,66 @@ export const en: ContentOsCopy = {
         show: 'carousel',
       },
       {
-        chip: 'Reel',
-        chipIcon: { platform: 'Instagram' },
-        prompt: 'Turn my new offer into a 45-second reel',
+        chip: 'Post',
+        chipIcon: { platform: 'Facebook' },
+        prompt: 'Write today’s post for the Facebook page',
         steps: [
-          'Script in your voice',
-          'Storyboard: 6 scenes',
-          'Rendered at 9:16, safe areas checked',
-        ],
-        reply: 'Your reel is ready. Want a 16:9 cut for YouTube too?',
-        show: 'reel',
-      },
-      {
-        chip: 'Text post',
-        chipIcon: { icon: 'pen' },
-        prompt: 'Write today’s post. Something from my real work',
-        steps: [
-          'Found it in your experiences log',
+          'Picked the pillar posted least this week',
           'Hook under 12 words',
-          'Graphic in your template, caption with 4 hashtags',
+          'Graphic in the page’s template, caption and hashtags',
         ],
-        reply: 'Post and graphic ready. No invented facts: it’s from your own notes.',
+        reply: 'Post and graphic ready. No made-up facts.',
         show: 'post',
-      },
-      {
-        chip: 'YouTube',
-        chipIcon: { platform: 'YouTube' },
-        prompt: 'Make a YouTube explainer for my channel',
-        steps: ['Format picked from 59 landscape formats', 'Chapters, thumbnail, end screen'],
-        reply: 'Rendered at 16:9. Three Shorts cut from it, too.',
-        show: 'youtube',
       },
     ],
   },
 
   makes: {
     eyebrow: 'What it makes',
-    title: 'One bot. Every kind of post.',
+    title: 'Everything a channel posts.',
     rest: 'Just ask for it.',
     kinds: [
       {
-        title: 'Carousels',
-        body: 'A scroll-stopping cover, 6–10 slides, a clear ask.',
-        examples: ['Instagram 4:5', 'LinkedIn document', 'Facebook', '2–3 cover options'],
+        title: 'Long YouTube videos',
+        body: 'Script, voice, scenes and chapters. 59 landscape formats.',
+        examples: ['Explainer', 'Story', 'Top 10', 'Documentary'],
+        icon: 'play',
+        tone: 'spark',
+      },
+      {
+        title: 'Shorts, Reels & TikToks',
+        body: 'A hook in 2 seconds. 80+ vertical formats.',
+        examples: ['YouTube Short', 'TikTok', 'Instagram Reel', 'Facebook Reel'],
+        icon: 'video',
+        tone: 'create',
+      },
+      {
+        title: 'Thumbnails & titles',
+        body: 'Thumbnail, title options and description, in the channel’s look.',
+        examples: ['Thumbnail', 'Title options', 'Description', 'Chapters'],
+        icon: 'palette',
+        tone: 'idea',
+      },
+      {
+        title: 'Voiceover & music',
+        body: 'One voice on every video, with music and sound effects.',
+        examples: ['Voiceover', 'Music bed', 'Sound effects', 'Transcript'],
+        icon: 'mic',
+        tone: 'build',
+      },
+      {
+        title: 'Carousels & graphics',
+        body: 'For Instagram and Facebook pages. 39 layouts, 30 templates.',
+        examples: ['Instagram 4:5', 'Facebook', 'Quote', 'Story 9:16'],
         icon: 'grid',
         tone: 'build',
       },
       {
         title: 'Text posts',
-        body: 'Your voice. A hook under 12 words. Four hashtags.',
-        examples: ['LinkedIn post', 'X thread', 'Facebook post', 'Threads'],
+        body: 'Captions, posts and threads in the channel’s voice.',
+        examples: ['Caption', 'Facebook post', 'X thread', 'Community post'],
         icon: 'pen',
         tone: 'signal',
-      },
-      {
-        title: 'Graphics',
-        body: '30 templates, all in your brand kit.',
-        examples: ['Image post', 'Quote', 'Story 9:16', 'Announcement'],
-        icon: 'palette',
-        tone: 'idea',
-      },
-      {
-        title: 'Reels & short videos',
-        body: 'Script, voice, scenes, render. 80+ vertical formats.',
-        examples: ['Instagram Reel', 'TikTok', 'YouTube Short', 'Facebook Reel'],
-        icon: 'video',
-        tone: 'create',
-      },
-      {
-        title: 'YouTube videos',
-        body: '59 landscape formats, thumbnail included.',
-        examples: ['Explainer', 'Tutorial', 'Case study', 'Thumbnail'],
-        icon: 'play',
-        tone: 'spark',
-      },
-      {
-        title: 'Voice, music & images',
-        body: 'Your cloned voice, music and AI images, when needed.',
-        examples: ['Voiceover', 'Music bed', 'Transcript', 'AI image'],
-        icon: 'mic',
-        tone: 'build',
       },
     ],
   },
@@ -206,14 +210,15 @@ export const en: ContentOsCopy = {
     eyebrow: 'Beyond the formats',
     title: 'If you can picture it,',
     rest: 'it can make it.',
-    intro: '200+ formats is just the start. Describe a style, show a reel or hand it your logo.',
+    intro:
+      '200+ formats is just the start. Describe a style, show a video you like or hand it your logo.',
     asks: [
-      'Make it look hand-painted, like a storybook',
-      'Copy the pacing of this reel, not the content',
-      'Turn our logo into a mascot that hosts our videos',
-      'Pencil-sketch animation, one line at a time',
-      'Make a 3D model from this product photo',
-      'Newsroom-style explainer with cut-out collage',
+      'History channel: hand-painted, like a storybook',
+      'Copy the pacing of this Short, not the content',
+      'Turn our logo into a mascot that hosts every video',
+      'Science explainer as a pencil sketch, line by line',
+      'True crime in newsroom style, with cut-out collage',
+      'A calm, cinematic look for a finance channel',
     ],
     styles: [
       {
@@ -280,10 +285,11 @@ export const en: ContentOsCopy = {
   },
 
   memory: {
-    eyebrow: 'Brand memory',
-    title: 'It knows your brand.',
-    rest: 'Every page gets its own brain.',
-    intro: 'Voice, audience, colours, rules, past posts. Switch pages and watch it change.',
+    eyebrow: 'Channel memory',
+    title: 'It knows each channel.',
+    rest: 'Every one gets its own brain.',
+    intro:
+      'Niche, voice, audience, colours, rules and every past post. Switch pages and watch it change.',
     switchLabel: 'Pick a page',
     categories: [
       'Brand',
@@ -360,7 +366,7 @@ export const en: ContentOsCopy = {
 
   abilities: {
     eyebrow: 'Everything it can do',
-    title: 'A whole content team.',
+    title: 'A whole channel team.',
     rest: 'In one bot.',
     groups: [
       {
@@ -479,95 +485,45 @@ export const en: ContentOsCopy = {
   },
 
   how: {
-    eyebrow: 'How it works',
-    title: 'You decide.',
-    rest: 'The bot does the rest.',
+    eyebrow: 'Install',
+    title: 'One prompt.',
+    rest: 'That’s the install.',
+    intro:
+      'No setup guide to follow. Open Claude Code or Codex, paste one prompt, and your AI installs everything.',
     steps: [
       {
-        title: 'Give each page a notebook',
-        body: 'Voice, rules and brand kit. Pages never mix.',
-        command: '/new-page "Dot Mirror" en linkedin',
-        icon: 'book',
-        tone: 'build',
+        title: 'Order',
+        body: 'Pay once. Your account opens right away.',
+        icon: 'cart',
+        tone: 'spark',
       },
       {
-        title: 'Ask in plain words',
-        body: 'In Claude Code. Every idea comes with a reason.',
-        command: '/next-post shimanto',
-        icon: 'chat',
+        title: 'Get GitHub access',
+        body: 'Connect GitHub in your account and accept the invite to the private repository.',
+        icon: 'github',
         tone: 'signal',
       },
       {
-        title: 'It builds and checks',
-        body: 'Renders on your machine, then 28 quality checks.',
-        command: '/carousels shimanto 10',
-        icon: 'shield',
-        tone: 'idea',
-      },
-      {
-        title: 'Approve and post',
-        body: 'Media, caption and hashtags, in one package.',
-        command: '/export shimanto <id>',
-        icon: 'download',
-        tone: 'spark',
-      },
-    ],
-  },
-
-  different: {
-    eyebrow: 'Why it’s different',
-    title: 'Context first.',
-    rest: 'Not a prompt box.',
-    items: [
-      {
-        title: 'Every page keeps its own memory',
-        body: 'Voice, history and assets stay with their page.',
-        icon: 'book',
-        tone: 'build',
-      },
-      {
-        title: 'It learns what you like',
-        body: 'Say it once with /teach. It’s a rule for good.',
+        title: 'Paste one prompt',
+        body: 'Open an empty folder in Claude Code or Codex. Paste the prompt below.',
         icon: 'spark',
-        tone: 'spark',
-      },
-      {
-        title: 'Your work becomes the content',
-        body: 'Ideas come from what you really built.',
-        icon: 'briefcase',
-        tone: 'signal',
-      },
-      {
-        title: 'No invented facts',
-        body: 'Numbers come from your files or a real source.',
-        icon: 'shield',
         tone: 'idea',
       },
       {
-        title: 'Strategy, not random topics',
-        body: 'Every idea says why. Repeats get caught.',
-        icon: 'target',
-        tone: 'create',
-      },
-      {
-        title: 'Plain files you own',
-        body: 'Plain files on your computer. No lock-in.',
-        icon: 'file',
+        title: 'Name your channel',
+        body: 'Tell it the niche and the language. It sets up the channel’s brain and makes the first video.',
+        command: 'Start a history channel on YouTube',
+        icon: 'video',
         tone: 'build',
       },
-      {
-        title: 'Works with the AI you already use',
-        body: 'Claude Code, Codex or Gemini.',
-        icon: 'cpu',
-        tone: 'signal',
-      },
-      {
-        title: 'Pay for AI only when it’s needed',
-        body: 'Code first. Paid APIs last, with a reason.',
-        icon: 'refund',
-        tone: 'spark',
-      },
     ],
+    prompt: {
+      label: 'The install prompt',
+      text: 'Install Content OS in this folder.\n\nMy repository: [paste the link from your GitHub invite]\n\n1. Clone it into this folder with git. If GitHub asks me to sign in, walk me through it.\n2. Check Node.js 22+, pnpm, Git and FFmpeg. Install what’s missing after I say yes.\n3. Run pnpm install, then pnpm exec playwright install chromium.\n4. Copy .env.example to .env.local.\n5. Run pnpm cos doctor and fix everything it flags.\n6. Start the Studio with pnpm dev and give me the link.\n\nOne short line per step. Ask before anything that needs my password or costs money.',
+      copy: 'Copy',
+      copied: 'Copied',
+      note: 'Works in Claude Code (the Claude app, VS Code or the terminal) and in Codex. Nothing else to install by hand.',
+    },
   },
 
   commands: {
@@ -653,81 +609,106 @@ export const en: ContentOsCopy = {
     },
   },
 
-  platforms: {
-    eyebrow: 'Platforms',
-    title: 'Every platform.',
-    rest: 'Sized and safe.',
-    list: [
+  grow: {
+    eyebrow: 'Grow',
+    title: 'It won’t post for you.',
+    rest: 'It makes what gets followed.',
+    intro:
+      'No auto-posting. Uploading takes a minute. The bot does the hours of work before it, so every video has a real shot at the follow.',
+    platforms: ['YouTube', 'TikTok', 'Instagram', 'Facebook'],
+    items: [
       {
-        name: 'Instagram',
-        formats: [
-          { label: 'Carousel 4:5', icon: 'grid' },
-          { label: 'Reel 9:16', icon: 'video' },
-          { label: 'Image post', icon: 'palette' },
-          { label: 'Story', icon: 'layers' },
-        ],
+        title: 'Hooks that stop the scroll',
+        body: 'The first 2 seconds are written first, then the rest.',
+        icon: 'target',
+        tone: 'spark',
       },
       {
-        name: 'LinkedIn',
-        formats: [
-          { label: 'Text post', icon: 'pen' },
-          { label: 'Document carousel', icon: 'file' },
-          { label: 'Video', icon: 'video' },
-          { label: 'Image', icon: 'palette' },
-        ],
+        title: 'Original every time',
+        body: 'A fresh script and new visuals per video. YouTube and Facebook hold back near-identical, mass-made uploads.',
+        icon: 'shield',
+        tone: 'build',
       },
       {
-        name: 'X',
-        formats: [
-          { label: 'Post', icon: 'pen' },
-          { label: 'Thread', icon: 'list' },
-          { label: 'Video 16:9', icon: 'video' },
-        ],
+        title: 'Never goes quiet',
+        body: 'Make a week of videos in one sitting.',
+        icon: 'calendar',
+        tone: 'signal',
       },
       {
-        name: 'Facebook',
-        formats: [
-          { label: 'Text post', icon: 'pen' },
-          { label: 'Reel', icon: 'video' },
-          { label: 'Carousel', icon: 'grid' },
-        ],
+        title: 'Learns what spreads',
+        body: 'Save videos you like. It measures their hook, cuts and pacing.',
+        icon: 'flask',
+        tone: 'create',
       },
-      { name: 'TikTok', formats: [{ label: 'Video 9:16', icon: 'video' }] },
       {
-        name: 'YouTube',
-        formats: [
-          { label: 'Short', icon: 'video' },
-          { label: 'Long video', icon: 'play' },
-          { label: 'Thumbnail', icon: 'palette' },
-        ],
+        title: 'Never repeats itself',
+        body: 'It checks past videos before it picks a topic.',
+        icon: 'repeat',
+        tone: 'idea',
       },
-      { name: 'Threads', formats: [{ label: 'Post', icon: 'pen' }] },
+      {
+        title: 'Sized for each platform',
+        body: '9:16 for Shorts, Reels and TikTok, 16:9 for YouTube.',
+        icon: 'grid',
+        tone: 'signal',
+      },
+      {
+        title: 'Facts it can back up',
+        body: 'Numbers come from a real source, kept as evidence.',
+        icon: 'check',
+        tone: 'build',
+      },
+      {
+        title: 'Your files, your channels',
+        body: 'Plain files on your computer. No account to lose.',
+        icon: 'lock',
+        tone: 'spark',
+      },
     ],
-    languageNote: 'Every page picks its language, Bangla included.',
+    note: 'Nobody honest can promise views or monetisation. Content OS makes sure every video deserves them.',
   },
 
   audience: {
     eyebrow: 'Who it’s for',
-    title: 'One person.',
-    rest: 'Many brands.',
+    title: 'Cash cow channels.',
+    rest: 'And the people who run them.',
     list: [
       {
-        title: 'Founders & creators',
-        body: 'Personal and company page. Two voices, no team.',
-        icon: 'rocket',
+        title: 'Faceless YouTube channels',
+        body: 'History, finance, science, stories, top 10s. Long videos and Shorts, no camera.',
+        icon: 'play',
+        tone: 'spark',
+      },
+      {
+        title: 'Shorts, Reels & TikTok pages',
+        body: 'One idea, a short video for all three.',
+        icon: 'video',
+        tone: 'create',
+      },
+      {
+        title: 'Instagram & Facebook pages',
+        body: 'Carousels, graphics and reels for a niche page.',
+        icon: 'grid',
         tone: 'build',
       },
       {
-        title: 'Agencies & social media managers',
-        body: 'Every client in their own space.',
-        icon: 'users',
+        title: 'Many channels at once',
+        body: 'Each keeps its own niche, voice and look. They never mix.',
+        icon: 'layers',
         tone: 'signal',
       },
       {
-        title: 'Small teams',
-        body: 'Optional sync with owner, editor and viewer roles.',
-        icon: 'cloud',
+        title: 'Any language',
+        body: 'An English channel for the world, or a Bangla one for home.',
+        icon: 'globe',
         tone: 'idea',
+      },
+      {
+        title: 'Agencies & managers',
+        body: 'Every client in their own space.',
+        icon: 'users',
+        tone: 'build',
       },
     ],
   },
@@ -741,15 +722,15 @@ export const en: ContentOsCopy = {
     includedTitle: 'What you get',
     included: [
       { text: 'The full Content OS source code', icon: 'code' },
-      { text: 'The Studio, the engine and the cos command line', icon: 'monitor' },
-      { text: '43 Claude Code skills and 18 specialist agents', icon: 'cpu' },
+      { text: 'Installs with one prompt in Claude Code or Codex', icon: 'spark' },
+      { text: 'The Studio to review and export every video', icon: 'monitor' },
+      { text: '43 skills and 18 specialist agents', icon: 'cpu' },
       { text: 'Every video format, headline and motion demo', icon: 'video' },
-      { text: 'Setup guide and a health check that tells you what’s missing', icon: 'wrench' },
-      { text: 'Optional team sync server you can host yourself', icon: 'cloud' },
-      { text: 'Every future update, for life', icon: 'repeat' },
       { text: 'Private GitHub repository: update with one git pull', icon: 'github' },
+      { text: 'Every future update, for life', icon: 'repeat' },
+      { text: 'Optional team sync server you can host yourself', icon: 'cloud' },
     ],
-    buy: 'Get Content OS',
+    buy: 'Order Content OS',
     comingSoon: 'Coming soon',
     refund: {
       before:
@@ -760,24 +741,21 @@ export const en: ContentOsCopy = {
   },
 
   requirements: {
-    eyebrow: 'Before you buy',
+    eyebrow: 'Before you order',
     title: 'What you need.',
     rest: 'Not much.',
-    intro: 'Your computer and your own AI accounts.',
+    intro: 'A computer and an AI plan. Your AI installs the rest.',
     needed: {
       title: 'Required',
       list: [
         { text: 'A Mac or Windows computer', icon: 'monitor' },
-        { text: 'Node.js 22 or newer, pnpm and Git', icon: 'code' },
+        { text: 'Claude Code or Codex, on your own Claude or ChatGPT plan', icon: 'cpu' },
+        { text: 'A free GitHub account, for access', icon: 'github' },
         {
-          text: 'Claude Code in VS Code, with your own Claude plan (Codex or Gemini CLI also work)',
-          icon: 'cpu',
-        },
-        {
-          text: 'FFmpeg and Playwright’s Chromium (the setup guide installs both)',
+          text: 'Node.js, pnpm, FFmpeg and a browser engine: the prompt installs them',
           icon: 'wrench',
         },
-        { text: 'About 20 minutes to set up', icon: 'clock' },
+        { text: 'About 20 minutes while the prompt runs', icon: 'clock' },
       ],
     },
     optional: {
@@ -785,7 +763,7 @@ export const en: ContentOsCopy = {
       list: [
         { key: 'OpenAI', unlocks: 'AI images', icon: 'palette' },
         { key: 'ElevenLabs', unlocks: 'Voices, music, sound effects and transcripts', icon: 'mic' },
-        { key: 'Fish Audio', unlocks: 'Your cloned voice', icon: 'mic' },
+        { key: 'Fish Audio', unlocks: 'A cloned voice', icon: 'mic' },
         { key: 'SnapGen', unlocks: 'AI video (Veo, Kling, Seedance)', icon: 'video' },
         { key: 'fal.ai', unlocks: 'Image to 3D model', icon: 'box' },
       ],
@@ -799,45 +777,49 @@ export const en: ContentOsCopy = {
     rest: 'Straight answers.',
     list: [
       {
-        q: 'Is it a chatbot I log into?',
-        a: 'It’s a bot that runs on your own computer. You talk to it in Claude Code (VS Code), and the Studio, a local web app, is where you see, review and export everything. No account, no cloud lock-in.',
-      },
-      {
-        q: 'Do I need to know how to code?',
-        a: 'No. You ask in plain words, or use short commands like /carousels or /video. The setup guide walks you through installing everything once. Being comfortable with VS Code helps.',
+        q: 'What is a cash cow channel?',
+        a: 'A channel that grows without a face on camera: history, finance, science, stories, top 10s and the like. The hard part is making good videos, every day, for months. That’s the part Content OS does.',
       },
       {
         q: 'Does it post for me?',
-        a: 'No. Content OS stops at export: you get ready-to-post packages with the media, caption and hashtags, which you post yourself or load into your scheduler.',
+        a: 'No. It stops at export: the video, thumbnail, title, caption and hashtags, ready to upload. Posting takes a minute. Making the video is the part that takes hours.',
+      },
+      {
+        q: 'Will my channel get monetised?',
+        a: 'No tool can promise that. YouTube and Facebook now hold back mass-produced, near-identical videos, so Content OS writes a fresh script and makes new visuals for every one. What you post, and how often, is up to you.',
+      },
+      {
+        q: 'How do I install it?',
+        a: 'Order, connect GitHub in your account and accept the invite. Then open an empty folder in Claude Code or Codex and paste the install prompt from this page. Your AI does the rest.',
+      },
+      {
+        q: 'Claude or Codex?',
+        a: 'Either. Content OS ships with instructions for both, and you use your own Claude or ChatGPT plan.',
+      },
+      {
+        q: 'Do I need to know how to code?',
+        a: 'No. You ask in plain words. If something breaks, ask your AI: it knows the whole project.',
       },
       {
         q: 'What does it cost to run?',
-        a: 'Your Claude plan, plus any optional media APIs you switch on (images, voice, AI video), billed to your own accounts. Content OS itself is a one-time {price}.',
+        a: 'Your Claude or ChatGPT plan, plus any optional media APIs you switch on (images, voice, AI video), billed to your own accounts. Content OS itself is a one-time {price}.',
       },
       {
-        q: 'How many pages or brands can I run?',
-        a: 'As many as you like. Each page gets its own context, brand kit, voice, assets and history, and pages never share them.',
-      },
-      {
-        q: 'How do I get it after buying?',
-        a: 'Connect your GitHub account in your customer account and you’re invited to the private repository right away. Updates arrive with git pull.',
+        q: 'How many channels can I run?',
+        a: 'As many as you like. Each gets its own niche, voice, look, assets and history, and they never share them.',
       },
       {
         q: 'Does it work in Bangla?',
-        a: 'Yes. Each page sets its own language, and Bangla pages get Bangla-safe typography and Bangla transcription. The carousels and posts on this page also run in Bangla on Shimanto’s Bangla page.',
-      },
-      {
-        q: 'Can my team use it?',
-        a: 'Yes. An optional sync server, which you host yourself, keeps pages in sync with owner, editor and viewer roles.',
+        a: 'Yes. Each channel sets its own language, and Bangla gets Bangla-safe type and Bangla transcription.',
       },
     ],
   },
 
   final: {
-    title: 'Stop asking AI what to post.',
-    rest: 'Get a bot that knows.',
-    buy: 'Get Content OS · {price}',
-    note: 'One-time payment · Lifetime updates · Private GitHub repository',
+    title: 'Start the channel.',
+    rest: 'Let the bot make it.',
+    buy: 'Order Content OS · {price}',
+    note: 'One-time payment · One-prompt install · Lifetime updates',
   },
 
   footer: {

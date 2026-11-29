@@ -150,7 +150,7 @@ export function ContentOsFeatures({
         </ul>
 
         <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-7 md:mt-12 md:gap-x-8 md:gap-y-8 lg:grid-cols-4">
-          {c.different.items.map((item) => (
+          {c.grow.items.map((item) => (
             <li key={item.title}>
               <IconTile icon={item.icon} tone={item.tone} />
               <h3 className="mt-3 text-[15px] leading-snug font-medium tracking-[-0.02em] md:mt-4 md:text-lg">
@@ -179,17 +179,17 @@ export function ContentOsFeatures({
           <div className="rounded-[24px] bg-white/[0.03] p-6 ring-1 ring-white/10">
             <h3 className="text-lg font-medium">{f.catalogue.platformsTitle}</h3>
             <ul className="mt-4 flex flex-wrap gap-2">
-              {c.platforms.list.map((p) => (
+              {c.grow.platforms.map((name) => (
                 <li
-                  key={p.name}
+                  key={name}
                   className="rounded-pill inline-flex items-center gap-2 bg-white/[0.06] py-1 pr-3.5 pl-1 text-sm"
                 >
-                  <SocialIcon platform={p.name} className="size-7 rounded-full" />
-                  {p.name}
+                  <SocialIcon platform={name} className="size-7 rounded-full" />
+                  {name}
                 </li>
               ))}
             </ul>
-            <p className="text-ink-soft mt-4 text-sm">{c.platforms.languageNote}</p>
+            <p className="text-ink-soft mt-4 text-sm">{c.grow.note}</p>
           </div>
         </div>
       </Section>

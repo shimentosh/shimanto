@@ -2,17 +2,17 @@ import type { ContentOsCopy } from './types';
 
 export const bn: ContentOsCopy = {
   meta: {
-    title: 'Content OS: আপনার brand চেনে এমন content bot',
+    title: 'Content OS: AI দিয়ে cash cow চ্যানেল চালান',
     description:
-      'Content OS-কে বলুন কী পোস্ট করবেন, আপনার brand-এ carousel, post, graphic, reel আর YouTube video বানায়, চেক করে, পোস্ট করার মতো ফাইল দেয়, {price}, একবারই পেমেন্ট, আজীবন আপডেট',
+      'YouTube, TikTok, Instagram আর Facebook-এর faceless আর cash cow চ্যানেলের জন্য, আইডিয়া, স্ক্রিপ্ট, voice আর ভিডিও সব বানায় Claude Code বা Codex-এর ভেতরে, ইনস্টল এক prompt-এ, {price}, একবারই পেমেন্ট',
   },
 
   nav: {
     links: [
-      { href: '#memory', label: 'ব্রেইন', icon: 'cpu' },
-      { href: '#makes', label: 'যা বানায়', icon: 'spark' },
+      { href: '#channels', label: 'চ্যানেল', icon: 'users' },
       { href: '#demos', label: 'ডেমো', icon: 'play' },
-      { href: '#how', label: 'কীভাবে', icon: 'compass' },
+      { href: '#grow', label: 'গ্রোথ', icon: 'chart' },
+      { href: '#install', label: 'ইনস্টল', icon: 'rocket' },
       { href: '#pricing', label: 'দাম', icon: 'tag' },
       { href: '#faq', label: 'প্রশ্ন', icon: 'chat' },
     ],
@@ -22,49 +22,73 @@ export const bn: ContentOsCopy = {
       { href: '/bn/content-os/features', label: 'ফিচার', icon: 'grid' },
       { href: '/bn/content-os/guides', label: 'গাইড', icon: 'book' },
     ],
-    buy: 'কিনুন · {price}',
+    buy: 'অর্ডার · {price}',
   },
 
   hero: {
-    badge: 'Content OS · আপনার content bot',
+    badge: 'Content OS · cash cow চ্যানেলের জন্য',
     offer: 'বাংলাদেশের জন্য বিশেষ দাম · bKash বা Nagad-এ পেমেন্ট',
-    title: { line1: 'যা পোস্ট করবেন, শুধু বলুন', line2: 'বাকিটা Content OS-এর' },
+    title: { line1: 'চ্যানেলটা খুলুন', line2: 'ভিডিও বানাবে bot' },
     intro:
-      'আপনার brand চেনে এমন একটা content bot, Carousel, post, reel বা YouTube video চান, পোস্ট করার মতো ফাইল পান',
-    buy: 'Content OS নিন · {price}',
+      'Faceless চ্যানেলের জন্য একটা content bot, আইডিয়া খোঁজে, স্ক্রিপ্ট লেখে, voice দেয়, ভিডিও render করে, আপনি শুধু আপলোড করবেন আর follower বাড়াবেন',
+    buy: 'Content OS অর্ডার করুন · {price}',
     watch: 'কাজ করতে দেখুন',
     points: [
       { text: 'একবারই পেমেন্ট', icon: 'tag' },
+      { text: 'এক prompt-এ ইনস্টল', icon: 'spark' },
+      { text: 'Claude বা Codex-এ চলে', icon: 'cpu' },
       { text: 'আজীবন আপডেট', icon: 'repeat' },
-      { text: 'চলে আপনার কম্পিউটারে', icon: 'monitor' },
-      { text: 'আপনার ফাইল, আপনার ডেটা', icon: 'lock' },
     ],
     stats: [
       { value: '{videos}', label: 'ভিডিও ডেমো', icon: 'video' },
-      { value: '৩৯', label: 'ডিজাইন লেআউট', icon: 'grid' },
-      { value: '৭', label: 'প্ল্যাটফর্ম', icon: 'globe' },
+      { value: '২০০+', label: 'ভিডিও format', icon: 'grid' },
+      { value: '১', label: 'prompt-এ ইনস্টল', icon: 'spark' },
       { value: '২৮', label: 'কোয়ালিটি চেক', icon: 'shield' },
     ],
     videoLabel: 'Content OS-এর গল্পটা চালান (১ মিনিট ৪৪ সেকেন্ড, সাউন্ড নেই)',
-    videoCaption: 'একটা আইডিয়া থেকে approved post, ১০০ সেকেন্ডে',
+    videoCaption: 'একটা আইডিয়া থেকে তৈরি ভিডিও, ১০০ সেকেন্ডে',
   },
 
   bot: {
     name: 'Content OS',
-    status: '৩টা brand চেনে',
-    placeholder: 'Carousel, post, reel চান…',
+    status: '৩টা চ্যানেল চালায়',
+    placeholder: 'ভিডিও, Short, আইডিয়া চান…',
     you: 'আপনি',
     label:
-      'একটা উদাহরণ চ্যাট: আপনি Content OS-এর কাছে carousel, reel, text post বা YouTube video চান, ও আপনার brand আর আগের পোস্ট পড়ে, তারপর তৈরি ফাইল দিয়ে উত্তর দেয়',
+      'একটা উদাহরণ চ্যাট: আপনি Content OS-এর কাছে YouTube ভিডিও, Short, carousel বা পোস্ট চান, ও চ্যানেলের brain আর আগের ভিডিও পড়ে, তারপর তৈরি ফাইল দিয়ে উত্তর দেয়',
     pause: 'চ্যাট থামান',
     play: 'চ্যাট চালান',
     chats: [
       {
+        chip: 'YouTube',
+        chipIcon: { platform: 'YouTube' },
+        prompt: 'আমার চ্যানেলের আজকের লম্বা ভিডিওটা বানাও',
+        steps: [
+          'চ্যানেলের brain পড়ছে: niche, voice, আগের ভিডিও',
+          'Niche-এ যা চলছে, সেখান থেকে টপিক বাছাই',
+          'সোর্সসহ স্ক্রিপ্ট, chapter আর voiceover',
+          '16:9-এ render, thumbnail-সহ',
+        ],
+        reply: 'ভিডিও, thumbnail, title আর description রেডি, সাথে ৩টা Shorts-ও কাটা হয়েছে',
+        show: 'youtube',
+      },
+      {
+        chip: 'Short',
+        chipIcon: { platform: 'TikTok' },
+        prompt: 'এই সপ্তাহের সবচেয়ে বড় খবরটা দিয়ে ৪০ সেকেন্ডের একটা Short বানাও',
+        steps: [
+          'প্রথম ২ সেকেন্ডের hook',
+          'স্ক্রিপ্ট, voice আর ৬টা সিন',
+          '9:16-এ render, caption থাকে safe area-র ভেতরে',
+        ],
+        reply: 'TikTok, Reels আর Shorts-এর জন্য রেডি, আরও ২টা angle লাগবে?',
+        show: 'reel',
+      },
+      {
         chip: 'Carousel',
-        chipIcon: { icon: 'grid' },
+        chipIcon: { platform: 'Instagram' },
         prompt: 'যে ৫টা কাজ কখনো AI-কে দেওয়া উচিত না, ওটা নিয়ে একটা carousel বানাও',
         steps: [
-          'আপনার brand notebook পড়ছে',
           'রিপিট এড়াতে শেষ ৩০টা পোস্ট দেখছে',
           '৩টা concept-এ স্কোর, সবচেয়ে শক্তটা বাছাই',
           '৯টা স্লাইড ডিজাইন আর চেক করা হলো',
@@ -73,86 +97,66 @@ export const bn: ContentOsCopy = {
         show: 'carousel',
       },
       {
-        chip: 'Reel',
-        chipIcon: { platform: 'Instagram' },
-        prompt: 'আমার নতুন অফারটা দিয়ে ৪৫ সেকেন্ডের একটা reel বানাও',
+        chip: 'পোস্ট',
+        chipIcon: { platform: 'Facebook' },
+        prompt: 'Facebook পেজের আজকের পোস্টটা লেখো',
         steps: [
-          'আপনার voice-এ স্ক্রিপ্ট',
-          'Storyboard: ৬টা সিন',
-          '9:16-এ render, safe area চেক করা',
-        ],
-        reply: 'আপনার reel রেডি, YouTube-এর জন্য 16:9 কাটও লাগবে?',
-        show: 'reel',
-      },
-      {
-        chip: 'Text post',
-        chipIcon: { icon: 'pen' },
-        prompt: 'আজকের পোস্টটা লেখো, আমার আসল কাজ থেকে কিছু',
-        steps: [
-          'আপনার experience log-এ পাওয়া গেছে',
+          'এই সপ্তাহে সবচেয়ে কম পোস্ট হওয়া pillar বাছাই',
           '১২ শব্দের কমে hook',
-          'আপনার template-এ graphic, ৪টা hashtag-সহ caption',
+          'পেজের template-এ graphic, caption আর hashtag',
         ],
-        reply: 'পোস্ট আর graphic রেডি, বানানো তথ্য নেই: সব আপনার নিজের নোট থেকে',
+        reply: 'পোস্ট আর graphic রেডি, কোনো বানানো তথ্য নেই',
         show: 'post',
-      },
-      {
-        chip: 'YouTube',
-        chipIcon: { platform: 'YouTube' },
-        prompt: 'আমার চ্যানেলের জন্য একটা YouTube explainer বানাও',
-        steps: ['৫৯টা landscape format থেকে বাছাই', 'Chapter, thumbnail, end screen'],
-        reply: '16:9-এ render হয়েছে, সাথে ৩টা Shorts-ও কাটা হয়েছে',
-        show: 'youtube',
       },
     ],
   },
 
   makes: {
     eyebrow: 'যা বানায়',
-    title: 'একটাই bot',
-    rest: 'সব ধরনের পোস্ট',
+    title: 'চ্যানেলে যা লাগে',
+    rest: 'সব, শুধু বলুন',
     kinds: [
       {
-        title: 'Carousel',
-        body: 'স্ক্রল থামানো cover, ৬–১০টা স্লাইড, পরিষ্কার CTA',
-        examples: ['Instagram 4:5', 'LinkedIn ডকুমেন্ট', 'Facebook', '২–৩টা cover অপশন'],
+        title: 'লম্বা YouTube ভিডিও',
+        body: 'স্ক্রিপ্ট, voice, সিন আর chapter, ৫৯টা landscape format',
+        examples: ['Explainer', 'গল্প', 'Top 10', 'Documentary'],
+        icon: 'play',
+        tone: 'spark',
+      },
+      {
+        title: 'Shorts, Reels আর TikTok',
+        body: '২ সেকেন্ডে hook, ৮০+ vertical format',
+        examples: ['YouTube Short', 'TikTok', 'Instagram Reel', 'Facebook Reel'],
+        icon: 'video',
+        tone: 'create',
+      },
+      {
+        title: 'Thumbnail আর title',
+        body: 'চ্যানেলের লুকে thumbnail, কয়েকটা title অপশন আর description',
+        examples: ['Thumbnail', 'Title অপশন', 'Description', 'Chapter'],
+        icon: 'palette',
+        tone: 'idea',
+      },
+      {
+        title: 'Voiceover আর মিউজিক',
+        body: 'প্রতিটা ভিডিওতে একই voice, সাথে মিউজিক আর sound effect',
+        examples: ['Voiceover', 'Music bed', 'Sound effect', 'Transcript'],
+        icon: 'mic',
+        tone: 'build',
+      },
+      {
+        title: 'Carousel আর graphic',
+        body: 'Instagram আর Facebook পেজের জন্য, ৩৯টা লেআউট, ৩০টা template',
+        examples: ['Instagram 4:5', 'Facebook', 'Quote', 'Story 9:16'],
         icon: 'grid',
         tone: 'build',
       },
       {
         title: 'Text post',
-        body: 'আপনার voice, ১২ শব্দের কমে hook, ৪টা hashtag',
-        examples: ['LinkedIn পোস্ট', 'X থ্রেড', 'Facebook পোস্ট', 'Threads'],
+        body: 'চ্যানেলের voice-এ caption, পোস্ট আর থ্রেড',
+        examples: ['Caption', 'Facebook পোস্ট', 'X থ্রেড', 'Community পোস্ট'],
         icon: 'pen',
         tone: 'signal',
-      },
-      {
-        title: 'Graphic',
-        body: '৩০টা template, সব আপনার brand kit-এ',
-        examples: ['ইমেজ পোস্ট', 'Quote', 'Story 9:16', 'ঘোষণা'],
-        icon: 'palette',
-        tone: 'idea',
-      },
-      {
-        title: 'Reel আর শর্ট ভিডিও',
-        body: 'স্ক্রিপ্ট, voice, সিন, render, ৮০+ vertical format',
-        examples: ['Instagram Reel', 'TikTok', 'YouTube Short', 'Facebook Reel'],
-        icon: 'video',
-        tone: 'create',
-      },
-      {
-        title: 'YouTube ভিডিও',
-        body: '৫৯টা landscape format, thumbnail-সহ',
-        examples: ['Explainer', 'Tutorial', 'Case study', 'Thumbnail'],
-        icon: 'play',
-        tone: 'spark',
-      },
-      {
-        title: 'Voice, মিউজিক আর ছবি',
-        body: 'আপনার clone করা voice, মিউজিক আর AI ছবি, যখন লাগে',
-        examples: ['Voiceover', 'Music bed', 'Transcript', 'AI ছবি'],
-        icon: 'mic',
-        tone: 'build',
       },
     ],
   },
@@ -207,14 +211,14 @@ export const bn: ContentOsCopy = {
     eyebrow: 'Format-এর বাইরেও',
     title: 'যা ভাবতে পারেন',
     rest: 'তা-ই বানাতে পারে',
-    intro: '২০০+ format তো কেবল শুরু, একটা স্টাইল বলুন, একটা reel দেখান বা লোগো দিন',
+    intro: '২০০+ format তো কেবল শুরু, একটা স্টাইল বলুন, পছন্দের ভিডিও দেখান বা লোগো দিন',
     asks: [
-      'গল্পের বইয়ের মতো হাতে আঁকা লুক দাও',
-      'এই reel-এর pacing কপি করো, content না',
-      'আমাদের লোগোকে mascot বানাও, ও-ই ভিডিও হোস্ট করবে',
-      'পেন্সিল স্কেচ অ্যানিমেশন, এক এক লাইন করে',
-      'এই প্রোডাক্ট ছবি থেকে একটা 3D মডেল বানাও',
-      'কাট-আউট কোলাজে নিউজরুম স্টাইলের explainer',
+      'History চ্যানেল: গল্পের বইয়ের মতো হাতে আঁকা লুক',
+      'এই Short-এর pacing কপি করো, content না',
+      'আমাদের লোগোকে mascot বানাও, ও-ই সব ভিডিও হোস্ট করবে',
+      'Science explainer, পেন্সিল স্কেচে এক এক লাইন করে',
+      'True crime, কাট-আউট কোলাজে নিউজরুম স্টাইলে',
+      'Finance চ্যানেলের জন্য শান্ত, cinematic লুক',
     ],
     styles: [
       {
@@ -281,10 +285,10 @@ export const bn: ContentOsCopy = {
   },
 
   memory: {
-    eyebrow: 'Brand memory',
-    title: 'আপনার brand ও মনে রাখে',
-    rest: 'প্রতিটা পেজের আলাদা মগজ',
-    intro: 'Voice, audience, রং, নিয়ম, আগের পোস্ট, পেজ বদলান, দেখুন সব বদলে যায়',
+    eyebrow: 'চ্যানেলের memory',
+    title: 'প্রতিটা চ্যানেল ও চেনে',
+    rest: 'প্রত্যেকটার আলাদা মগজ',
+    intro: 'Niche, voice, audience, রং, নিয়ম আর আগের সব পোস্ট, পেজ বদলান, দেখুন সব বদলে যায়',
     switchLabel: 'একটা পেজ বাছুন',
     categories: [
       'Brand',
@@ -360,7 +364,7 @@ export const bn: ContentOsCopy = {
 
   abilities: {
     eyebrow: 'যা যা পারে',
-    title: 'পুরো একটা content টিম',
+    title: 'পুরো একটা চ্যানেল টিম',
     rest: 'একটা bot-এর ভেতরে',
     groups: [
       {
@@ -479,95 +483,45 @@ export const bn: ContentOsCopy = {
   },
 
   how: {
-    eyebrow: 'কীভাবে কাজ করে',
-    title: 'সিদ্ধান্ত আপনার',
-    rest: 'খাটুনি bot-এর',
+    eyebrow: 'ইনস্টল',
+    title: 'একটাই prompt',
+    rest: 'ইনস্টল ওখানেই শেষ',
+    intro:
+      'কোনো সেটআপ গাইড মানতে হবে না, Claude Code বা Codex খুলুন, একটা prompt পেস্ট করুন, বাকি সব আপনার AI ইনস্টল করে দেবে',
     steps: [
       {
-        title: 'প্রতিটা পেজকে একটা notebook দিন',
-        body: 'Voice, নিয়ম আর brand kit, এক পেজ আরেক পেজে মেশে না',
-        command: '/new-page "Dot Mirror" en linkedin',
-        icon: 'book',
-        tone: 'build',
+        title: 'অর্ডার করুন',
+        body: 'একবার পেমেন্ট, সাথে সাথে অ্যাকাউন্ট খুলে যায়',
+        icon: 'cart',
+        tone: 'spark',
       },
       {
-        title: 'সহজ কথায় বলুন',
-        body: 'Claude Code-এ, প্রতিটা আইডিয়ার সাথে কারণ থাকে',
-        command: '/next-post shimanto',
-        icon: 'chat',
+        title: 'GitHub access নিন',
+        body: 'অ্যাকাউন্টে GitHub কানেক্ট করুন, private repository-র invite accept করুন',
+        icon: 'github',
         tone: 'signal',
       },
       {
-        title: 'বানায়, তারপর চেক করে',
-        body: 'আপনার মেশিনে render, তারপর ২৮টা কোয়ালিটি চেক',
-        command: '/carousels shimanto 10',
-        icon: 'shield',
-        tone: 'idea',
-      },
-      {
-        title: 'Approve করে পোস্ট দিন',
-        body: 'মিডিয়া, caption আর hashtag, এক প্যাকেজে',
-        command: '/export shimanto <id>',
-        icon: 'download',
-        tone: 'spark',
-      },
-    ],
-  },
-
-  different: {
-    eyebrow: 'কেন আলাদা',
-    title: 'আগে context',
-    rest: 'শুধু prompt box না',
-    items: [
-      {
-        title: 'প্রতিটা পেজের নিজস্ব memory',
-        body: 'Voice, ইতিহাস আর asset নিজের পেজেই থাকে',
-        icon: 'book',
-        tone: 'build',
-      },
-      {
-        title: 'আপনার পছন্দ শেখে',
-        body: '/teach দিয়ে একবার বলুন, চিরদিনের নিয়ম হয়ে যায়',
+        title: 'একটা prompt পেস্ট করুন',
+        body: 'Claude Code বা Codex-এ একটা খালি ফোল্ডার খুলুন, নিচের prompt-টা পেস্ট করুন',
         icon: 'spark',
-        tone: 'spark',
-      },
-      {
-        title: 'আপনার কাজই content',
-        body: 'আইডিয়া আসে আপনি সত্যি যা বানিয়েছেন তা থেকে',
-        icon: 'briefcase',
-        tone: 'signal',
-      },
-      {
-        title: 'বানানো তথ্য নেই',
-        body: 'সংখ্যা আসে আপনার ফাইল বা আসল সোর্স থেকে',
-        icon: 'shield',
         tone: 'idea',
       },
       {
-        title: 'স্ট্র্যাটেজি, এলোমেলো টপিক না',
-        body: 'প্রতিটা আইডিয়া বলে কেন, রিপিট ধরা পড়ে',
-        icon: 'target',
-        tone: 'create',
-      },
-      {
-        title: 'সাধারণ ফাইল, মালিক আপনি',
-        body: 'আপনার কম্পিউটারে সাধারণ ফাইল, কোনো lock-in নেই',
-        icon: 'file',
+        title: 'চ্যানেলের নাম দিন',
+        body: 'Niche আর ভাষা বলুন, ও চ্যানেলের brain সাজিয়ে প্রথম ভিডিও বানিয়ে দেবে',
+        command: 'YouTube-এ একটা history চ্যানেল শুরু করো',
+        icon: 'video',
         tone: 'build',
       },
-      {
-        title: 'আপনার চেনা AI-এর সাথেই চলে',
-        body: 'Claude Code, Codex বা Gemini',
-        icon: 'cpu',
-        tone: 'signal',
-      },
-      {
-        title: 'AI-এর খরচ শুধু দরকার হলে',
-        body: 'আগে কোড, Paid API সবার শেষে, কারণসহ',
-        icon: 'refund',
-        tone: 'spark',
-      },
     ],
+    prompt: {
+      label: 'ইনস্টলের prompt',
+      text: 'এই folder-এ Content OS ইনস্টল করে দাও\n\nআমার repository: [এখানে GitHub invite-এর link পেস্ট করুন]\n\n১. git দিয়ে repository টা এই folder-এ clone করো, GitHub-এ sign in লাগলে ধাপে ধাপে দেখিয়ে দাও\n২. Node.js 22+, pnpm, Git আর FFmpeg আছে কিনা চেক করো, যা নেই আমি হ্যাঁ বললে install করো\n৩. pnpm install চালাও, তারপর pnpm exec playwright install chromium\n৪. .env.example কপি করে .env.local বানাও\n৫. pnpm cos doctor চালাও, যা ধরা পড়ে সব ঠিক করো\n৬. pnpm dev দিয়ে Studio চালু করো, আর link টা দাও\n\nপ্রতিটা ধাপ এক লাইনে বাংলায় বলো, আমার password লাগে বা টাকা খরচ হয়, এমন কিছুর আগে জিজ্ঞেস করো',
+      copy: 'কপি',
+      copied: 'কপি হয়েছে',
+      note: 'Claude Code (Claude app, VS Code বা terminal) আর Codex, দুটোতেই চলে, হাতে আর কিছু ইনস্টল করতে হবে না',
+    },
   },
 
   commands: {
@@ -653,81 +607,106 @@ export const bn: ContentOsCopy = {
     },
   },
 
-  platforms: {
-    eyebrow: 'প্ল্যাটফর্ম',
-    title: 'সব প্ল্যাটফর্মে',
-    rest: 'ঠিক মাপে, ঠিক জায়গায়',
-    list: [
+  grow: {
+    eyebrow: 'গ্রোথ',
+    title: 'পোস্ট আপনি করবেন',
+    rest: 'Follower আনার কাজ ওর',
+    intro:
+      'অটো-পোস্ট নেই, আপলোড করতে লাগে এক মিনিট, তার আগের ঘণ্টার পর ঘণ্টার কাজ করে bot, যাতে প্রতিটা ভিডিও follow পাওয়ার মতো হয়',
+    platforms: ['YouTube', 'TikTok', 'Instagram', 'Facebook'],
+    items: [
       {
-        name: 'Instagram',
-        formats: [
-          { label: 'Carousel 4:5', icon: 'grid' },
-          { label: 'Reel 9:16', icon: 'video' },
-          { label: 'ইমেজ পোস্ট', icon: 'palette' },
-          { label: 'Story', icon: 'layers' },
-        ],
+        title: 'স্ক্রল থামানো hook',
+        body: 'আগে প্রথম ২ সেকেন্ড লেখা হয়, তারপর বাকিটা',
+        icon: 'target',
+        tone: 'spark',
       },
       {
-        name: 'LinkedIn',
-        formats: [
-          { label: 'Text post', icon: 'pen' },
-          { label: 'Document carousel', icon: 'file' },
-          { label: 'ভিডিও', icon: 'video' },
-          { label: 'ইমেজ', icon: 'palette' },
-        ],
-      },
-      {
-        name: 'X',
-        formats: [
-          { label: 'পোস্ট', icon: 'pen' },
-          { label: 'থ্রেড', icon: 'list' },
-          { label: 'ভিডিও 16:9', icon: 'video' },
-        ],
-      },
-      {
-        name: 'Facebook',
-        formats: [
-          { label: 'Text post', icon: 'pen' },
-          { label: 'Reel', icon: 'video' },
-          { label: 'Carousel', icon: 'grid' },
-        ],
-      },
-      { name: 'TikTok', formats: [{ label: 'ভিডিও 9:16', icon: 'video' }] },
-      {
-        name: 'YouTube',
-        formats: [
-          { label: 'Short', icon: 'video' },
-          { label: 'লং ভিডিও', icon: 'play' },
-          { label: 'Thumbnail', icon: 'palette' },
-        ],
-      },
-      { name: 'Threads', formats: [{ label: 'পোস্ট', icon: 'pen' }] },
-    ],
-    languageNote: 'প্রতিটা পেজ নিজের ভাষা বাছে, বাংলাও',
-  },
-
-  audience: {
-    eyebrow: 'কার জন্য',
-    title: 'একজন মানুষ',
-    rest: 'অনেকগুলো brand',
-    list: [
-      {
-        title: 'Founder আর creator',
-        body: 'পার্সোনাল আর কোম্পানি পেজ, দুই voice, টিম ছাড়াই',
-        icon: 'rocket',
+        title: 'প্রতিবার নতুন',
+        body: 'প্রতি ভিডিওতে নতুন স্ক্রিপ্ট আর নতুন ভিজ্যুয়াল, একই রকম গণহারে বানানো ভিডিও YouTube আর Facebook এখন পিছিয়ে দেয়',
+        icon: 'shield',
         tone: 'build',
       },
       {
-        title: 'Agency আর social media manager',
-        body: 'প্রতিটা ক্লায়েন্ট তার নিজের জায়গায়',
-        icon: 'users',
+        title: 'চ্যানেল চুপ থাকে না',
+        body: 'এক বসায় পুরো সপ্তাহের ভিডিও',
+        icon: 'calendar',
         tone: 'signal',
       },
       {
-        title: 'ছোট টিম',
-        body: 'Owner, editor আর viewer role-সহ optional sync',
-        icon: 'cloud',
+        title: 'যা ছড়ায় তা শেখে',
+        body: 'পছন্দের ভিডিও সেভ করুন, ও hook, কাট আর pacing মেপে নেয়',
+        icon: 'flask',
+        tone: 'create',
+      },
+      {
+        title: 'রিপিট করে না',
+        body: 'টপিক বাছার আগে আগের ভিডিওগুলো দেখে নেয়',
+        icon: 'repeat',
         tone: 'idea',
+      },
+      {
+        title: 'প্রতিটা প্ল্যাটফর্মের মাপে',
+        body: 'Shorts, Reels আর TikTok-এ 9:16, YouTube-এ 16:9',
+        icon: 'grid',
+        tone: 'signal',
+      },
+      {
+        title: 'তথ্যের প্রমাণ থাকে',
+        body: 'সংখ্যা আসে আসল সোর্স থেকে, প্রমাণসহ রাখা থাকে',
+        icon: 'check',
+        tone: 'build',
+      },
+      {
+        title: 'ফাইল আপনার, চ্যানেলও',
+        body: 'সব ফাইল আপনার কম্পিউটারে, হারানোর মতো কোনো অ্যাকাউন্ট নেই',
+        icon: 'lock',
+        tone: 'spark',
+      },
+    ],
+    note: 'ভিউ বা monetization-এর গ্যারান্টি সৎভাবে কেউ দিতে পারে না, Content OS নিশ্চিত করে প্রতিটা ভিডিও সেটার যোগ্য হয়',
+  },
+
+  audience: {
+    eyebrow: 'কাদের জন্য',
+    title: 'Cash cow চ্যানেল',
+    rest: 'আর যারা সেগুলো চালান',
+    list: [
+      {
+        title: 'Faceless YouTube চ্যানেল',
+        body: 'History, finance, science, গল্প, top 10, লম্বা ভিডিও আর Shorts, ক্যামেরা ছাড়াই',
+        icon: 'play',
+        tone: 'spark',
+      },
+      {
+        title: 'Shorts, Reels আর TikTok পেজ',
+        body: 'একটা আইডিয়া, তিন জায়গার জন্য শর্ট ভিডিও',
+        icon: 'video',
+        tone: 'create',
+      },
+      {
+        title: 'Instagram আর Facebook পেজ',
+        body: 'Niche পেজের জন্য carousel, graphic আর reel',
+        icon: 'grid',
+        tone: 'build',
+      },
+      {
+        title: 'একসাথে অনেক চ্যানেল',
+        body: 'প্রতিটার আলাদা niche, voice আর লুক, কখনো মিশে যায় না',
+        icon: 'layers',
+        tone: 'signal',
+      },
+      {
+        title: 'যেকোনো ভাষায়',
+        body: 'বিদেশি দর্শকের জন্য English চ্যানেল, বা দেশের জন্য বাংলা',
+        icon: 'globe',
+        tone: 'idea',
+      },
+      {
+        title: 'এজেন্সি আর ম্যানেজার',
+        body: 'প্রতিটা ক্লায়েন্ট নিজের আলাদা জায়গায়',
+        icon: 'users',
+        tone: 'build',
       },
     ],
   },
@@ -742,15 +721,15 @@ export const bn: ContentOsCopy = {
     offer: 'বাংলাদেশের জন্য বিশেষ দাম',
     included: [
       { text: 'Content OS-এর পুরো সোর্স কোড', icon: 'code' },
-      { text: 'Studio, engine আর cos command line', icon: 'monitor' },
-      { text: '৪৩টা Claude Code skill আর ১৮টা specialist agent', icon: 'cpu' },
+      { text: 'Claude Code বা Codex-এ এক prompt-এ ইনস্টল', icon: 'spark' },
+      { text: 'প্রতিটা ভিডিও রিভিউ আর export করার Studio', icon: 'monitor' },
+      { text: '৪৩টা skill আর ১৮টা specialist agent', icon: 'cpu' },
       { text: 'সব ভিডিও format, headline আর motion ডেমো', icon: 'video' },
-      { text: 'সেটআপ গাইড আর health check, যা বলে দেয় কী বাকি', icon: 'wrench' },
-      { text: 'চাইলে নিজে হোস্ট করার মতো টিম sync সার্ভার', icon: 'cloud' },
-      { text: 'ভবিষ্যতের সব আপডেট, আজীবন', icon: 'repeat' },
       { text: 'Private GitHub repository: এক git pull-এ আপডেট', icon: 'github' },
+      { text: 'ভবিষ্যতের সব আপডেট, আজীবন', icon: 'repeat' },
+      { text: 'চাইলে নিজে হোস্ট করার মতো টিম sync সার্ভার', icon: 'cloud' },
     ],
-    buy: 'Content OS নিন',
+    buy: 'Content OS অর্ডার করুন',
     comingSoon: 'শিগগিরই আসছে',
     refund: {
       before:
@@ -761,24 +740,21 @@ export const bn: ContentOsCopy = {
   },
 
   requirements: {
-    eyebrow: 'কেনার আগে',
+    eyebrow: 'অর্ডারের আগে',
     title: 'যা যা লাগবে',
     rest: 'খুব বেশি কিছু না',
-    intro: 'আপনার কম্পিউটার আর নিজের AI অ্যাকাউন্ট',
+    intro: 'একটা কম্পিউটার আর একটা AI plan, বাকিটা আপনার AI ইনস্টল করে নেবে',
     needed: {
       title: 'যা লাগবেই',
       list: [
         { text: 'একটা Mac বা Windows কম্পিউটার', icon: 'monitor' },
-        { text: 'Node.js 22 বা নতুন, pnpm আর Git', icon: 'code' },
+        { text: 'Claude Code বা Codex, আপনার নিজের Claude বা ChatGPT plan-এ', icon: 'cpu' },
+        { text: 'একটা ফ্রি GitHub অ্যাকাউন্ট, access-এর জন্য', icon: 'github' },
         {
-          text: 'VS Code-এ Claude Code, আপনার নিজের Claude plan-সহ (Codex বা Gemini CLI-ও চলে)',
-          icon: 'cpu',
-        },
-        {
-          text: 'FFmpeg আর Playwright-এর Chromium (সেটআপ গাইড দুটোই ইনস্টল করে দেয়)',
+          text: 'Node.js, pnpm, FFmpeg আর browser engine: prompt নিজেই ইনস্টল করে',
           icon: 'wrench',
         },
-        { text: 'সেটআপে মোটামুটি ২০ মিনিট', icon: 'clock' },
+        { text: 'Prompt চলার সময় মোটামুটি ২০ মিনিট', icon: 'clock' },
       ],
     },
     optional: {
@@ -790,7 +766,7 @@ export const bn: ContentOsCopy = {
           unlocks: 'Voice, মিউজিক, সাউন্ড ইফেক্ট আর ট্রান্সক্রিপ্ট',
           icon: 'mic',
         },
-        { key: 'Fish Audio', unlocks: 'আপনার clone করা voice', icon: 'mic' },
+        { key: 'Fish Audio', unlocks: 'Clone করা voice', icon: 'mic' },
         { key: 'SnapGen', unlocks: 'AI ভিডিও (Veo, Kling, Seedance)', icon: 'video' },
         { key: 'fal.ai', unlocks: 'ছবি থেকে 3D মডেল', icon: 'box' },
       ],
@@ -804,45 +780,49 @@ export const bn: ContentOsCopy = {
     rest: 'সোজা উত্তর',
     list: [
       {
-        q: 'এটা কি লগইন করে চালানোর chatbot?',
-        a: 'এটা একটা bot, যা চলে আপনার নিজের কম্পিউটারে, Claude Code (VS Code)-এ ওর সাথে কথা বলবেন, আর Studio, একটা লোকাল web app, সেখানে সব দেখবেন, রিভিউ করবেন, export করবেন, কোনো অ্যাকাউন্ট নেই, cloud-এ আটকে থাকার ঝামেলা নেই',
-      },
-      {
-        q: 'কোডিং জানতে হবে?',
-        a: 'না, সহজ কথায় বলবেন, বা /carousels, /video-র মতো ছোট কমান্ড দেবেন, সেটআপ গাইড একবারেই সব ইনস্টল করিয়ে দেয়, VS Code-এ একটু অভ্যাস থাকলে সুবিধা',
+        q: 'Cash cow চ্যানেল কী?',
+        a: 'যে চ্যানেল ক্যামেরায় মুখ না দেখিয়েই বড় হয়: history, finance, science, গল্প, top 10 এরকম, কঠিন কাজটা হলো মাসের পর মাস রোজ ভালো ভিডিও বানানো, ওই কাজটাই করে Content OS',
       },
       {
         q: 'আমার হয়ে পোস্ট করে দেয়?',
-        a: 'না, Content OS-এর কাজ export পর্যন্ত: মিডিয়া, caption আর hashtag-সহ পোস্টের জন্য রেডি প্যাকেজ পাবেন, পোস্ট নিজে করবেন বা scheduler-এ তুলবেন',
+        a: 'না, ওর কাজ export পর্যন্ত: ভিডিও, thumbnail, title, caption আর hashtag, আপলোডের জন্য রেডি, পোস্ট করতে লাগে এক মিনিট, ঘণ্টার পর ঘণ্টা লাগে ভিডিও বানাতে',
+      },
+      {
+        q: 'চ্যানেল কি monetized হবে?',
+        a: 'কোনো টুল এর গ্যারান্টি দিতে পারে না, YouTube আর Facebook এখন গণহারে বানানো, প্রায় একই রকম ভিডিও পিছিয়ে দেয়, তাই Content OS প্রতিটা ভিডিওর জন্য নতুন স্ক্রিপ্ট লেখে আর নতুন ভিজ্যুয়াল বানায়, কী পোস্ট করবেন আর কত ঘন ঘন, সেটা আপনার সিদ্ধান্ত',
+      },
+      {
+        q: 'ইনস্টল করব কীভাবে?',
+        a: 'অর্ডার করুন, অ্যাকাউন্টে GitHub কানেক্ট করে invite accept করুন, তারপর Claude Code বা Codex-এ একটা খালি ফোল্ডার খুলে এই পেজের ইনস্টল prompt পেস্ট করুন, বাকিটা আপনার AI করবে',
+      },
+      {
+        q: 'Claude না Codex?',
+        a: 'যেকোনোটা, Content OS-এ দুটোর জন্যই নির্দেশনা দেওয়া আছে, চলবে আপনার নিজের Claude বা ChatGPT plan-এ',
+      },
+      {
+        q: 'কোডিং জানতে হবে?',
+        a: 'না, সহজ কথায় বলবেন, কিছু ভাঙলে আপনার AI-কে জিজ্ঞেস করুন, পুরো প্রজেক্ট ও চেনে',
       },
       {
         q: 'চালাতে খরচ কত?',
-        a: 'আপনার Claude plan, আর যে optional media API চালু করবেন (ছবি, voice, AI ভিডিও), সেগুলোর বিল আপনার নিজের অ্যাকাউন্টে, Content OS নিজে একবারের {price}',
+        a: 'আপনার Claude বা ChatGPT plan, আর যে optional media API চালু করবেন (ছবি, voice, AI ভিডিও), সেগুলোর বিল আপনার নিজের অ্যাকাউন্টে, Content OS নিজে একবারের {price}',
       },
       {
-        q: 'কয়টা পেজ বা brand চালানো যাবে?',
-        a: 'যত খুশি, প্রতিটা পেজ পায় নিজের context, brand kit, voice, asset আর ইতিহাস, আর এক পেজের জিনিস অন্য পেজে যায় না',
-      },
-      {
-        q: 'কেনার পর কীভাবে পাব?',
-        a: 'কাস্টমার অ্যাকাউন্টে আপনার GitHub অ্যাকাউন্ট কানেক্ট করুন, সাথে সাথে private repository-তে invite পাবেন, আপডেট আসে git pull দিয়ে',
+        q: 'কয়টা চ্যানেল চালানো যাবে?',
+        a: 'যত খুশি, প্রতিটা পায় নিজের niche, voice, লুক, asset আর ইতিহাস, এক চ্যানেলের জিনিস অন্যটায় যায় না',
       },
       {
         q: 'বাংলায় কাজ করে?',
-        a: 'হ্যাঁ, প্রতিটা পেজ নিজের ভাষা ঠিক করে, আর বাংলা পেজ পায় বাংলার জন্য ঠিকঠাক টাইপোগ্রাফি আর বাংলা ট্রান্সক্রিপশন, এই পেজের carousel আর পোস্টগুলো Shimanto-র বাংলা পেজ থেকেই নেওয়া',
-      },
-      {
-        q: 'আমার টিম ব্যবহার করতে পারবে?',
-        a: 'হ্যাঁ, একটা optional sync সার্ভার, যেটা আপনি নিজে হোস্ট করবেন, owner, editor আর viewer role দিয়ে পেজগুলো sync রাখে',
+        a: 'হ্যাঁ, প্রতিটা চ্যানেল নিজের ভাষা ঠিক করে, আর বাংলা পায় বাংলার জন্য ঠিকঠাক টাইপোগ্রাফি আর বাংলা ট্রান্সক্রিপশন',
       },
     ],
   },
 
   final: {
-    title: 'কী পোস্ট করবেন, AI-কে আর জিজ্ঞেস নয়',
-    rest: 'এমন bot নিন, যে নিজেই জানে',
-    buy: 'Content OS নিন · {price}',
-    note: 'একবারই পেমেন্ট · আজীবন আপডেট · Private GitHub repository',
+    title: 'চ্যানেলটা খুলুন',
+    rest: 'বানানোর কাজ bot-এর',
+    buy: 'Content OS অর্ডার করুন · {price}',
+    note: 'একবারই পেমেন্ট · এক prompt-এ ইনস্টল · আজীবন আপডেট',
   },
 
   footer: {

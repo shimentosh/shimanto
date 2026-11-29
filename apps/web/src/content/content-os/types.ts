@@ -190,18 +190,15 @@ export interface ContentOsCopy {
     groups: Array<{ title: string; blurb: string; icon: IconName; tone: Accent; items: Point[] }>;
   };
 
+  /** The install: who gets access, then one prompt pasted into Claude Code or Codex. */
   how: {
     eyebrow: string;
     title: string;
     rest: string;
+    intro: string;
     steps: Array<{ title: string; body: string; command?: string; icon: IconName; tone: Accent }>;
-  };
-
-  different: {
-    eyebrow: string;
-    title: string;
-    rest: string;
-    items: Array<{ title: string; body: string; icon: IconName; tone: Accent }>;
+    /** The one prompt that clones and sets everything up. */
+    prompt: { label: string; text: string; copy: string; copied: string; note: string };
   };
 
   commands: {
@@ -230,13 +227,15 @@ export interface ContentOsCopy {
     };
   };
 
-  platforms: {
+  /** It doesn't post for you; it makes what grows followers. Platform names map to their logos. */
+  grow: {
     eyebrow: string;
     title: string;
     rest: string;
-    /** `name` is the platform's brand name (its logo is looked up by it). */
-    list: Array<{ name: string; formats: Array<{ label: string; icon: IconName }> }>;
-    languageNote: string;
+    intro: string;
+    platforms: string[];
+    items: Array<{ title: string; body: string; icon: IconName; tone: Accent }>;
+    note: string;
   };
 
   audience: {

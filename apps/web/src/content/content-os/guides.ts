@@ -1,4 +1,5 @@
 import type { Accent, IconName } from '@shimanto/ui';
+import { en } from './en';
 
 /** One piece of a guide. */
 export type GuideBlock =
@@ -63,22 +64,20 @@ export const guidesEn: GuidesCopy = {
       title: 'The easy way: let AI set it up',
       icon: 'spark',
       tone: 'spark',
-      lead: 'Open the folder, start your AI, paste one prompt.',
+      lead: 'Open an empty folder, start your AI, paste one prompt.',
       blocks: [
         {
           kind: 'steps',
           items: [
-            'Accept the GitHub invite, then clone the repository it shows you.',
-            'Open the contentos folder: in VS Code, File → Open Folder.',
-            'Start your AI there: the Claude Code panel in VS Code, or claude, codex or gemini in its terminal.',
-            'Paste the prompt below and answer its questions.',
+            'Accept the GitHub invite and copy the repository link.',
+            'Open an empty folder in Claude Code (the Claude app, VS Code or claude in a terminal), or start codex there.',
+            'Paste the prompt below, put your link in it, and answer its questions.',
           ],
         },
-        { kind: 'code', code: 'cd contentos\nclaude' },
         {
           kind: 'prompt',
           label: 'Setup prompt',
-          text: 'Set up Content OS on this computer. The project is this folder.\n\n1. Check Node.js 22+, pnpm, Git and FFmpeg. If one is missing, tell me the command and install it after I say yes.\n2. Run pnpm install, then pnpm exec playwright install chromium.\n3. Copy .env.example to .env.local. Leave the keys empty; I will add mine.\n4. Run pnpm cos doctor and fix every ✗ it shows.\n5. Start the Studio with pnpm dev and give me the link.\n\nOne short line per step. Stop and ask before anything that needs my password or costs money.',
+          text: en.how.prompt.text,
         },
         {
           kind: 'tip',

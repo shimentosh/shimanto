@@ -205,7 +205,7 @@ export const featuresBn: FeaturesCopy = {
         icon: 'calendar',
         path: '/studio/shimanto/scheduler',
         title: 'পোস্টিং প্ল্যান, যা নিজেই ভরে যায়',
-        body: 'আপনার পোস্টিং টাইম, এই সপ্তাহে যা যাচ্ছে, আর পেছনে রেডি একটা queue',
+        body: 'আপনার পোস্টিং টাইম, এই সপ্তাহে কোন দিন কী পোস্ট করবেন, আর পেছনে রেডি একটা queue',
         image: '/content-os/studio/scheduler.webp',
         points: [
           {
@@ -398,7 +398,7 @@ export const featuresBn: FeaturesCopy = {
     title: 'পুরো লিস্ট',
     rest: 'কিছুই লুকানো নেই',
     contextTitle: 'প্রতি পেজে যা মনে রাখে',
-    platformsTitle: 'যেখানে পোস্ট করে',
+    platformsTitle: 'যেখানে follower বাড়ায়',
   },
   final: {
     title: 'দেখা হলো?',

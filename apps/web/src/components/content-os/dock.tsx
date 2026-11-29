@@ -9,9 +9,9 @@ import { pressCream, pressDark } from './press';
 type DockLink = { href: string; label: string; icon: IconName };
 
 /**
- * The Content OS navigation once you scroll past the header: a floating dock at the bottom of the
- * screen with raised blocks for the pages and for this page's sections (sections from `sm` up),
- * the section you're reading pressed in, and the buy button. On phones it's a full-width tab bar,
+ * The Content OS navigation: a floating dock at the bottom of the screen, always there so the order
+ * button never leaves view, with raised blocks for the pages and for this page's sections (sections
+ * from `sm` up), the section you're reading pressed in, and the order button. On phones it's a full-width tab bar,
  * icons over labels, above the home indicator.
  */
 export function Dock({
@@ -27,16 +27,6 @@ export function Dock({
 }) {
   const pathname = usePathname();
   const [active, setActive] = useState<string | null>(null);
-  const [shown, setShown] = useState(false);
-
-  // Out of the way while the header is on screen.
-  useEffect(() => {
-    const onScroll = () => setShown(window.scrollY > 360);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
   // The section crossing the middle of the screen is the one you're reading.
   useEffect(() => {
     const io = new IntersectionObserver(
@@ -68,11 +58,7 @@ export function Dock({
   return (
     <nav
       aria-label={label}
-      inert={!shown}
-      className={cn(
-        'pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-3 sm:pb-3 md:pb-5',
-        shown ? 'translate-y-0 opacity-100' : 'translate-y-[140%] opacity-0',
-      )}
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-2 pb-[max(8px,env(safe-area-inset-bottom))] sm:px-3 sm:pb-3 md:pb-5"
     >
       <div className="pointer-events-auto flex w-full max-w-full [scrollbar-width:none] items-center gap-1 overflow-x-auto rounded-[22px] bg-[#16130f]/85 p-1.5 shadow-[0_24px_60px_-18px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-white/10 backdrop-blur-xl sm:w-auto">
         <ul className="flex min-w-0 flex-1 items-center gap-1 sm:flex-none">

@@ -27,8 +27,8 @@ import { absoluteUrl, site } from '@/lib/site';
 import { type StoreProduct, majorUnits } from '@/lib/store';
 import { BotChat, BotMark, type ChatAttachments } from './bot-chat';
 import { BrandMemory, type OutputAsset } from './brand-memory';
-import { CarouselViewer } from './carousel-viewer';
 import { CommandFlow } from './command-flow';
+import { CopyCode } from './copy-code';
 import { DemoGallery } from './demo-gallery';
 import { Clip, ClipGallery, HoverClip, StoryVideo } from './media';
 import {
@@ -243,20 +243,33 @@ export function ContentOsLanding({
         <p className="text-ink-soft mt-4 text-center text-sm">{c.hero.videoCaption}</p>
       </Section>
 
-      {/* ───────────── Brand memory ───────────── */}
-      <Section divided labelledBy="cos-memory" id="memory" className="scroll-mt-8">
+      {/* ───────────── Who it's for: cash cow channels ───────────── */}
+      <Section divided labelledBy="cos-audience" id="channels" className="scroll-mt-8">
         <Headline
-          id="cos-memory"
-          eyebrow={c.memory.eyebrow}
-          icon="cpu"
-          tone="signal"
-          title={c.memory.title}
-          rest={c.memory.rest}
-          intro={c.memory.intro}
+          id="cos-audience"
+          eyebrow={c.audience.eyebrow}
+          icon="users"
+          tone="create"
+          title={c.audience.title}
+          rest={c.audience.rest}
         />
-        <div className="mt-10">
-          <BrandMemory memory={c.memory} media={outputMediaOf(carouselDemos, graphicDemos)} />
-        </div>
+        <ul
+          className={cn(
+            rail,
+            'mt-8 gap-4 md:mt-10 md:grid-cols-2 md:gap-5 lg:grid-cols-3 [&>*]:w-[82%] md:[&>*]:w-auto',
+          )}
+        >
+          {c.audience.list.map((item) => (
+            <li
+              key={item.title}
+              className={cn('rounded-card p-6 ring-1 ring-white/10 md:p-7', tint[item.tone])}
+            >
+              <IconTile icon={item.icon} tone={item.tone} size="lg" />
+              <h3 className="mt-6 text-xl font-medium tracking-[-0.02em]">{item.title}</h3>
+              <p className="text-ink-soft mt-2 leading-relaxed">{item.body}</p>
+            </li>
+          ))}
+        </ul>
       </Section>
 
       {/* ───────────── What it makes ───────────── */}
@@ -300,67 +313,6 @@ export function ContentOsLanding({
             </li>
           ))}
         </ul>
-      </Section>
-
-      {/* ───────────── Carousels ───────────── */}
-      <Section divided labelledBy="cos-carousels">
-        <Headline
-          id="cos-carousels"
-          eyebrow={c.carousels.eyebrow}
-          icon="grid"
-          tone="build"
-          title={c.carousels.title}
-          rest={c.carousels.rest}
-          intro={c.carousels.intro}
-        />
-        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-          {c.carousels.points.map((point) => (
-            <PointItem key={point.text} point={point} />
-          ))}
-        </ul>
-        <div className="mt-12">
-          <CarouselViewer
-            carousels={carouselDemos}
-            labels={{
-              pick: c.carousels.pick,
-              slideOf: c.carousels.slideOf,
-              captionLabel: c.carousels.captionLabel,
-              prev: c.carousels.prev,
-              next: c.carousels.next,
-            }}
-          />
-        </div>
-        <p className="text-ink-soft mt-6 text-sm">{c.carousels.note}</p>
-      </Section>
-
-      {/* ───────────── Text posts & graphics ───────────── */}
-      <Section divided labelledBy="cos-posts">
-        <Headline
-          id="cos-posts"
-          eyebrow={c.posts.eyebrow}
-          icon="pen"
-          tone="idea"
-          title={c.posts.title}
-          rest={c.posts.rest}
-          intro={c.posts.intro}
-        />
-        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-          {c.posts.points.map((point) => (
-            <PointItem key={point.text} point={point} tone="idea" />
-          ))}
-        </ul>
-        {/* 12 posts: full rows at 1, 2, 3 and 4 columns. */}
-        <ul
-          className={cn(
-            rail,
-            'mt-8 items-start gap-4 md:mt-12 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 [&>*]:w-[76%] md:[&>*]:w-auto',
-          )}
-        >
-          {graphicDemos.slice(0, 12).map((post) => (
-            <PostCard key={post.id} post={post} readMore={c.posts.readMore} />
-          ))}
-        </ul>
-        <p className="text-ink-soft mt-2 text-sm">{c.posts.note}</p>
       </Section>
 
       {/* ───────────── Every demo ───────────── */}
@@ -517,6 +469,90 @@ export function ContentOsLanding({
         </Section>
       )}
 
+      {/* ───────────── Brand memory ───────────── */}
+      <Section divided labelledBy="cos-memory" id="memory" className="scroll-mt-8">
+        <Headline
+          id="cos-memory"
+          eyebrow={c.memory.eyebrow}
+          icon="cpu"
+          tone="signal"
+          title={c.memory.title}
+          rest={c.memory.rest}
+          intro={c.memory.intro}
+        />
+        <div className="mt-10">
+          <BrandMemory memory={c.memory} media={outputMediaOf(carouselDemos, graphicDemos)} />
+        </div>
+      </Section>
+
+      {/* ───────────── Grow: no auto-posting, made to earn the follow ───────────── */}
+      <Section divided labelledBy="cos-grow" id="grow" className="scroll-mt-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+          <Headline
+            id="cos-grow"
+            eyebrow={c.grow.eyebrow}
+            icon="chart"
+            tone="build"
+            title={c.grow.title}
+            rest={c.grow.rest}
+            intro={c.grow.intro}
+          />
+          <ul className="flex gap-2.5" aria-label={c.grow.platforms.join(', ')}>
+            {c.grow.platforms.map((platform) => (
+              <li key={platform}>
+                <SocialIcon platform={platform} className="size-11 md:size-12" />
+              </li>
+            ))}
+          </ul>
+        </div>
+        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-12 md:gap-x-8 md:gap-y-10 lg:grid-cols-4">
+          {c.grow.items.map((item) => (
+            <li key={item.title}>
+              <IconTile icon={item.icon} tone={item.tone} />
+              <h3 className="mt-3 text-[15px] leading-snug font-medium tracking-[-0.02em] md:mt-4 md:text-lg">
+                {item.title}
+              </h3>
+              <p className="text-ink-soft mt-1 text-sm leading-snug md:mt-1.5 md:text-base md:leading-relaxed">
+                {item.body}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="text-ink-soft mt-10 border-t border-white/10 pt-6 text-[15px]">
+          {c.grow.note}
+        </p>
+      </Section>
+
+      {/* ───────────── Text posts & graphics ───────────── */}
+      <Section divided labelledBy="cos-posts">
+        <Headline
+          id="cos-posts"
+          eyebrow={c.posts.eyebrow}
+          icon="pen"
+          tone="idea"
+          title={c.posts.title}
+          rest={c.posts.rest}
+          intro={c.posts.intro}
+        />
+        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+          {c.posts.points.map((point) => (
+            <PointItem key={point.text} point={point} tone="idea" />
+          ))}
+        </ul>
+        {/* 12 posts: full rows at 1, 2, 3 and 4 columns. */}
+        <ul
+          className={cn(
+            rail,
+            'mt-8 items-start gap-4 md:mt-12 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 [&>*]:w-[76%] md:[&>*]:w-auto',
+          )}
+        >
+          {graphicDemos.slice(0, 12).map((post) => (
+            <PostCard key={post.id} post={post} readMore={c.posts.readMore} />
+          ))}
+        </ul>
+        <p className="text-ink-soft mt-2 text-sm">{c.posts.note}</p>
+      </Section>
+
       {/* ───────────── Everything it can do ───────────── */}
       <Section divided labelledBy="cos-abilities">
         <Headline
@@ -553,8 +589,28 @@ export function ContentOsLanding({
         </ul>
       </Section>
 
-      {/* ───────────── How it works ───────────── */}
-      <Section divided labelledBy="cos-how" id="how" className="scroll-mt-8">
+      {/* ───────────── Commands ───────────── */}
+      <section aria-labelledby="cos-commands" className="pb-16 md:pb-24">
+        <Container>
+          <div className="grid gap-8 rounded-[24px] bg-gradient-to-br from-[#12233a] to-[#0E0F0C] p-5 ring-1 ring-white/10 md:p-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
+            <div className="self-start lg:sticky lg:top-12">
+              <Headline
+                id="cos-commands"
+                eyebrow={c.commands.eyebrow}
+                icon="code"
+                tone="signal"
+                title={c.commands.title}
+                rest={c.commands.rest}
+                intro={c.commands.intro}
+              />
+            </div>
+            <CommandFlow commands={c.commands} />
+          </div>
+        </Container>
+      </section>
+
+      {/* ───────────── Install: one prompt in Claude Code or Codex ───────────── */}
+      <Section divided labelledBy="cos-how" id="install" className="scroll-mt-8">
         <Headline
           id="cos-how"
           eyebrow={c.how.eyebrow}
@@ -562,6 +618,7 @@ export function ContentOsLanding({
           tone="spark"
           title={c.how.title}
           rest={c.how.rest}
+          intro={c.how.intro}
         />
         <ol
           className={cn(
@@ -589,124 +646,21 @@ export function ContentOsLanding({
             </li>
           ))}
         </ol>
-      </Section>
-
-      {/* ───────────── Why it's different ───────────── */}
-      <Section divided labelledBy="cos-different">
-        <Headline
-          id="cos-different"
-          eyebrow={c.different.eyebrow}
-          icon="target"
-          tone="idea"
-          title={c.different.title}
-          rest={c.different.rest}
-        />
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-12 md:gap-x-8 md:gap-y-10 lg:grid-cols-4">
-          {c.different.items.map((item) => (
-            <li key={item.title}>
-              <IconTile icon={item.icon} tone={item.tone} />
-              <h3 className="mt-3 text-[15px] leading-snug font-medium tracking-[-0.02em] md:mt-4 md:text-lg">
-                {item.title}
-              </h3>
-              <p className="text-ink-soft mt-1 text-sm leading-snug md:mt-1.5 md:text-base md:leading-relaxed">
-                {item.body}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* ───────────── Commands ───────────── */}
-      <section aria-labelledby="cos-commands" className="pb-16 md:pb-24">
-        <Container>
-          <div className="grid gap-8 rounded-[24px] bg-gradient-to-br from-[#12233a] to-[#0E0F0C] p-5 ring-1 ring-white/10 md:p-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-            <div className="self-start lg:sticky lg:top-12">
-              <Headline
-                id="cos-commands"
-                eyebrow={c.commands.eyebrow}
-                icon="code"
-                tone="signal"
-                title={c.commands.title}
-                rest={c.commands.rest}
-                intro={c.commands.intro}
-              />
-            </div>
-            <CommandFlow commands={c.commands} />
+        <div className="mt-5 rounded-[24px] bg-white/[0.03] p-5 ring-1 ring-white/10 md:mt-6 md:p-7">
+          <p className="flex items-center gap-2 text-sm font-medium">
+            <Icon name="spark" className="text-spark size-4" />
+            {c.how.prompt.label}
+          </p>
+          <div className="mt-4">
+            <CopyCode
+              code={c.how.prompt.text}
+              copyLabel={c.how.prompt.copy}
+              copiedLabel={c.how.prompt.copied}
+              prompt
+            />
           </div>
-        </Container>
-      </section>
-
-      {/* ───────────── Platforms + audience ───────────── */}
-      <Section divided labelledBy="cos-platforms">
-        <Headline
-          id="cos-platforms"
-          eyebrow={c.platforms.eyebrow}
-          icon="globe"
-          tone="build"
-          title={c.platforms.title}
-          rest={c.platforms.rest}
-        />
-        <ul
-          className={cn(
-            rail,
-            'mt-8 gap-3 md:mt-10 md:grid-cols-2 lg:grid-cols-4 [&>*]:w-[70%] md:[&>*]:w-auto',
-          )}
-        >
-          {c.platforms.list.map((platform) => (
-            <li
-              key={platform.name}
-              className="rounded-card bg-white/[0.03] p-5 ring-1 ring-white/10"
-            >
-              <div className="flex items-center gap-3">
-                <SocialIcon platform={platform.name} className="size-10" />
-                <h3 className="text-lg font-medium">{platform.name}</h3>
-              </div>
-              <ul className="mt-4 flex flex-wrap gap-1.5">
-                {platform.formats.map((format) => (
-                  <li
-                    key={format.label}
-                    className="rounded-pill text-ink-soft inline-flex items-center gap-1.5 bg-white/[0.06] px-2.5 py-1 text-[13px]"
-                  >
-                    <Icon name={format.icon} className="size-3.5" />
-                    {format.label}
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-          <li className="bg-idea rounded-card flex items-center gap-3 p-5 text-[15px] text-[#2C2E2A]">
-            <Icon name="globe" className="size-5 shrink-0" />
-            {c.platforms.languageNote}
-          </li>
-        </ul>
-      </Section>
-
-      <Section divided labelledBy="cos-audience">
-        <Headline
-          id="cos-audience"
-          eyebrow={c.audience.eyebrow}
-          icon="users"
-          tone="create"
-          title={c.audience.title}
-          rest={c.audience.rest}
-        />
-        <ul
-          className={cn(
-            rail,
-            'mt-8 gap-4 md:mt-10 md:grid-cols-3 md:gap-5 [&>*]:w-[82%] md:[&>*]:w-auto',
-          )}
-        >
-          {c.audience.list.map((item) => (
-            <li
-              key={item.title}
-              className={cn('rounded-card p-6 ring-1 ring-white/10 md:p-7', tint[item.tone])}
-            >
-              <IconTile icon={item.icon} tone={item.tone} size="lg" />
-              <h3 className="mt-6 text-xl font-medium tracking-[-0.02em]">{item.title}</h3>
-              <p className="text-ink-soft mt-2 leading-relaxed">{item.body}</p>
-            </li>
-          ))}
-        </ul>
+          <p className="text-ink-soft mt-4 text-sm leading-relaxed">{c.how.prompt.note}</p>
+        </div>
       </Section>
 
       {/* ───────────── Pricing ───────────── */}

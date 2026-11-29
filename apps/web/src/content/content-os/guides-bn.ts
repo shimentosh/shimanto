@@ -1,4 +1,5 @@
 import type { GuidesCopy } from './guides';
+import { bn } from './bn';
 
 export const guidesBn: GuidesCopy = {
   meta: {
@@ -30,22 +31,20 @@ export const guidesBn: GuidesCopy = {
       title: 'সহজ উপায়: AI-কে দিয়েই সেট আপ করান',
       icon: 'spark',
       tone: 'spark',
-      lead: 'Folder খুলুন, AI চালু করুন, একটা prompt পেস্ট করুন',
+      lead: 'একটা খালি folder খুলুন, AI চালু করুন, একটা prompt পেস্ট করুন',
       blocks: [
         {
           kind: 'steps',
           items: [
-            'GitHub invite accept করুন, তারপর যে repository দেখায় সেটা clone করুন',
-            'contentos folder খুলুন: VS Code-এ File → Open Folder',
-            'ওখানেই AI চালু করুন: VS Code-এ Claude Code panel, অথবা terminal-এ claude, codex বা gemini',
-            'নিচের prompt পেস্ট করুন, আর ও যা জিজ্ঞেস করে তার উত্তর দিন',
+            'GitHub invite accept করুন, repository-র link টা কপি করুন',
+            'Claude Code-এ (Claude app, VS Code বা terminal-এ claude) একটা খালি folder খুলুন, অথবা ওখানে codex চালু করুন',
+            'নিচের prompt পেস্ট করুন, ভেতরে আপনার link বসান, আর ও যা জিজ্ঞেস করে তার উত্তর দিন',
           ],
         },
-        { kind: 'code', code: 'cd contentos\nclaude' },
         {
           kind: 'prompt',
           label: 'সেটআপ prompt',
-          text: 'এই কম্পিউটারে Content OS সেট আপ করে দাও, Project হলো এই folder টা\n\n১. Node.js 22+, pnpm, Git আর FFmpeg আছে কিনা চেক করো, কোনোটা না থাকলে আমাকে command টা বলো, আমি হ্যাঁ বললে তারপর install করো\n২. pnpm install চালাও, তারপর pnpm exec playwright install chromium\n৩. .env.example কপি করে .env.local বানাও, Key গুলো খালি রাখো, আমি নিজেরগুলো বসাব\n৪. pnpm cos doctor চালাও, যত ✗ দেখায় সব ঠিক করো\n৫. pnpm dev দিয়ে Studio চালু করো, আর link টা দাও\n\nপ্রতিটা ধাপ এক লাইনে বলো, আমার password লাগে বা টাকা খরচ হয়, এমন কিছুর আগে থামো আর আমাকে জিজ্ঞেস করো',
+          text: bn.how.prompt.text,
         },
         {
           kind: 'tip',
