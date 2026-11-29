@@ -165,27 +165,13 @@ export function FloatingNav({
           </nav>
 
           <div className="flex items-center gap-1">
-            {/* Wide screens: a search pill that shows the shortcut. */}
             <button
               type="button"
               onClick={openCommandPalette}
               onPointerEnter={preloadCommandPalette}
               onFocus={preloadCommandPalette}
-              className="group border-ink/10 bg-ink/[0.04] text-ink-soft hover:border-ink/20 hover:text-ink rounded-pill mr-1 hidden h-10 items-center gap-2 border pr-1.5 pl-3.5 text-sm transition-colors lg:inline-flex"
-            >
-              <Icon name="search" className="size-4" />
-              <span className="pr-6">Search…</span>
-              <kbd className="border-ink/10 bg-canvas/70 text-ink-soft group-hover:text-ink rounded-pill flex h-7 items-center gap-0.5 border px-2 font-mono text-[11px]">
-                <span className={modKey === '⌘' ? 'text-sm' : undefined}>{modKey}</span>K
-              </kbd>
-              <span className="sr-only">(Ctrl or Command + K)</span>
-            </button>
-            <button
-              type="button"
-              onClick={openCommandPalette}
-              onPointerEnter={preloadCommandPalette}
-              onFocus={preloadCommandPalette}
-              className="hover:bg-ink/5 grid size-10 place-items-center rounded-full lg:hidden"
+              title={`Search (${modKey}K)`}
+              className="hover:bg-ink/5 grid size-10 place-items-center rounded-full"
             >
               <span className="sr-only">Search (Ctrl or Command + K)</span>
               <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden="true">
