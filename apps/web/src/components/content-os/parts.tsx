@@ -18,14 +18,15 @@ export const rail =
   'cos-rail -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 [&>*]:shrink-0 [&>*]:snap-start md:mx-0 md:grid md:overflow-visible md:px-0 md:pb-0';
 
 /**
- * Price and whether it can be bought yet in this market; until the product is published in the
- * admin, nothing is sold. With a lower local price, `fullPrice` is shown struck through and
- * `saving` is the percent off.
+ * Price and the buy link for this market. Content OS is on sale: the button always goes to
+ * checkout (`/checkout?items=content-os` or `content-os-bd`), even when the API was slow at build
+ * time. Only an explicit "coming soon" in the admin turns it off. With a lower local price,
+ * `fullPrice` is shown struck through and `saving` is the percent off.
  */
 export function offer(product: StoreProduct | undefined, market: ContentOsMarket) {
   const amount = product?.amount ?? market.fallback.amount;
   const currency = product?.amount !== undefined ? product.currency : market.fallback.currency;
-  const purchasable = product?.status === 'available';
+  const purchasable = product?.status !== 'coming-soon';
   // A struck-through full price only while the local price is really lower (same currency).
   const full =
     market.fullPrice && currency === market.fallback.currency && market.fullPrice > amount

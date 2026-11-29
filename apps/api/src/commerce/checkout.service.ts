@@ -20,6 +20,7 @@ import { AnalyticsService } from '../analytics/analytics.service.js';
 import type { TrackingContext } from '../analytics/events.js';
 import { TrackingSettingsService } from '../analytics/tracking-settings.service.js';
 import { hashPassword } from '../auth/crypto.js';
+import { AuditService } from '../audit/audit.service.js';
 import { unprocessable } from '../common/validate.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
@@ -31,7 +32,11 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { ManualPaymentsService } from './manual-payments.service.js';
 import { OrdersService } from './orders.service.js';
 import { PAYPAL_CURRENCIES, PaymentConfigService } from './payment-config.service.js';
-import { type CheckoutSessionArgs, PaymentsGateway } from './payments.gateway.js';
+import {
+  type CheckoutSessionArgs,
+  PaymentsGateway,
+  paymentErrorReason,
+} from './payments.gateway.js';
 import { PaymentsService } from './payments.service.js';
 import { PaypalGateway } from './paypal.gateway.js';
 import type { CartLine, PricedCart } from './pricing.js';
@@ -77,6 +82,7 @@ export class CheckoutService {
     private readonly analytics: AnalyticsService,
     private readonly tracking: TrackingSettingsService,
     private readonly storage: StorageService,
+    private readonly audit: AuditService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -349,13 +355,20 @@ export class CheckoutService {
           ? await this.paypal.createCheckout(args)
           : await this.payments.createCheckout(args);
     } catch (error) {
-      this.logger.error(
-        `Could not start payment for order ${order.number}: ${(error as Error).message}`,
-      );
+      const reason = paymentErrorReason(error);
+      this.logger.error(`Could not start payment for order ${order.number}: ${reason}`);
       await this.prisma.order.update({
         where: { id: order.id },
         data: { status: 'CANCELLED', paymentStatus: 'FAILED', cancelledAt: new Date() },
       });
+      // The admin sees why in the audit log (Stripe's own words), not only in server logs.
+      await this.audit
+        .record({ type: 'system' }, 'payment.start_failed', 'Order', order.id, {
+          orderNumber: order.number,
+          provider,
+          reason,
+        })
+        .catch(() => {});
       unprocessable('We could not start the payment. Please try again in a moment.');
     }
     await this.prisma.payment.create({

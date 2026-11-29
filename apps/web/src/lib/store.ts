@@ -9,6 +9,7 @@ import {
 } from '@/content/products';
 import type { ToolImage } from '@/content/tools';
 import { hash } from './blog';
+import { getApiJson } from './server-api';
 
 export interface StoreTier extends ProductTier {
   amount?: number;
@@ -102,19 +103,9 @@ export function formatPrice(amount: number, currency: string): string {
  * immediately; `null` when the API is unreachable (local preview, build without the API).
  */
 async function fetchApiProducts(): Promise<PublicProduct[] | null> {
-  const apiUrl = process.env.API_URL;
-  if (!apiUrl) return null;
-  try {
-    const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/v1/products`, {
-      next: { tags: ['products'], revalidate: 3600 },
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!res.ok) return null;
-    const parsed = PublicProductSchema.array().safeParse(await res.json());
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  const data = await getApiJson('/v1/products', { tags: ['products'], revalidate: 3600 });
+  const parsed = PublicProductSchema.array().safeParse(data);
+  return parsed.success ? parsed.data : null;
 }
 
 const worlds: Accent[] = ['build', 'create', 'signal', 'idea', 'spark'];
@@ -273,19 +264,13 @@ export async function getStoreProducts(): Promise<StoreProduct[]> {
 
 /** One published product by slug, listed or not (the API list leaves unlisted ones out). */
 async function fetchApiProduct(slug: string): Promise<PublicProduct | null> {
-  const apiUrl = process.env.API_URL;
-  if (!apiUrl || !/^[a-z0-9-]{1,120}$/.test(slug)) return null;
-  try {
-    const res = await fetch(`${apiUrl.replace(/\/+$/, '')}/v1/products/${slug}`, {
-      next: { tags: ['products', `products:${slug}`], revalidate: 3600 },
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!res.ok) return null;
-    const parsed = PublicProductSchema.safeParse(await res.json());
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return null;
+  const data = await getApiJson(`/v1/products/${slug}`, {
+    tags: ['products', `products:${slug}`],
+    revalidate: 3600,
+  });
+  const parsed = PublicProductSchema.safeParse(data);
+  return parsed.success ? parsed.data : null;
 }
 
 export async function getStoreProduct(slug: string): Promise<StoreProduct | undefined> {

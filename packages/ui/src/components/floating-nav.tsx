@@ -44,6 +44,11 @@ export interface FloatingNavProps {
   account?: { href: string; label: string };
   /** Show `account` in the bar. When false it only appears in the menu. */
   showAccount?: boolean;
+  /**
+   * Swaps the sign-in link for the account once signed in. `url` answers
+   * `{ signedIn, name, email }` (sent with credentials); `href` is where the signed-in button goes.
+   */
+  session?: { url: string; href: string; label?: string };
   /** Hide on scroll-down, return on scroll-up. Off by default: the nav stays in view. */
   autoHide?: boolean;
   /**
@@ -53,6 +58,74 @@ export interface FloatingNavProps {
   tabs?: Array<{ href: string; label: string; icon: IconName }>;
   /** Show the EN / বাংলা switch in the menu. Turn off until the /bn pages exist. */
   showLocaleSwitch?: boolean;
+}
+
+type SignedIn = { name: string | null; email: string | null };
+const SESSION_KEY = 'sx:session';
+
+// The last known sign-in, kept in localStorage so a reload shows the right button straight away.
+// A small store so components read it with useSyncExternalStore (no setState inside effects).
+let sessionSnapshot: string | null | undefined;
+const sessionListeners = new Set<() => void>();
+function readSession(): string | null {
+  if (sessionSnapshot === undefined) {
+    try {
+      sessionSnapshot = localStorage.getItem(SESSION_KEY);
+    } catch {
+      sessionSnapshot = null;
+    }
+  }
+  return sessionSnapshot;
+}
+function writeSession(value: string | null) {
+  if (value === readSession()) return;
+  sessionSnapshot = value;
+  try {
+    if (value) localStorage.setItem(SESSION_KEY, value);
+    else localStorage.removeItem(SESSION_KEY);
+  } catch {
+    // Storage blocked: the in-memory copy still works for this visit.
+  }
+  sessionListeners.forEach((fn) => fn());
+}
+function subscribeSession(fn: () => void) {
+  sessionListeners.add(fn);
+  return () => {
+    sessionListeners.delete(fn);
+  };
+}
+
+/** Who is signed in, for the header: the cached answer at once, then the API's. Null if nobody. */
+function useSignedIn(url: string | undefined): SignedIn | null {
+  const raw = useSyncExternalStore(subscribeSession, readSession, () => null);
+  useEffect(() => {
+    if (!url) return;
+    const ctrl = new AbortController();
+    fetch(url, { credentials: 'include', signal: ctrl.signal, cache: 'no-store' })
+      .then((r) => (r.ok ? (r.json() as Promise<{ signedIn?: boolean } & SignedIn>) : null))
+      .then((data) => {
+        // An older API without this endpoint, or a hiccup: keep what we had.
+        if (!data || typeof data.signedIn !== 'boolean') return;
+        writeSession(
+          data.signedIn
+            ? JSON.stringify({ name: data.name ?? null, email: data.email ?? null })
+            : null,
+        );
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, [url]);
+  if (!url || !raw) return null;
+  try {
+    return JSON.parse(raw) as SignedIn;
+  } catch {
+    return null;
+  }
+}
+
+function initialOf(who: SignedIn): string {
+  const source = who.name?.trim() || who.email?.trim() || '';
+  return (source[0] ?? '·').toUpperCase();
 }
 
 export type NavVisibility = { hidden: boolean; compact: boolean };
@@ -82,6 +155,7 @@ export function FloatingNav({
   cta,
   account,
   showAccount = true,
+  session,
   autoHide = false,
   tabs,
   showLocaleSwitch = true,
@@ -97,6 +171,9 @@ export function FloatingNav({
   const moreButton = useRef<HTMLButtonElement>(null);
   const [openedFromTabs, setOpenedFromTabs] = useState(false);
   const modKey = useModKey();
+  const who = useSignedIn(session?.url);
+  const accountLink =
+    who && session ? { href: session.href, label: session.label ?? 'My account' } : account;
 
   useEffect(() => {
     let frame = 0;
@@ -212,21 +289,31 @@ export function FloatingNav({
                 />
               </svg>
             </button>
-            {account && showAccount && (
+            {accountLink && showAccount && (
               <a
-                href={account.href}
+                href={accountLink.href}
+                title={who ? (who.name ?? who.email ?? accountLink.label) : undefined}
                 className="hover:bg-ink/5 rounded-pill ml-1 inline-flex h-10 items-center gap-2 px-2.5 text-[15px] font-medium lg:px-3.5"
               >
-                <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.8" />
-                  <path
-                    d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-                <span className="sr-only lg:not-sr-only">{account.label}</span>
+                {who ? (
+                  <span
+                    aria-hidden="true"
+                    className="bg-ink text-paper grid size-7 place-items-center rounded-full text-[13px] font-semibold"
+                  >
+                    {initialOf(who)}
+                  </span>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="size-5" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="8" r="3.5" stroke="currentColor" strokeWidth="1.8" />
+                    <path
+                      d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
+                <span className="sr-only lg:not-sr-only">{accountLink.label}</span>
               </a>
             )}
             <Link
@@ -247,7 +334,7 @@ export function FloatingNav({
               primary={[
                 ...links,
                 { href: cta.href, label: cta.label },
-                ...(account ? [account] : []),
+                ...(accountLink ? [accountLink] : []),
               ]}
               groups={groups}
               footer={

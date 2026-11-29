@@ -43,6 +43,22 @@ describe('Customer accounts (e2e)', () => {
     expect(res.body.email).toBe(email);
   });
 
+  it("tells the site's header who is signed in, with a 200 for guests", async () => {
+    const guest = await h.http.get('/v1/customer/auth/session').expect(200);
+    expect(guest.body).toEqual({ signedIn: false, name: null, email: null });
+    expect(guest.headers['cache-control']).toBe('no-store');
+
+    const bad = await h.http
+      .get('/v1/customer/auth/session')
+      .set('Cookie', 'sx_cs=not-a-token')
+      .expect(200);
+    expect(bad.body.signedIn).toBe(false);
+
+    const { cookie } = await registerCustomer(h, 'header@buyer.test', 'Header Person');
+    const res = await h.http.get('/v1/customer/auth/session').set('Cookie', cookie).expect(200);
+    expect(res.body).toEqual({ signedIn: true, name: 'Header Person', email: 'header@buyer.test' });
+  });
+
   it('prevents duplicate accounts for the same email (any case)', async () => {
     const res = await h.http
       .post('/v1/customer/auth/register')

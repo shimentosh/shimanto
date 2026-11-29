@@ -1,10 +1,12 @@
-import { Controller, HttpCode, Post, Req, Res } from '@nestjs/common';
+import { Controller, Get, Header, HttpCode, Post, Req, Res } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
   type CustomerLoginInput,
   CustomerLoginInputSchema,
   CustomerMeSchema,
+  type CustomerSession,
+  CustomerSessionSchema,
   EmailInputSchema,
   OkSchema,
   type RegisterInput,
@@ -45,6 +47,17 @@ export class CustomerAuthController {
     await this.sessions.start(res, customer);
     this.sessions.rememberDevice(req, res, customer.id);
     return this.auth.toMe(customer);
+  }
+
+  /** Signed in or not, for the public site's header. Guests get 200 with signedIn false. */
+  @Get('session')
+  @Header('cache-control', 'no-store')
+  @ApiZodResponse(CustomerSessionSchema)
+  async session(@Req() req: Request): Promise<CustomerSession> {
+    const id = await this.sessions.optional(req);
+    if (!id) return { signedIn: false, name: null, email: null };
+    const me = await this.auth.me(id);
+    return { signedIn: true, name: me.name, email: me.email };
   }
 
   @Post('register')

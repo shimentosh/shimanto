@@ -2910,6 +2910,46 @@
         ]
       }
     },
+    "/v1/customer/auth/session": {
+      "get": {
+        "operationId": "CustomerAuth_session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signedIn": {
+                      "type": "boolean"
+                    },
+                    "name": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "email": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "signedIn",
+                    "name",
+                    "email"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "customer · auth"
+        ]
+      }
+    },
     "/v1/customer/auth/register": {
       "post": {
         "operationId": "CustomerAuth_register",

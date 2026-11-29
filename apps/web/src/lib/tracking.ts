@@ -1,4 +1,5 @@
 import { type PublicTrackingConfig, PublicTrackingConfigSchema } from '@shimanto/types';
+import { getApiJson } from './server-api';
 
 /** Env fallback when the API can't be reached (e.g. a build without the API). */
 function envConfig(): PublicTrackingConfig {
@@ -25,17 +26,8 @@ function envConfig(): PublicTrackingConfig {
  * refreshed when an admin saves). Falls back to NEXT_PUBLIC_* env vars.
  */
 export async function getTrackingConfig(): Promise<PublicTrackingConfig> {
-  const api = process.env.API_URL?.replace(/\/+$/, '');
-  if (!api) return envConfig();
-  try {
-    const res = await fetch(`${api}/v1/tracking/config`, {
-      next: { tags: ['tracking'], revalidate: 300 },
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!res.ok) return envConfig();
-    const parsed = PublicTrackingConfigSchema.safeParse(await res.json());
-    return parsed.success ? parsed.data : envConfig();
-  } catch {
-    return envConfig();
-  }
+  const data = await getApiJson('/v1/tracking/config', { tags: ['tracking'], revalidate: 300 });
+  if (data === undefined) return envConfig();
+  const parsed = PublicTrackingConfigSchema.safeParse(data);
+  return parsed.success ? parsed.data : envConfig();
 }

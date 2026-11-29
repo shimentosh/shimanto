@@ -99,6 +99,17 @@ export const CustomerMeSchema = z.object({
 });
 export type CustomerMe = z.infer<typeof CustomerMeSchema>;
 
+/**
+ * Is anyone signed in? For the public site's header: always 200, so guests cause no error. Carries
+ * only what the header shows.
+ */
+export const CustomerSessionSchema = z.object({
+  signedIn: z.boolean(),
+  name: z.string().nullable(),
+  email: z.string().nullable(),
+});
+export type CustomerSession = z.infer<typeof CustomerSessionSchema>;
+
 // ───────────── Portal views ─────────────
 
 /** "My products": everything the customer owns, derived from valid orders and deliveries. */

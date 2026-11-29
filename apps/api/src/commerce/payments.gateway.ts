@@ -61,6 +61,18 @@ export abstract class PaymentsGateway {
   abstract check(): Promise<{ ok: boolean; message: string }>;
 }
 
+/**
+ * Why a payment provider said no, for the logs and the admin's audit trail (never shown to buyers):
+ * Stripe's error type and code with its message, e.g. "StripePermissionError: The provided key …".
+ */
+export function paymentErrorReason(error: unknown): string {
+  if (error instanceof Stripe.errors.StripeError) {
+    const code = error.code ? ` (${error.code})` : '';
+    return `${error.type}${code}: ${error.message}`.slice(0, 500);
+  }
+  return (error instanceof Error ? error.message : String(error)).slice(0, 500);
+}
+
 @Injectable()
 export class StripeGateway extends PaymentsGateway {
   /** One client per key, so a key changed in the admin is used right away. */
@@ -204,16 +216,44 @@ export class StripeGateway extends PaymentsGateway {
   async check() {
     const config = await this.config.stripeWebhook();
     if (!config) return { ok: false, message: 'Stripe has no secret key yet' };
+    const stripe = this.stripeFor(config.secretKey);
     try {
-      await this.stripeFor(config.secretKey).balance.retrieve();
-      return {
-        ok: true,
-        message: config.webhookSecret
-          ? 'Connected to Stripe; webhook secret set'
-          : 'Connected to Stripe, but the webhook signing secret is missing',
-      };
+      await stripe.balance.retrieve();
     } catch (error) {
       return { ok: false, message: `Stripe rejected the key: ${(error as Error).message}` };
     }
+    // A key that can read the balance can still be unable to open checkouts (a restricted key
+    // without Checkout permission), so ask for what a checkout needs too.
+    try {
+      await stripe.checkout.sessions.list({ limit: 1 });
+    } catch (error) {
+      return {
+        ok: false,
+        message: `This key can't use Stripe Checkout: ${(error as Error).message}. Use the secret key (sk_…) or give the restricted key Checkout Sessions write access.`,
+      };
+    }
+    // A live account that isn't activated can't take payments yet. Restricted keys may not be
+    // allowed to read the account; that alone isn't a problem.
+    const live = config.secretKey.includes('_live_');
+    try {
+      const account = await stripe.accounts.retrieveCurrent();
+      if (live && !account.charges_enabled) {
+        return {
+          ok: false,
+          message:
+            'Stripe connected, but this account cannot take payments yet. Finish activating it in the Stripe dashboard (business details, bank account, identity).',
+        };
+      }
+    } catch {
+      // Not allowed to read the account: skip this part.
+    }
+    const mode = live ? 'live' : 'test';
+    if (!config.webhookSecret) {
+      return {
+        ok: false,
+        message: `Connected to Stripe (${mode} mode), but the webhook signing secret is missing, so paid orders won't be delivered.`,
+      };
+    }
+    return { ok: true, message: `Connected to Stripe (${mode} mode); checkout and webhook ready` };
   }
 }

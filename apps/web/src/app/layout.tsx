@@ -22,6 +22,7 @@ import { VintageField } from '@/components/home/vintage-field';
 import { Lightbox } from '@/components/page/lightbox';
 import { SiteChrome } from '@/components/page/site-chrome';
 import { SiteCommandPalette } from '@/components/page/site-command-palette';
+import { PORTAL_URL, PUBLIC_API_URL } from '@/lib/public-env';
 import { site, siteUrl } from '@/lib/site';
 import { getTrackingConfig } from '@/lib/tracking';
 import './globals.css';
@@ -108,6 +109,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             groups={menuGroups}
             cta={ctaNav}
             account={{ href: accountNav.href, label: 'Log in' }}
+            session={{ url: `${PUBLIC_API_URL}/v1/customer/auth/session`, href: PORTAL_URL }}
             showAccount
             showLocaleSwitch={false}
             tabs={[
