@@ -80,6 +80,7 @@ export function Headline({
   title,
   rest,
   intro,
+  compact = false,
   className,
 }: {
   id: string;
@@ -89,6 +90,8 @@ export function Headline({
   title: string;
   rest?: string;
   intro?: string;
+  /** Smaller title, for the sales page: one short claim per section, not a poster. */
+  compact?: boolean;
   className?: string;
 }) {
   return (
@@ -104,7 +107,12 @@ export function Headline({
       </p>
       <h2
         id={id}
-        className="cos-display mt-5 text-[clamp(38px,5.2vw,76px)] leading-[0.95] font-medium tracking-[-0.055em] text-balance"
+        className={cn(
+          'cos-display font-medium text-balance',
+          compact
+            ? 'mt-4 text-[clamp(30px,3.8vw,52px)] leading-[1.02] tracking-[-0.04em]'
+            : 'mt-5 text-[clamp(38px,5.2vw,76px)] leading-[0.95] tracking-[-0.055em]',
+        )}
       >
         <span className="block">{title}</span>
         {rest && (
@@ -119,8 +127,30 @@ export function Headline({
         )}
       </h2>
       {intro && (
-        <p className="text-ink-soft mt-5 max-w-[42ch] text-lg leading-snug md:text-xl">{intro}</p>
+        <p
+          className={cn(
+            'text-ink-soft max-w-[52ch] leading-snug',
+            compact ? 'mt-3 text-[17px] md:text-lg' : 'mt-5 text-lg md:text-xl',
+          )}
+        >
+          {intro}
+        </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The small heading for the block right under a page hero: one line and a soft intro, so the page
+ * opens with one hero, not two headlines stacked.
+ */
+export function SubHead({ id, title, intro }: { id: string; title: string; intro?: string }) {
+  return (
+    <div className="flex flex-col gap-x-4 gap-y-1 border-t border-white/10 pt-6 md:flex-row md:items-baseline">
+      <h2 id={id} className="text-xl font-medium tracking-[-0.02em] text-[#F3EFE4] md:text-2xl">
+        {title}
+      </h2>
+      {intro && <p className="text-ink-soft text-[15px] leading-snug md:text-base">{intro}</p>}
     </div>
   );
 }
@@ -216,15 +246,19 @@ export function BuyButton({
   size?: 'sm' | 'lg';
   className?: string;
 }) {
+  // Wraps instead of overflowing: a Bangla label with the price is wider than a phone.
   const base = cn(
-    'rounded-pill inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap',
+    'rounded-pill inline-flex items-center justify-center gap-2 text-center leading-snug font-medium text-balance',
     size === 'lg' ? 'px-7 py-4 text-[17px] md:text-lg' : 'px-4 py-2 text-sm',
     className,
   );
   return href ? (
     <Link href={href} className={cn(base, 'group', pressBlue)}>
       {label}
-      <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">
+      <span
+        aria-hidden="true"
+        className="shrink-0 transition-transform group-hover:translate-x-0.5"
+      >
         →
       </span>
     </Link>
@@ -232,6 +266,20 @@ export function BuyButton({
     <span className={cn(base, 'text-ink-soft ring-1 ring-white/20')}>{comingSoon}</span>
   );
 }
+
+/** The heroes' backdrop: one soft blue glow. Quiet, so the offer reads first. */
+export function HeroGlow() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute -top-48 left-1/2 -z-10 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,155,247,0.20),transparent)]"
+    />
+  );
+}
+
+/** The closing call's panel: a glow from the top instead of a busy backdrop. */
+export const finalPanel =
+  'relative isolate overflow-hidden rounded-[32px] bg-[radial-gradient(ellipse_at_top,rgba(46,155,247,0.18),transparent_70%)] px-7 py-14 text-center ring-1 ring-white/10 md:px-12 md:py-20';
 
 /** Columns of real renders drifting up and down: the hero's backdrop. */
 export function PosterWall() {

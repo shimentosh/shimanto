@@ -1,8 +1,8 @@
 import { type NextRequest, NextResponse } from 'next/server';
 
 /**
- * Content OS is sold in two markets: Bangladesh gets a taka product at half price, everyone else
- * the dollar product. The English (/content-os) and Bangla (/bn/content-os) pages are separate and
+ * Content OS is sold in two markets: Bangladesh gets a taka product at a local price, everyone else
+ * the dollar product. The English (/content-os) and Bangla (/content-os/bn) pages are separate and
  * open to everyone; nothing here moves visitors between them. This only keeps the taka product
  * from being checked out outside Bangladesh, using the country Cloudflare sends (CF-IPCountry).
  */

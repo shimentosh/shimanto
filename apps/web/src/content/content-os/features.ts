@@ -76,7 +76,7 @@ export const featuresEn: FeaturesCopy = {
     title: 'Your content desk.',
     rest: 'Every screen, explained.',
     intro:
-      'Claude Code does the work. The Studio is where you look, check and export. These are the real screens.',
+      'Claude does the work. The Studio is where you look, check and export. These are the real screens.',
     screens: [
       {
         id: 'dashboard',
@@ -126,7 +126,7 @@ export const featuresEn: FeaturesCopy = {
             x: 71,
             y: 19,
             title: 'One-click commands',
-            body: 'Each button copies the command for Claude Code: what to post next, 10 carousels, a reel.',
+            body: 'Each button copies the command for Claude: what to post next, 10 carousels, a reel.',
           },
           {
             x: 29,

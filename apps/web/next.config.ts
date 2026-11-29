@@ -19,7 +19,10 @@ const nextConfig: NextConfig = {
       { source: '/wins', destination: '/about', permanent: true },
       // Content OS has its own sales page.
       { source: '/products/content-os', destination: '/content-os', permanent: false },
-      { source: '/products/content-os-bd', destination: '/bn/content-os', permanent: false },
+      { source: '/products/content-os-bd', destination: '/content-os/bn', permanent: false },
+      // The Bangla Content OS pages moved under /content-os; old links and ads keep working.
+      { source: '/bn/content-os', destination: '/content-os/bn', permanent: true },
+      { source: '/bn/content-os/:path*', destination: '/content-os/bn/:path*', permanent: true },
     ];
   },
 };

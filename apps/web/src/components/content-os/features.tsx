@@ -12,7 +12,18 @@ import {
 import type { FeaturesCopy } from '@/content/content-os/features';
 import type { StoreProduct } from '@/lib/store';
 import { BotMark } from './bot-chat';
-import { BuyButton, Headline, IconTile, PointItem, PosterWall, offer, rail, tint } from './parts';
+import {
+  BuyButton,
+  Headline,
+  HeroGlow,
+  IconTile,
+  PointItem,
+  SubHead,
+  finalPanel,
+  offer,
+  rail,
+  tint,
+} from './parts';
 import { pressDark } from './press';
 import { ContentOsShell } from './shell';
 import { StudioTour } from './studio-tour';
@@ -54,13 +65,13 @@ export function ContentOsFeatures({
     <ContentOsShell copy={c} product={product} lang={lang} path={path} sections={f.sections}>
       {/* ───────────── Hero ───────────── */}
       <section id="top" className="relative isolate overflow-hidden">
-        <PosterWall />
-        <Container className="relative pt-6 pb-14 md:pt-20 md:pb-24">
+        <HeroGlow />
+        <Container className="relative pt-6 pb-10 md:pt-12 md:pb-14">
           <p className="rounded-pill inline-flex items-center gap-2 bg-white/[0.06] py-1.5 pr-4 pl-1.5 text-sm text-[#F3EFE4] ring-1 ring-white/15 backdrop-blur">
             <BotMark className="size-6 rounded-full text-[9px]" />
             {f.hero.badge}
           </p>
-          <h1 className="cos-display mt-7 text-[clamp(46px,7.2vw,104px)] leading-[0.92] font-medium tracking-[-0.06em] text-balance">
+          <h1 className="cos-display mt-7 text-[clamp(42px,5.6vw,80px)] leading-[0.95] font-medium tracking-[-0.05em] text-balance">
             <span className="block">{f.hero.title}</span>
             <span className="from-signal via-idea to-build block bg-gradient-to-r bg-clip-text pb-[0.06em] text-transparent">
               {f.hero.rest}
@@ -101,16 +112,8 @@ export function ContentOsFeatures({
 
       {/* ───────────── The Studio ───────────── */}
       <Section labelledBy="cos-studio" id="studio" className="scroll-mt-8">
-        <Headline
-          id="cos-studio"
-          eyebrow={f.studio.eyebrow}
-          icon="monitor"
-          tone="signal"
-          title={f.studio.title}
-          rest={f.studio.rest}
-          intro={f.studio.intro}
-        />
-        <div className="mt-10">
+        <SubHead id="cos-studio" title={f.studio.title} intro={f.studio.intro} />
+        <div className="mt-8">
           <StudioTour studio={f.studio} />
         </div>
       </Section>
@@ -118,6 +121,7 @@ export function ContentOsFeatures({
       {/* ───────────── Every feature ───────────── */}
       <Section divided labelledBy="cos-catalogue" id="catalogue" className="scroll-mt-8">
         <Headline
+          compact
           id="cos-catalogue"
           eyebrow={f.catalogue.eyebrow}
           icon="layers"
@@ -197,10 +201,9 @@ export function ContentOsFeatures({
       {/* ───────────── Final call ───────────── */}
       <section className="pb-12">
         <Container>
-          <div className="relative isolate overflow-hidden rounded-[32px] px-7 py-16 text-center ring-1 ring-white/10 md:py-20">
-            <PosterWall />
+          <div className={finalPanel}>
             <BotMark className="mx-auto size-14 rounded-[16px] text-lg" />
-            <h2 className="cos-display mx-auto mt-8 max-w-[16ch] text-[clamp(40px,6vw,80px)] leading-[0.95] font-medium tracking-[-0.055em] text-balance">
+            <h2 className="cos-display mx-auto mt-7 max-w-[18ch] text-[clamp(34px,4.6vw,64px)] leading-[0.98] font-medium tracking-[-0.045em] text-balance">
               {f.final.title}{' '}
               <span className="from-signal via-idea to-build bg-gradient-to-r bg-clip-text text-transparent">
                 {f.final.rest}

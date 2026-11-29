@@ -7,8 +7,9 @@ export type Point = { text: string; icon: IconName };
 export type OutputMedia = 'carousel' | 'post' | 'story' | 'real-1' | 'real-2' | 'host';
 
 /**
- * Every word on the Content OS landing page, per language. The page renders only from this, so a
- * new language is a new copy file plus a route: `en.ts` → `/content-os`, `bn.ts` → `/bn/content-os`.
+ * Every word on the Content OS sales page and its examples page, per language. The pages render
+ * only from this, so a new language is a new copy file plus a route: `en.ts` → `/content-os`,
+ * `bn.ts` → `/content-os/bn`. Both languages share one layout; only the words differ.
  * `{price}` is replaced with the live store price; `{videos}`, `{carousels}`, `{posts}` with counts.
  */
 export interface ContentOsCopy {
@@ -23,18 +24,40 @@ export interface ContentOsCopy {
     buy: string;
   };
 
+  /** Above the fold on a phone: the promise, the price, one-time, and the order button. */
   hero: {
-    badge: string;
-    /** A short offer line under the buttons (the Bangladesh page: 50% off). */
+    /** The pill above the headline. `{claude}` in `text` becomes the Claude chip (spark + name). */
+    badge: { name: string; text: string };
+    /** A short offer line beside the price, shown with the struck-through full price. */
     offer?: string;
     title: { line1: string; line2: string };
     intro: string;
+    /** Badge beside the price. */
+    oneTime: string;
     buy: string;
+    /** The second button: jumps to the demo video. */
     watch: string;
+    /** Short order label for the sticky bar, beside the price. */
+    order: string;
+    /** Label before the platform logos under the hero. */
+    madeFor: string;
     points: Point[];
-    stats: Array<{ value: string; label: string; icon: IconName }>;
-    videoLabel: string;
-    videoCaption: string;
+  };
+
+  /**
+   * Words around the store's automatic offer (set in the admin under Coupons), shown only while
+   * it runs. `{price}` is the offer price, `{regular}` the normal one, `{limit}` how many buyers
+   * it's for, `{remaining}` how many are left. `badge` is used when the offer has no label.
+   */
+  offer: {
+    badge: string;
+    /** With a usage limit ("First 100 buyers pay $39"). */
+    text: string;
+    /** Without one ("$39 for a limited time"). */
+    sale: string;
+    left: string;
+    note: string;
+    buy: string;
   };
 
   /** The hero's chat: Content OS shown as a bot you talk to, cycling through real jobs. */
@@ -61,18 +84,44 @@ export interface ContentOsCopy {
     }>;
   };
 
-  /** The plain-words overview: everything it makes, by type. */
-  makes: {
+  /**
+   * The transformation, told as a story: the creator's life today, and with Content OS. Sells
+   * the change, not the tool. Hope, never a promised number.
+   */
+  shift: {
     eyebrow: string;
     title: string;
     rest: string;
-    kinds: Array<{
-      title: string;
-      body: string;
-      examples: string[];
-      icon: IconName;
-      tone: Accent;
-    }>;
+    story: string;
+    before: { label: string; items: string[] };
+    after: { label: string; items: string[] };
+  };
+
+  /** What it does, video first: the demo film, one card per job, and the way to the examples. */
+  does: {
+    eyebrow: string;
+    title: string;
+    rest: string;
+    intro: string;
+    video: { label: string; caption: string };
+    /**
+     * One card per job, each showing a real render: `media` is a format or style id from
+     * demos.json, `host` for the brand host, or `carousel` for this page's first carousel.
+     */
+    items: Array<{ title: string; body: string; icon: IconName; tone: Accent; media: string }>;
+    /** The last card: a link to the examples page. `{videos}` is the demo count. */
+    examples: { title: string; body: string };
+  };
+
+  /** The examples page: everything Content OS has made, kept off the sales page. */
+  examples: {
+    meta: { title: string; description: string };
+    badge: string;
+    title: string;
+    rest: string;
+    intro: string;
+    sections: Array<{ href: string; label: string; icon: IconName }>;
+    back: string;
   };
 
   carousels: {
@@ -197,8 +246,15 @@ export interface ContentOsCopy {
     rest: string;
     intro: string;
     steps: Array<{ title: string; body: string; command?: string; icon: IconName; tone: Accent }>;
-    /** The one prompt that clones and sets everything up. */
-    prompt: { label: string; text: string; copy: string; copied: string; note: string };
+    /** The one prompt that clones and sets everything up, folded away until opened. */
+    prompt: {
+      label: string;
+      show: string;
+      text: string;
+      copy: string;
+      copied: string;
+      note: string;
+    };
   };
 
   commands: {
@@ -238,11 +294,13 @@ export interface ContentOsCopy {
     note: string;
   };
 
-  audience: {
+  /** Bring your own bot: Content OS's MCP server lets a Grok bot or any agent run it. */
+  bots: {
     eyebrow: string;
     title: string;
     rest: string;
-    list: Array<{ title: string; body: string; icon: IconName; tone: Accent }>;
+    intro: string;
+    items: Array<{ title: string; body: string; icon: IconName; tone: Accent }>;
   };
 
   pricing: {
@@ -261,14 +319,26 @@ export interface ContentOsCopy {
     refund: { before: string; link: string; after: string };
   };
 
+  /**
+   * Reviews from customers, approved in the admin. The section hides itself until there's one.
+   * `{count}` is the number of reviews, `{average}` the average rating.
+   */
+  reviews: {
+    eyebrow: string;
+    title: string;
+    rest: string;
+    summary: string;
+    one: string;
+  };
+
+  /** Before you order: three things, then the optional keys. */
   requirements: {
     eyebrow: string;
     title: string;
     rest: string;
-    intro: string;
-    needed: { title: string; list: Point[] };
-    optional: { title: string; list: Array<{ key: string; unlocks: string; icon: IconName }> };
-    costs: string;
+    /** `mark: 'claude'` shows Claude's spark in place of the icon. */
+    items: Array<{ title: string; body: string; icon: IconName; tone: Accent; mark?: 'claude' }>;
+    keys: { title: string; list: Array<{ key: string; unlocks: string }>; note: string };
   };
 
   faq: { eyebrow: string; title: string; rest: string; list: Array<{ q: string; a: string }> };

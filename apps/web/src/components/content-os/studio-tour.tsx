@@ -10,18 +10,16 @@ type Studio = FeaturesCopy['studio'];
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-/** Share of the track one slide takes, and the gap, in percent (phone, then wider). */
-const SLIDE = { phone: 88, wide: 78 };
-const GAP = { phone: 3, wide: 2.5 };
+/** Share of the track one slide takes, and the gap, in percent: one screen at a time. */
+const SLIDE = { phone: 100, wide: 100 };
+const GAP = { phone: 4, wide: 4 };
 /** A drag this far (px) moves to the next screen. */
 const SWIPE = 60;
 
 /**
- * The Studio as a slideshow: one real screen big in the middle, the ones before and after peeking
- * in at the sides, smaller and dimmed. Click a peeking screen (or the big side arrows, a chip,
- * ← / →) and the track glides to it; drag or swipe and it follows your hand, then settles. The
- * middle screen carries numbered markers that light up the matching benefit below (and back), and
- * a click on it opens the screenshot full size (the site's lightbox).
+ * The Studio as a calm slideshow: a segmented control of screens on one line, one real screen at
+ * a time, and prev / next with the count underneath (or ← / →, or a swipe that follows your hand).
+ * Small numbered markers on the screen light up the matching point below, and back.
  */
 export function StudioTour({ studio }: { studio: Studio }) {
   const screens = studio.screens;
@@ -92,31 +90,33 @@ export function StudioTour({ studio }: { studio: Studio }) {
       <div
         role="tablist"
         aria-label={studio.title}
-        className="cos-rail -mx-5 flex gap-1.5 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:justify-center md:px-0"
+        className="cos-rail -mx-5 flex overflow-x-auto px-5 md:mx-0 md:px-0"
       >
-        {screens.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            role="tab"
-            aria-selected={i === index}
-            aria-controls="studio-slide"
-            onClick={() => go(i)}
-            className={cn(
-              'flex h-9 shrink-0 items-center gap-2 rounded-[12px] px-3 text-sm font-medium whitespace-nowrap transition',
-              i === index
-                ? 'bg-gradient-to-b from-[#FFFBF0] to-[#DED7C4] text-[#0E0F0C] shadow-[inset_0_1px_0_#fff,inset_0_-2px_0_rgba(0,0,0,0.18)]'
-                : cn(pressDark, 'text-ink-soft hover:text-[#F3EFE4]'),
-            )}
-          >
-            <Icon name={s.icon} className="size-4" />
-            {s.label}
-          </button>
-        ))}
+        <div className="flex shrink-0 gap-0.5 rounded-[14px] bg-white/[0.04] p-1 ring-1 ring-white/10">
+          {screens.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-controls="studio-slide"
+              onClick={() => go(i)}
+              className={cn(
+                'flex h-8 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-medium whitespace-nowrap transition-colors duration-200',
+                i === index
+                  ? 'bg-[#F3EFE4] text-[#0E0F0C] shadow-[0_1px_2px_rgba(0,0,0,0.4)]'
+                  : 'text-ink-soft hover:bg-white/[0.06] hover:text-[#F3EFE4]',
+              )}
+            >
+              <Icon name={s.icon} className="size-3.5" />
+              {s.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* The track */}
-      <div className="relative mt-6 md:mt-8">
+      <div className="relative mt-5 md:mt-6">
         <div
           className="-mx-5 overflow-hidden select-none md:mx-0"
           style={{ touchAction: 'pan-y' }}
@@ -210,9 +210,9 @@ export function StudioTour({ studio }: { studio: Studio }) {
                           aria-label={`${j + 1}. ${p.title}`}
                           aria-describedby={`studio-point-${j}`}
                           className={cn(
-                            'cos-fade absolute isolate grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-mono text-[11px] font-semibold text-[#06121f] transition md:size-9 md:text-sm',
-                            'bg-signal shadow-[0_0_0_4px_rgba(46,155,247,0.25),0_8px_20px_-6px_rgba(0,0,0,0.8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                            point === j ? 'scale-125 bg-[#9EC2FF]' : point !== null && 'opacity-50',
+                            'cos-fade absolute grid size-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full font-mono text-[10px] font-semibold text-[#06121f] transition duration-200 md:size-6 md:text-[11px]',
+                            'bg-signal shadow-[0_0_0_3px_rgba(14,15,12,0.55),0_4px_12px_-4px_rgba(0,0,0,0.8)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                            point === j ? 'scale-125 bg-[#9EC2FF]' : point !== null && 'opacity-40',
                           )}
                           style={{
                             left: `${p.x}%`,
@@ -221,10 +221,6 @@ export function StudioTour({ studio }: { studio: Studio }) {
                           }}
                         >
                           {j + 1}
-                          <span
-                            aria-hidden="true"
-                            className="bg-signal/40 absolute inset-0 -z-10 rounded-full motion-safe:animate-ping motion-safe:[animation-duration:2.4s]"
-                          />
                         </button>
                       ))}
                   </div>
@@ -243,49 +239,55 @@ export function StudioTour({ studio }: { studio: Studio }) {
             })}
           </div>
         </div>
-
-        {/* Big side arrows */}
-        {[-1, 1].map((d) => {
-          const to = index + d;
-          const off = to < 0 || to >= total;
-          return (
-            <button
-              key={d}
-              type="button"
-              onClick={() => go(to)}
-              disabled={off}
-              aria-label={d < 0 ? 'Previous screen' : 'Next screen'}
-              className={cn(
-                pressDark,
-                'absolute top-1/2 z-10 hidden size-12 -translate-y-1/2 place-items-center rounded-full bg-[#16130f]/90 backdrop-blur md:grid md:size-14',
-                d < 0 ? 'left-2 lg:-left-3' : 'right-2 lg:-right-3',
-                off && 'pointer-events-none opacity-0',
-              )}
-            >
-              <Icon name={d < 0 ? 'arrowLeft' : 'arrowRight'} className="size-5" />
-            </button>
-          );
-        })}
       </div>
 
-      {/* Where you are */}
-      <div aria-hidden="true" className="mx-auto mt-6 flex max-w-md gap-1">
-        {screens.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            tabIndex={-1}
-            onClick={() => go(i)}
-            className="group flex-1 py-2"
-          >
-            <span
-              className={cn(
-                'block h-1 rounded-full transition-colors',
-                i === index ? 'bg-signal' : 'bg-white/15 group-hover:bg-white/35',
-              )}
-            />
-          </button>
-        ))}
+      {/* Prev, where you are, next */}
+      <div className="mt-5 flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => go(index - 1)}
+          disabled={index === 0}
+          aria-label="Previous screen"
+          className={cn(
+            pressDark,
+            'grid size-10 shrink-0 place-items-center rounded-full disabled:pointer-events-none disabled:opacity-30',
+          )}
+        >
+          <Icon name="arrowLeft" className="size-4" />
+        </button>
+        <div aria-hidden="true" className="flex flex-1 gap-1">
+          {screens.map((s, i) => (
+            <button
+              key={s.id}
+              type="button"
+              tabIndex={-1}
+              onClick={() => go(i)}
+              className="group flex-1 py-2"
+            >
+              <span
+                className={cn(
+                  'block h-1 rounded-full transition-colors duration-300',
+                  i === index ? 'bg-signal' : 'bg-white/15 group-hover:bg-white/35',
+                )}
+              />
+            </button>
+          ))}
+        </div>
+        <span className="text-ink-soft shrink-0 font-mono text-xs" aria-hidden="true">
+          {pad(index + 1)} / {pad(total)}
+        </span>
+        <button
+          type="button"
+          onClick={() => go(index + 1)}
+          disabled={index === total - 1}
+          aria-label="Next screen"
+          className={cn(
+            pressDark,
+            'grid size-10 shrink-0 place-items-center rounded-full disabled:pointer-events-none disabled:opacity-30',
+          )}
+        >
+          <Icon name="arrowRight" className="size-4" />
+        </button>
       </div>
 
       {/* What this screen does for you */}
@@ -303,24 +305,10 @@ export function StudioTour({ studio }: { studio: Studio }) {
             </span>
             {pad(index + 1)} / {pad(total)} · {screen.label}
           </p>
-          <h3 className="mt-4 text-[clamp(28px,3.2vw,44px)] leading-[1.02] font-medium tracking-[-0.04em] text-balance">
+          <h3 className="mt-4 text-[clamp(24px,2.6vw,36px)] leading-[1.08] font-medium tracking-[-0.035em] text-balance">
             {screen.title}
           </h3>
           <p className="text-ink-soft mt-3 text-lg leading-snug">{screen.body}</p>
-          {/* Phones: the next screen as a big button (the side arrows are for wider screens). */}
-          {index < total - 1 && (
-            <button
-              type="button"
-              onClick={() => go(index + 1)}
-              className={cn(
-                pressDark,
-                'mt-6 inline-flex h-12 items-center gap-2 rounded-[14px] px-5 text-sm font-medium md:hidden',
-              )}
-            >
-              {screens[index + 1]!.label}
-              <Icon name="arrowRight" className="size-4" />
-            </button>
-          )}
         </div>
         <ol className="grid content-start gap-1 sm:grid-cols-2">
           {screen.points.map((p, i) => (

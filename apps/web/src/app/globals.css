@@ -414,7 +414,7 @@ body:has(main[data-standalone]) {
 }
 
 /*
- * The Bangla Content OS pages (fonts loaded in app/bn/content-os/layout.tsx). Hind Siliguri for
+ * The Bangla Content OS pages (fonts loaded in app/content-os/bn/layout.tsx). Hind Siliguri for
  * everything you read; Anek Bangla for headlines at its normal width; Galada, a hand-lettered
  * Bangla face, for the gradient line under a headline and the offer. Bangla stacks vowel signs
  * above and below the letters, so it gets normal tracking, smaller display sizes than the Latin
@@ -422,10 +422,27 @@ body:has(main[data-standalone]) {
  */
 .cos-bn {
   font-family: var(--font-hind-siliguri), var(--font-noto-bengali), sans-serif;
+  /*
+   * The Latin line heights clip Bangla's stacked vowel signs and conjuncts, so the named
+   * `leading-*` steps open up here. Long mixed words ("Content OS-এর") may wrap instead of
+   * pushing a card or button off the screen.
+   */
+  --leading-tight: 1.35;
+  --leading-snug: 1.5;
+  --leading-normal: 1.6;
+  --leading-relaxed: 1.7;
+  overflow-wrap: break-word;
 }
-.cos-bn p,
-.cos-bn li {
-  line-height: 1.65;
+/*
+ * Body copy reads at 1.65. In the base layer, so a utility on the element (a chip, a pill, a
+ * stat) still sets its own line height. Unlayered, this used to override every `leading-*` on a
+ * <p> or <li>, which stretched pills and badges out of shape on the Bangla pages only.
+ */
+@layer base {
+  .cos-bn p,
+  .cos-bn li {
+    line-height: 1.65;
+  }
 }
 .cos-bn :is(h1, h2, h3) {
   font-family: var(--font-anek-bangla), var(--font-noto-bengali), sans-serif;

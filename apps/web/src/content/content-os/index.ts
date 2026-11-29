@@ -29,14 +29,18 @@ export const CONTENT_OS_MARKETS: Record<ContentOsLocale, ContentOsMarket> = {
     lang: 'en',
     base: '/content-os',
     slug: 'content-os',
-    fallback: { amount: 11900, currency: 'USD' },
+    // $49 launch price; $99 is the regular value, shown struck through.
+    fallback: { amount: 4900, currency: 'USD' },
+    fullPrice: 9900,
+    // Offers (e.g. the first 100 buyers at $39) are automatic coupons, set in the admin.
   },
   bn: {
     lang: 'bn',
-    base: '/bn/content-os',
+    base: '/content-os/bn',
     slug: 'content-os-bd',
-    fallback: { amount: 500000, currency: 'BDT' },
-    // $119 in taka, so the saving reads against the real price.
-    fullPrice: 1450000,
+    // ৳1,600, the launch price. The store's price wins once the product is live, so set it there too.
+    fallback: { amount: 160000, currency: 'BDT' },
+    // ৳2,000, shown struck through beside the launch price.
+    fullPrice: 200000,
   },
 };

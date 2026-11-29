@@ -27,7 +27,7 @@ export const featuresBn: FeaturesCopy = {
     title: 'আপনার content ডেস্ক',
     rest: 'প্রতিটা স্ক্রিন, খুলে বলা',
     intro:
-      'কাজটা করে Claude Code, Studio-তে আপনি দেখবেন, চেক করবেন, export করবেন, নিচের সবগুলোই আসল স্ক্রিন',
+      'কাজটা করে Claude, Studio-তে আপনি দেখবেন, চেক করবেন, export করবেন, নিচের সবগুলোই আসল স্ক্রিন',
     screens: [
       {
         id: 'dashboard',
@@ -77,7 +77,7 @@ export const featuresBn: FeaturesCopy = {
             x: 71,
             y: 19,
             title: 'এক ক্লিকে কমান্ড',
-            body: 'প্রতিটা বাটন Claude Code-এর কমান্ড কপি করে: এরপর কী পোস্ট, ১০টা carousel, একটা reel',
+            body: 'প্রতিটা বাটন Claude-এর কমান্ড কপি করে: এরপর কী পোস্ট, ১০টা carousel, একটা reel',
           },
           {
             x: 29,

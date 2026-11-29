@@ -3,82 +3,47 @@ import { Container, Icon, cn } from '@shimanto/ui';
 import Link from 'next/link';
 import { TrackViewItem } from '@/components/analytics/analytics';
 import { JsonLd } from '@/components/page/json-ld';
-import { PlatformMark, SocialIcon } from '@/components/page/social-icon';
 import { Section } from '@/components/page/section';
+import { SocialIcon } from '@/components/page/social-icon';
 import { FaqSection } from '@/components/page/toolbox';
 import { CONTENT_OS_MARKETS, type ContentOsCopy, type ContentOsLocale } from '@/content/content-os';
-import type { OutputMedia } from '@/content/content-os/types';
 import {
   beyondDemos,
   bnCarouselDemos,
   bnGraphicDemos,
-  type CarouselDemo,
   carouselDemos as englishCarousels,
-  demoGroups,
   formatDemos,
-  type GraphicDemo,
   graphicDemos as englishGraphics,
   hostDemo,
-  realDemos,
   storyDemo,
   videoDemoCount,
 } from '@/content/content-os/demos';
 import { absoluteUrl, site } from '@/lib/site';
 import { type StoreProduct, majorUnits } from '@/lib/store';
 import { BotChat, BotMark, type ChatAttachments } from './bot-chat';
-import { BrandMemory, type OutputAsset } from './brand-memory';
-import { CommandFlow } from './command-flow';
+import { ClaudeMark, WithClaude } from './claude-mark';
 import { CopyCode } from './copy-code';
-import { DemoGallery } from './demo-gallery';
-import { Clip, ClipGallery, HoverClip, StoryVideo } from './media';
-import {
-  BuyButton,
-  Headline,
-  IconTile,
-  PointItem,
-  PostCard,
-  PosterWall,
-  Terminal,
-  offer,
-  platformOf,
-  rail,
-  tint,
-} from './parts';
+import { HoverClip, StoryVideo } from './media';
+import { BuyButton, Headline, IconTile, Terminal, offer, rail, tint } from './parts';
 import { pressDark } from './press';
+import { ContentOsReviews } from './reviews';
 import { ContentOsShell } from './shell';
+import { StickyBuy } from './sticky-buy';
 
-const reel = (demo: { video: string; poster: string }): OutputAsset => ({
-  kind: 'video',
-  video: demo.video,
-  poster: demo.poster,
-  aspect: '9:16',
-});
-/** The real work each brand in the memory section points at, from this page's carousels and posts. */
-const outputMediaOf = (
-  carousels: CarouselDemo[],
-  graphics: GraphicDemo[],
-): Record<OutputMedia, OutputAsset> => {
-  const pickCarousel = carousels.find((d) => d.id.includes('small-team')) ?? carousels[0]!;
-  const pickPost = graphics.find((d) => d.id.includes('weak-first-line')) ?? graphics[0]!;
-  return {
-    carousel: {
-      kind: 'stack',
-      images: pickCarousel.slides
-        .slice(0, 3)
-        .map((s) => s.src)
-        .reverse(),
-    },
-    post: { kind: 'image', src: pickPost.image },
-    story: { kind: 'video', video: storyDemo.video, poster: storyDemo.poster, aspect: '16:9' },
-    'real-1': reel(realDemos[0]!),
-    'real-2': reel(realDemos[1] ?? realDemos[0]!),
-    host: reel(hostDemo ?? realDemos[0]!),
-  };
-};
+type CardMedia =
+  | { kind: 'video'; video: string; poster: string; full: string; aspect: string }
+  | { kind: 'image'; src: string };
+
+const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
+const digits = (value: string, lang: ContentOsLocale) =>
+  lang === 'bn' ? value.replace(/\d/g, (d) => BN_DIGITS[Number(d)]!) : value;
 
 /**
- * The Content OS sales page: a standalone, always-dark landing for ads, rendered entirely from one
- * language's copy. Price and availability come from the store, with the launch price as fallback.
+ * The Content OS sales page: a standalone, always-dark landing for ads. Short on purpose: the
+ * offer, what it does, how it works, the price, what you need, questions, and the order button
+ * again. Every demo lives on the examples page. Rendered entirely from one language's
+ * copy, so English and Bangla share this layout. Price and availability come from the store,
+ * with the launch price as fallback.
  */
 export function ContentOsLanding({
   copy,
@@ -93,21 +58,59 @@ export function ContentOsLanding({
 }) {
   const market = CONTENT_OS_MARKETS[lang];
   const { amount, currency, price, fullPrice, saving, purchasable, buy } = offer(product, market);
+  // The store's automatic offer (e.g. the first 100 buyers), set in the admin under Coupons.
+  // Checkout applies it by itself, so the order buttons only show its price.
+  const deal = purchasable ? product?.offer : undefined;
+  const count = (n: number | null) => (n === null ? '' : digits(String(n), lang));
+  const dealText = (text: string) =>
+    text
+      .replaceAll('{price}', deal?.priceLabel ?? price)
+      .replaceAll('{regular}', price)
+      .replaceAll('{limit}', count(deal?.limit ?? null))
+      .replaceAll('{remaining}', count(deal?.remaining ?? null));
+  const orderLabel = (label: string) => (deal ? dealText(copy.offer.buy) : fill(label));
+  const orderHref = buy;
+  const offerText =
+    deal && (deal.limit === null ? dealText(copy.offer.sale) : dealText(copy.offer.text));
+  const offerBadge = deal ? (deal.label ?? copy.offer.badge) : '';
   // The Bangla page shows Shimanto's Bangla carousels and posts.
   const carouselDemos = lang === 'bn' ? bnCarouselDemos : englishCarousels;
   const graphicDemos = lang === 'bn' ? bnGraphicDemos : englishGraphics;
   const fill = (text: string) =>
-    text
-      .replaceAll('{price}', price)
-      .replaceAll('{videos}', `${videoDemoCount}+`)
-      .replaceAll('{carousels}', String(carouselDemos.length))
-      .replaceAll('{posts}', String(graphicDemos.length));
+    text.replaceAll('{price}', price).replaceAll('{videos}', `${videoDemoCount}+`);
   const c = copy;
 
   const vertical = formatDemos.filter((d) => d.aspect === '9:16');
   const reel = formatDemos.find((d) => d.id === 'mx-product-hero') ?? vertical[0]!;
   const youtube = formatDemos.find((d) => d.group === 'youtube' && d.aspect === '16:9')!;
   const firstPost = graphicDemos[0]!;
+  /** A card's real work, by id: a format or style demo, the brand host, or this page's carousel. */
+  const mediaOf = (id: string): CardMedia | null => {
+    if (id === 'carousel') {
+      const slide = carouselDemos[0]?.slides[0];
+      return slide ? { kind: 'image', src: slide.src } : null;
+    }
+    const demo =
+      id === 'host'
+        ? hostDemo
+        : (formatDemos.find((d) => d.id === id) ?? beyondDemos.find((d) => d.id === id));
+    return demo
+      ? {
+          kind: 'video',
+          video: demo.video,
+          poster: demo.poster,
+          full: demo.full,
+          aspect: 'aspect' in demo ? demo.aspect : '9:16',
+        }
+      : null;
+  };
+  // The examples card's mosaic: four more formats, none of them already on a card.
+  const used = new Set(c.does.items.map((item) => item.media));
+  const peek = ['vr-paper-diorama', 'hl-typed-number', 'mx-product-hero', 'storytelling']
+    .filter((id) => !used.has(id))
+    .flatMap((id) => formatDemos.filter((d) => d.id === id))
+    .slice(0, 4);
+
   const attachments: ChatAttachments = {
     carousel: carouselDemos[0]!.slides.map((slide) => slide.src),
     reel: { video: reel.video, poster: reel.poster },
@@ -116,7 +119,15 @@ export function ContentOsLanding({
   };
 
   return (
-    <ContentOsShell copy={c} product={product} lang={lang} path={path} sections={c.nav.links}>
+    <ContentOsShell
+      copy={c}
+      product={product}
+      lang={lang}
+      path={path}
+      sections={[]}
+      funnel
+      dealPrice={deal?.priceLabel}
+    >
       {purchasable && (
         <TrackViewItem
           item={{
@@ -164,454 +175,250 @@ export function ContentOsLanding({
         }}
       />
 
-      {/* ───────────── Hero: the bot ───────────── */}
+      {/* ───── 1. Hero: promise, price, one-time, order. All above the fold on a phone. ───── */}
       <section id="top" className="relative isolate overflow-hidden">
-        <PosterWall />
-        <Container className="relative grid gap-10 pt-6 pb-16 md:gap-12 md:pt-20 md:pb-20 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-16 lg:pb-28">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-48 left-1/2 -z-10 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,155,247,0.20),transparent)]"
+        />
+        <Container className="relative grid gap-10 pt-4 pb-12 md:gap-12 md:pt-12 md:pb-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-24">
           <div>
-            <p className="rounded-pill inline-flex items-center gap-2 bg-white/[0.06] py-1.5 pr-4 pl-1.5 text-sm text-[#F3EFE4] ring-1 ring-white/15 backdrop-blur">
-              <BotMark className="size-6 rounded-full text-[9px]" />
-              {c.hero.badge}
+            {/* The badge: "an AI content team in ✳ Claude". Pops in once, with one soft sheen. */}
+            <p className="group rounded-pill relative inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 overflow-hidden bg-white/[0.05] py-1.5 pr-1.5 pl-3.5 text-sm leading-snug text-[#F3EFE4]/85 shadow-[0_8px_30px_-12px_rgba(217,119,87,0.45)] ring-1 ring-white/[0.12] backdrop-blur motion-safe:animate-[pop-in_0.6s_cubic-bezier(0.22,1,0.36,1)_both]">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.12] to-transparent motion-safe:animate-[motif-shimmer_1.6s_ease-out_0.5s_1_both]"
+              />
+              <WithClaude text={c.hero.badge.text} />
             </p>
-            <h1 className="cos-display mt-7 text-[clamp(46px,7.2vw,104px)] leading-[0.92] font-medium tracking-[-0.06em] text-balance">
+            <h1 className="cos-display mt-5 text-[clamp(40px,4.8vw,68px)] leading-[0.95] font-medium tracking-[-0.05em] text-balance md:mt-6">
               <span className="block">{c.hero.title.line1}</span>
               <span className="from-signal via-idea to-build block bg-gradient-to-r bg-clip-text text-transparent">
                 {c.hero.title.line2}
               </span>
             </h1>
-            <p className="text-ink-soft mt-7 max-w-[58ch] text-lg leading-relaxed md:text-xl">
+            <p className="text-ink-soft mt-5 max-w-[40ch] text-lg leading-snug md:mt-6 md:text-xl">
               {c.hero.intro}
             </p>
-            <div className="mt-8 grid gap-3 sm:mt-9 sm:flex sm:flex-wrap sm:items-center">
+
+            {/* The offer: price, the full price struck through, and one-time */}
+            <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-[36px] leading-[1.1] font-medium tracking-[-0.03em] md:text-[44px]">
+                {price}
+              </span>
+              {fullPrice && <s className="text-ink-soft text-lg">{fullPrice}</s>}
+              {saving !== undefined && (
+                <span className="bg-spark rounded-pill px-2.5 py-0.5 text-sm leading-normal font-semibold text-[#0E0F0C]">
+                  −{saving}%
+                </span>
+              )}
+            </div>
+            <p className="text-ink-soft mt-1 text-[15px]">
+              {[c.hero.oneTime, c.hero.offer].filter(Boolean).join(' · ')}
+            </p>
+            {deal && (
+              <p className="bg-spark/10 ring-spark/30 mt-4 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-[14px] px-3.5 py-2 text-[15px] ring-1">
+                <span className="bg-spark rounded-pill px-2 py-0.5 text-xs font-semibold tracking-wide text-[#0E0F0C] uppercase">
+                  {offerBadge}
+                </span>
+                <span className="font-medium">{offerText}</span>
+                {deal.remaining !== null && (
+                  <span className="text-ink-soft">· {dealText(c.offer.left)}</span>
+                )}
+              </p>
+            )}
+
+            <div id="hero-buy" className="mt-6 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
               <BuyButton
-                href={buy}
-                label={fill(c.hero.buy)}
+                href={orderHref}
+                label={orderLabel(c.hero.buy)}
                 comingSoon={c.pricing.comingSoon}
                 className="w-full sm:w-auto"
               />
               <a
-                href="#story"
+                href="#does"
                 className={cn(
                   pressDark,
                   'rounded-pill inline-flex items-center justify-center gap-2 px-6 py-4 text-[17px] font-medium',
                 )}
               >
-                <Icon name="play" className="size-4" />
+                <Icon name="play" className="size-4 shrink-0" />
                 {c.hero.watch}
               </a>
             </div>
-            {c.hero.offer && fullPrice && (
-              <p className="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[15px]">
-                <span className="bg-spark rounded-pill px-2.5 py-0.5 text-sm font-semibold text-[#0E0F0C]">
-                  −{saving}%
-                </span>
-                <s className="text-ink-soft">{fullPrice}</s>
-                <span className="font-medium">{price}</span>
-                <span className="text-ink-soft">· {c.hero.offer}</span>
-              </p>
-            )}
-            <ul className="text-ink-soft mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
-              {c.hero.points.map((point) => (
-                <PointItem key={point.text} point={point} tone="signal" />
-              ))}
-            </ul>
-            <dl className="mt-10 grid max-w-xl grid-cols-4 gap-4 border-t border-white/10 pt-6">
-              {c.hero.stats.map((stat) => (
-                <div key={stat.label} className="flex flex-col-reverse">
-                  <dt className="text-ink-soft mt-1 text-xs md:text-sm">{stat.label}</dt>
-                  <dd className="text-2xl font-medium tracking-[-0.04em] md:text-4xl">
-                    {fill(stat.value)}
-                  </dd>
-                  <Icon name={stat.icon} className="text-signal mb-2 size-4 md:size-5" />
-                </div>
-              ))}
-            </dl>
+            <p className="text-ink-soft mt-5 text-sm">
+              {c.hero.points.map((point) => point.text).join(' · ')}
+            </p>
+            {/* Where the work goes: the platforms, as logos */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-ink-soft text-sm">{c.hero.madeFor}</span>
+              <ul className="flex gap-2" aria-label={c.grow.platforms.join(', ')}>
+                {c.grow.platforms.map((platform) => (
+                  <li key={platform}>
+                    <SocialIcon platform={platform} className="size-7" />
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <BotChat bot={c.bot} files={attachments} />
         </Container>
       </section>
 
-      {/* ───────────── Story video ───────────── */}
-      <Section className="scroll-mt-8">
-        <StoryVideo
-          src={storyDemo.full}
-          poster={storyDemo.poster}
-          width={1920}
-          height={1080}
-          label={c.hero.videoLabel}
-        />
-        <p className="text-ink-soft mt-4 text-center text-sm">{c.hero.videoCaption}</p>
-      </Section>
-
-      {/* ───────────── Who it's for: cash cow channels ───────────── */}
-      <Section divided labelledBy="cos-audience" id="channels" className="scroll-mt-8">
-        <Headline
-          id="cos-audience"
-          eyebrow={c.audience.eyebrow}
-          icon="users"
-          tone="create"
-          title={c.audience.title}
-          rest={c.audience.rest}
-        />
-        <ul
-          className={cn(
-            rail,
-            'mt-8 gap-4 md:mt-10 md:grid-cols-2 md:gap-5 lg:grid-cols-3 [&>*]:w-[82%] md:[&>*]:w-auto',
-          )}
-        >
-          {c.audience.list.map((item) => (
-            <li
-              key={item.title}
-              className={cn('rounded-card p-6 ring-1 ring-white/10 md:p-7', tint[item.tone])}
-            >
-              <IconTile icon={item.icon} tone={item.tone} size="lg" />
-              <h3 className="mt-6 text-xl font-medium tracking-[-0.02em]">{item.title}</h3>
-              <p className="text-ink-soft mt-2 leading-relaxed">{item.body}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* ───────────── What it makes ───────────── */}
-      <Section divided labelledBy="cos-makes" id="makes" className="scroll-mt-8">
-        <Headline
-          id="cos-makes"
-          eyebrow={c.makes.eyebrow}
-          icon="spark"
-          tone="spark"
-          title={c.makes.title}
-          rest={c.makes.rest}
-        />
-        <ul
-          className={cn(
-            rail,
-            'mt-8 gap-4 md:mt-12 md:grid-cols-2 md:gap-5 xl:grid-cols-3 [&>*]:w-[82%] md:[&>*]:w-auto',
-          )}
-        >
-          {c.makes.kinds.map((kind) => (
-            <li
-              key={kind.title}
-              className={cn('rounded-card p-6 ring-1 ring-white/10 md:p-7', tint[kind.tone])}
-            >
-              <IconTile icon={kind.icon} tone={kind.tone} size="lg" />
-              <h3 className="mt-6 text-2xl font-medium tracking-[-0.03em]">{kind.title}</h3>
-              <p className="text-ink-soft mt-2 leading-relaxed">{kind.body}</p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {kind.examples.map((example) => {
-                  const platform = platformOf(example);
-                  return (
-                    <li
-                      key={example}
-                      className="rounded-pill inline-flex items-center gap-1.5 bg-white/[0.06] px-3 py-1 text-[13px] ring-1 ring-white/10"
-                    >
-                      {platform && <PlatformMark platform={platform} className="size-3.5" />}
-                      {example}
-                    </li>
-                  );
-                })}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* ───────────── Every demo ───────────── */}
-      <Section divided labelledBy="cos-demos" id="demos" className="scroll-mt-8">
-        <Headline
-          id="cos-demos"
-          eyebrow={c.gallery.eyebrow}
-          icon="video"
-          tone="create"
-          title={fill(c.gallery.title)}
-          rest={c.gallery.rest}
-          intro={c.gallery.intro}
-        />
-        <div className="mt-10">
-          <DemoGallery
-            demos={formatDemos}
-            groups={demoGroups}
-            labels={{
-              all: c.gallery.all,
-              showMore: c.gallery.showMore,
-              close: c.gallery.close,
-              vertical: c.gallery.vertical,
-              landscape: c.gallery.landscape,
-              wideToo: c.gallery.wideToo,
-              prev: c.carousels.prev,
-              next: c.carousels.next,
-            }}
-          />
-        </div>
-        <p className="text-ink-soft mt-6 text-sm">{c.gallery.note}</p>
-      </Section>
-
-      {/* ───────────── Beyond the formats ───────────── */}
-      <Section divided labelledBy="cos-beyond">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+      {/* ───── The shift: the story, life today and with Content OS ───── */}
+      <Section divided labelledBy="cos-shift" id="shift" className="scroll-mt-8">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14">
           <div>
             <Headline
-              id="cos-beyond"
-              eyebrow={c.beyond.eyebrow}
-              icon="bulb"
+              compact
+              id="cos-shift"
+              eyebrow={c.shift.eyebrow}
+              icon="heart"
               tone="create"
-              title={c.beyond.title}
-              rest={c.beyond.rest}
-              intro={c.beyond.intro}
+              title={c.shift.title}
+              rest={c.shift.rest}
             />
+            <p className="text-ink-soft mt-5 max-w-[56ch] text-[17px] leading-relaxed md:text-lg">
+              {c.shift.story}
+            </p>
           </div>
-          {/* What you could ask for, as chat bubbles */}
-          <ul className="flex flex-wrap gap-2.5 lg:justify-end">
-            {c.beyond.asks.map((ask, i) => (
-              <li
-                key={ask}
-                className={cn(
-                  'rounded-[18px] px-4 py-2.5 text-[15px] leading-snug',
-                  i % 2
-                    ? 'bg-white/[0.06] ring-1 ring-white/10'
-                    : 'bg-signal rounded-br-[6px] text-[#0E0F0C]',
-                )}
-              >
-                {ask}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <ClipGallery
-          className={cn(
-            rail,
-            'mt-8 gap-3 md:mt-12 md:grid-cols-5 md:gap-4 [&>*]:w-[44%] md:[&>*]:w-auto',
-          )}
-          items={c.beyond.styles.flatMap((style) => {
-            const clip = beyondDemos.find((b) => b.id === style.id);
-            return clip ? [{ ...clip, title: style.title, body: style.body }] : [];
-          })}
-          labels={{ close: c.gallery.close, prev: c.carousels.prev, next: c.carousels.next }}
-        />
-
-        {hostDemo && (
-          <div className="mt-10 grid gap-5 rounded-[24px] bg-white/[0.03] p-5 ring-1 ring-white/10 md:p-7 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.6fr)] lg:items-center lg:gap-8">
-            <div className="flex gap-5 lg:block">
-              <HoverClip
-                video={hostDemo.video}
-                poster={hostDemo.poster}
-                full={hostDemo.full}
-                title={c.beyond.host.title}
-                aspect="9:16"
-                closeLabel={c.gallery.close}
-                className="aspect-[9/16] w-32 shrink-0 rounded-[16px] ring-1 ring-white/10 lg:w-full lg:max-w-[220px]"
-              />
-              <div className="lg:mt-5">
-                <h3 className="text-2xl font-medium tracking-[-0.03em]">{c.beyond.host.title}</h3>
-                <p className="text-ink-soft mt-2 leading-relaxed">{c.beyond.host.body}</p>
-              </div>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <img
-                src={hostDemo.sheet}
-                srcSet={`${hostDemo.sheet} 1280w, ${hostDemo.sheetFull} 1920w`}
-                sizes="(min-width: 1024px) 40vw, 92vw"
-                alt={c.beyond.host.sheet}
-                width={1280}
-                height={720}
-                loading="lazy"
-                className="w-full rounded-[16px] bg-white ring-1 ring-white/10"
-              />
-              <img
-                src={hostDemo.emotions}
-                srcSet={`${hostDemo.emotions} 1280w, ${hostDemo.emotionsFull} 1920w`}
-                sizes="(min-width: 1024px) 40vw, 92vw"
-                alt={c.beyond.host.emotions}
-                width={1280}
-                height={720}
-                loading="lazy"
-                className="w-full rounded-[16px] bg-white ring-1 ring-white/10"
-              />
-            </div>
-          </div>
-        )}
-        <p className="text-ink-soft mt-6 text-sm">{c.beyond.note}</p>
-      </Section>
-
-      {/* ───────────── Real work ───────────── */}
-      {realDemos.length > 0 && (
-        <Section divided labelledBy="cos-real">
-          <div className="grid gap-10 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:gap-16">
-            <div>
-              <Headline
-                id="cos-real"
-                eyebrow={c.real.eyebrow}
-                icon="briefcase"
-                tone="signal"
-                title={c.real.title}
-                rest={c.real.rest}
-                intro={c.real.intro}
-              />
-            </div>
-            <ul className="grid grid-cols-2 gap-4 md:gap-5">
-              {realDemos.map((r) => (
-                <li key={r.id}>
-                  <Clip
-                    video={r.full}
-                    poster={r.poster}
-                    label={`${r.brand}: ${r.title}`}
-                    className={cn(
-                      'rounded-[18px] ring-1 ring-white/10',
-                      r.aspect === '9:16' ? 'aspect-[9/16]' : 'aspect-video',
-                    )}
-                  />
-                  <p className="mt-3 text-[15px] leading-snug font-medium">{r.title}</p>
-                  <p className="text-ink-soft text-sm">{r.brand}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </Section>
-      )}
-
-      {/* ───────────── Brand memory ───────────── */}
-      <Section divided labelledBy="cos-memory" id="memory" className="scroll-mt-8">
-        <Headline
-          id="cos-memory"
-          eyebrow={c.memory.eyebrow}
-          icon="cpu"
-          tone="signal"
-          title={c.memory.title}
-          rest={c.memory.rest}
-          intro={c.memory.intro}
-        />
-        <div className="mt-10">
-          <BrandMemory memory={c.memory} media={outputMediaOf(carouselDemos, graphicDemos)} />
-        </div>
-      </Section>
-
-      {/* ───────────── Grow: no auto-posting, made to earn the follow ───────────── */}
-      <Section divided labelledBy="cos-grow" id="grow" className="scroll-mt-8">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
-          <Headline
-            id="cos-grow"
-            eyebrow={c.grow.eyebrow}
-            icon="chart"
-            tone="build"
-            title={c.grow.title}
-            rest={c.grow.rest}
-            intro={c.grow.intro}
-          />
-          <ul className="flex gap-2.5" aria-label={c.grow.platforms.join(', ')}>
-            {c.grow.platforms.map((platform) => (
-              <li key={platform}>
-                <SocialIcon platform={platform} className="size-11 md:size-12" />
-              </li>
-            ))}
-          </ul>
-        </div>
-        <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:mt-12 md:gap-x-8 md:gap-y-10 lg:grid-cols-4">
-          {c.grow.items.map((item) => (
-            <li key={item.title}>
-              <IconTile icon={item.icon} tone={item.tone} />
-              <h3 className="mt-3 text-[15px] leading-snug font-medium tracking-[-0.02em] md:mt-4 md:text-lg">
-                {item.title}
-              </h3>
-              <p className="text-ink-soft mt-1 text-sm leading-snug md:mt-1.5 md:text-base md:leading-relaxed">
-                {item.body}
-              </p>
-            </li>
-          ))}
-        </ul>
-        <p className="text-ink-soft mt-10 border-t border-white/10 pt-6 text-[15px]">
-          {c.grow.note}
-        </p>
-      </Section>
-
-      {/* ───────────── Text posts & graphics ───────────── */}
-      <Section divided labelledBy="cos-posts">
-        <Headline
-          id="cos-posts"
-          eyebrow={c.posts.eyebrow}
-          icon="pen"
-          tone="idea"
-          title={c.posts.title}
-          rest={c.posts.rest}
-          intro={c.posts.intro}
-        />
-        <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-          {c.posts.points.map((point) => (
-            <PointItem key={point.text} point={point} tone="idea" />
-          ))}
-        </ul>
-        {/* 12 posts: full rows at 1, 2, 3 and 4 columns. */}
-        <ul
-          className={cn(
-            rail,
-            'mt-8 items-start gap-4 md:mt-12 md:grid-cols-2 md:gap-5 lg:grid-cols-3 xl:grid-cols-4 [&>*]:w-[76%] md:[&>*]:w-auto',
-          )}
-        >
-          {graphicDemos.slice(0, 12).map((post) => (
-            <PostCard key={post.id} post={post} readMore={c.posts.readMore} />
-          ))}
-        </ul>
-        <p className="text-ink-soft mt-2 text-sm">{c.posts.note}</p>
-      </Section>
-
-      {/* ───────────── Everything it can do ───────────── */}
-      <Section divided labelledBy="cos-abilities">
-        <Headline
-          id="cos-abilities"
-          eyebrow={c.abilities.eyebrow}
-          icon="layers"
-          tone="build"
-          title={c.abilities.title}
-          rest={c.abilities.rest}
-        />
-        <ul
-          className={cn(
-            rail,
-            'mt-8 gap-4 md:mt-12 md:grid-cols-2 md:gap-5 xl:grid-cols-4 [&>*]:w-[86%] md:[&>*]:w-auto',
-          )}
-        >
-          {c.abilities.groups.map((group) => (
-            <li
-              key={group.title}
-              className={cn('rounded-[24px] p-6 ring-1 ring-white/10 md:p-7', tint[group.tone])}
-            >
-              <div className="flex items-center gap-3">
-                <IconTile icon={group.icon} tone={group.tone} />
-                <h3 className="text-2xl font-medium tracking-[-0.03em]">{group.title}</h3>
-              </div>
-              <p className="text-ink-soft mt-4 leading-relaxed">{group.blurb}</p>
-              <ul className="mt-6 grid gap-2.5 border-t border-white/10 pt-6 text-[15px]">
-                {group.items.map((item) => (
-                  <PointItem key={item.text} point={item} tone={group.tone} />
+          <div className="grid gap-3 sm:grid-cols-2 md:gap-4">
+            <div className="rounded-card p-5 ring-1 ring-white/10 md:p-6">
+              <p className="text-ink-soft text-sm font-medium">{c.shift.before.label}</p>
+              <ul className="mt-4 grid gap-3">
+                {c.shift.before.items.map((item) => (
+                  <li key={item} className="text-ink-soft flex gap-3 text-[15px] leading-snug">
+                    <Icon name="x" className="text-create mt-0.5 size-4 shrink-0" />
+                    {item}
+                  </li>
                 ))}
               </ul>
-            </li>
-          ))}
+            </div>
+            <div className="rounded-card bg-signal/10 ring-signal/30 p-5 ring-1 md:p-6">
+              <p className="text-sm font-medium text-[#F3EFE4]">{c.shift.after.label}</p>
+              <ul className="mt-4 grid gap-3">
+                {c.shift.after.items.map((item) => (
+                  <li key={item} className="flex gap-3 text-[15px] leading-snug">
+                    <Icon name="check" className="text-build mt-0.5 size-4 shrink-0" />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ───── 2. What it does: the demo film, one card per job, the way to the examples ───── */}
+      <Section divided labelledBy="cos-does" id="does" className="scroll-mt-8">
+        <Headline
+          compact
+          id="cos-does"
+          eyebrow={c.does.eyebrow}
+          icon="video"
+          tone="create"
+          title={c.does.title}
+          rest={c.does.rest}
+          intro={c.does.intro}
+        />
+        <div className="mt-8 md:mt-12">
+          <StoryVideo
+            src={storyDemo.full}
+            poster={storyDemo.poster}
+            width={1920}
+            height={1080}
+            label={c.does.video.label}
+          />
+          <p className="text-ink-soft mt-3 text-center text-sm">{c.does.video.caption}</p>
+        </div>
+        {/* One card per job, each showing real work: plays on screen, opens full size on tap */}
+        <ul
+          className={cn(
+            rail,
+            'mt-8 gap-3 md:mt-10 md:grid-cols-2 md:gap-4 lg:grid-cols-4 [&>*]:w-[72%] sm:[&>*]:w-[44%] md:[&>*]:w-auto',
+          )}
+        >
+          {c.does.items.map((item) => {
+            const media = mediaOf(item.media);
+            return (
+              <li
+                key={item.title}
+                className="rounded-card flex flex-col overflow-hidden bg-white/[0.03] ring-1 ring-white/10"
+              >
+                {media?.kind === 'video' && (
+                  <HoverClip
+                    video={media.video}
+                    poster={media.poster}
+                    full={media.full}
+                    title={item.title}
+                    aspect={media.aspect}
+                    closeLabel={c.gallery.close}
+                    className="aspect-[4/5]"
+                  />
+                )}
+                {media?.kind === 'image' && (
+                  <img
+                    src={media.src}
+                    alt=""
+                    width={720}
+                    height={900}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/5] w-full bg-black object-cover"
+                  />
+                )}
+                <div className="flex-1 p-5">
+                  <h3 className="text-[17px] leading-snug font-medium tracking-[-0.02em]">
+                    {item.title}
+                  </h3>
+                  <p className="text-ink-soft mt-1.5 text-[15px] leading-relaxed">{item.body}</p>
+                </div>
+              </li>
+            );
+          })}
+          {/* The last card: same shape as the rest, a mosaic of more work, the whole card a link */}
+          <li className="rounded-card overflow-hidden bg-white/[0.03] ring-1 ring-white/10 transition hover:ring-white/25">
+            <Link href={`${market.base}/examples`} className="group flex h-full flex-col">
+              <span
+                aria-hidden="true"
+                className="grid aspect-[4/5] grid-cols-2 grid-rows-2 gap-0.5 overflow-hidden bg-black"
+              >
+                {peek.map((demo) => (
+                  <img
+                    key={demo.id}
+                    src={demo.poster}
+                    alt=""
+                    width={180}
+                    height={320}
+                    loading="lazy"
+                    decoding="async"
+                    className="size-full min-h-0 object-cover transition duration-500 group-hover:scale-[1.03]"
+                  />
+                ))}
+              </span>
+              <span className="block flex-1 p-5">
+                <span className="text-signal flex items-center gap-1.5 text-[17px] leading-snug font-medium tracking-[-0.02em]">
+                  {c.does.examples.title}
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform group-hover:translate-x-0.5"
+                  >
+                    →
+                  </span>
+                </span>
+                <span className="text-ink-soft mt-1.5 block text-[15px] leading-relaxed">
+                  {fill(c.does.examples.body)}
+                </span>
+              </span>
+            </Link>
+          </li>
         </ul>
       </Section>
 
-      {/* ───────────── Commands ───────────── */}
-      <section aria-labelledby="cos-commands" className="pb-16 md:pb-24">
-        <Container>
-          <div className="grid gap-8 rounded-[24px] bg-gradient-to-br from-[#12233a] to-[#0E0F0C] p-5 ring-1 ring-white/10 md:p-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-16">
-            <div className="self-start lg:sticky lg:top-12">
-              <Headline
-                id="cos-commands"
-                eyebrow={c.commands.eyebrow}
-                icon="code"
-                tone="signal"
-                title={c.commands.title}
-                rest={c.commands.rest}
-                intro={c.commands.intro}
-              />
-            </div>
-            <CommandFlow commands={c.commands} />
-          </div>
-        </Container>
-      </section>
-
-      {/* ───────────── Install: one prompt in Claude Code or Codex ───────────── */}
-      <Section divided labelledBy="cos-how" id="install" className="scroll-mt-8">
+      {/* ───── 3. How it works: four steps, the install prompt folded away ───── */}
+      <Section divided labelledBy="cos-how" id="how" className="scroll-mt-8">
         <Headline
+          compact
           id="cos-how"
           eyebrow={c.how.eyebrow}
           icon="compass"
@@ -620,17 +427,12 @@ export function ContentOsLanding({
           rest={c.how.rest}
           intro={c.how.intro}
         />
-        <ol
-          className={cn(
-            rail,
-            'mt-8 gap-4 md:mt-12 md:grid-cols-2 md:gap-5 xl:grid-cols-4 [&>*]:w-[82%] md:[&>*]:w-auto',
-          )}
-        >
+        <ol className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-4 xl:grid-cols-4">
           {c.how.steps.map((step, i) => (
             <li
               key={step.title}
               className={cn(
-                'rounded-card flex flex-col p-6 ring-1 ring-white/10 md:p-7',
+                'rounded-card flex flex-col p-5 ring-1 ring-white/10 md:p-6',
                 tint[step.tone],
               )}
             >
@@ -640,32 +442,72 @@ export function ContentOsLanding({
                   0{i + 1}
                 </span>
               </div>
-              <h3 className="mt-6 text-xl font-medium tracking-[-0.02em]">{step.title}</h3>
-              <p className="text-ink-soft mt-2 flex-1 leading-relaxed">{step.body}</p>
-              {step.command && <Terminal className="mt-5 self-start">{step.command}</Terminal>}
+              <h3 className="mt-5 text-lg leading-snug font-medium tracking-[-0.02em]">
+                {step.title}
+              </h3>
+              <p className="text-ink-soft mt-1.5 flex-1 text-[15px] leading-relaxed">{step.body}</p>
+              {step.command && <Terminal className="mt-4 self-start">{step.command}</Terminal>}
             </li>
           ))}
         </ol>
-        <div className="mt-5 rounded-[24px] bg-white/[0.03] p-5 ring-1 ring-white/10 md:mt-6 md:p-7">
-          <p className="flex items-center gap-2 text-sm font-medium">
-            <Icon name="spark" className="text-spark size-4" />
-            {c.how.prompt.label}
-          </p>
-          <div className="mt-4">
+        <details className="group mt-4 rounded-[24px] bg-white/[0.03] ring-1 ring-white/10">
+          <summary className="flex cursor-pointer list-none items-center gap-2 p-5 text-[15px] font-medium md:px-7 [&::-webkit-details-marker]:hidden">
+            <Icon name="spark" className="text-spark size-4 shrink-0" />
+            {c.how.prompt.show}
+            <Icon
+              name="plus"
+              className="text-ink-soft ml-auto size-4 shrink-0 transition-transform group-open:rotate-45"
+            />
+          </summary>
+          <div className="px-5 pb-5 md:px-7 md:pb-7">
             <CopyCode
               code={c.how.prompt.text}
               copyLabel={c.how.prompt.copy}
               copiedLabel={c.how.prompt.copied}
               prompt
             />
+            <p className="text-ink-soft mt-4 text-sm leading-relaxed">{c.how.prompt.note}</p>
           </div>
-          <p className="text-ink-soft mt-4 text-sm leading-relaxed">{c.how.prompt.note}</p>
-        </div>
+        </details>
       </Section>
 
-      {/* ───────────── Pricing ───────────── */}
+      {/* ───── Bring your own bot: the built-in MCP server lets a Grok bot or any agent run it ───── */}
+      <Section divided labelledBy="cos-bots" id="bots" className="scroll-mt-8">
+        <Headline
+          compact
+          id="cos-bots"
+          eyebrow={c.bots.eyebrow}
+          icon="cpu"
+          tone="signal"
+          title={c.bots.title}
+          rest={c.bots.rest}
+          intro={c.bots.intro}
+        />
+        <ul className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-4 lg:grid-cols-4">
+          {c.bots.items.map((item) => (
+            <li
+              key={item.title}
+              className={cn(
+                'rounded-card flex gap-4 p-5 ring-1 ring-white/10 sm:block md:p-6',
+                tint[item.tone],
+              )}
+            >
+              <IconTile icon={item.icon} tone={item.tone} />
+              <div className="min-w-0">
+                <h3 className="text-lg leading-snug font-medium tracking-[-0.02em] sm:mt-4">
+                  {item.title}
+                </h3>
+                <p className="text-ink-soft mt-1.5 text-[15px] leading-relaxed">{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      {/* ───── 4. Price ───── */}
       <Section divided labelledBy="cos-pricing" id="pricing" className="scroll-mt-8">
         <Headline
+          compact
           id="cos-pricing"
           eyebrow={c.pricing.eyebrow}
           icon="tag"
@@ -687,37 +529,45 @@ export function ContentOsLanding({
                 <BotMark className="size-10 rounded-[12px] text-sm" />
                 <p className="text-lg font-medium">{c.pricing.plan}</p>
               </div>
-              <p className="mt-8 text-[clamp(60px,7vw,92px)] leading-none font-medium tracking-[-0.05em]">
+              <p className="mt-8 text-[clamp(60px,7vw,92px)] leading-[1.05] font-medium tracking-[-0.05em]">
                 {price}
               </p>
-              {c.pricing.offer && fullPrice && (
+              {fullPrice && (
                 <p className="mt-3 flex flex-wrap items-center gap-2.5">
                   <s className="text-ink-soft text-lg">{fullPrice}</s>
                   {saving !== undefined && (
-                    <span className="rounded-pill bg-white/10 px-2.5 py-0.5 text-sm font-semibold">
+                    <span className="rounded-pill bg-white/10 px-2.5 py-0.5 text-sm leading-normal font-semibold">
                       −{saving}%
                     </span>
                   )}
-                  <span className="cos-script bg-spark rounded-pill px-3 py-0.5 text-[15px] text-[#0E0F0C]">
-                    {c.pricing.offer}
-                  </span>
+                  {c.pricing.offer && (
+                    <span className="cos-script bg-spark rounded-pill px-3 py-0.5 text-[15px] leading-normal text-[#0E0F0C]">
+                      {c.pricing.offer}
+                    </span>
+                  )}
                 </p>
               )}
               <p className="text-ink-soft mt-3">{c.pricing.priceNote}</p>
+              {deal && (
+                <div className="bg-spark/10 ring-spark/30 mt-6 rounded-[16px] p-4 ring-1">
+                  <p className="flex flex-wrap items-center gap-2.5">
+                    <span className="bg-spark rounded-pill px-2 py-0.5 text-xs font-semibold tracking-wide text-[#0E0F0C] uppercase">
+                      {offerBadge}
+                    </span>
+                    <span className="font-medium">{offerText}</span>
+                  </p>
+                  <p className="text-ink-soft mt-1.5 text-sm">
+                    {deal.remaining !== null && `${dealText(c.offer.left)} · `}
+                    {dealText(c.offer.note)}
+                  </p>
+                </div>
+              )}
               <BuyButton
-                href={buy}
-                label={fill(c.pricing.buy)}
+                href={orderHref}
+                label={orderLabel(c.pricing.buy)}
                 comingSoon={c.pricing.comingSoon}
                 className="mt-8 w-full"
               />
-              <ul className="text-ink-soft mt-6 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
-                {c.hero.points.map((point) => (
-                  <li key={point.text} className="flex items-center gap-2">
-                    <Icon name={point.icon} className="text-build size-4 shrink-0" />
-                    {point.text}
-                  </li>
-                ))}
-              </ul>
               <p className="text-ink-soft mt-auto pt-6 text-[13px] leading-relaxed">
                 {c.pricing.refund.before}
                 <Link href="/legal/refund" className="text-[#F3EFE4] underline underline-offset-4">
@@ -747,63 +597,71 @@ export function ContentOsLanding({
         </div>
       </Section>
 
-      {/* ───────────── Requirements ───────────── */}
-      <Section divided labelledBy="cos-requirements">
+      {/* ───── Reviews: approved ones only, hidden while there are none ───── */}
+      <ContentOsReviews slug={market.slug} copy={c.reviews} lang={lang} />
+
+      {/* ───── 5. What you need ───── */}
+      <Section divided labelledBy="cos-requirements" id="needs" className="scroll-mt-8">
         <Headline
+          compact
           id="cos-requirements"
           eyebrow={c.requirements.eyebrow}
           icon="wrench"
           tone="idea"
           title={c.requirements.title}
           rest={c.requirements.rest}
-          intro={c.requirements.intro}
         />
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          <div className="rounded-card p-6 ring-1 ring-white/10 md:p-7">
-            <h3 className="text-lg font-medium">{c.requirements.needed.title}</h3>
-            <ul className="mt-4 grid gap-3">
-              {c.requirements.needed.list.map((item) => (
-                <li key={item.text} className="flex items-center gap-3 leading-snug">
-                  <span
-                    aria-hidden="true"
-                    className="bg-build/15 text-build grid size-8 shrink-0 place-items-center rounded-[10px]"
-                  >
-                    <Icon name={item.icon} className="size-4" />
-                  </span>
-                  {item.text}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="rounded-card p-6 ring-1 ring-white/10 md:p-7">
-            <h3 className="text-lg font-medium">{c.requirements.optional.title}</h3>
-            <dl className="mt-4 grid gap-3">
-              {c.requirements.optional.list.map((item) => (
-                <div key={item.key} className="flex items-center gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="bg-idea/20 text-idea grid size-8 shrink-0 place-items-center rounded-[10px]"
-                  >
-                    <Icon name={item.icon} className="size-4" />
-                  </span>
-                  <dt className="rounded bg-white/10 px-2 py-0.5 font-mono text-[13px]">
-                    {item.key}
-                  </dt>
-                  <dd className="text-ink-soft">{item.unlocks}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="text-ink-soft mt-5 border-t border-white/10 pt-5 text-[15px] leading-relaxed">
-              {c.requirements.costs}
-            </p>
-          </div>
+        <ul className="mt-8 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-4">
+          {c.requirements.items.map((item) => (
+            <li
+              key={item.title}
+              className={cn(
+                'rounded-card flex gap-4 p-5 ring-1 ring-white/10 md:block md:p-6',
+                tint[item.tone],
+              )}
+            >
+              {item.mark === 'claude' ? (
+                <span
+                  aria-hidden="true"
+                  className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-[#F3EFE4]"
+                >
+                  <ClaudeMark className="size-6" />
+                </span>
+              ) : (
+                <IconTile icon={item.icon} tone={item.tone} />
+              )}
+              <div className="min-w-0">
+                <h3 className="text-lg leading-snug font-medium tracking-[-0.02em] md:mt-4">
+                  {item.title}
+                </h3>
+                <p className="text-ink-soft mt-1.5 text-[15px] leading-relaxed">{item.body}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 rounded-[24px] bg-white/[0.03] p-5 ring-1 ring-white/10 md:p-6">
+          <p className="text-sm font-medium">{c.requirements.keys.title}</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {c.requirements.keys.list.map((item) => (
+              <li
+                key={item.key}
+                className="rounded-pill inline-flex items-center gap-2 bg-white/[0.05] px-3 py-1 text-[13px] leading-normal ring-1 ring-white/10"
+              >
+                <span className="font-mono">{item.key}</span>
+                <span className="text-ink-soft">{item.unlocks}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-ink-soft mt-4 text-sm leading-relaxed">{c.requirements.keys.note}</p>
         </div>
       </Section>
 
+      {/* ───── 6. Questions ───── */}
       <div id="faq" className="scroll-mt-8">
         <FaqSection
           heading={
             <Headline
+              compact
               id="faq-title"
               eyebrow={c.faq.eyebrow}
               icon="chat"
@@ -816,25 +674,60 @@ export function ContentOsLanding({
         />
       </div>
 
-      {/* ───────────── Final call ───────────── */}
+      {/* ───── 7. Final call ───── */}
       <section className="pb-20 md:pb-28">
         <Container>
-          <div className="relative isolate overflow-hidden rounded-[32px] px-7 py-16 text-center ring-1 ring-white/10 md:px-12 md:py-24">
-            <PosterWall />
+          <div className="relative isolate overflow-hidden rounded-[32px] bg-[radial-gradient(ellipse_at_top,rgba(46,155,247,0.18),transparent_70%)] px-7 py-14 text-center ring-1 ring-white/10 md:px-12 md:py-20">
             <BotMark className="mx-auto size-14 rounded-[16px] text-lg" />
-            <h2 className="cos-display mx-auto mt-8 max-w-[16ch] text-[clamp(40px,6vw,88px)] leading-[0.95] font-medium tracking-[-0.055em] text-balance">
+            <h2 className="cos-display mx-auto mt-7 max-w-[18ch] text-[clamp(34px,4.6vw,64px)] leading-[0.98] font-medium tracking-[-0.045em] text-balance">
               {c.final.title}{' '}
               <span className="from-signal via-idea to-build bg-gradient-to-r bg-clip-text text-transparent">
                 {c.final.rest}
               </span>
             </h2>
             <div className="mt-10 flex justify-center">
-              <BuyButton href={buy} label={fill(c.final.buy)} comingSoon={c.pricing.comingSoon} />
+              <BuyButton
+                href={orderHref}
+                label={orderLabel(c.final.buy)}
+                comingSoon={c.pricing.comingSoon}
+              />
             </div>
             <p className="text-ink-soft mt-5 text-[15px]">{c.final.note}</p>
           </div>
         </Container>
       </section>
+
+      <StickyBuy
+        watch="hero-buy"
+        price={
+          deal ? (
+            <>
+              {deal.priceLabel}
+              <s className="text-ink-soft ml-2 text-sm font-normal">{price}</s>
+            </>
+          ) : (
+            <>
+              {price}
+              {fullPrice && <s className="text-ink-soft ml-2 text-sm font-normal">{fullPrice}</s>}
+            </>
+          )
+        }
+        note={
+          deal
+            ? deal.remaining !== null
+              ? `${offerText} · ${dealText(c.offer.left)}`
+              : (offerText ?? '')
+            : c.hero.oneTime
+        }
+      >
+        <BuyButton
+          href={orderHref}
+          label={c.hero.order}
+          comingSoon={c.pricing.comingSoon}
+          size="sm"
+          className="min-h-11 px-5 whitespace-nowrap"
+        />
+      </StickyBuy>
     </ContentOsShell>
   );
 }

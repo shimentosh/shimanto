@@ -45,7 +45,7 @@ export function Dock({
   const item = (link: DockLink, on: boolean, extra?: string) => (
     <span
       className={cn(
-        'flex h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] px-2 text-[10px] font-medium sm:h-10 sm:flex-row sm:gap-2 sm:px-2.5 sm:text-sm lg:px-3.5',
+        'flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-[14px] px-2 text-[10px] leading-tight font-medium sm:min-h-10 sm:flex-row sm:gap-2 sm:px-2.5 sm:text-sm lg:px-3.5',
         on ? pressCream : cn(pressDark, 'text-ink-soft hover:text-[#F3EFE4]'),
         extra,
       )}

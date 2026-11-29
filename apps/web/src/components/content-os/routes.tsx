@@ -1,28 +1,43 @@
 import type { Metadata } from 'next';
 import { CONTENT_OS_MARKETS, type ContentOsLocale, contentOsCopy } from '@/content/content-os';
-import { storyDemo } from '@/content/content-os/demos';
+import { storyDemo, videoDemoCount } from '@/content/content-os/demos';
 import { featuresEn } from '@/content/content-os/features';
 import { featuresBn } from '@/content/content-os/features-bn';
 import { guidesEn } from '@/content/content-os/guides';
 import { guidesBn } from '@/content/content-os/guides-bn';
 import { pageMetadata } from '@/lib/seo';
 import { formatPrice, getStoreProduct } from '@/lib/store';
+import { ContentOsExamples } from './examples';
 import { ContentOsFeatures } from './features';
 import { ContentOsGuides } from './guides';
 import { ContentOsLanding } from './landing';
 
 /**
- * The three Content OS pages, built once for each market: `/content-os/*` in English and
- * `/bn/content-os/*` in Bangla (Bangladesh, taka). The route files only pick the language.
+ * The Content OS pages (sales page, examples, features, guides), built once for each market:
+ * `/content-os/*` in English and `/content-os/bn/*` in Bangla (Bangladesh, taka). The route files
+ * only pick the language. Each page names its other-language twin for search engines.
  */
 
 const featuresCopy = { en: featuresEn, bn: featuresBn };
 const guidesCopy = { en: guidesEn, bn: guidesBn };
 
-function metadata(title: string, description: string, path: string): Metadata {
+type SubPage = '' | '/examples' | '/features' | '/guides';
+
+function metadata(
+  title: string,
+  description: string,
+  lang: ContentOsLocale,
+  sub: SubPage,
+): Metadata {
+  const path = `${CONTENT_OS_MARKETS[lang].base}${sub}`;
+  const en = `${CONTENT_OS_MARKETS.en.base}${sub}`;
   const meta = pageMetadata({ title, description, path });
   return {
     ...meta,
+    alternates: {
+      ...meta.alternates,
+      languages: { en, bn: `${CONTENT_OS_MARKETS.bn.base}${sub}`, 'x-default': en },
+    },
     icons: { icon: [{ url: '/content-os/mark.webp', type: 'image/webp' }] },
     openGraph: {
       ...meta.openGraph,
@@ -39,7 +54,7 @@ export async function landingMetadata(lang: ContentOsLocale): Promise<Metadata> 
   const price =
     product?.priceLabel ?? formatPrice(market.fallback.amount, market.fallback.currency);
   const copy = contentOsCopy[lang];
-  return metadata(copy.meta.title, copy.meta.description.replaceAll('{price}', price), market.base);
+  return metadata(copy.meta.title, copy.meta.description.replaceAll('{price}', price), lang, '');
 }
 
 export async function LandingRoute({ lang }: { lang: ContentOsLocale }) {
@@ -53,9 +68,30 @@ export async function LandingRoute({ lang }: { lang: ContentOsLocale }) {
   );
 }
 
+export function examplesMetadata(lang: ContentOsLocale): Metadata {
+  const e = contentOsCopy[lang].examples;
+  return metadata(
+    e.meta.title,
+    e.meta.description.replaceAll('{videos}', `${videoDemoCount}+`),
+    lang,
+    '/examples',
+  );
+}
+
+export async function ExamplesRoute({ lang }: { lang: ContentOsLocale }) {
+  return (
+    <ContentOsExamples
+      copy={contentOsCopy[lang]}
+      product={await productOf(lang)}
+      lang={lang}
+      path={`${CONTENT_OS_MARKETS[lang].base}/examples`}
+    />
+  );
+}
+
 export function featuresMetadata(lang: ContentOsLocale): Metadata {
   const f = featuresCopy[lang];
-  return metadata(f.meta.title, f.meta.description, `${CONTENT_OS_MARKETS[lang].base}/features`);
+  return metadata(f.meta.title, f.meta.description, lang, '/features');
 }
 
 export async function FeaturesRoute({ lang }: { lang: ContentOsLocale }) {
@@ -72,7 +108,7 @@ export async function FeaturesRoute({ lang }: { lang: ContentOsLocale }) {
 
 export function guidesMetadata(lang: ContentOsLocale): Metadata {
   const g = guidesCopy[lang];
-  return metadata(g.meta.title, g.meta.description, `${CONTENT_OS_MARKETS[lang].base}/guides`);
+  return metadata(g.meta.title, g.meta.description, lang, '/guides');
 }
 
 export async function GuidesRoute({ lang }: { lang: ContentOsLocale }) {

@@ -102,12 +102,12 @@ export function ContentOsGuides({
     <ContentOsShell copy={c} product={product} lang={lang} path={path} sections={g.sections}>
       {/* ───────────── Hero ───────────── */}
       <section id="top">
-        <Container className="pt-6 pb-10 md:pt-20 md:pb-16">
+        <Container className="pt-6 pb-10 md:pt-12 md:pb-16">
           <p className="rounded-pill inline-flex items-center gap-2 bg-white/[0.06] py-1.5 pr-4 pl-1.5 text-sm text-[#F3EFE4] ring-1 ring-white/15">
             <BotMark className="size-6 rounded-full text-[9px]" />
             {g.hero.badge}
           </p>
-          <h1 className="cos-display mt-7 text-[clamp(46px,7vw,100px)] leading-[0.92] font-medium tracking-[-0.06em] text-balance">
+          <h1 className="cos-display mt-7 text-[clamp(42px,5.6vw,80px)] leading-[0.95] font-medium tracking-[-0.05em] text-balance">
             <span className="block">{g.hero.title}</span>
             <span className="from-signal via-idea to-build block bg-gradient-to-r bg-clip-text pb-[0.06em] text-transparent">
               {g.hero.rest}
