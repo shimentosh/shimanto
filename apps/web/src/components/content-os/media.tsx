@@ -4,8 +4,9 @@ import { Icon, cn, useFinePointer, useInView, usePrefersReducedMotion } from '@s
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * The story video behind a poster: nothing downloads until the visitor presses play. The video
- * has no sound track, so it may start muted with controls.
+ * A film behind a poster: nothing downloads until the visitor presses play. A film with a voice
+ * (`sound`) starts with sound, since the press is the visitor's own gesture; one without starts
+ * muted with controls.
  */
 export function StoryVideo({
   src,
@@ -13,6 +14,8 @@ export function StoryVideo({
   width,
   height,
   label,
+  duration = '1:44',
+  sound = false,
   className,
 }: {
   src: string;
@@ -20,6 +23,10 @@ export function StoryVideo({
   width: number;
   height: number;
   label: string;
+  /** Length on the play button, e.g. "1:34". */
+  duration?: string;
+  /** The film has a voice: play it with sound. */
+  sound?: boolean;
   className?: string;
 }) {
   const [playing, setPlaying] = useState(false);
@@ -40,7 +47,7 @@ export function StoryVideo({
           height={height}
           controls
           autoPlay
-          muted
+          muted={!sound}
           playsInline
           className="size-full object-cover"
         />
@@ -66,7 +73,7 @@ export function StoryVideo({
                 <Icon name="play" className="size-5" />
               </span>
               <span className="sr-only">{label}</span>
-              <span aria-hidden="true">1:44</span>
+              <span aria-hidden="true">{duration}</span>
             </span>
           </span>
         </button>

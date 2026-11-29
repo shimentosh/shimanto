@@ -12,10 +12,11 @@ import {
   bnCarouselDemos,
   bnGraphicDemos,
   carouselDemos as englishCarousels,
+  FILM_LENGTH,
+  filmDemo,
   formatDemos,
   graphicDemos as englishGraphics,
   hostDemo,
-  storyDemo,
   videoDemoCount,
 } from '@/content/content-os/demos';
 import { absoluteUrl, site } from '@/lib/site';
@@ -301,11 +302,13 @@ export function ContentOsLanding({
         />
         <div className="mt-8 md:mt-12">
           <StoryVideo
-            src={storyDemo.full}
-            poster={storyDemo.poster}
+            src={filmDemo[lang].full}
+            poster={filmDemo[lang].poster}
             width={1920}
             height={1080}
             label={c.does.video.label}
+            duration={FILM_LENGTH}
+            sound
           />
           <p className="text-ink-soft mt-3 text-center text-sm">{c.does.video.caption}</p>
         </div>

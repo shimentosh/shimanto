@@ -146,8 +146,8 @@ export const en: ContentOsCopy = {
     intro:
       'Everything a growing channel needs, made for you while you think about the next idea. Just ask in plain words.',
     video: {
-      label: 'Play the Content OS story (1 min 44 s, no sound)',
-      caption: 'One idea to finished videos, in 100 seconds.',
+      label: 'Play the Content OS film (1 min 34 s, with sound)',
+      caption: 'Everything it makes, in a minute and a half.',
     },
     items: [
       {
