@@ -117,6 +117,9 @@ export function ScreenshotSlider({
     'border-ink/15 text-ink hover:bg-ink hover:text-canvas grid size-10 place-items-center rounded-full border transition-colors disabled:pointer-events-none disabled:opacity-30';
 
   const multiple = shots.length > 1;
+  // One frame for every slide, shaped like the first shot: a tall image among wide screenshots
+  // sits whole inside it, so the slider never grows to the tallest image and leaves a gap.
+  const frame = shots[0] ? shots[0].width / shots[0].height : 16 / 10;
 
   return (
     <div role="region" aria-roledescription="carousel" aria-label="Screenshots" onKeyDown={onKey}>
@@ -154,16 +157,18 @@ export function ScreenshotSlider({
                   />
                 </div>
               ) : (
-                <Image
-                  src={shot.src}
-                  alt={shot.alt}
-                  width={shot.width}
-                  height={shot.height}
-                  priority={i === 0}
-                  unoptimized={unoptimized}
-                  sizes="(min-width: 1024px) 700px, 100vw"
-                  className="h-auto w-full"
-                />
+                <div className="relative w-full" style={{ aspectRatio: frame }}>
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={shot.width}
+                    height={shot.height}
+                    priority={i === 0}
+                    unoptimized={unoptimized}
+                    sizes="(min-width: 1024px) 700px, 100vw"
+                    className="absolute inset-0 size-full object-contain"
+                  />
+                </div>
               )}
               {video && i === 0 && !playing && (
                 <button
@@ -244,7 +249,7 @@ export function ScreenshotSlider({
                     height={shot.height}
                     sizes="96px"
                     unoptimized={unoptimized}
-                    className="h-auto w-full"
+                    className="aspect-[16/10] h-auto w-full object-cover"
                   />
                   {video && i === 0 && (
                     <span

@@ -150,6 +150,7 @@ export function OrderPanel({
             </p>
             {option.note && <p className="mt-1 text-sm font-medium">{option.note}</p>}
             <Button
+              variant="buy"
               href={`/checkout?items=${encodeURIComponent(option.slug)}`}
               className={cn(
                 'mt-6 w-full justify-center py-3 text-lg',

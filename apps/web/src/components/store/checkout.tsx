@@ -419,6 +419,7 @@ export function Checkout() {
           )}
 
           <Button
+            variant="buy"
             type="submit"
             disabled={busy || !quote || me === undefined || cannotPay}
             className="w-full justify-center py-3 text-lg sm:w-auto"

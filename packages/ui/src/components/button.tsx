@@ -4,8 +4,11 @@ import { cn } from '../lib/cn';
 
 type ButtonBaseProps = {
   children: ReactNode;
-  /** `primary`: pressed ink key. `secondary`: pressed soft key. `text`: underlined inline action. */
-  variant?: 'primary' | 'secondary' | 'text';
+  /**
+   * `primary`: pressed ink key. `secondary`: pressed soft key. `buy`: the green key, for actions
+   * that lead to checkout. `text`: underlined inline action.
+   */
+  variant?: 'primary' | 'secondary' | 'buy' | 'text';
   className?: string;
 };
 
@@ -24,6 +27,7 @@ const styles = {
     'group press-ink rounded-pill inline-flex items-center gap-2 px-5 py-2.5 font-medium disabled:opacity-50',
   secondary:
     'group press-soft rounded-pill inline-flex items-center gap-2 px-5 py-2.5 font-medium disabled:opacity-50',
+  buy: 'group press-buy rounded-pill inline-flex items-center gap-2 px-5 py-2.5 font-semibold disabled:opacity-50',
   text: 'group inline-flex items-center gap-1 font-medium underline decoration-1 underline-offset-[6px] hover:decoration-2',
 };
 

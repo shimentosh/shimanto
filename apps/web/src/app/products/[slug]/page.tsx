@@ -13,6 +13,7 @@ import { TrackViewItem } from '@/components/analytics/analytics';
 import { PriceTag } from '@/components/store/price-tag';
 import { ProductArt } from '@/components/store/product-art';
 import { ProductCard, StatusChip } from '@/components/store/product-card';
+import { IconTile, TONES, iconFor } from '@/components/store/feature-icon';
 import { ProductReviews } from '@/components/store/product-reviews';
 import { kindLabel } from '@/content/products';
 import { pageMetadata } from '@/lib/seo';
@@ -54,6 +55,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** Questions every product answers, plus the product's own. */
+/**
+ * A name with a note in brackets, "Content OS (বাংলাদেশ)": the main part leads the headline and
+ * the note sits beside it, small, instead of wrapping onto a line of its own.
+ */
+function splitName(name: string): { main: string; note?: string } {
+  const m = name.match(/^(.*\S)\s*\(([^()]+)\)\s*$/);
+  return m ? { main: m[1]!, note: m[2]! } : { main: name };
+}
+
 function faqFor(product: StoreProduct) {
   const delivery =
     product.kind === 'service'
@@ -207,18 +217,30 @@ export default async function ProductPage({ params }: Props) {
                 <StatusChip product={product} />
               </div>
               <h1 className="mt-4 text-[clamp(38px,5vw,64px)] leading-[1.02] font-medium tracking-[-0.045em] text-balance">
-                {product.name}
+                {splitName(product.name).main}
+                {splitName(product.name).note && (
+                  <span className="text-ink-soft ml-3 inline-block align-middle text-[0.38em] leading-none font-medium tracking-normal">
+                    <span className="border-ink/15 rounded-pill inline-block border px-3 py-1.5">
+                      {splitName(product.name).note}
+                    </span>
+                  </span>
+                )}
               </h1>
               <p className="text-ink-soft mt-4 text-lg leading-relaxed md:text-xl">
                 {product.tagline}
               </p>
-              <ul className="mt-6 space-y-2">
+              <ul className="mt-6 grid gap-2.5">
                 {product.highlights.map((h) => (
-                  <li key={h} className="flex items-center gap-3">
+                  <li key={h} className="flex items-start gap-3 leading-snug">
                     <span
                       aria-hidden="true"
-                      className={cn('size-1.5 rounded-full', accentBg[tone])}
-                    />
+                      className={cn(
+                        'text-on-world mt-0.5 grid size-5 shrink-0 place-items-center rounded-full',
+                        accentBg[tone],
+                      )}
+                    >
+                      <Icon name="check" className="size-3" />
+                    </span>
                     {h}
                   </li>
                 ))}
@@ -255,7 +277,12 @@ export default async function ProductPage({ params }: Props) {
                       <span className="sr-only">(opens in a new tab)</span>
                     </a>
                   )}
-                  <Button href="#order">{buyLabel}</Button>
+                  <Button
+                    href="#order"
+                    variant={product.status === 'available' ? 'buy' : 'primary'}
+                  >
+                    {buyLabel}
+                  </Button>
                 </div>
               </div>
             </div>
@@ -289,23 +316,23 @@ export default async function ProductPage({ params }: Props) {
         </Section>
       )}
 
-      {/* What it is */}
+      {/* What it is: the story on the left, what's included and the facts on the right */}
       {(product.summary ||
         product.description ||
         product.included?.length ||
         product.specs?.length) && (
         <Section divided labelledBy="what-title">
-          <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:gap-16">
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
             <div>
               <p className="text-ink-soft text-sm font-medium">What it is</p>
               <h2
                 id="what-title"
-                className="mt-2 text-2xl leading-snug font-medium tracking-[-0.025em] md:text-3xl"
+                className="mt-3 text-[22px] leading-snug font-medium tracking-[-0.02em] text-balance md:text-[26px]"
               >
                 {product.summary || product.tagline}
               </h2>
               {product.description && (
-                <div className="text-ink-soft mt-5 space-y-4 text-lg leading-relaxed">
+                <div className="text-ink-soft mt-6 space-y-4 text-[17px] leading-relaxed">
                   {product.description
                     .split(/\n\s*\n/)
                     .map((paragraph) => paragraph.trim())
@@ -318,25 +345,20 @@ export default async function ProductPage({ params }: Props) {
                 </div>
               )}
             </div>
-            <div className="space-y-10">
+            <div className="space-y-5">
               {product.included && product.included.length > 0 && (
-                <div>
-                  <p className="text-ink-soft text-sm font-medium">What you get</p>
-                  <ul className="border-ink/10 mt-3 border-b">
-                    {product.included.map((item) => (
-                      <li
-                        key={item}
-                        className="border-ink/10 flex items-center gap-3 border-t py-3"
-                      >
-                        <span aria-hidden="true" className="text-ink-soft">
-                          ✓
-                        </span>
-                        {item}
+                <div className="rounded-card bg-ink/[0.03] ring-ink/10 p-5 ring-1 md:p-6">
+                  <p className="text-sm font-medium">What you get</p>
+                  <ul className="mt-4 grid gap-3">
+                    {product.included.map((item, i) => (
+                      <li key={item} className="flex items-center gap-3.5 leading-snug">
+                        <IconTile icon={iconFor(item)} tone={TONES[i % TONES.length]!} size="sm" />
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>
                   {product.fileCount !== undefined && product.fileCount > 0 && (
-                    <p className="text-ink-soft mt-3 text-sm">
+                    <p className="text-ink-soft border-ink/10 mt-4 border-t pt-4 text-sm">
                       {product.fileCount} file{product.fileCount === 1 ? '' : 's'}, delivered by
                       email.
                     </p>
@@ -344,14 +366,20 @@ export default async function ProductPage({ params }: Props) {
                 </div>
               )}
               {product.specs && product.specs.length > 0 && (
-                <dl className="border-ink/10 border-b">
+                <dl className="grid gap-3 sm:grid-cols-2">
                   {product.specs.map((spec) => (
                     <div
                       key={spec.label}
-                      className="border-ink/10 flex justify-between gap-6 border-t py-3"
+                      className={cn(
+                        'rounded-card ring-ink/10 flex gap-3.5 p-4 ring-1',
+                        spec.value.length > 40 && 'sm:col-span-2',
+                      )}
                     >
-                      <dt className="text-ink-soft">{spec.label}</dt>
-                      <dd className="text-right font-medium">{spec.value}</dd>
+                      <IconTile icon={iconFor(spec.label)} tone={tone} size="sm" />
+                      <div className="min-w-0">
+                        <dt className="text-ink-soft text-sm">{spec.label}</dt>
+                        <dd className="mt-0.5 leading-snug font-medium">{spec.value}</dd>
+                      </div>
                     </div>
                   ))}
                 </dl>
@@ -371,17 +399,23 @@ export default async function ProductPage({ params }: Props) {
           />
           <ul
             className={cn(
-              'mt-10 grid gap-8 sm:grid-cols-2',
+              'mt-10 grid gap-4 sm:grid-cols-2',
               product.features.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
             )}
           >
             {product.features.map((f, i) => (
-              <li key={f.title}>
-                <span className="text-ink-soft font-mono text-sm">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <p className="mt-2 text-xl font-medium">{f.title}</p>
-                <p className="text-ink-soft mt-1">{f.body}</p>
+              <li
+                key={f.title}
+                className="rounded-card bg-ink/[0.03] ring-ink/10 hover:ring-ink/20 flex flex-col p-6 ring-1 transition-shadow"
+              >
+                <div className="flex items-center justify-between">
+                  <IconTile icon={iconFor(f.title, f.body)} tone={TONES[i % TONES.length]!} />
+                  <span className="text-ink-soft font-mono text-xs" aria-hidden="true">
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                </div>
+                <p className="mt-5 text-lg leading-snug font-medium">{f.title}</p>
+                <p className="text-ink-soft mt-1.5 leading-relaxed">{f.body}</p>
               </li>
             ))}
           </ul>
@@ -494,7 +528,11 @@ export default async function ProductPage({ params }: Props) {
             className="text-ink-soft ml-2 text-sm"
           />
         </span>
-        <Button href="#order" className="shrink-0 px-4 py-2 text-sm">
+        <Button
+          href="#order"
+          variant={product.status === 'available' ? 'buy' : 'primary'}
+          className="shrink-0 px-4 py-2 text-sm"
+        >
           {product.status === 'available' ? 'Buy' : 'Details'}
         </Button>
       </div>
