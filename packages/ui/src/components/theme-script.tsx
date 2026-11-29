@@ -2,7 +2,7 @@ export const THEME_STORAGE_KEY = 'theme';
 
 /**
  * Inline, render-blocking script for `<head>`: it applies a stored theme choice before first paint,
- * so there's no flash of the wrong theme. With no stored choice, CSS follows the system preference.
+ * so there's no flash of the wrong theme. With no stored choice the CSS default (dark) applies.
  * Server component on purpose: scripts rendered from client components don't run after hydration.
  */
 export function ThemeScript() {

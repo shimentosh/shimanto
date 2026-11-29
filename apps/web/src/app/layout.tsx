@@ -77,10 +77,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   // Lets the phone tab bar sit above the home indicator via env(safe-area-inset-bottom).
   viewportFit: 'cover',
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F3EFE4' },
-    { media: '(prefers-color-scheme: dark)', color: '#0E0F0C' },
-  ],
+  themeColor: '#0E0F0C',
 };
 
 const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || undefined;

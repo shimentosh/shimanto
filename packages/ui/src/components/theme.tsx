@@ -6,11 +6,9 @@ import { THEME_STORAGE_KEY as STORAGE_KEY } from './theme-script';
 
 export type Theme = 'light' | 'dark';
 
-/** The effective theme: the explicit choice if there is one, else the system preference. */
+/** The effective theme: light only if the visitor chose it, otherwise dark (the default). */
 export function resolveTheme(): Theme {
-  const explicit = document.documentElement.dataset.theme;
-  if (explicit === 'light' || explicit === 'dark') return explicit;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 
 export function applyTheme(theme: Theme) {
@@ -24,13 +22,8 @@ export function applyTheme(theme: Theme) {
 }
 
 function subscribe(onChange: () => void) {
-  const mql = window.matchMedia('(prefers-color-scheme: dark)');
-  mql.addEventListener('change', onChange);
   window.addEventListener('themechange', onChange);
-  return () => {
-    mql.removeEventListener('change', onChange);
-    window.removeEventListener('themechange', onChange);
-  };
+  return () => window.removeEventListener('themechange', onChange);
 }
 
 /** Light/dark switch. Both icons are server-rendered and CSS shows the right one, so there's no hydration flash. */

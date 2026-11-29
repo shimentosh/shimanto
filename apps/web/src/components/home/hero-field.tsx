@@ -223,7 +223,6 @@ export function HeroField({ className }: { className?: string }) {
     const uMask = u('uMask');
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const start = performance.now();
     const now = () => (performance.now() - start) / 1000;
     let aspect = 1;
@@ -343,7 +342,6 @@ export function HeroField({ className }: { className?: string }) {
     const themeObserver = new MutationObserver(refresh);
     themeObserver.observe(document.documentElement, { attributeFilter: ['data-theme', 'class'] });
 
-    darkQuery.addEventListener('change', refresh);
     reduced.addEventListener('change', play);
     document.addEventListener('visibilitychange', play);
     window.addEventListener('pointermove', onMove, { passive: true });
@@ -356,7 +354,6 @@ export function HeroField({ className }: { className?: string }) {
       sizeObserver.disconnect();
       viewObserver.disconnect();
       themeObserver.disconnect();
-      darkQuery.removeEventListener('change', refresh);
       reduced.removeEventListener('change', play);
       document.removeEventListener('visibilitychange', play);
       window.removeEventListener('pointermove', onMove);

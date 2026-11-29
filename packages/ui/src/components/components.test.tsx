@@ -121,15 +121,15 @@ describe('groupByYear', () => {
 });
 
 describe('ThemeToggle', () => {
-  it('switches to dark, persists the choice and reports pressed state', () => {
+  it('starts dark, switches to light, persists the choice and reports pressed state', () => {
     render(<ThemeToggle />);
     const toggle = screen.getByRole('button', { name: 'Dark theme' });
-    expect(toggle.getAttribute('aria-pressed')).toBe('false');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
 
     fireEvent.click(toggle);
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(localStorage.getItem('theme')).toBe('dark');
-    expect(toggle.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(localStorage.getItem('theme')).toBe('light');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
   });
 });
 

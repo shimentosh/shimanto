@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest';
 import { colors, worlds } from './index.js';
 
 const css = readFileSync(fileURLToPath(new URL('../styles/tokens.css', import.meta.url)), 'utf8');
-const lightRoot = css.slice(0, css.indexOf('}'));
+// Dark is the default :root; the light palette (what `colors` holds) lives in the
+// [data-theme='light'] block, and night plus the accent worlds stay on :root.
+const darkRoot = css.slice(0, css.indexOf('}'));
+const lightStart = css.indexOf(":root[data-theme='light']");
+const lightRoot = darkRoot + css.slice(lightStart, css.indexOf('}', lightStart));
 const kebab = (s: string) => s.replace(/([A-Z0-9])/g, '-$1').toLowerCase();
 
 describe('design tokens', () => {

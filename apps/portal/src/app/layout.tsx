@@ -30,10 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#F3EFE4' },
-    { media: '(prefers-color-scheme: dark)', color: '#0E0F0C' },
-  ],
+  themeColor: '#0E0F0C',
 };
 
 /** Customer portal. Every page renders in the browser and talks to the API with the session cookie. */
