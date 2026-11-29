@@ -114,25 +114,26 @@ export const bn: ContentOsCopy = {
   shift: {
     eyebrow: 'বদলটা',
     title: 'আইডিয়া আপনার আছে',
-    rest: 'শুধু সময়টা ছিল না',
-    story:
-      'প্রত্যেক creator এই অনুভূতিটা চেনেন, খাতা ভর্তি ভিডিওর আইডিয়া, যে চ্যানেলে আপনি বিশ্বাস করেন, অথচ আরেকটা সপ্তাহ গেল একটা পোস্টও ছাড়া, আপনি কম পারেন বলে না, একজন মানুষের পক্ষে রোজ রিসার্চ, লেখা, voice, এডিট আর ডিজাইন একা করা সম্ভব না বলে, Content OS হলো সেই টিম যেটা আপনার কখনো ছিল না',
-    before: {
-      label: 'এখন যেমন',
-      items: [
-        'আইডিয়া জমে থাকে, কখনো পোস্ট হয় না',
-        'একটা ভিডিওতেই পুরো weekend শেষ',
-        'কিছুদিন পোস্ট, তারপর হারিয়ে যাওয়া, আবার শুরু',
-        'Algorithm আপনাকে ভুলে যায়',
-      ],
-    },
-    after: {
-      label: 'Content OS-এর সাথে',
-      items: [
-        'প্রতিদিন সকালে একটা তৈরি ভিডিও অপেক্ষা করে',
-        'প্রতিদিন পোস্ট, প্রতিটা প্ল্যাটফর্মে',
-        'আপনার সময় যায় আইডিয়া আর audience-এ',
-        'যে ধারাবাহিকতার ওপর আসল growth দাঁড়ায়',
+    rest: 'এখন টিমও আছে',
+    story: 'weekend না হারিয়েই রোজ পোস্ট, ধারাবাহিকতা দেখতে এমনই',
+    mock: {
+      label:
+        'একটা উদাহরণ চ্যানেলের ৩০ দিন: মাঝে মাঝে পোস্টে views প্রায় একই থাকে, Content OS রোজ পোস্ট শুরু করার পর বাড়তে থাকে',
+      channel: 'History Nerd',
+      handle: '@historynerd',
+      example: 'উদাহরণ',
+      views: 'Views · ৩০ দিন',
+      viewsGrowth: '+312%',
+      subs: 'Subscribers',
+      subsGrowth: '+9.4K',
+      posted: 'পোস্ট',
+      postedValue: '30/30',
+      start: 'Content OS শুরু',
+      before: 'মাঝে মাঝে',
+      after: 'প্রতিদিন',
+      toasts: [
+        { platform: 'TikTok', text: 'আপনার Short 100K views ছাড়াল' },
+        { platform: 'YouTube', text: 'আজ +1,204 subscribers' },
       ],
     },
   },
@@ -797,8 +798,10 @@ export const bn: ContentOsCopy = {
     eyebrow: 'রিভিউ',
     title: 'যারা ব্যবহার করছেন',
     rest: 'তাদের নিজের কথায়',
-    summary: '৫-এর মধ্যে {average} · {count}টা রিভিউ',
-    one: '৫-এর মধ্যে {average} · ১টা রিভিউ',
+    verified: 'যাচাই করা ক্রেতা',
+    via: '{source} থেকে',
+    basedOn: '{count}টা রিভিউ',
+    basedOnOne: '১টা রিভিউ',
   },
 
   requirements: {

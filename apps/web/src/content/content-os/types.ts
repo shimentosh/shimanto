@@ -92,9 +92,25 @@ export interface ContentOsCopy {
     eyebrow: string;
     title: string;
     rest: string;
+    /** One line under the headline; the mock dashboard says the rest. */
     story: string;
-    before: { label: string; items: string[] };
-    after: { label: string; items: string[] };
+    /** An example channel's dashboard: views flat, then climbing once Content OS starts. */
+    mock: {
+      label: string;
+      channel: string;
+      handle: string;
+      example: string;
+      views: string;
+      viewsGrowth: string;
+      subs: string;
+      subsGrowth: string;
+      posted: string;
+      postedValue: string;
+      start: string;
+      before: string;
+      after: string;
+      toasts: [{ platform: string; text: string }, { platform: string; text: string }];
+    };
   };
 
   /** What it does, video first: the demo film, one card per job, and the way to the examples. */
@@ -327,8 +343,12 @@ export interface ContentOsCopy {
     eyebrow: string;
     title: string;
     rest: string;
-    summary: string;
-    one: string;
+    verified: string;
+    /** "via {source}" */
+    via: string;
+    /** "Based on {count} reviews" */
+    basedOn: string;
+    basedOnOne: string;
   };
 
   /** Before you order: three things, then the optional keys. */

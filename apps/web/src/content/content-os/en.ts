@@ -28,7 +28,7 @@ export const en: ContentOsCopy = {
     badge: { name: 'Content OS', text: 'An AI content team in {claude}' },
     offer: 'Launch price',
     title: { line1: 'Post every day.', line2: 'Build your audience.' },
-    intro: 'It researches, writes, voices and edits. You review and post.',
+    intro: 'Researches, writes, voices and edits. You review and post.',
     oneTime: 'One-time payment',
     buy: 'Order Content OS · {price}',
     watch: 'Watch the demo',
@@ -115,25 +115,26 @@ export const en: ContentOsCopy = {
   shift: {
     eyebrow: 'The shift',
     title: 'You have the ideas.',
-    rest: 'You never had the hours.',
-    story:
-      'Every creator knows the feeling. A notebook full of video ideas, a channel you believe in, and another week that ends with nothing posted. Not because you aren’t good enough. Because one person can’t research, write, voice, edit and design every single day. Content OS is the team you never had.',
-    before: {
-      label: 'Today',
-      items: [
-        'Ideas pile up in your notes and never ship',
-        'One video eats your whole weekend',
-        'You post for a while, disappear, start over',
-        'The algorithm forgets you',
-      ],
-    },
-    after: {
-      label: 'With Content OS',
-      items: [
-        'A finished video waits for you every morning',
-        'You post every day, on every platform',
-        'Your time goes to ideas and your audience',
-        'The consistency real growth is built on',
+    rest: 'Now you have the team.',
+    story: 'Post every day without losing your weekends. This is what consistency looks like.',
+    mock: {
+      label:
+        'An example channel over 30 days: views stay flat while it posts now and then, then climb once Content OS posts every day.',
+      channel: 'History Nerd',
+      handle: '@historynerd',
+      example: 'Example',
+      views: 'Views · 30 days',
+      viewsGrowth: '+312%',
+      subs: 'Subscribers',
+      subsGrowth: '+9.4K',
+      posted: 'Posted',
+      postedValue: '30/30',
+      start: 'Content OS starts',
+      before: 'Now and then',
+      after: 'Every day',
+      toasts: [
+        { platform: 'TikTok', text: 'Your Short passed 100K views' },
+        { platform: 'YouTube', text: '+1,204 subscribers today' },
       ],
     },
   },
@@ -801,8 +802,10 @@ export const en: ContentOsCopy = {
     eyebrow: 'Reviews',
     title: 'From people using it.',
     rest: 'In their own words.',
-    summary: '{average} out of 5 · {count} reviews',
-    one: '{average} out of 5 · 1 review',
+    verified: 'Verified buyer',
+    via: 'via {source}',
+    basedOn: 'Based on {count} reviews',
+    basedOnOne: 'Based on 1 review',
   },
 
   requirements: {

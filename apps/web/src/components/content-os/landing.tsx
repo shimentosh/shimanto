@@ -23,6 +23,7 @@ import { type StoreProduct, majorUnits } from '@/lib/store';
 import { BotChat, BotMark, type ChatAttachments } from './bot-chat';
 import { ClaudeMark, WithClaude } from './claude-mark';
 import { CopyCode } from './copy-code';
+import { GrowthMock } from './growth-mock';
 import { HoverClip, StoryVideo } from './media';
 import { BuyButton, Headline, IconTile, Terminal, offer, rail, tint } from './parts';
 import { pressDark } from './press';
@@ -197,7 +198,7 @@ export function ContentOsLanding({
                 {c.hero.title.line2}
               </span>
             </h1>
-            <p className="text-ink-soft mt-5 max-w-[40ch] text-lg leading-snug md:mt-6 md:text-xl">
+            <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-snug md:mt-6 md:text-xl">
               {c.hero.intro}
             </p>
 
@@ -265,47 +266,24 @@ export function ContentOsLanding({
         </Container>
       </section>
 
-      {/* ───── The shift: the story, life today and with Content OS ───── */}
+      {/* ───── The shift: shown, not told. An example channel growing once Content OS posts daily ───── */}
       <Section divided labelledBy="cos-shift" id="shift" className="scroll-mt-8">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:gap-14">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
           <div>
             <Headline
               compact
               id="cos-shift"
               eyebrow={c.shift.eyebrow}
-              icon="heart"
-              tone="create"
+              icon="chart"
+              tone="build"
               title={c.shift.title}
               rest={c.shift.rest}
             />
-            <p className="text-ink-soft mt-5 max-w-[56ch] text-[17px] leading-relaxed md:text-lg">
+            <p className="text-ink-soft mt-5 max-w-[40ch] text-[17px] leading-relaxed md:text-lg">
               {c.shift.story}
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 md:gap-4">
-            <div className="rounded-card p-5 ring-1 ring-white/10 md:p-6">
-              <p className="text-ink-soft text-sm font-medium">{c.shift.before.label}</p>
-              <ul className="mt-4 grid gap-3">
-                {c.shift.before.items.map((item) => (
-                  <li key={item} className="text-ink-soft flex gap-3 text-[15px] leading-snug">
-                    <Icon name="x" className="text-create mt-0.5 size-4 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-card bg-signal/10 ring-signal/30 p-5 ring-1 md:p-6">
-              <p className="text-sm font-medium text-[#F3EFE4]">{c.shift.after.label}</p>
-              <ul className="mt-4 grid gap-3">
-                {c.shift.after.items.map((item) => (
-                  <li key={item} className="flex gap-3 text-[15px] leading-snug">
-                    <Icon name="check" className="text-build mt-0.5 size-4 shrink-0" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
+          <GrowthMock mock={c.shift.mock} />
         </div>
       </Section>
 
