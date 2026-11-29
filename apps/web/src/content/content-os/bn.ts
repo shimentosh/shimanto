@@ -58,6 +58,16 @@ export const bn: ContentOsCopy = {
       'একটা উদাহরণ চ্যাট: আপনি Content OS-এর কাছে YouTube ভিডিও, Short, carousel বা পোস্ট চান, ও চ্যানেলের brain আর আগের ভিডিও পড়ে, তারপর তৈরি ফাইল দিয়ে উত্তর দেয়',
     pause: 'চ্যাট থামান',
     play: 'চ্যাট চালান',
+    soundOn: 'সাউন্ড চালু করুন',
+    soundOff: 'সাউন্ড বন্ধ',
+    finale: {
+      intro: 'এই মাসে আপনার চ্যানেল:',
+      title: 'আপনার চ্যানেল · ৩০ দিন',
+      views: 'Views',
+      subs: 'Subscribers',
+      viral: 'ভাইরাল হচ্ছে',
+      example: 'উদাহরণ',
+    },
     chats: [
       {
         chip: 'YouTube',
@@ -579,6 +589,16 @@ export const bn: ContentOsCopy = {
         tone: 'build',
       },
     ],
+    visual: {
+      paid: 'পেমেন্ট হয়েছে',
+      account: 'আপনার অ্যাকাউন্ট খোলা',
+      private: 'Private',
+      accepted: 'Invite accept হয়েছে',
+      prompt: 'এই ফোল্ডারে Content OS ইনস্টল করো',
+      setup: ['Clone হয়েছে', 'ইনস্টল হয়েছে', 'Studio চালু'],
+      video: 'রোমের পতন · পর্ব ১',
+      ready: 'তৈরি',
+    },
     prompt: {
       label: 'ইনস্টলের prompt',
       show: 'ইনস্টলের prompt দেখুন',

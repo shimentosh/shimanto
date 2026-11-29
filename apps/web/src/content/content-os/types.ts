@@ -70,6 +70,17 @@ export interface ContentOsCopy {
     label: string;
     pause: string;
     play: string;
+    soundOn: string;
+    soundOff: string;
+    /** After the last chat: the channel's month, growing ("Example"). */
+    finale: {
+      intro: string;
+      title: string;
+      views: string;
+      subs: string;
+      viral: string;
+      example: string;
+    };
     chats: Array<{
       /** Short label on the chip that switches to this chat. */
       chip: string;
@@ -261,7 +272,19 @@ export interface ContentOsCopy {
     title: string;
     rest: string;
     intro: string;
+    /** `body` is read to screen readers; on screen each step shows its picture instead. */
     steps: Array<{ title: string; body: string; command?: string; icon: IconName; tone: Accent }>;
+    /** Words inside the step pictures (see how-visuals.tsx). */
+    visual: {
+      paid: string;
+      account: string;
+      private: string;
+      accepted: string;
+      prompt: string;
+      setup: [string, string, string];
+      video: string;
+      ready: string;
+    };
     /** The one prompt that clones and sets everything up, folded away until opened. */
     prompt: {
       label: string;

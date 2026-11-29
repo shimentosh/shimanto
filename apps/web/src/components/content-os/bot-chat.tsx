@@ -1,10 +1,11 @@
 'use client';
 
 /* eslint-disable @next/next/no-img-element -- small pre-sized posters and slides */
-import { Icon, cn, usePrefersReducedMotion } from '@shimanto/ui';
-import { useEffect, useRef, useState } from 'react';
+import { Icon, cn, useInView, usePrefersReducedMotion } from '@shimanto/ui';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { ContentOsCopy } from '@/content/content-os';
 import { SocialIcon } from '@/components/page/social-icon';
+import { type ChatSound, armChatSound, playChatSound } from './chat-sound';
 
 export interface ChatAttachments {
   /** First slides of a real carousel (4:5). */
@@ -12,6 +13,8 @@ export interface ChatAttachments {
   reel: { video: string; poster: string };
   post: { image: string; caption: string };
   youtube: { video: string; poster: string };
+  /** Posters of the Shorts cut from the YouTube video (9:16). */
+  shorts: string[];
 }
 
 type Bot = ContentOsCopy['bot'];
@@ -21,6 +24,137 @@ type Chat = Bot['chats'][number];
 const TYPE_MS = 28;
 const STEP_MS = 750;
 const HOLD_MS = 4200;
+/** How long the growth finale stays up before the chats start over. */
+const FINALE_MS = 6500;
+
+// Sound on/off, remembered in this browser ("off" = muted). On by default; nothing plays anyway
+// until the visitor's first interaction with the page.
+const SOUND_KEY = 'cos-chat-sound';
+const soundStore = {
+  subscribe(onChange: () => void) {
+    window.addEventListener('storage', onChange);
+    window.addEventListener(SOUND_KEY, onChange);
+    return () => {
+      window.removeEventListener('storage', onChange);
+      window.removeEventListener(SOUND_KEY, onChange);
+    };
+  },
+  get: () => localStorage.getItem(SOUND_KEY) !== 'off',
+  set(on: boolean) {
+    localStorage.setItem(SOUND_KEY, on ? 'on' : 'off');
+    window.dispatchEvent(new Event(SOUND_KEY));
+  },
+};
+
+function Speaker({ on }: { on: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className="size-3.5" aria-hidden="true">
+      <path
+        d="M4 10v4h4l5 4V6L8 10H4Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      {on ? (
+        <path
+          d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      ) : (
+        <path d="m16 9 5 6m0-6-5 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      )}
+    </svg>
+  );
+}
+
+const compact = (n: number) =>
+  n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M` : `${(n / 1000).toFixed(1)}K`;
+
+/** Counts up from 0 over ~1.6s after mounting. */
+function useCountUp(to: number) {
+  const [value, setValue] = useState(0);
+  useEffect(() => {
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1600);
+      setValue(to * (1 - (1 - t) ** 3));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [to]);
+  return value;
+}
+
+const CONFETTI = ['bg-spark', 'bg-create', 'bg-signal', 'bg-idea', 'bg-build'];
+
+/** The payoff after the last chat: an example channel's month, climbing, with confetti. */
+function Finale({ copy }: { copy: Bot['finale'] }) {
+  const views = useCountUp(1_240_000);
+  const subs = useCountUp(12_400);
+  const bars = [8, 10, 9, 14, 13, 19, 24, 22, 31, 38, 46, 60, 74, 92];
+  return (
+    <div className="cos-rise relative space-y-2">
+      <div
+        aria-hidden="true"
+        className="confetti pointer-events-none absolute -inset-x-4 -top-60 h-0"
+      >
+        {Array.from({ length: 28 }, (_, i) => (
+          <span
+            key={i}
+            className={cn(
+              'confetti-bit absolute top-0 block h-2.5 w-1.5 rounded-sm',
+              CONFETTI[i % CONFETTI.length],
+            )}
+            style={{
+              left: `${(i * 97) % 100}%`,
+              animationDelay: `${(i % 10) * 0.07}s`,
+              animationDuration: `${1.5 + (i % 5) * 0.25}s`,
+              ['--drift' as string]: `${((i * 37) % 100) - 50}px`,
+              ['--spin' as string]: `${(i % 2 ? 1 : -1) * (360 + i * 20)}deg`,
+            }}
+          />
+        ))}
+      </div>
+      <p className="text-[15px] leading-snug text-[#F3EFE4]">{copy.intro}</p>
+      <div className="rounded-[14px] bg-gradient-to-br from-[#2E9BF7]/20 via-white/[0.04] to-[#3DDC84]/15 p-3.5 ring-1 ring-white/10">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs text-[#B9B4A7]">{copy.title}</p>
+          <span className="rounded-pill bg-white/10 px-2 py-0.5 text-[10px] text-[#B9B4A7]">
+            {copy.example}
+          </span>
+        </div>
+        <div className="mt-2 flex items-end justify-between gap-3">
+          <div>
+            <p className="text-[28px] leading-none font-semibold tracking-[-0.03em] text-[#F3EFE4] tabular-nums">
+              {compact(views)}
+            </p>
+            <p className="mt-1 text-xs text-[#B9B4A7]">
+              {copy.views} ·{' '}
+              <span className="text-build font-semibold tabular-nums">+{compact(subs)}</span>{' '}
+              {copy.subs}
+            </p>
+          </div>
+          <span className="rounded-pill animate-pulse bg-[#F5B83D] px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-[#0E0F0C]">
+            🔥 {copy.viral}
+          </span>
+        </div>
+        <div className="mt-3 flex h-12 items-end gap-1">
+          {bars.map((h, i) => (
+            <span
+              key={i}
+              className="cos-rise flex-1 rounded-t-[3px] bg-gradient-to-t from-[#2E9BF7] to-[#3DDC84]"
+              style={{ height: `${h}%`, animationDelay: `${i * 60}ms` }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** The Content OS mark on a dark tile: the bot's avatar. */
 export function BotMark({ className }: { className?: string }) {
@@ -75,16 +209,41 @@ function Attachment({ show, files }: { show: Chat['show']; files: ChatAttachment
     );
   }
   if (show === 'youtube') {
+    // The long video, then the Shorts cut from it: one request, several kinds of work.
     return (
-      <video
-        src={files.youtube.video}
-        poster={files.youtube.poster}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="cos-rise aspect-video w-full rounded-[12px] object-cover ring-1 ring-white/10"
-      />
+      <div className="cos-rise space-y-2">
+        <div className="relative overflow-hidden rounded-[12px] shadow-[0_18px_50px_-20px_rgba(245,184,61,0.55)] ring-1 ring-white/15">
+          <video
+            src={files.youtube.video}
+            poster={files.youtube.poster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="aspect-video w-full object-cover"
+          />
+          <span className="absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-black/55 py-0.5 pr-2 pl-1 text-[10px] font-medium text-white backdrop-blur">
+            <SocialIcon platform="YouTube" className="size-4 rounded-full" />
+            YouTube
+          </span>
+        </div>
+        {files.shorts.length > 0 && (
+          <div className="flex items-end gap-2">
+            {files.shorts.map((src, i) => (
+              <span
+                key={src}
+                className="cos-rise relative aspect-[9/16] w-[22%] overflow-hidden rounded-[8px] ring-1 ring-white/15"
+                style={{ animationDelay: `${150 + i * 120}ms` }}
+              >
+                <img src={src} alt="" width={180} height={320} className="size-full object-cover" />
+                <span className="absolute right-1 bottom-1 grid size-4 place-items-center rounded-full bg-black/55 text-white">
+                  <Icon name="play" className="size-2" />
+                </span>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
     );
   }
   return (
@@ -115,8 +274,13 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
   const [typed, setTyped] = useState(0);
   const [steps, setSteps] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [finale, setFinale] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const visible = useInView(root, { once: false, rootMargin: '0px' });
+  const soundOn = useSyncExternalStore(soundStore.subscribe, soundStore.get, () => true);
   const chat = bot.chats[index]!;
+  const last = index === bot.chats.length - 1;
   const done = reduced || steps > chat.steps.length;
   const shownTyped = reduced ? chat.prompt.length : typed;
   const sent = shownTyped >= chat.prompt.length;
@@ -131,9 +295,14 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
     } else if (steps <= chat.steps.length) {
       delay = steps === 0 ? 450 : STEP_MS;
       next = () => setSteps((n) => n + 1);
-    } else {
+    } else if (last && !finale) {
+      // After the last chat, show what a month of this does to a channel.
       delay = HOLD_MS;
+      next = () => setFinale(true);
+    } else {
+      delay = finale ? FINALE_MS : HOLD_MS;
       next = () => {
+        setFinale(false);
         setIndex((i) => (i + 1) % bot.chats.length);
         setTyped(0);
         setSteps(0);
@@ -141,15 +310,38 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
     }
     const t = setTimeout(next, delay);
     return () => clearTimeout(t);
-  }, [reduced, paused, sent, steps, typed, chat.steps.length, bot.chats.length]);
+  }, [reduced, paused, sent, steps, typed, chat.steps.length, bot.chats.length, last, finale]);
+
+  // Sound: unlocked by the visitor's first interaction; only while the chat is on screen.
+  useEffect(() => armChatSound(), []);
+  const cue = (sound: ChatSound) => {
+    if (!reduced && soundOn && visible && !paused && document.visibilityState === 'visible') {
+      playChatSound(sound);
+    }
+  };
+  const cueRef = useRef(cue);
+  useEffect(() => {
+    cueRef.current = cue;
+  });
+  useEffect(() => {
+    if (sent && steps === 0) cueRef.current('send');
+  }, [sent, steps, index]);
+  useEffect(() => {
+    if (steps > 0 && steps <= chat.steps.length) cueRef.current('step');
+    if (steps === chat.steps.length + 1) cueRef.current('reply');
+  }, [steps, chat.steps.length]);
+  useEffect(() => {
+    if (finale) cueRef.current('jackpot');
+  }, [finale]);
 
   // Keep the newest line in view inside the chat (never scrolls the page).
   useEffect(() => {
     const el = scroller.current;
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: reduced ? 'auto' : 'smooth' });
-  }, [steps, done, reduced]);
+  }, [steps, done, reduced, finale]);
 
   const choose = (i: number) => {
+    setFinale(false);
     setIndex(i);
     setTyped(0);
     setSteps(0);
@@ -157,6 +349,7 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
 
   return (
     <div
+      ref={root}
       role="group"
       aria-label={bot.label}
       className="overflow-hidden rounded-[24px] bg-[#16181a]/85 shadow-[0_40px_120px_-30px_rgba(46,155,247,0.45)] ring-1 ring-white/10 backdrop-blur-xl"
@@ -171,6 +364,17 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
             {bot.status}
           </p>
         </div>
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => soundStore.set(!soundOn)}
+            className="grid size-8 place-items-center rounded-full text-[#B9B4A7] ring-1 ring-white/15 hover:text-[#F3EFE4]"
+            aria-label={soundOn ? bot.soundOff : bot.soundOn}
+            aria-pressed={soundOn}
+          >
+            <Speaker on={soundOn} />
+          </button>
+        )}
         {!reduced && (
           <button
             type="button"
@@ -230,6 +434,7 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
                   <Attachment show={chat.show} files={files} />
                 </div>
               )}
+              {finale && <Finale copy={bot.finale} />}
             </div>
           </div>
         )}

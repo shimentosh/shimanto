@@ -59,6 +59,16 @@ export const en: ContentOsCopy = {
       'An example chat: you ask Content OS for a YouTube video, a Short, a carousel or a post, it reads the channel’s brain and past videos, and replies with the finished files.',
     pause: 'Pause the chat',
     play: 'Play the chat',
+    soundOn: 'Turn sound on',
+    soundOff: 'Mute',
+    finale: {
+      intro: 'Here’s your month so far:',
+      title: 'Your channel · 30 days',
+      views: 'Views',
+      subs: 'Subscribers',
+      viral: 'Going viral',
+      example: 'Example',
+    },
     chats: [
       {
         chip: 'YouTube',
@@ -583,6 +593,16 @@ export const en: ContentOsCopy = {
         tone: 'build',
       },
     ],
+    visual: {
+      paid: 'Paid',
+      account: 'Your account is open',
+      private: 'Private',
+      accepted: 'Invite accepted',
+      prompt: 'Install Content OS in this folder',
+      setup: ['Cloned', 'Installed', 'Studio running'],
+      video: 'The Fall of Rome · Ep. 1',
+      ready: 'Ready',
+    },
     prompt: {
       label: 'The install prompt',
       show: 'See the install prompt',

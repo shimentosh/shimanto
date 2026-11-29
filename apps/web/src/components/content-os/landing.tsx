@@ -25,8 +25,9 @@ import { BotChat, BotMark, type ChatAttachments } from './bot-chat';
 import { ClaudeMark, WithClaude } from './claude-mark';
 import { CopyCode } from './copy-code';
 import { GrowthMock } from './growth-mock';
+import { HowVisual } from './how-visuals';
 import { HoverClip, StoryVideo } from './media';
-import { BuyButton, Headline, IconTile, Terminal, offer, rail, tint } from './parts';
+import { BuyButton, Headline, IconTile, offer, rail, tint } from './parts';
 import { pressDark } from './press';
 import { ContentOsReviews } from './reviews';
 import { ContentOsShell } from './shell';
@@ -83,8 +84,16 @@ export function ContentOsLanding({
   const c = copy;
 
   const vertical = formatDemos.filter((d) => d.aspect === '9:16');
-  const reel = formatDemos.find((d) => d.id === 'mx-product-hero') ?? vertical[0]!;
-  const youtube = formatDemos.find((d) => d.group === 'youtube' && d.aspect === '16:9')!;
+  // The hero chat shows the most striking work: a cinematic animated film for YouTube, the paper
+  // diorama for a Short, and three more styles as the Shorts cut from the film.
+  const byId = (id: string) => formatDemos.find((d) => d.id === id);
+  const reel = byId('vr-paper-diorama') ?? vertical[0]!;
+  const youtube =
+    byId('yt-animated-fable') ??
+    formatDemos.find((d) => d.group === 'youtube' && d.aspect === '16:9')!;
+  const shorts = ['vr-clay-cast', 'mx-glass-depth', 'mx-product-hero']
+    .map(byId)
+    .filter((d) => d !== undefined);
   const firstPost = graphicDemos[0]!;
   /** A card's real work, by id: a format or style demo, the brand host, or this page's carousel. */
   const mediaOf = (id: string): CardMedia | null => {
@@ -118,6 +127,7 @@ export function ContentOsLanding({
     reel: { video: reel.video, poster: reel.poster },
     post: { image: firstPost.image, caption: firstPost.caption },
     youtube: { video: youtube.video, poster: youtube.poster },
+    shorts: shorts.map((d) => d.poster),
   };
 
   return (
@@ -426,8 +436,13 @@ export function ContentOsLanding({
               <h3 className="mt-5 text-lg leading-snug font-medium tracking-[-0.02em]">
                 {step.title}
               </h3>
-              <p className="text-ink-soft mt-1.5 flex-1 text-[15px] leading-relaxed">{step.body}</p>
-              {step.command && <Terminal className="mt-4 self-start">{step.command}</Terminal>}
+              <p className="sr-only">
+                {step.body}
+                {step.command && ` “${step.command}”`}
+              </p>
+              <div className="mt-5 flex flex-1 flex-col justify-end">
+                <HowVisual index={i} v={c.how.visual} price={price} ask={step.command} />
+              </div>
             </li>
           ))}
         </ol>
