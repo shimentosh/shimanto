@@ -90,15 +90,22 @@ export const demoGroups = data.groups as Record<DemoGroup, string>;
 export const storyDemo = clip(data.story as DemoVideo);
 
 /**
- * The voiced Content OS film (made in portal-walkthrough, `cosvoice2`), one per page language:
- * English narration, and the same film with a Bangla voice. In R2 under `film/`.
+ * The voiced Content OS film in its "cyber" cut (made in portal-walkthrough, `cosvoice3`), one per
+ * page language: English narration, and the same picture re-timed to a Bangla voice (so it is
+ * shorter). In R2 under `film/`.
  */
 export const filmDemo = {
-  en: { full: url('film/contentos-en.mp4'), poster: url('film/contentos-en.jpg') },
-  bn: { full: url('film/contentos-bn.mp4'), poster: url('film/contentos-bn.jpg') },
+  en: {
+    full: url('film/contentos-cyber-en.mp4'),
+    poster: url('film/contentos-cyber-en.jpg'),
+    length: '1:34',
+  },
+  bn: {
+    full: url('film/contentos-cyber-bn.mp4'),
+    poster: url('film/contentos-cyber-bn.jpg'),
+    length: '1:20',
+  },
 } as const;
-/** Shown on the play button. */
-export const FILM_LENGTH = '1:34';
 
 export const formatDemos: FormatDemo[] = (data.formats as FormatDemo[]).map((f) => ({
   ...clip(f),

@@ -12,7 +12,6 @@ import {
   bnCarouselDemos,
   bnGraphicDemos,
   carouselDemos as englishCarousels,
-  FILM_LENGTH,
   filmDemo,
   formatDemos,
   graphicDemos as englishGraphics,
@@ -317,7 +316,7 @@ export function ContentOsLanding({
             width={1920}
             height={1080}
             label={c.does.video.label}
-            duration={FILM_LENGTH}
+            duration={filmDemo[lang].length}
             sound
           />
           <p className="text-ink-soft mt-3 text-center text-sm">{c.does.video.caption}</p>
