@@ -20,7 +20,8 @@ export type MadeItem = {
   stat?: string;
 } & (
   | { platform: 'YouTube'; id: string; short?: boolean }
-  | { platform: 'Facebook' | 'Instagram' | 'TikTok'; url: string; thumb: string }
+  // `wide` for a 16:9 video; these platforms' videos are shown 9:16 otherwise.
+  | { platform: 'Facebook' | 'Instagram' | 'TikTok'; url: string; thumb: string; wide?: boolean }
 );
 
 const thumb = (file: string) => `${CONTENT_OS_MEDIA}/made/${file}`;
@@ -33,6 +34,16 @@ export const MADE: MadeItem[] = [
     thumb: thumb('fb-2397347854349070.jpg'),
     title: 'The same child in two homes',
     stat: '2.7M views',
+  },
+  {
+    use: 'faceless',
+    platform: 'Facebook',
+    url: 'https://www.facebook.com/reel/1030541543419549',
+    thumb: thumb('fb-1030541543419549.jpg'),
+    wide: true,
+    title: 'আম্মার প্রিয় পোড়া ভাত',
+    channel: 'মানচিত্রে ইতিহাস',
+    stat: '30K views',
   },
   {
     use: 'faceless',

@@ -9,7 +9,8 @@ import { SocialIcon } from '@/components/page/social-icon';
 
 type Copy = ContentOsCopy['made'];
 
-const vertical = (item: MadeItem) => item.platform !== 'YouTube' || item.short === true;
+const vertical = (item: MadeItem) =>
+  item.platform === 'YouTube' ? item.short === true : item.wide !== true;
 
 function Card({ item, copy }: { item: MadeItem; copy: Copy }) {
   const [playing, setPlaying] = useState(false);
