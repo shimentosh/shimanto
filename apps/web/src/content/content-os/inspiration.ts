@@ -1,11 +1,16 @@
+import { CONTENT_OS_MEDIA } from './demos';
+
 /**
- * Other creators' reels that are doing well, shown in the "Going viral now" section of the Content
- * OS landing page as inspiration: the kinds of content the product is built to make. They are NOT
- * made with Content OS and the page says so; videos really made with it go in made.ts instead.
+ * Other creators' reels that are doing well, shown on the Content OS landing page's wall as
+ * inspiration: the kinds of content the product is built to make. They are NOT made with Content OS
+ * and each card says whose it is; videos really made with it go in made.ts instead.
  *
- * Each is shown through Instagram's own embed (nothing is copied or re-hosted), with the creator's
- * name. To add one: the code after instagram.com/p/ or /reel/, and the account's name.
+ * A card shows a small thumbnail (R2: `media/content-os/made/ig-<id>.jpg`, 720px on the long side)
+ * and opens Instagram's own embed. To add one: the code after instagram.com/p/ or /reel/, the
+ * account's name, and upload its thumbnail under that key.
  */
+export const inspirationThumb = (id: string) => `${CONTENT_OS_MEDIA}/made/ig-${id}.jpg`;
+
 export const INSPIRATION: Array<{ id: string; by: string }> = [
   { id: 'DdrV62axEVr', by: 'Sairam Veereddy' },
   { id: 'DfY3CZ_BkXd', by: 'Do Agenticly' },

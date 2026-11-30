@@ -831,11 +831,17 @@ export const en: ContentOsCopy = {
   },
 
   made: {
-    eyebrow: 'Made with Content OS',
-    title: 'Real pages.',
-    rest: 'Real videos.',
-    intro: 'Videos people made and posted with it. Tap one to watch.',
+    eyebrow: 'The wall',
+    title: 'Content that wins.',
+    rest: 'Yours next.',
+    intro:
+      'Videos made with Content OS, and reels from other creators in the styles it is built to make. Every card says which. Tap one to watch.',
     all: 'All',
+    madeWith: 'Made with Content OS',
+    viral: 'Going viral',
+    by: 'By {name}',
+    more: 'Show more',
+    close: 'Close',
     uses: {
       faceless: 'Faceless videos',
       reels: 'Reels & Shorts',
@@ -844,18 +850,7 @@ export const en: ContentOsCopy = {
       carousel: 'Carousels',
     },
     play: 'Play',
-    open: 'Watch on {platform}',
-  },
-
-  inspo: {
-    eyebrow: 'Going viral now',
-    title: 'Reels like these.',
-    rest: 'Yours next.',
-    intro:
-      'Reels from other creators that are doing well right now. They were not made with Content OS: they show the styles it is built to make.',
-    by: 'By {name}',
-    more: 'Show more',
-    open: 'Open on Instagram',
+    open: 'Open on {platform}',
   },
 
   pricing: {

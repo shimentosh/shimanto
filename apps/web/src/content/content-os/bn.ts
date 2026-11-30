@@ -826,11 +826,17 @@ export const bn: ContentOsCopy = {
   },
 
   made: {
-    eyebrow: 'Content OS দিয়ে বানানো',
-    title: 'আসল পেজ',
-    rest: 'আসল ভিডিও',
-    intro: 'মানুষ এটা দিয়ে যা বানিয়ে পোস্ট করেছে, দেখতে ট্যাপ করুন',
+    eyebrow: 'ওয়াল',
+    title: 'যে কনটেন্ট জেতে',
+    rest: 'এরপর আপনার',
+    intro:
+      'Content OS দিয়ে বানানো ভিডিও, আর অন্য creator-দের reel, যে ধরনের কনটেন্ট বানানোর জন্য Content OS তৈরি, কোনটা কার, প্রতিটা কার্ডে লেখা আছে, দেখতে ট্যাপ করুন',
     all: 'সব',
+    madeWith: 'Content OS দিয়ে বানানো',
+    viral: 'এখন ভাইরাল',
+    by: '{name}-এর',
+    more: 'আরও দেখুন',
+    close: 'বন্ধ করুন',
     uses: {
       faceless: 'Faceless ভিডিও',
       reels: 'Reel আর Shorts',
@@ -839,18 +845,7 @@ export const bn: ContentOsCopy = {
       carousel: 'Carousel',
     },
     play: 'চালান',
-    open: '{platform}-এ দেখুন',
-  },
-
-  inspo: {
-    eyebrow: 'এখন যা ভাইরাল',
-    title: 'এই রকম reel',
-    rest: 'এরপর আপনার',
-    intro:
-      'অন্য creator-দের reel, যেগুলো এখন ভালো চলছে, এগুলো Content OS দিয়ে বানানো নয়, Content OS কোন ধরনের কনটেন্ট বানানোর জন্য তৈরি সেটা দেখায়',
-    by: '{name}-এর',
-    more: 'আরও দেখুন',
-    open: 'Instagram-এ খুলুন',
+    open: '{platform}-এ খুলুন',
   },
 
   pricing: {

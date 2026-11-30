@@ -368,28 +368,28 @@ export interface ContentOsCopy {
     items: Array<{ title: string; body: string; icon: IconName; tone: Accent }>;
   };
 
-  /** Made with Content OS: real videos from buyers' pages (the list is in made.ts). */
+  /**
+   * The wall: videos made with Content OS (made.ts) and other creators' reels as inspiration
+   * (inspiration.ts) in one grid. The intro and every card must say which is which.
+   */
   made: {
     eyebrow: string;
     title: string;
     rest: string;
     intro: string;
     all: string;
-    /** What the system was used for: the filter chips and the tag on each card. */
+    /** The filter and the badge on videos made with the product. */
+    madeWith: string;
+    /** The filter for other creators' reels. */
+    viral: string;
+    /** Credit on another creator's reel; `{name}` is the account. */
+    by: string;
+    more: string;
+    close: string;
+    /** What the system was used for: the tag on each video made with it. */
     uses: Record<'faceless' | 'reels' | 'clipping' | 'talking' | 'carousel', string>;
     play: string;
     /** Opens the video on its platform; `{platform}` is its name. */
-    open: string;
-  };
-
-  /** Other creators' reels as inspiration (inspiration.ts). The intro must say they are not ours. */
-  inspo: {
-    eyebrow: string;
-    title: string;
-    rest: string;
-    intro: string;
-    by: string;
-    more: string;
     open: string;
   };
 
