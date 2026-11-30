@@ -307,58 +307,6 @@ export function ContentOsLanding({
         </Container>
       </section>
 
-      {/* ───── Just ask: the chat. One line in, finished files out ───── */}
-      <Section divided labelledBy="cos-ask" id="ask" className="scroll-mt-8">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
-          <div>
-            <Headline
-              compact
-              id="cos-ask"
-              eyebrow={c.bot.ask.eyebrow}
-              icon="chat"
-              tone="signal"
-              title={c.bot.ask.title}
-              rest={c.bot.ask.rest}
-            />
-            <p className="text-ink-soft mt-5 max-w-[40ch] text-[17px] leading-relaxed md:text-lg">
-              {c.bot.ask.intro}
-            </p>
-            <ul className="mt-6 space-y-3">
-              {c.bot.ask.points.map((point) => (
-                <li key={point} className="flex items-start gap-3 text-[17px] leading-snug">
-                  <span className="bg-build/15 text-build mt-0.5 grid size-6 shrink-0 place-items-center rounded-full">
-                    <Icon name="check" className="size-3.5" />
-                  </span>
-                  {point}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <BotChat bot={c.bot} files={attachments} />
-        </div>
-      </Section>
-
-      {/* ───── The shift: shown, not told. An example channel growing once Content OS posts daily ───── */}
-      <Section divided labelledBy="cos-shift" id="shift" className="scroll-mt-8">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
-          <div>
-            <Headline
-              compact
-              id="cos-shift"
-              eyebrow={c.shift.eyebrow}
-              icon="chart"
-              tone="build"
-              title={c.shift.title}
-              rest={c.shift.rest}
-            />
-            <p className="text-ink-soft mt-5 max-w-[40ch] text-[17px] leading-relaxed md:text-lg">
-              {c.shift.story}
-            </p>
-          </div>
-          <GrowthMock mock={c.shift.mock} />
-        </div>
-      </Section>
-
       {/* ───── 2. What it does: one card per job, the way to the examples ───── */}
       <Section divided labelledBy="cos-does" id="does" className="scroll-mt-8">
         <Headline
@@ -453,6 +401,58 @@ export function ContentOsLanding({
             </Link>
           </li>
         </ul>
+      </Section>
+
+      {/* ───── Just ask: the chat. One line in, finished files out ───── */}
+      <Section divided labelledBy="cos-ask" id="ask" className="scroll-mt-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
+          <div>
+            <Headline
+              compact
+              id="cos-ask"
+              eyebrow={c.bot.ask.eyebrow}
+              icon="chat"
+              tone="signal"
+              title={c.bot.ask.title}
+              rest={c.bot.ask.rest}
+            />
+            <p className="text-ink-soft mt-5 max-w-[40ch] text-[17px] leading-relaxed md:text-lg">
+              {c.bot.ask.intro}
+            </p>
+            <ul className="mt-6 space-y-3">
+              {c.bot.ask.points.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-[17px] leading-snug">
+                  <span className="bg-build/15 text-build mt-0.5 grid size-6 shrink-0 place-items-center rounded-full">
+                    <Icon name="check" className="size-3.5" />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <BotChat bot={c.bot} files={attachments} />
+        </div>
+      </Section>
+
+      {/* ───── The shift: shown, not told. An example channel growing once Content OS posts daily ───── */}
+      <Section divided labelledBy="cos-shift" id="shift" className="scroll-mt-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
+          <div>
+            <Headline
+              compact
+              id="cos-shift"
+              eyebrow={c.shift.eyebrow}
+              icon="chart"
+              tone="build"
+              title={c.shift.title}
+              rest={c.shift.rest}
+            />
+            <p className="text-ink-soft mt-5 max-w-[40ch] text-[17px] leading-relaxed md:text-lg">
+              {c.shift.story}
+            </p>
+          </div>
+          <GrowthMock mock={c.shift.mock} />
+        </div>
       </Section>
 
       {/* ───── 3. How it works: four steps, the install prompt folded away ───── */}
