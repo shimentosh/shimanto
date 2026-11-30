@@ -14,7 +14,7 @@ export const metadata: Metadata = {
  */
 export default function CheckoutPage() {
   return (
-    <main id="main" className="pt-28 pb-24 md:pt-36">
+    <main id="main" className="pt-[max(1.25rem,env(safe-area-inset-top))] pb-24 md:pt-36">
       <Container>
         <Suspense>
           <Checkout />

@@ -102,7 +102,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         >
           Skip to content
         </a>
-        <SiteChrome>
+        <SiteChrome focus>
           <FloatingNav
             logo={<Logo name={site.name} />}
             links={primaryNav}
