@@ -514,13 +514,6 @@ export function ContentOsLanding({
                 0{i + 1}
               </span>
               <div className="rounded-card relative mt-4 flex flex-1 flex-col overflow-hidden bg-white/[0.03] p-5 ring-1 ring-white/10 md:p-6">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'absolute inset-x-6 top-0 h-px bg-current shadow-[0_0_18px_2px_currentColor]',
-                    toneText[step.tone],
-                  )}
-                />
                 <div className="flex items-center justify-between gap-3">
                   <IconTile icon={step.icon} tone={step.tone} />
                   <span
