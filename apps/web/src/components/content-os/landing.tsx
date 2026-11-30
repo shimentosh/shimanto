@@ -215,7 +215,12 @@ export function ContentOsLanding({
       >
         <HeroHud mock={c.shift.mock} poster={cardDemo('talking-head')?.poster} />
         <Container className="relative pt-4 pb-12 md:pt-12 md:pb-16 lg:pb-24">
-          <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
+          <div className="relative mx-auto flex max-w-[860px] flex-col items-center text-center">
+            {/* A dark halo behind the words: whatever floats around them, the headline reads first */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-16 -top-6 -z-10 h-[460px] rounded-[50%] bg-[radial-gradient(closest-side,rgba(14,15,12,0.85),transparent)]"
+            />
             {/* The badge: "an AI content team in ✳ Claude". Pops in once, with one soft sheen. */}
             <p className="group rounded-pill relative inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 overflow-hidden bg-white/[0.05] py-1.5 pr-1.5 pl-3.5 text-sm leading-snug text-[#F3EFE4]/85 shadow-[0_8px_30px_-12px_rgba(217,119,87,0.45)] ring-1 ring-white/[0.12] backdrop-blur motion-safe:animate-[pop-in_0.6s_cubic-bezier(0.22,1,0.36,1)_both]">
               <span

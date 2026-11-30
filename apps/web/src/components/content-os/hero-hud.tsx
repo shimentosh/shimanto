@@ -6,9 +6,9 @@ import { SocialIcon } from '@/components/page/social-icon';
 type Mock = ContentOsCopy['shift']['mock'];
 
 const NEON = '#35f58a';
-const hudCard =
-  'rounded-[16px] bg-[#0b120e]/85 p-3 shadow-[0_0_0_1px_rgba(53,245,138,0.28),0_24px_60px_-24px_rgba(53,245,138,0.45)] backdrop-blur';
-const hudLabel = 'font-mono text-[10px] tracking-[0.14em] text-[#35f58a]/80 uppercase';
+// Quiet glass: the cards set the scene and leave the headline as the loudest thing on screen.
+const hudCard = 'rounded-[16px] bg-white/[0.035] p-3 ring-1 ring-[#35f58a]/15 backdrop-blur-[2px]';
+const hudLabel = 'font-mono text-[10px] tracking-[0.14em] text-[#35f58a]/70 uppercase';
 
 /** A corner bracket of the frame. */
 function Corner({ className }: { className: string }) {
@@ -26,7 +26,7 @@ export function HeroHud({ mock, poster }: { mock: Mock; poster?: string }) {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 select-none">
       {/* grid + glow */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(53,245,138,0.07)_1px,transparent_1px),linear-gradient(90deg,rgba(53,245,138,0.07)_1px,transparent_1px)] [mask-image:radial-gradient(70%_60%_at_50%_35%,black,transparent)] bg-[size:44px_44px]" />
+      <div className="absolute inset-0 bg-[linear-gradient(rgba(53,245,138,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(53,245,138,0.045)_1px,transparent_1px)] [mask-image:radial-gradient(70%_60%_at_50%_35%,black,transparent)] bg-[size:44px_44px]" />
       <div className="absolute -top-40 left-1/2 h-[720px] w-[1200px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,155,247,0.22),transparent)]" />
       <div className="absolute top-[30%] left-1/2 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(53,245,138,0.08),transparent)]" />
 
@@ -57,9 +57,12 @@ export function HeroHud({ mock, poster }: { mock: Mock; poster?: string }) {
       </div>
 
       {/* left: a video being made, followers climbing */}
-      <div className="absolute top-[150px] left-[max(28px,calc(50%-600px))] hidden w-[190px] space-y-4 min-[1180px]:block">
+      <div className="absolute top-[170px] left-[max(20px,calc(50%-720px))] hidden w-[176px] origin-top-left -rotate-3 space-y-4 opacity-60 min-[1400px]:block">
         <div className={cn(hudCard, 'motion-safe:animate-[cos-float_7s_ease-in-out_infinite]')}>
-          <p className={hudLabel}>Rendering</p>
+          <p className={cn(hudLabel, 'flex items-center justify-between')}>
+            Rendering
+            <SocialIcon platform="Instagram" className="size-4 rounded-full" />
+          </p>
           <div className="relative mt-2 overflow-hidden rounded-[10px]">
             {poster && (
               <img
@@ -84,32 +87,26 @@ export function HeroHud({ mock, poster }: { mock: Mock; poster?: string }) {
         <div
           className={cn(
             hudCard,
-            'ml-6 motion-safe:animate-[cos-float_8s_ease-in-out_-3s_infinite]',
+            'ml-4 motion-safe:animate-[cos-float_8s_ease-in-out_-3s_infinite]',
           )}
         >
-          <p className={hudLabel}>{mock.subs}</p>
+          <p className={cn(hudLabel, 'flex items-center justify-between')}>
+            {mock.subs}
+            <SocialIcon platform="YouTube" className="size-4 rounded-full" />
+          </p>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className="text-[26px] leading-none font-semibold tracking-[-0.03em] text-[#F3EFE4] tabular-nums">
+            <span className="text-[22px] leading-none font-semibold tracking-[-0.03em] text-[#F3EFE4] tabular-nums">
               48.6K
             </span>
             <span className="text-sm font-semibold" style={{ color: NEON }}>
               {mock.subsGrowth}
             </span>
           </p>
-          <span className="mt-2 flex -space-x-1.5">
-            {['#2E9BF7', '#FF7059', '#F4E311', '#E6C3F5', NEON].map((c) => (
-              <span
-                key={c}
-                className="size-5 rounded-full ring-2 ring-[#0b120e]"
-                style={{ background: c }}
-              />
-            ))}
-          </span>
         </div>
       </div>
 
       {/* right: views climbing, a milestone, the streak */}
-      <div className="absolute top-[170px] right-[max(28px,calc(50%-600px))] hidden w-[200px] space-y-4 min-[1180px]:block">
+      <div className="absolute top-[190px] right-[max(20px,calc(50%-720px))] hidden w-[184px] origin-top-right rotate-3 space-y-4 opacity-60 min-[1400px]:block">
         <div
           className={cn(hudCard, 'motion-safe:animate-[cos-float_7.5s_ease-in-out_-2s_infinite]')}
         >
@@ -120,7 +117,7 @@ export function HeroHud({ mock, poster }: { mock: Mock; poster?: string }) {
             </span>
           </div>
           <p className="mt-1 flex items-baseline gap-2">
-            <span className="text-[26px] leading-none font-semibold tracking-[-0.03em] text-[#F3EFE4]">
+            <span className="text-[22px] leading-none font-semibold tracking-[-0.03em] text-[#F3EFE4]">
               1.2M
             </span>
             <span className="text-sm font-semibold" style={{ color: NEON }}>
@@ -140,7 +137,7 @@ export function HeroHud({ mock, poster }: { mock: Mock; poster?: string }) {
         <div
           className={cn(
             hudCard,
-            '-ml-6 flex items-center gap-2.5 motion-safe:animate-[cos-float_9s_ease-in-out_-4s_infinite]',
+            '-ml-4 flex items-center gap-2.5 motion-safe:animate-[cos-float_9s_ease-in-out_-4s_infinite]',
           )}
         >
           <SocialIcon platform={mock.toasts[0].platform} className="size-7 shrink-0 rounded-full" />
