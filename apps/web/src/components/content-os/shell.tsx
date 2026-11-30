@@ -52,7 +52,8 @@ export function ContentOsShell({
       data-standalone=""
       className={cn('cos-dark min-h-dvh', funnel ? 'pb-24' : 'pb-28 md:pb-24 lg:pb-0')}
     >
-      <header>
+      {/* Above the hero's backdrop, which reaches up behind it on the landing */}
+      <header className="relative z-10">
         <Container className="flex h-16 items-center md:h-20">
           <Link href={market.base} className="shrink-0">
             <Wordmark className="h-6 md:h-7" />

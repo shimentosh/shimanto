@@ -28,6 +28,7 @@ import { CopyCode } from './copy-code';
 import { GrowthMock } from './growth-mock';
 import { HowVisual } from './how-visuals';
 import { ExitOffer } from './exit-offer';
+import { HeroHud } from './hero-hud';
 import { HoverClip, PlayFilmButton, StoryVideo } from './media';
 import { BuyButton, Headline, IconTile, offer, rail, tint } from './parts';
 import { pressDark } from './press';
@@ -207,11 +208,12 @@ export function ContentOsLanding({
       />
 
       {/* ───── 1. Hero: promise, price, one-time, order (above the fold on a phone), and the film ───── */}
-      <section id="top" className="relative isolate overflow-hidden">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-48 left-1/2 -z-10 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,155,247,0.20),transparent)]"
-        />
+      {/* The section starts under the header (negative margin), so one backdrop runs behind both */}
+      <section
+        id="top"
+        className="relative isolate -mt-16 overflow-hidden pt-16 md:-mt-20 md:pt-20"
+      >
+        <HeroHud mock={c.shift.mock} poster={cardDemo('talking-head')?.poster} />
         <Container className="relative pt-4 pb-12 md:pt-12 md:pb-16 lg:pb-24">
           <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
             {/* The badge: "an AI content team in ✳ Claude". Pops in once, with one soft sheen. */}
@@ -224,13 +226,25 @@ export function ContentOsLanding({
             </p>
             <h1 className="cos-display mt-5 text-[clamp(42px,6.4vw,88px)] leading-[0.95] font-medium tracking-[-0.05em] text-balance md:mt-7">
               <span className="block">{c.hero.title.line1}</span>
-              <span className="from-signal via-idea to-build block bg-gradient-to-r bg-clip-text pb-[0.08em] text-transparent">
+              <span className="cos-neon block bg-gradient-to-r from-[#35f58a] via-[#5ee3c0] to-[#2E9BF7] bg-clip-text pb-[0.08em] text-transparent">
                 {c.hero.title.line2}
               </span>
             </h1>
             <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-snug text-balance md:mt-6 md:text-xl">
               {c.hero.intro}
             </p>
+
+            {/* Where the work goes: the platforms, as logos */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+              <span className="text-ink-soft text-sm">{c.hero.madeFor}</span>
+              <ul className="flex gap-2" aria-label={c.grow.platforms.join(', ')}>
+                {c.grow.platforms.map((platform) => (
+                  <li key={platform}>
+                    <SocialIcon platform={platform} className="size-7" />
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             {/* The offer: price, the full price struck through, and one-time */}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
@@ -301,17 +315,6 @@ export function ContentOsLanding({
               <Icon name="play" className="text-signal size-3.5 shrink-0" />
               {c.does.video.caption}
             </p>
-          </div>
-          {/* Where the work goes: the platforms, as logos */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 md:mt-10">
-            <span className="text-ink-soft text-sm">{c.hero.madeFor}</span>
-            <ul className="flex gap-2" aria-label={c.grow.platforms.join(', ')}>
-              {c.grow.platforms.map((platform) => (
-                <li key={platform}>
-                  <SocialIcon platform={platform} className="size-7" />
-                </li>
-              ))}
-            </ul>
           </div>
         </Container>
       </section>

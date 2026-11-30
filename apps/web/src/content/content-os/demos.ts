@@ -121,12 +121,15 @@ export const CARD_DEMOS = [
   'carousels',
   'everything',
 ] as const;
+/** Bump when a card's file is replaced in R2 (the CDN caches by URL). */
+const CARD_VERSION = '2';
+const cardUrl = (key: string) => `${CONTENT_OS_MEDIA}/${key}?v=${MEDIA_VERSION}.${CARD_VERSION}`;
 export const cardDemo = (id: string): (DemoVideo & { aspect: '4:5' }) | null =>
   (CARD_DEMOS as readonly string[]).includes(id)
     ? {
-        video: url(`cards/${id}.mp4`),
-        poster: url(`cards/${id}.jpg`),
-        full: url(`full/cards/${id}.mp4`),
+        video: cardUrl(`cards/${id}.mp4`),
+        poster: cardUrl(`cards/${id}.jpg`),
+        full: cardUrl(`full/cards/${id}.mp4`),
         aspect: '4:5',
       }
     : null;

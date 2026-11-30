@@ -564,6 +564,38 @@ body:has(main[data-standalone]) {
   transform-origin: left;
   animation: cos-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* The hero's side cards hover a little; its render bar fills and starts over. */
+@keyframes cos-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes cos-render {
+  0% {
+    transform: scaleX(0.05);
+  }
+  85%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+/* The hero headline's second line: plain, bright and glowing instead of the italic serif. */
+.cos-en .cos-display > .bg-clip-text.cos-neon,
+.cos-bn .cos-display > .bg-clip-text.cos-neon {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  font-size: 1em;
+  line-height: inherit;
+  margin-top: 0;
+  filter: drop-shadow(0 0 28px rgba(53, 245, 138, 0.35));
+}
+
 /* The dot on a wire in the "bring your own bot" picture: across on desktop, down on phones. */
 @keyframes cos-wire-x {
   from {
