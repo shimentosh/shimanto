@@ -30,7 +30,7 @@ import { HowVisual } from './how-visuals';
 import { ExitOffer } from './exit-offer';
 import { HeroHud } from './hero-hud';
 import { HoverClip, PlayFilmButton, StoryVideo } from './media';
-import { BuyButton, Headline, IconTile, offer, rail, tint } from './parts';
+import { BuyButton, Headline, IconTile, offer, rail, tint, toneText } from './parts';
 import { pressDark } from './press';
 import { ContentOsReviews } from './reviews';
 import { ContentOsShell } from './shell';
@@ -487,30 +487,54 @@ export function ContentOsLanding({
           rest={c.how.rest}
           intro={c.how.intro}
         />
-        <ol className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-4 xl:grid-cols-4">
+        <ol className="relative mt-8 grid gap-x-4 gap-y-8 sm:grid-cols-2 md:mt-12 xl:grid-cols-4 xl:gap-x-5">
+          {/* The rail through the four numbers: one path from paying to the first video */}
+          <li
+            aria-hidden="true"
+            className="from-spark via-signal to-build pointer-events-none absolute top-[22px] right-[12.5%] left-[12.5%] hidden h-px bg-gradient-to-r xl:block"
+          >
+            <span className="absolute top-1/2 left-0 size-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_14px_3px_rgba(255,255,255,0.8)] motion-safe:animate-[cos-wire-x_3.2s_linear_infinite]" />
+          </li>
           {c.how.steps.map((step, i) => (
-            <li
-              key={step.title}
-              className={cn(
-                'rounded-card flex flex-col p-5 ring-1 ring-white/10 md:p-6',
-                tint[step.tone],
-              )}
-            >
-              <div className="flex items-center justify-between">
-                <IconTile icon={step.icon} tone={step.tone} />
-                <span className="text-ink-soft font-mono text-sm" aria-hidden="true">
-                  0{i + 1}
-                </span>
-              </div>
-              <h3 className="mt-5 text-lg leading-snug font-medium tracking-[-0.02em]">
-                {step.title}
-              </h3>
-              <p className="sr-only">
-                {step.body}
-                {step.command && ` “${step.command}”`}
-              </p>
-              <div className="mt-5 flex flex-1 flex-col justify-end">
-                <HowVisual index={i} v={c.how.visual} price={price} ask={step.command} />
+            <li key={step.title} className="flex flex-col">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'relative z-10 grid size-11 place-items-center rounded-full border border-current bg-[#0E0F0C] font-mono text-sm font-medium shadow-[0_0_24px_-4px_currentColor] xl:mx-auto',
+                  toneText[step.tone],
+                )}
+              >
+                0{i + 1}
+              </span>
+              <div className="rounded-card relative mt-4 flex flex-1 flex-col overflow-hidden bg-white/[0.03] p-5 ring-1 ring-white/10 md:p-6">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'absolute inset-x-6 top-0 h-px bg-current shadow-[0_0_18px_2px_currentColor]',
+                    toneText[step.tone],
+                  )}
+                />
+                <div className="flex items-center justify-between gap-3">
+                  <IconTile icon={step.icon} tone={step.tone} />
+                  <span
+                    className={cn(
+                      'rounded-pill inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium ring-1',
+                      step.who === 'ai'
+                        ? 'bg-[#D97757]/[0.14] text-[#F2B59B] ring-[#D97757]/35'
+                        : 'text-ink-soft bg-white/[0.05] ring-white/15',
+                    )}
+                  >
+                    <Icon name={step.who === 'ai' ? 'spark' : 'user'} className="size-3.5" />
+                    {c.how.who[step.who]}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[19px] leading-snug font-medium tracking-[-0.02em]">
+                  {step.title}
+                </h3>
+                <p className="text-ink-soft mt-1.5 text-[15px] leading-snug">{step.body}</p>
+                <div className="mt-5 flex flex-1 flex-col justify-end">
+                  <HowVisual index={i} v={c.how.visual} price={price} ask={step.command} />
+                </div>
               </div>
             </li>
           ))}

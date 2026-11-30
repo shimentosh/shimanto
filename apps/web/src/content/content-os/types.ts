@@ -279,8 +279,17 @@ export interface ContentOsCopy {
     title: string;
     rest: string;
     intro: string;
-    /** `body` is read to screen readers; on screen each step shows its picture instead. */
-    steps: Array<{ title: string; body: string; command?: string; icon: IconName; tone: Accent }>;
+    /** One short line per step, over its picture. `who` does it: you, or your AI. */
+    steps: Array<{
+      title: string;
+      body: string;
+      command?: string;
+      icon: IconName;
+      tone: Accent;
+      who: 'you' | 'ai';
+    }>;
+    /** The chip on each step saying who does it. */
+    who: { you: string; ai: string };
     /** Words inside the step pictures (see how-visuals.tsx). */
     visual: {
       paid: string;
