@@ -59,6 +59,12 @@ export const bn: ContentOsCopy = {
   },
 
   bot: {
+    mock: {
+      channel: 'আপনার চ্যানেল',
+      handle: '@yourchannel',
+      ready: 'পোস্টের জন্য তৈরি',
+      draft: 'Draft',
+    },
     ask: {
       eyebrow: 'শুধু বলুন',
       title: 'সহজ কথায় বলুন',
@@ -776,30 +782,38 @@ export const bn: ContentOsCopy = {
     eyebrow: 'নিজের bot দিয়ে চালান',
     title: 'আপনার bot-ই চালাবে',
     rest: 'Grok, Claude বা যেকোনো agent',
-    intro:
-      'আগে থেকেই AI bot আছে? Content OS ওর হাতে দিয়ে দিন, ভেতরের MCP server দিয়ে Grok bot, Claude bot বা যেকোনো agent পুরো নিয়ন্ত্রণ নিতে পারে: রিসার্চ, স্ক্রিপ্ট, voice, এডিট, render আর export',
+    intro: 'আগে থেকেই AI bot আছে? ভেতরের MCP server পুরো মেশিনটা ওর হাতে দিয়ে দেয়',
+    visual: {
+      bots: 'আপনার bot',
+      any: 'যেকোনো MCP agent',
+      server: 'MCP server',
+      built: 'ভেতরেই আছে, আপনার কম্পিউটারে',
+      does: 'ও যা চালাতে পারে',
+      jobs: ['রিসার্চ', 'স্ক্রিপ্ট', 'Voice', 'এডিট', 'Render', 'Export'],
+      back: 'তৈরি হয়',
+    },
     items: [
       {
         title: 'পুরো নিয়ন্ত্রণ',
-        body: 'রিসার্চ থেকে তৈরি ফাইল পর্যন্ত Content OS-এর সব কমান্ড bot পায়, আগে নিয়মগুলো পড়ে নেয়, তাই আপনার সেট করা পথেই কাজ করে',
+        body: 'রিসার্চ থেকে তৈরি ফাইল পর্যন্ত সব কমান্ড',
         icon: 'cpu',
         tone: 'signal',
       },
       {
-        title: 'এক bot, এক চ্যানেল',
-        body: 'Studio → Bots থেকে bot যোগ করলে ও নিজের key আর setup text পায়, সরিয়ে দিলে key সাথে সাথে বন্ধ',
+        title: 'এক bot, এক key',
+        body: 'bot সরালে ওর key সাথে সাথে বন্ধ',
         icon: 'key',
         tone: 'idea',
       },
       {
         title: 'যেকোনো কম্পিউটার থেকে',
-        body: 'bot নিজের কম্পিউটারে থাকতে পারে, একই network-এ বা tunnel দিয়ে, তৈরি ভিডিও আর slide আসে download link হয়ে',
+        body: 'তৈরি ফাইল আসে download link হয়ে',
         icon: 'globe',
         tone: 'build',
       },
       {
         title: 'সিদ্ধান্ত আপনার',
-        body: 'পোস্ট, ডিলিট আর settings আপনার কথা ছাড়া হয় না, কোন bot কোন কমান্ড চালাল সব দেখতে পাবেন',
+        body: 'পোস্ট আর ডিলিট আপনার কথা ছাড়া হয় না',
         icon: 'shield',
         tone: 'spark',
       },

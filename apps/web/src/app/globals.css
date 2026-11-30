@@ -564,6 +564,36 @@ body:has(main[data-standalone]) {
   transform-origin: left;
   animation: cos-grow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+/* The dot on a wire in the "bring your own bot" picture: across on desktop, down on phones. */
+@keyframes cos-wire-x {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes cos-wire-y {
+  from {
+    top: 0;
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
 @keyframes cos-progress {
   from {
     transform: scaleX(0);

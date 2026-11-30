@@ -64,6 +64,8 @@ export interface ContentOsCopy {
   /** The offer shown once when a visitor is about to leave (desktop: the pointer leaves the page). */
   exit: { label: string; title: string; rest: string; body: string; watch: string; close: string };
   bot: {
+    /** Words on the platform mocks the chat replies with (a YouTube card, a Short, a post). */
+    mock: { channel: string; handle: string; ready: string; draft: string };
     /** The chat's own section, next to it: the headline, a line, and what comes back. */
     ask: { eyebrow: string; title: string; rest: string; intro: string; points: string[] };
     name: string;
@@ -344,6 +346,16 @@ export interface ContentOsCopy {
     title: string;
     rest: string;
     intro: string;
+    /** The picture: the bots on one side, the built-in MCP server, and the jobs it can run. */
+    visual: {
+      bots: string;
+      any: string;
+      server: string;
+      built: string;
+      does: string;
+      jobs: string[];
+      back: string;
+    };
     items: Array<{ title: string; body: string; icon: IconName; tone: Accent }>;
   };
 

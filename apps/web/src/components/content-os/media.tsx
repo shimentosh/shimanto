@@ -36,6 +36,7 @@ export function StoryVideo({
   height,
   label,
   duration = '1:44',
+  cta,
   sound = false,
   className,
 }: {
@@ -46,6 +47,8 @@ export function StoryVideo({
   label: string;
   /** Length on the play button, e.g. "1:34". */
   duration?: string;
+  /** Words beside the length under the play button, e.g. "Watch the demo". */
+  cta?: string;
   /** The film has a voice: play it with sound. */
   sound?: boolean;
   className?: string;
@@ -66,7 +69,7 @@ export function StoryVideo({
       ref={frame}
       id="story"
       className={cn(
-        'bg-night relative overflow-hidden rounded-[20px] shadow-[0_40px_120px_-40px_rgba(46,155,247,0.55)] ring-1 ring-white/10 md:rounded-[28px]',
+        'bg-night relative overflow-hidden rounded-[20px] shadow-[0_50px_140px_-40px_rgba(46,155,247,0.7),0_0_0_6px_rgba(255,255,255,0.03)] ring-1 ring-white/15 md:rounded-[28px]',
         className,
       )}
       style={{ aspectRatio: `${width} / ${height}` }}
@@ -99,13 +102,34 @@ export function StoryVideo({
             height={height}
             className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
           />
+          {/* A soft vignette so the button reads on any poster */}
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_50%,rgba(0,0,0,0.15),rgba(0,0,0,0.6))] transition-opacity duration-500 group-hover:opacity-70"
+          />
           <span className="absolute inset-0 grid place-items-center">
-            <span className="bg-paper text-ink flex items-center gap-3 rounded-full py-3 pr-6 pl-3 text-base font-medium shadow-xl transition-transform duration-300 group-hover:scale-105 md:text-lg">
-              <span className="bg-signal grid size-10 place-items-center rounded-full text-[#2C2E2A] md:size-12">
-                <Icon name="play" className="size-5" />
+            <span className="flex flex-col items-center gap-4">
+              <span className="relative grid size-20 place-items-center md:size-28">
+                <span
+                  aria-hidden="true"
+                  className="bg-signal/40 absolute inset-0 rounded-full motion-safe:animate-ping motion-safe:[animation-duration:2.4s]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -inset-3 rounded-full ring-1 ring-white/25 md:-inset-4"
+                />
+                <span className="relative grid size-full place-items-center rounded-full bg-gradient-to-b from-[#5cb5ff] to-[#1E7BF0] text-white shadow-[0_20px_60px_-10px_rgba(46,155,247,0.9),inset_0_1px_0_rgba(255,255,255,0.5)] transition-transform duration-300 group-hover:scale-110">
+                  <Icon name="play" className="size-8 translate-x-0.5 md:size-11" />
+                </span>
               </span>
-              <span className="sr-only">{label}</span>
-              <span aria-hidden="true">{duration}</span>
+              <span className="rounded-pill flex items-center gap-2 bg-black/55 px-4 py-2 text-sm font-medium text-white ring-1 ring-white/20 backdrop-blur md:text-base">
+                <span className="sr-only">{label}</span>
+                {cta && <span aria-hidden="true">{cta}</span>}
+                {cta && <span aria-hidden="true" className="size-1 rounded-full bg-white/50" />}
+                <span aria-hidden="true" className="tabular-nums">
+                  {duration}
+                </span>
+              </span>
             </span>
           </span>
         </button>

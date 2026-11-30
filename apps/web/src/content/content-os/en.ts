@@ -60,6 +60,12 @@ export const en: ContentOsCopy = {
   },
 
   bot: {
+    mock: {
+      channel: 'Your channel',
+      handle: '@yourchannel',
+      ready: 'Ready to post',
+      draft: 'Draft',
+    },
     ask: {
       eyebrow: 'Just ask',
       title: 'Ask in plain words.',
@@ -781,30 +787,38 @@ export const en: ContentOsCopy = {
     eyebrow: 'Bring your own bot',
     title: 'Your bot runs it.',
     rest: 'Grok, Claude, any agent.',
-    intro:
-      'Already have an AI bot? Hand it Content OS. A built-in MCP server lets a Grok bot, a Claude bot or any agent take full control: research, scripts, voice, edits, renders and exports.',
+    intro: 'Already have an AI bot? The built-in MCP server hands it the whole machine.',
+    visual: {
+      bots: 'Your bots',
+      any: 'Any MCP agent',
+      server: 'MCP server',
+      built: 'Built in, on your computer',
+      does: 'It can run',
+      jobs: ['Research', 'Scripts', 'Voice', 'Edits', 'Renders', 'Exports'],
+      back: 'Ready for',
+    },
     items: [
       {
         title: 'Full control',
-        body: 'The bot gets every Content OS command, from research to the finished file. It reads the rulebook first, so it works the way you set it up.',
+        body: 'Every command, from research to the finished file.',
         icon: 'cpu',
         tone: 'signal',
       },
       {
-        title: 'One bot, one channel',
-        body: 'Add a bot in Studio → Bots and it gets its own key and setup text to paste. Remove it and its key stops at once.',
+        title: 'One bot, one key',
+        body: 'Remove a bot and its key stops at once.',
         icon: 'key',
         tone: 'idea',
       },
       {
         title: 'From any computer',
-        body: 'Bots can live on their own computers, on your network or through a tunnel. Finished videos and slides come back as download links.',
+        body: 'Finished files come back as download links.',
         icon: 'globe',
         tone: 'build',
       },
       {
         title: 'You still decide',
-        body: 'Posting, deleting and settings wait for your word. You see every command each bot ran.',
+        body: 'Posting and deleting wait for your word.',
         icon: 'shield',
         tone: 'spark',
       },

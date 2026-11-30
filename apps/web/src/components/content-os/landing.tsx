@@ -21,6 +21,7 @@ import {
 } from '@/content/content-os/demos';
 import { absoluteUrl, site } from '@/lib/site';
 import { type StoreProduct, majorUnits } from '@/lib/store';
+import { BotsVisual } from './bots-visual';
 import { BotChat, BotMark, type ChatAttachments } from './bot-chat';
 import { ClaudeMark, WithClaude } from './claude-mark';
 import { CopyCode } from './copy-code';
@@ -37,6 +38,13 @@ import { StickyBuy } from './sticky-buy';
 type CardMedia =
   | { kind: 'video'; video: string; poster: string; full: string; aspect: string }
   | { kind: 'image'; src: string };
+
+/** The platforms each line of the chat section is about, shown as logos beside it. */
+const ASK_PLATFORMS = [
+  ['YouTube', 'TikTok'],
+  ['Instagram', 'Facebook'],
+  ['LinkedIn', 'X', 'Threads'],
+] as const;
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 const digits = (value: string, lang: ContentOsLocale) =>
@@ -286,6 +294,7 @@ export function ContentOsLanding({
               height={1080}
               label={c.does.video.label}
               duration={filmDemo[lang].length}
+              cta={c.hero.watch}
               sound
             />
             <p className="text-ink-soft mt-3 flex items-center justify-center gap-2 text-sm">
@@ -420,12 +429,19 @@ export function ContentOsLanding({
               {c.bot.ask.intro}
             </p>
             <ul className="mt-6 space-y-3">
-              {c.bot.ask.points.map((point) => (
+              {c.bot.ask.points.map((point, i) => (
                 <li key={point} className="flex items-start gap-3 text-[17px] leading-snug">
                   <span className="bg-build/15 text-build mt-0.5 grid size-6 shrink-0 place-items-center rounded-full">
                     <Icon name="check" className="size-3.5" />
                   </span>
-                  {point}
+                  <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                    {point}
+                    <span className="flex gap-1.5">
+                      {ASK_PLATFORMS[i]?.map((platform) => (
+                        <SocialIcon key={platform} platform={platform} className="size-6" />
+                      ))}
+                    </span>
+                  </span>
                 </li>
               ))}
             </ul>
@@ -436,8 +452,9 @@ export function ContentOsLanding({
 
       {/* ───── The shift: shown, not told. An example channel growing once Content OS posts daily ───── */}
       <Section divided labelledBy="cos-shift" id="shift" className="scroll-mt-8">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
-          <div>
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:gap-14">
+          {/* Text on the right from lg, so the page alternates sides with the chat above */}
+          <div className="lg:order-2">
             <Headline
               compact
               id="cos-shift"
@@ -528,21 +545,19 @@ export function ContentOsLanding({
           rest={c.bots.rest}
           intro={c.bots.intro}
         />
-        <ul className="mt-8 grid gap-3 sm:grid-cols-2 md:mt-12 md:gap-4 lg:grid-cols-4">
+        <div className="mt-8 md:mt-12">
+          <BotsVisual copy={c.bots.visual} />
+        </div>
+        {/* Four short promises under the picture */}
+        <ul className="mt-4 grid gap-x-6 gap-y-5 sm:grid-cols-2 md:mt-8 lg:grid-cols-4">
           {c.bots.items.map((item) => (
-            <li
-              key={item.title}
-              className={cn(
-                'rounded-card flex gap-4 p-5 ring-1 ring-white/10 sm:block md:p-6',
-                tint[item.tone],
-              )}
-            >
+            <li key={item.title} className="flex items-start gap-3">
               <IconTile icon={item.icon} tone={item.tone} />
               <div className="min-w-0">
-                <h3 className="text-lg leading-snug font-medium tracking-[-0.02em] sm:mt-4">
+                <h3 className="text-[17px] leading-snug font-medium tracking-[-0.02em]">
                   {item.title}
                 </h3>
-                <p className="text-ink-soft mt-1.5 text-[15px] leading-relaxed">{item.body}</p>
+                <p className="text-ink-soft mt-1 text-[15px] leading-snug">{item.body}</p>
               </div>
             </li>
           ))}

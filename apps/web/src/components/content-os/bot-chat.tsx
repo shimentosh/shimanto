@@ -177,67 +177,149 @@ export function BotMark({ className }: { className?: string }) {
   );
 }
 
-function Attachment({ show, files }: { show: Chat['show']; files: ChatAttachments }) {
+type MockCopy = Bot['mock'];
+
+/** The poster's row on a mock: avatar, name, a small line, and the platform's logo. */
+function MockHead({
+  platform,
+  name,
+  sub,
+}: {
+  platform: 'YouTube' | 'TikTok' | 'Instagram' | 'Facebook';
+  name: string;
+  sub: string;
+}) {
+  return (
+    <div className="flex items-center gap-2 px-2.5 py-2">
+      <BotMark className="size-7 rounded-full" />
+      <div className="min-w-0 flex-1 leading-tight">
+        <p className="truncate text-[12px] font-semibold text-[#F3EFE4]">{name}</p>
+        <p className="truncate text-[10px] text-[#8b877c]">{sub}</p>
+      </div>
+      <SocialIcon platform={platform} className="size-5 rounded-full" />
+    </div>
+  );
+}
+
+/** Like, comment, share: the row under a post, drawn small. */
+function MockActions({ icons }: { icons: Array<'heart' | 'chat' | 'send'> }) {
+  return (
+    <div className="flex items-center gap-3 px-2.5 py-2 text-[#B9B4A7]">
+      {icons.map((icon) => (
+        <Icon key={icon} name={icon} className="size-4" />
+      ))}
+    </div>
+  );
+}
+
+const mockCard = 'cos-rise overflow-hidden rounded-[14px] bg-[#0f1113] ring-1 ring-white/12';
+
+/** What the bot made, shown where it will live: a YouTube card, a Short, an Instagram or Facebook post. */
+function Attachment({
+  show,
+  files,
+  mock,
+}: {
+  show: Chat['show'];
+  files: ChatAttachments;
+  mock: MockCopy;
+}) {
   if (show === 'carousel') {
     return (
-      <div className="grid grid-cols-4 gap-1.5">
-        {files.carousel.slice(0, 4).map((src, i) => (
-          <img
-            key={src}
-            src={src}
-            alt=""
-            width={180}
-            height={225}
-            className="cos-rise aspect-[4/5] w-full rounded-[8px] object-cover ring-1 ring-white/10"
-            style={{ animationDelay: `${i * 90}ms` }}
-          />
-        ))}
+      <div className={cn(mockCard, 'w-[78%]')}>
+        <MockHead platform="Instagram" name={mock.handle} sub={mock.ready} />
+        <div className="flex snap-x gap-1 overflow-hidden">
+          {files.carousel.slice(0, 3).map((src, i) => (
+            <img
+              key={src}
+              src={src}
+              alt=""
+              width={360}
+              height={450}
+              className={cn(
+                'cos-rise aspect-[4/5] object-cover',
+                i === 0 ? 'w-[72%] shrink-0' : 'w-[40%] shrink-0 opacity-70',
+              )}
+              style={{ animationDelay: `${i * 90}ms` }}
+            />
+          ))}
+        </div>
+        <div className="flex items-center justify-between pr-2.5">
+          <MockActions icons={['heart', 'chat', 'send']} />
+          <span aria-hidden="true" className="flex gap-1">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <span
+                key={i}
+                className={cn('size-1 rounded-full', i === 0 ? 'bg-signal' : 'bg-white/25')}
+              />
+            ))}
+          </span>
+        </div>
       </div>
     );
   }
   if (show === 'reel') {
     return (
-      <video
-        src={files.reel.video}
-        poster={files.reel.poster}
-        autoPlay
-        muted
-        loop
-        playsInline
-        className="cos-rise aspect-[9/16] w-[46%] rounded-[12px] object-cover ring-1 ring-white/10"
-      />
+      <div className="cos-rise relative aspect-[9/16] w-[48%] overflow-hidden rounded-[18px] bg-black ring-1 ring-white/15">
+        <video
+          src={files.reel.video}
+          poster={files.reel.poster}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="size-full object-cover"
+        />
+        <span className="absolute top-2 left-2">
+          <SocialIcon platform="TikTok" className="size-6 rounded-full" />
+        </span>
+        <span className="absolute right-1.5 bottom-12 flex flex-col items-center gap-2.5 text-white drop-shadow">
+          <Icon name="heart" className="size-5" />
+          <Icon name="chat" className="size-5" />
+          <Icon name="send" className="size-5" />
+        </span>
+        <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-2.5 pt-6 pb-2">
+          <span className="block truncate text-[11px] font-semibold text-white">{mock.handle}</span>
+          <span className="block truncate text-[10px] text-white/75">{mock.ready}</span>
+        </span>
+      </div>
     );
   }
   if (show === 'youtube') {
-    // The long video, then the Shorts cut from it: one request, several kinds of work.
+    // The long video as a YouTube card, then the Shorts cut from it: one request, several kinds of work.
     return (
       <div className="cos-rise space-y-2">
-        <div className="relative overflow-hidden rounded-[12px] shadow-[0_18px_50px_-20px_rgba(245,184,61,0.55)] ring-1 ring-white/15">
-          <video
-            src={files.youtube.video}
-            poster={files.youtube.poster}
-            autoPlay
-            muted
-            loop
-            playsInline
-            className="aspect-video w-full object-cover"
-          />
-          <span className="absolute top-2 left-2 flex items-center gap-1.5 rounded-full bg-black/55 py-0.5 pr-2 pl-1 text-[10px] font-medium text-white backdrop-blur">
-            <SocialIcon platform="YouTube" className="size-4 rounded-full" />
-            YouTube
-          </span>
+        <div className={cn(mockCard, 'shadow-[0_18px_50px_-20px_rgba(255,0,0,0.45)]')}>
+          <div className="relative">
+            <video
+              src={files.youtube.video}
+              poster={files.youtube.poster}
+              autoPlay
+              muted
+              loop
+              playsInline
+              className="aspect-video w-full object-cover"
+            />
+            <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-white/25">
+              <span className="block h-full w-[38%] bg-[#FF0033]" />
+            </span>
+          </div>
+          <MockHead platform="YouTube" name={mock.channel} sub={mock.ready} />
         </div>
         {files.shorts.length > 0 && (
           <div className="flex items-end gap-2">
             {files.shorts.map((src, i) => (
               <span
                 key={src}
-                className="cos-rise relative aspect-[9/16] w-[22%] overflow-hidden rounded-[8px] ring-1 ring-white/15"
+                className="cos-rise relative aspect-[9/16] w-[22%] overflow-hidden rounded-[10px] ring-1 ring-white/15"
                 style={{ animationDelay: `${150 + i * 120}ms` }}
               >
                 <img src={src} alt="" width={180} height={320} className="size-full object-cover" />
-                <span className="absolute right-1 bottom-1 grid size-4 place-items-center rounded-full bg-black/55 text-white">
-                  <Icon name="play" className="size-2" />
+                <span className="absolute top-1 left-1">
+                  <SocialIcon
+                    platform={i === 1 ? 'Instagram' : i === 2 ? 'TikTok' : 'YouTube'}
+                    className="size-4 rounded-full"
+                  />
                 </span>
               </span>
             ))}
@@ -247,17 +329,19 @@ function Attachment({ show, files }: { show: Chat['show']; files: ChatAttachment
     );
   }
   return (
-    <div className="cos-rise grid grid-cols-[42%_1fr] gap-3 rounded-[12px] bg-white/[0.04] p-2 ring-1 ring-white/10">
+    <div className={cn(mockCard, 'w-[82%]')}>
+      <MockHead platform="Facebook" name={mock.channel} sub={mock.draft} />
+      <p className="line-clamp-2 px-2.5 pb-2 text-[12px] leading-snug text-[#B9B4A7]">
+        {files.post.caption}
+      </p>
       <img
         src={files.post.image}
         alt=""
         width={360}
         height={450}
-        className="aspect-[4/5] w-full rounded-[8px] object-cover"
+        className="aspect-[5/4] w-full object-cover object-top"
       />
-      <p className="line-clamp-6 self-center text-[13px] leading-relaxed text-[#B9B4A7]">
-        {files.post.caption}
-      </p>
+      <MockActions icons={['heart', 'chat', 'send']} />
     </div>
   );
 }
@@ -503,7 +587,7 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
               {done && (
                 <div className="cos-rise space-y-3">
                   <p className="text-[15px] leading-snug text-[#F3EFE4]">{chat.reply}</p>
-                  <Attachment show={chat.show} files={files} />
+                  <Attachment show={chat.show} files={files} mock={bot.mock} />
                 </div>
               )}
               {finale && <Finale copy={bot.finale} />}
