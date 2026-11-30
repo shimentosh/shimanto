@@ -4,7 +4,7 @@ export const bn: ContentOsCopy = {
   meta: {
     title: 'Content OS: বড় হতে চাওয়া চ্যানেলের AI কনটেন্ট মেশিন',
     description:
-      'ক্লান্ত না হয়ে প্রতিদিন পোস্ট করুন, Content OS আপনার ভিডিও, Short, carousel আর পোস্টের রিসার্চ, লেখা, voice আর এডিট করে Claude বা Codex-এর ভেতরে, YouTube, TikTok, Instagram আর Facebook-এর জন্য, {price}, একবারই পেমেন্ট',
+      'ক্লান্ত না হয়ে প্রতিদিন পোস্ট করুন, Content OS লম্বা ভিডিও clip করে, talking-head এডিট করে আর cinematic ও AI ভিডিও, Short, carousel আর পোস্ট বানায় Claude বা Codex-এর ভেতরে, YouTube, TikTok, Instagram আর Facebook-এর জন্য, {price}, একবারই পেমেন্ট',
   },
 
   nav: {
@@ -160,18 +160,11 @@ export const bn: ContentOsCopy = {
     },
     items: [
       {
-        title: 'Clip আর Shorts',
+        title: 'Clipping',
         body: 'লম্বা ভিডিও দিন, caption-সহ Shorts পাবেন',
         icon: 'layers',
         tone: 'create',
         media: 'podcast',
-      },
-      {
-        title: 'Faceless চ্যানেল',
-        body: 'স্ক্রিপ্ট, voice আর render, ক্যামেরা লাগে না',
-        icon: 'play',
-        tone: 'spark',
-        media: 'faceless',
       },
       {
         title: 'Talking-head এডিট',
@@ -181,6 +174,27 @@ export const bn: ContentOsCopy = {
         media: 'talking-head',
       },
       {
+        title: 'Cinematic ভিডিও',
+        body: 'ফিল্মের লুক: letterbox, ধীর ক্যামেরা আর আবহ',
+        icon: 'video',
+        tone: 'idea',
+        media: 'cinematic',
+      },
+      {
+        title: 'AI ভিডিও আর voice',
+        body: 'AI দিয়ে বানানো দৃশ্য আর clip, সাথে voiceover',
+        icon: 'spark',
+        tone: 'spark',
+        media: 'ai-visual',
+      },
+      {
+        title: 'Faceless চ্যানেল',
+        body: 'স্ক্রিপ্ট, voice আর render, ক্যামেরা লাগে না',
+        icon: 'play',
+        tone: 'create',
+        media: 'faceless',
+      },
+      {
         title: 'Carousel আর পোস্ট',
         body: '৩৯টা layout, caption-সহ',
         icon: 'grid',
@@ -188,22 +202,8 @@ export const bn: ContentOsCopy = {
         media: 'carousel',
       },
       {
-        title: 'AI voice',
-        body: 'Voiceover আর clone voice, আপনার key-তে',
-        icon: 'mic',
-        tone: 'idea',
-        media: 'host',
-      },
-      {
-        title: 'রিসার্চ থেকে ভিডিও',
-        body: 'সোর্স খোঁজে, clip নামায়, ভিডিও বানায়',
-        icon: 'globe',
-        tone: 'signal',
-        media: 'newsroom-explainer',
-      },
-      {
         title: 'Claude যা পারে, সব',
-        body: 'সাথে ৪৩টা skill আর ১৮টা agent',
+        body: 'রিসার্চ, সাথে ৪৩টা skill আর ১৮টা agent',
         icon: 'cpu',
         tone: 'build',
         media: 'mx-code-to-3d',

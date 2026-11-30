@@ -4,7 +4,7 @@ export const en: ContentOsCopy = {
   meta: {
     title: 'Content OS: the AI content machine for growing channels',
     description:
-      'Post every day without burning out. Content OS researches, writes, voices and edits your videos, Shorts, carousels and posts inside Claude or Codex, for YouTube, TikTok, Instagram and Facebook. {price}, one-time.',
+      'Post every day without burning out. Content OS clips long videos, edits talking heads and makes cinematic and AI video, Shorts, carousels and posts inside Claude or Codex, for YouTube, TikTok, Instagram and Facebook. {price}, one-time.',
   },
 
   nav: {
@@ -161,18 +161,11 @@ export const en: ContentOsCopy = {
     },
     items: [
       {
-        title: 'Clips & Shorts',
+        title: 'Clipping',
         body: 'Long video in, captioned Shorts out.',
         icon: 'layers',
         tone: 'create',
         media: 'podcast',
-      },
-      {
-        title: 'Faceless channels',
-        body: 'Script, voice and render. No camera.',
-        icon: 'play',
-        tone: 'spark',
-        media: 'faceless',
       },
       {
         title: 'Talking-head edits',
@@ -182,6 +175,27 @@ export const en: ContentOsCopy = {
         media: 'talking-head',
       },
       {
+        title: 'Cinematic video',
+        body: 'Film look: letterbox, slow camera, atmosphere.',
+        icon: 'video',
+        tone: 'idea',
+        media: 'cinematic',
+      },
+      {
+        title: 'AI video & voice',
+        body: 'Generated scenes and clips, with voiceover.',
+        icon: 'spark',
+        tone: 'spark',
+        media: 'ai-visual',
+      },
+      {
+        title: 'Faceless channels',
+        body: 'Script, voice and render. No camera.',
+        icon: 'play',
+        tone: 'create',
+        media: 'faceless',
+      },
+      {
         title: 'Carousels & posts',
         body: '39 layouts, captions included.',
         icon: 'grid',
@@ -189,22 +203,8 @@ export const en: ContentOsCopy = {
         media: 'carousel',
       },
       {
-        title: 'AI voice',
-        body: 'Voiceover and cloned voices, on your key.',
-        icon: 'mic',
-        tone: 'idea',
-        media: 'host',
-      },
-      {
-        title: 'Research to video',
-        body: 'Finds sources, grabs clips, builds the video.',
-        icon: 'globe',
-        tone: 'signal',
-        media: 'newsroom-explainer',
-      },
-      {
         title: 'Everything Claude can do',
-        body: '43 skills and 18 agents on top.',
+        body: 'Research, plus 43 skills and 18 agents.',
         icon: 'cpu',
         tone: 'build',
         media: 'mx-code-to-3d',
