@@ -3,8 +3,13 @@
 /* eslint-disable @next/next/no-img-element -- platform thumbnails, already web-sized */
 import { Icon, cn } from '@shimanto/ui';
 import { useEffect, useRef, useState } from 'react';
-import type { ContentOsCopy } from '@/content/content-os';
-import { INSPIRATION, inspirationThumb } from '@/content/content-os/inspiration';
+import type { ContentOsCopy, ContentOsLocale } from '@/content/content-os';
+import {
+  BN_INSPIRATION,
+  INSPIRATION,
+  bnInspirationThumb,
+  inspirationThumb,
+} from '@/content/content-os/inspiration';
 import { MADE, type MadeItem } from '@/content/content-os/made';
 import { SocialIcon } from '@/components/page/social-icon';
 
@@ -31,7 +36,7 @@ interface Tile {
 
 const youtube = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
 
-function tiles(copy: Copy): Tile[] {
+function tiles(copy: Copy, lang: ContentOsLocale): Tile[] {
   const made = MADE.map((item): Tile => {
     const base = {
       ours: true,
@@ -75,7 +80,27 @@ function tiles(copy: Copy): Tile[] {
     link: `https://www.instagram.com/p/${reel.id}/`,
     shape: 'tall',
   }));
-  return [...made, ...viral];
+  // The Bangla page leads its viral reels with Bangla pages' own.
+  const bangla =
+    lang === 'bn'
+      ? BN_INSPIRATION.map((reel): Tile => {
+          const link = `https://www.facebook.com/reel/${reel.id}`;
+          return {
+            key: reel.id,
+            ours: false,
+            platform: 'Facebook',
+            image: bnInspirationThumb(reel.id),
+            title: copy.by.replace('{name}', reel.by),
+            line: copy.viral,
+            tag: copy.viral,
+            stat: reel.stat,
+            embed: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(link)}&show_text=false&autoplay=true`,
+            link,
+            shape: reel.wide ? 'wide' : 'tall',
+          };
+        })
+      : [];
+  return [...made, ...bangla, ...viral];
 }
 
 /** The player: the platform's own embed in a dialog over the page. */
@@ -163,8 +188,8 @@ const STEP = 8;
  * cards. A card is only a picture until it is tapped; then the platform's own player opens over the
  * page. Each card says whether it was made with Content OS or whose reel it is.
  */
-export function MadeWith({ copy }: { copy: Copy }) {
-  const all = tiles(copy);
+export function MadeWith({ copy, lang }: { copy: Copy; lang: ContentOsLocale }) {
+  const all = tiles(copy, lang);
   const [filter, setFilter] = useState<'all' | 'ours' | 'viral'>('all');
   const [count, setCount] = useState(STEP);
   const [open, setOpen] = useState<Tile | null>(null);

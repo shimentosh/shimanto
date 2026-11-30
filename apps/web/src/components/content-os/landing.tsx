@@ -612,7 +612,7 @@ export function ContentOsLanding({
             intro={c.made.intro}
           />
           <div className="mt-8 md:mt-12">
-            <MadeWith copy={c.made} />
+            <MadeWith copy={c.made} lang={lang} />
           </div>
         </Section>
       )}
