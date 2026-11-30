@@ -122,7 +122,7 @@ export const CARD_DEMOS = [
   'everything',
 ] as const;
 /** Bump when a card's file is replaced in R2 (the CDN caches by URL). */
-const CARD_VERSION = '2';
+const CARD_VERSION = '3';
 const cardUrl = (key: string) => `${CONTENT_OS_MEDIA}/${key}?v=${MEDIA_VERSION}.${CARD_VERSION}`;
 export const cardDemo = (id: string): (DemoVideo & { aspect: '4:5' }) | null =>
   (CARD_DEMOS as readonly string[]).includes(id)
