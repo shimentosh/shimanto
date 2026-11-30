@@ -31,17 +31,20 @@ const Done = ({ children }: { children: React.ReactNode }) => (
 function Order({ v, price }: { v: Visual; price: string }) {
   return (
     <Frame>
-      <div className="flex items-center gap-2.5">
+      {/* The name and price never break; a long "paid" label (Bangla) drops to its own line */}
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
         <BotMark className="size-8 rounded-lg" />
-        <div className="min-w-0 flex-1">
+        <div className="flex-1 whitespace-nowrap">
           <p className="font-medium">Content OS</p>
           <p className="text-ink-soft text-xs">{price}</p>
         </div>
-        <Done>{v.paid}</Done>
+        <span className="shrink-0">
+          <Done>{v.paid}</Done>
+        </span>
       </div>
-      <div className="mt-3 flex items-center gap-2 rounded-xl bg-white/[0.05] px-2.5 py-2">
-        <Icon name="user" className="text-spark size-3.5" />
-        <span className="text-ink-soft">{v.account}</span>
+      <div className="mt-3 flex items-start gap-2 rounded-xl bg-white/[0.05] px-2.5 py-2">
+        <Icon name="user" className="text-spark mt-0.5 size-3.5 shrink-0" />
+        <span className="text-ink-soft min-w-0 leading-snug">{v.account}</span>
       </div>
     </Frame>
   );
