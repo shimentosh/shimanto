@@ -263,6 +263,66 @@ function Attachment({ show, files }: { show: Chat['show']; files: ChatAttachment
 }
 
 /**
+ * While the steps run: how far along it is, and the outline of what is being made (the same shape
+ * the finished files take), so the chat is never an empty box.
+ */
+function Working({ show, at, of }: { show: Chat['show']; at: number; of: number }) {
+  const block = 'animate-pulse rounded-[10px] bg-white/[0.07] ring-1 ring-white/10';
+  return (
+    <div className="cos-rise space-y-3 pt-1">
+      <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+        <span
+          className="from-signal to-build block h-full rounded-full bg-gradient-to-r transition-[width] duration-700 ease-out"
+          style={{ width: `${Math.min(96, (at / (of + 1)) * 100)}%` }}
+        />
+      </div>
+      {show === 'carousel' && (
+        <div className="grid grid-cols-4 gap-1.5">
+          {[0, 1, 2, 3].map((i) => (
+            <span
+              key={i}
+              className={cn(block, 'aspect-[4/5]')}
+              style={{ animationDelay: `${i * 120}ms` }}
+            />
+          ))}
+        </div>
+      )}
+      {show === 'reel' && <span className={cn(block, 'block aspect-[9/16] w-[46%]')} />}
+      {show === 'youtube' && (
+        <div className="space-y-2">
+          <span className={cn(block, 'grid aspect-video w-full place-items-center')}>
+            <Icon name="play" className="size-6 text-white/25" />
+          </span>
+          <div className="flex gap-2">
+            {[0, 1, 2].map((i) => (
+              <span
+                key={i}
+                className={cn(block, 'aspect-[9/16] w-[22%]')}
+                style={{ animationDelay: `${i * 120}ms` }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+      {show === 'post' && (
+        <div className="grid grid-cols-[42%_1fr] gap-3">
+          <span className={cn(block, 'aspect-[4/5]')} />
+          <span className="space-y-2 self-center">
+            {[100, 92, 96, 70].map((w) => (
+              <span
+                key={w}
+                className="block h-2.5 animate-pulse rounded-full bg-white/[0.08]"
+                style={{ width: `${w}%` }}
+              />
+            ))}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
  * Content OS as a bot: a chat that types a request, shows what it does, and replies with a real
  * output, cycling through carousels, reels, posts and YouTube. Pausable; static under reduced
  * motion, where the chips switch chats by hand.
@@ -398,7 +458,7 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
       <div
         ref={scroller}
         aria-hidden="true"
-        className="h-[380px] space-y-4 overflow-hidden px-4 py-5 sm:h-[420px]"
+        className="h-[400px] space-y-4 overflow-hidden bg-[radial-gradient(120%_70%_at_100%_0%,rgba(46,155,247,0.10),transparent_60%)] px-4 py-5 sm:h-[460px] sm:px-5"
       >
         <div className="flex justify-end">
           <p className="max-w-[85%] rounded-[16px] rounded-br-[4px] bg-[#2E9BF7] px-4 py-2.5 text-[15px] leading-snug text-[#0E0F0C]">
@@ -411,6 +471,17 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
           <div className="flex gap-3">
             <BotMark className="size-7 rounded-[8px] text-[10px]" />
             <div className="min-w-0 flex-1 space-y-2">
+              {!reduced && steps === 0 && (
+                <span className="inline-flex items-center gap-1 rounded-[14px] rounded-bl-[4px] bg-white/[0.06] px-3.5 py-3 ring-1 ring-white/10">
+                  {[0, 1, 2].map((i) => (
+                    <span
+                      key={i}
+                      className="size-1.5 animate-bounce rounded-full bg-[#B9B4A7]"
+                      style={{ animationDelay: `${i * 140}ms` }}
+                    />
+                  ))}
+                </span>
+              )}
               <ul className="space-y-1.5">
                 {chat.steps.map((step, i) =>
                   reduced || i < steps ? (
@@ -428,6 +499,7 @@ export function BotChat({ bot, files }: { bot: Bot; files: ChatAttachments }) {
                   ) : null,
                 )}
               </ul>
+              {!done && steps > 0 && <Working show={chat.show} at={steps} of={chat.steps.length} />}
               {done && (
                 <div className="cos-rise space-y-3">
                   <p className="text-[15px] leading-snug text-[#F3EFE4]">{chat.reply}</p>

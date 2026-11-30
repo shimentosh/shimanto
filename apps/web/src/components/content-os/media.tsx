@@ -1,7 +1,28 @@
 'use client';
 
 import { Icon, cn, useFinePointer, useInView, usePrefersReducedMotion } from '@shimanto/ui';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+
+const PLAY_FILM = 'cos-play-film';
+
+/** A button that starts the page's film (StoryVideo) and brings it into view. */
+export function PlayFilmButton({
+  className,
+  children,
+}: {
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={() => window.dispatchEvent(new Event(PLAY_FILM))}
+    >
+      {children}
+    </button>
+  );
+}
 
 /**
  * A film behind a poster: nothing downloads until the visitor presses play. A film with a voice
@@ -30,8 +51,19 @@ export function StoryVideo({
   className?: string;
 }) {
   const [playing, setPlaying] = useState(false);
+  const frame = useRef<HTMLDivElement>(null);
+  // "Watch the demo" elsewhere on the page starts the film here (see PlayFilmButton).
+  useEffect(() => {
+    const play = () => {
+      setPlaying(true);
+      frame.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    window.addEventListener(PLAY_FILM, play);
+    return () => window.removeEventListener(PLAY_FILM, play);
+  }, []);
   return (
     <div
+      ref={frame}
       id="story"
       className={cn(
         'bg-night relative overflow-hidden rounded-[20px] shadow-[0_40px_120px_-40px_rgba(46,155,247,0.55)] ring-1 ring-white/10 md:rounded-[28px]',

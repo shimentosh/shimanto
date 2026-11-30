@@ -62,6 +62,8 @@ export interface ContentOsCopy {
 
   /** The hero's chat: Content OS shown as a bot you talk to, cycling through real jobs. */
   bot: {
+    /** The chat's own section, next to it: the headline, a line, and what comes back. */
+    ask: { eyebrow: string; title: string; rest: string; intro: string; points: string[] };
     name: string;
     status: string;
     placeholder: string;

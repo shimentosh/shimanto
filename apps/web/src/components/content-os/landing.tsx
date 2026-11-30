@@ -26,7 +26,7 @@ import { ClaudeMark, WithClaude } from './claude-mark';
 import { CopyCode } from './copy-code';
 import { GrowthMock } from './growth-mock';
 import { HowVisual } from './how-visuals';
-import { HoverClip, StoryVideo } from './media';
+import { HoverClip, PlayFilmButton, StoryVideo } from './media';
 import { BuyButton, Headline, IconTile, offer, rail, tint } from './parts';
 import { pressDark } from './press';
 import { ContentOsReviews } from './reviews';
@@ -191,13 +191,13 @@ export function ContentOsLanding({
         }}
       />
 
-      {/* ───── 1. Hero: promise, price, one-time, order. All above the fold on a phone. ───── */}
+      {/* ───── 1. Hero: promise, price, one-time, order (above the fold on a phone), and the film ───── */}
       <section id="top" className="relative isolate overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -top-48 left-1/2 -z-10 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,155,247,0.20),transparent)]"
         />
-        <Container className="relative grid gap-10 pt-4 pb-12 md:gap-12 md:pt-12 md:pb-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-14 lg:pb-24">
+        <Container className="relative grid gap-10 pt-4 pb-12 md:gap-12 md:pt-12 md:pb-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-12 lg:pb-24">
           <div>
             {/* The badge: "an AI content team in ✳ Claude". Pops in once, with one soft sheen. */}
             <p className="group rounded-pill relative inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 overflow-hidden bg-white/[0.05] py-1.5 pr-1.5 pl-3.5 text-sm leading-snug text-[#F3EFE4]/85 shadow-[0_8px_30px_-12px_rgba(217,119,87,0.45)] ring-1 ring-white/[0.12] backdrop-blur motion-safe:animate-[pop-in_0.6s_cubic-bezier(0.22,1,0.36,1)_both]">
@@ -251,16 +251,15 @@ export function ContentOsLanding({
                 comingSoon={c.pricing.comingSoon}
                 className="w-full sm:w-auto"
               />
-              <a
-                href="#does"
+              <PlayFilmButton
                 className={cn(
                   pressDark,
-                  'rounded-pill inline-flex items-center justify-center gap-2 px-6 py-4 text-[17px] font-medium',
+                  'rounded-pill inline-flex cursor-pointer items-center justify-center gap-2 px-6 py-4 text-[17px] font-medium',
                 )}
               >
                 <Icon name="play" className="size-4 shrink-0" />
                 {c.hero.watch}
-              </a>
+              </PlayFilmButton>
             </div>
             <p className="text-ink-soft mt-5 text-sm">
               {c.hero.points.map((point) => point.text).join(' · ')}
@@ -277,9 +276,55 @@ export function ContentOsLanding({
               </ul>
             </div>
           </div>
-          <BotChat bot={c.bot} files={attachments} />
+          {/* The film: everything it makes, in a minute and a half */}
+          <div>
+            <StoryVideo
+              src={filmDemo[lang].full}
+              poster={filmDemo[lang].poster}
+              width={1920}
+              height={1080}
+              label={c.does.video.label}
+              duration={filmDemo[lang].length}
+              sound
+            />
+            <p className="text-ink-soft mt-3 flex items-center justify-center gap-2 text-sm">
+              <Icon name="play" className="text-signal size-3.5 shrink-0" />
+              {c.does.video.caption}
+            </p>
+          </div>
         </Container>
       </section>
+
+      {/* ───── Just ask: the chat. One line in, finished files out ───── */}
+      <Section divided labelledBy="cos-ask" id="ask" className="scroll-mt-8">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-14">
+          <div>
+            <Headline
+              compact
+              id="cos-ask"
+              eyebrow={c.bot.ask.eyebrow}
+              icon="chat"
+              tone="signal"
+              title={c.bot.ask.title}
+              rest={c.bot.ask.rest}
+            />
+            <p className="text-ink-soft mt-5 max-w-[40ch] text-[17px] leading-relaxed md:text-lg">
+              {c.bot.ask.intro}
+            </p>
+            <ul className="mt-6 space-y-3">
+              {c.bot.ask.points.map((point) => (
+                <li key={point} className="flex items-start gap-3 text-[17px] leading-snug">
+                  <span className="bg-build/15 text-build mt-0.5 grid size-6 shrink-0 place-items-center rounded-full">
+                    <Icon name="check" className="size-3.5" />
+                  </span>
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <BotChat bot={c.bot} files={attachments} />
+        </div>
+      </Section>
 
       {/* ───── The shift: shown, not told. An example channel growing once Content OS posts daily ───── */}
       <Section divided labelledBy="cos-shift" id="shift" className="scroll-mt-8">
@@ -302,7 +347,7 @@ export function ContentOsLanding({
         </div>
       </Section>
 
-      {/* ───── 2. What it does: the demo film, one card per job, the way to the examples ───── */}
+      {/* ───── 2. What it does: one card per job, the way to the examples ───── */}
       <Section divided labelledBy="cos-does" id="does" className="scroll-mt-8">
         <Headline
           compact
@@ -314,18 +359,6 @@ export function ContentOsLanding({
           rest={c.does.rest}
           intro={c.does.intro}
         />
-        <div className="mt-8 md:mt-12">
-          <StoryVideo
-            src={filmDemo[lang].full}
-            poster={filmDemo[lang].poster}
-            width={1920}
-            height={1080}
-            label={c.does.video.label}
-            duration={filmDemo[lang].length}
-            sound
-          />
-          <p className="text-ink-soft mt-3 text-center text-sm">{c.does.video.caption}</p>
-        </div>
         {/* One card per job, each showing real work: plays on screen, opens full size on tap */}
         <ul
           className={cn(

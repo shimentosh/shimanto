@@ -50,6 +50,17 @@ export const bn: ContentOsCopy = {
     buy: '{price}-এ অর্ডার করুন',
   },
   bot: {
+    ask: {
+      eyebrow: 'শুধু বলুন',
+      title: 'সহজ কথায় বলুন',
+      rest: 'তৈরি ফাইল পাবেন',
+      intro: 'এক লাইন লিখুন, ও চ্যানেলের brain আর আগের ভিডিও পড়ে পুরো কাজটা করে দেয়',
+      points: [
+        'YouTube ভিডিও, সাথে তার থেকে কাটা Shorts',
+        'Carousel আর পোস্ট, caption-সহ',
+        'আপনি দেখে পোস্ট করবেন',
+      ],
+    },
     name: 'Content OS',
     status: '৩টা চ্যানেল চালায়',
     placeholder: 'ভিডিও, Short, আইডিয়া চান…',

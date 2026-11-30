@@ -51,6 +51,18 @@ export const en: ContentOsCopy = {
   },
 
   bot: {
+    ask: {
+      eyebrow: 'Just ask',
+      title: 'Ask in plain words.',
+      rest: 'Get finished files.',
+      intro:
+        'Type one line. It reads the channel’s brain and past videos, then does the whole job.',
+      points: [
+        'A YouTube video, with the Shorts cut from it',
+        'Carousels and posts, captions included',
+        'You review and post',
+      ],
+    },
     name: 'Content OS',
     status: 'runs 3 channels',
     placeholder: 'Ask for a video, a Short, ideas…',
