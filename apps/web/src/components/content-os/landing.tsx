@@ -197,8 +197,8 @@ export function ContentOsLanding({
           aria-hidden="true"
           className="pointer-events-none absolute -top-48 left-1/2 -z-10 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(46,155,247,0.20),transparent)]"
         />
-        <Container className="relative grid gap-10 pt-4 pb-12 md:gap-12 md:pt-12 md:pb-16 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-center lg:gap-12 lg:pb-24">
-          <div>
+        <Container className="relative pt-4 pb-12 md:pt-12 md:pb-16 lg:pb-24">
+          <div className="mx-auto flex max-w-[860px] flex-col items-center text-center">
             {/* The badge: "an AI content team in ✳ Claude". Pops in once, with one soft sheen. */}
             <p className="group rounded-pill relative inline-flex max-w-full flex-wrap items-center gap-x-2.5 gap-y-1 overflow-hidden bg-white/[0.05] py-1.5 pr-1.5 pl-3.5 text-sm leading-snug text-[#F3EFE4]/85 shadow-[0_8px_30px_-12px_rgba(217,119,87,0.45)] ring-1 ring-white/[0.12] backdrop-blur motion-safe:animate-[pop-in_0.6s_cubic-bezier(0.22,1,0.36,1)_both]">
               <span
@@ -207,18 +207,18 @@ export function ContentOsLanding({
               />
               <WithClaude text={c.hero.badge.text} />
             </p>
-            <h1 className="cos-display mt-5 text-[clamp(40px,4.8vw,68px)] leading-[0.95] font-medium tracking-[-0.05em] text-balance md:mt-6">
+            <h1 className="cos-display mt-5 text-[clamp(42px,6.4vw,88px)] leading-[0.95] font-medium tracking-[-0.05em] text-balance md:mt-7">
               <span className="block">{c.hero.title.line1}</span>
-              <span className="from-signal via-idea to-build block bg-gradient-to-r bg-clip-text text-transparent">
+              <span className="from-signal via-idea to-build block bg-gradient-to-r bg-clip-text pb-[0.08em] text-transparent">
                 {c.hero.title.line2}
               </span>
             </h1>
-            <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-snug md:mt-6 md:text-xl">
+            <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-snug text-balance md:mt-6 md:text-xl">
               {c.hero.intro}
             </p>
 
             {/* The offer: price, the full price struck through, and one-time */}
-            <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
               <span className="text-[36px] leading-[1.1] font-medium tracking-[-0.03em] md:text-[44px]">
                 {price}
               </span>
@@ -233,7 +233,7 @@ export function ContentOsLanding({
               {[c.hero.oneTime, c.hero.offer].filter(Boolean).join(' · ')}
             </p>
             {deal && (
-              <p className="bg-spark/10 ring-spark/30 mt-4 inline-flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-[14px] px-3.5 py-2 text-[15px] ring-1">
+              <p className="bg-spark/10 ring-spark/30 mt-4 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-[14px] px-3.5 py-2 text-[15px] ring-1">
                 <span className="bg-spark rounded-pill px-2 py-0.5 text-xs font-semibold tracking-wide text-[#0E0F0C] uppercase">
                   {offerBadge}
                 </span>
@@ -244,7 +244,10 @@ export function ContentOsLanding({
               </p>
             )}
 
-            <div id="hero-buy" className="mt-6 grid gap-3 sm:flex sm:flex-wrap sm:items-center">
+            <div
+              id="hero-buy"
+              className="mt-6 grid w-full gap-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-center"
+            >
               <BuyButton
                 href={orderHref}
                 label={orderLabel(c.hero.buy)}
@@ -264,20 +267,13 @@ export function ContentOsLanding({
             <p className="text-ink-soft mt-5 text-sm">
               {c.hero.points.map((point) => point.text).join(' · ')}
             </p>
-            {/* Where the work goes: the platforms, as logos */}
-            <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="text-ink-soft text-sm">{c.hero.madeFor}</span>
-              <ul className="flex gap-2" aria-label={c.grow.platforms.join(', ')}>
-                {c.grow.platforms.map((platform) => (
-                  <li key={platform}>
-                    <SocialIcon platform={platform} className="size-7" />
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
           {/* The film: everything it makes, in a minute and a half */}
-          <div>
+          <div className="relative mx-auto mt-10 max-w-[1040px] md:mt-14">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-x-10 -top-10 -bottom-6 -z-10 rounded-[60px] bg-[radial-gradient(60%_60%_at_50%_40%,rgba(46,155,247,0.28),transparent_70%)] blur-2xl"
+            />
             <StoryVideo
               src={filmDemo[lang].full}
               poster={filmDemo[lang].poster}
@@ -291,6 +287,17 @@ export function ContentOsLanding({
               <Icon name="play" className="text-signal size-3.5 shrink-0" />
               {c.does.video.caption}
             </p>
+          </div>
+          {/* Where the work goes: the platforms, as logos */}
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 md:mt-10">
+            <span className="text-ink-soft text-sm">{c.hero.madeFor}</span>
+            <ul className="flex gap-2" aria-label={c.grow.platforms.join(', ')}>
+              {c.grow.platforms.map((platform) => (
+                <li key={platform}>
+                  <SocialIcon platform={platform} className="size-7" />
+                </li>
+              ))}
+            </ul>
           </div>
         </Container>
       </section>
