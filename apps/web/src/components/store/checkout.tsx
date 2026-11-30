@@ -20,19 +20,25 @@ function money(amount: number, currency: string) {
   return formatPrice(amount, currency);
 }
 
-export function Checkout() {
+/**
+ * The checkout. On its own page it reads the cart from `?items=`; given `slugs` it checks those out
+ * instead, and `embedded` drops the page's own heading and Back link (a landing page shows it in a
+ * dialog, so buyers never leave the page they were sold on).
+ */
+export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedded?: boolean }) {
   const id = useId();
   const router = useRouter();
   const params = useSearchParams();
+  const wanted = slugs?.join(',');
   const items = useMemo(
     () =>
-      (params.get('items') ?? '')
+      (wanted ?? params.get('items') ?? '')
         .split(',')
         .map((s) => s.trim())
         .filter((s) => /^[a-z0-9-]{1,120}$/.test(s))
         .slice(0, 10)
         .map((slug) => ({ slug })),
-    [params],
+    [params, wanted],
   );
   const cancelled = params.get('cancelled') === '1';
 
@@ -130,7 +136,11 @@ export function Checkout() {
   }, [items, coupon, quoteAttempt]);
 
   // Same on server and client (no hydration mismatch): back to this checkout after signing in.
-  const returnUrl = `${PUBLIC_SITE_URL}/checkout?${params.toString()}`;
+  // Where a cancelled payment comes back to: always the checkout page, with the same cart.
+  const returnUrl =
+    wanted === undefined
+      ? `${PUBLIC_SITE_URL}/checkout?${params.toString()}`
+      : `${PUBLIC_SITE_URL}/checkout?items=${encodeURIComponent(wanted)}`;
   const loginHref = `${PORTAL_URL}/login?return=${encodeURIComponent(returnUrl)}${email ? `&email=${encodeURIComponent(email)}` : ''}`;
 
   const submit = useCallback(
@@ -268,25 +278,27 @@ export function Checkout() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <button
-            type="button"
-            onClick={() => (window.history.length > 1 ? router.back() : router.push('/products'))}
-            className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
-          >
-            <Icon name="arrowLeft" className="size-4" />
-            Back
-          </button>
-          <h1 className="mt-3 text-[clamp(32px,4.5vw,52px)] leading-[1.02] font-medium tracking-[-0.045em]">
-            {free ? 'Claim it in a minute.' : 'Almost yours.'}
-          </h1>
+      {!embedded && (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <button
+              type="button"
+              onClick={() => (window.history.length > 1 ? router.back() : router.push('/products'))}
+              className="text-ink-soft hover:text-ink inline-flex items-center gap-1.5 text-sm font-medium transition-colors"
+            >
+              <Icon name="arrowLeft" className="size-4" />
+              Back
+            </button>
+            <h1 className="mt-3 text-[clamp(32px,4.5vw,52px)] leading-[1.02] font-medium tracking-[-0.045em]">
+              {free ? 'Claim it in a minute.' : 'Almost yours.'}
+            </h1>
+          </div>
+          <p className="text-ink-soft rounded-pill bg-ink/[0.05] hidden items-center gap-2 px-3.5 py-2 text-sm sm:inline-flex">
+            <Icon name="lock" className="text-build size-4" />
+            Secure checkout
+          </p>
         </div>
-        <p className="text-ink-soft rounded-pill bg-ink/[0.05] hidden items-center gap-2 px-3.5 py-2 text-sm sm:inline-flex">
-          <Icon name="lock" className="text-build size-4" />
-          Secure checkout
-        </p>
-      </div>
+      )}
 
       {cancelled && (
         <p role="status" className="bg-spark/15 mt-6 flex gap-2 rounded-2xl px-4 py-3">
@@ -295,8 +307,13 @@ export function Checkout() {
         </p>
       )}
 
-      <div className="mt-8 grid items-start gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] lg:gap-12">
-        <aside className="lg:sticky lg:top-28 lg:order-2">
+      <div
+        className={cn(
+          'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] lg:gap-12',
+          !embedded && 'mt-8 lg:mt-10',
+        )}
+      >
+        <aside className={cn('lg:sticky lg:order-2', embedded ? 'lg:top-0' : 'lg:top-28')}>
           <CheckoutSummary
             quote={quote}
             quoteError={quoteError}

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { CONTENT_OS_MARKETS, type ContentOsCopy, type ContentOsLocale } from '@/content/content-os';
 import type { StoreProduct } from '@/lib/store';
 import { Dock } from './dock';
+import { OrderModal } from './order-modal';
 import { BuyButton, Wordmark, offer } from './parts';
 import { pressDark } from './press';
 
@@ -128,6 +129,8 @@ export function ContentOsShell({
       )}
 
       {children}
+      {/* Order buttons open the checkout over the page instead of leaving it */}
+      <OrderModal title={c.pricing.buy} closeLabel={c.exit.close} />
 
       <footer className="border-t border-white/10 py-10">
         {/* Secure payment: only the ways this market can really pay */}
