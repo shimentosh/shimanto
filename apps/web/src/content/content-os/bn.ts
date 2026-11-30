@@ -152,6 +152,17 @@ export const bn: ContentOsCopy = {
     title: 'আইডিয়া আপনার আছে',
     rest: 'এখন টিমও আছে',
     story: 'weekend না হারিয়েই রোজ পোস্ট, ধারাবাহিকতা দেখতে এমনই',
+    team: {
+      title: 'আজকের ভিডিওতে আপনার টিম',
+      live: 'কাজ চলছে',
+      roles: [
+        { name: 'Researcher', doing: 'টপিক খুঁজছে' },
+        { name: 'Writer', doing: 'স্ক্রিপ্ট লিখছে' },
+        { name: 'Voice', doing: 'Voiceover রেকর্ড করছে' },
+        { name: 'Editor', doing: 'ভিডিও কাটছে' },
+        { name: 'Designer', doing: 'Thumbnail বানাচ্ছে' },
+      ],
+    },
     mock: {
       label:
         'একটা উদাহরণ চ্যানেলের ৩০ দিন: মাঝে মাঝে পোস্টে views প্রায় একই থাকে, Content OS রোজ পোস্ট শুরু করার পর বাড়তে থাকে',

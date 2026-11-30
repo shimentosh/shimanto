@@ -111,6 +111,8 @@ export interface ContentOsCopy {
     rest: string;
     /** One line under the headline; the mock dashboard says the rest. */
     story: string;
+    /** The team at work beside the growing channel: five roles, each with what it is doing. */
+    team: { title: string; live: string; roles: Array<{ name: string; doing: string }> };
     /** An example channel's dashboard: views flat, then climbing once Content OS starts. */
     mock: {
       label: string;

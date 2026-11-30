@@ -154,6 +154,17 @@ export const en: ContentOsCopy = {
     title: 'You have the ideas.',
     rest: 'Now you have the team.',
     story: 'Post every day without losing your weekends. This is what consistency looks like.',
+    team: {
+      title: 'Your team, on today’s video',
+      live: 'Working',
+      roles: [
+        { name: 'Researcher', doing: 'Finding the topic' },
+        { name: 'Writer', doing: 'Writing the script' },
+        { name: 'Voice', doing: 'Recording the voiceover' },
+        { name: 'Editor', doing: 'Cutting the video' },
+        { name: 'Designer', doing: 'Making the thumbnail' },
+      ],
+    },
     mock: {
       label:
         'An example channel over 30 days: views stay flat while it posts now and then, then climb once Content OS posts every day.',

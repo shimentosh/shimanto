@@ -30,6 +30,7 @@ import { GrowthMock } from './growth-mock';
 import { HowVisual } from './how-visuals';
 import { ExitOffer } from './exit-offer';
 import { HeroHud } from './hero-hud';
+import { TeamAtWork } from './team-at-work';
 import { MadeWith } from './made-with';
 import { HoverClip, PlayFilmButton, StoryVideo } from './media';
 import { BuyButton, Headline, IconTile, offer, rail, tint, toneText } from './parts';
@@ -477,6 +478,7 @@ export function ContentOsLanding({
             <p className="text-ink-soft mt-5 max-w-[40ch] text-[17px] leading-relaxed md:text-lg">
               {c.shift.story}
             </p>
+            <TeamAtWork team={c.shift.team} />
           </div>
           <GrowthMock mock={c.shift.mock} />
         </div>
