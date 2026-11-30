@@ -132,8 +132,9 @@ export interface ContentOsCopy {
     intro: string;
     video: { label: string; caption: string };
     /**
-     * One card per job, each showing a real render: `media` is a format or style id from
-     * demos.json, `host` for the brand host, or `carousel` for this page's first carousel.
+     * One card per job: `media` is `card:<id>` for the loop made for that card (CARD_DEMOS), a
+     * format or style id from demos.json, `host` for the brand host, or `carousel` for this page's
+     * first carousel.
      */
     items: Array<{ title: string; body: string; icon: IconName; tone: Accent; media: string }>;
     /** The last card: a link to the examples page. `{videos}` is the demo count. */

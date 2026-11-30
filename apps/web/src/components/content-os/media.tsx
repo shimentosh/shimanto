@@ -256,7 +256,11 @@ export function VideoDialog({
             playsInline
             className={cn(
               'rounded-[18px] bg-black shadow-2xl',
-              aspect === '16:9' ? 'aspect-video w-full' : 'aspect-[9/16] h-[82dvh] max-w-full',
+              aspect === '16:9'
+                ? 'aspect-video w-full'
+                : aspect === '4:5'
+                  ? 'aspect-[4/5] h-[82dvh] max-w-full'
+                  : 'aspect-[9/16] h-[82dvh] max-w-full',
             )}
           />
           {arrow(1)}

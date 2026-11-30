@@ -107,6 +107,30 @@ export const filmDemo = {
   },
 } as const;
 
+/**
+ * The "What it does" cards on the landing page: one 8 s, 4:5 loop per job, made for the card
+ * (portal-walkthrough `src/coscards`; stock footage from Mixkit, the AI stills from FLUX). In R2
+ * under `cards/`, originals under `full/cards/`.
+ */
+export const CARD_DEMOS = [
+  'clipping',
+  'talking-head',
+  'cinematic',
+  'ai-video',
+  'faceless',
+  'carousels',
+  'everything',
+] as const;
+export const cardDemo = (id: string): (DemoVideo & { aspect: '4:5' }) | null =>
+  (CARD_DEMOS as readonly string[]).includes(id)
+    ? {
+        video: url(`cards/${id}.mp4`),
+        poster: url(`cards/${id}.jpg`),
+        full: url(`full/cards/${id}.mp4`),
+        aspect: '4:5',
+      }
+    : null;
+
 export const formatDemos: FormatDemo[] = (data.formats as FormatDemo[]).map((f) => ({
   ...clip(f),
   ...(f.wide ? { wide: clip(f.wide) } : {}),

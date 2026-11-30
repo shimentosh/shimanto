@@ -11,6 +11,7 @@ import {
   beyondDemos,
   bnCarouselDemos,
   bnGraphicDemos,
+  cardDemo,
   carouselDemos as englishCarousels,
   filmDemo,
   formatDemos,
@@ -94,11 +95,15 @@ export function ContentOsLanding({
     .map(byId)
     .filter((d) => d !== undefined);
   const firstPost = graphicDemos[0]!;
-  /** A card's real work, by id: a format or style demo, the brand host, or this page's carousel. */
+  /** A card's picture, by id: its own loop (`card:<id>`), a format or style demo, the host, or a carousel. */
   const mediaOf = (id: string): CardMedia | null => {
     if (id === 'carousel') {
       const slide = carouselDemos[0]?.slides[0];
       return slide ? { kind: 'image', src: slide.src } : null;
+    }
+    if (id.startsWith('card:')) {
+      const card = cardDemo(id.slice(5));
+      return card ? { kind: 'video', ...card } : null;
     }
     const demo =
       id === 'host'
