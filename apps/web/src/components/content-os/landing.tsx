@@ -7,6 +7,7 @@ import { Section } from '@/components/page/section';
 import { SocialIcon } from '@/components/page/social-icon';
 import { FaqSection } from '@/components/page/toolbox';
 import { CONTENT_OS_MARKETS, type ContentOsCopy, type ContentOsLocale } from '@/content/content-os';
+import { MADE } from '@/content/content-os/made';
 import {
   beyondDemos,
   bnCarouselDemos,
@@ -29,6 +30,7 @@ import { GrowthMock } from './growth-mock';
 import { HowVisual } from './how-visuals';
 import { ExitOffer } from './exit-offer';
 import { HeroHud } from './hero-hud';
+import { MadeWith } from './made-with';
 import { HoverClip, PlayFilmButton, StoryVideo } from './media';
 import { BuyButton, Headline, IconTile, offer, rail, tint, toneText } from './parts';
 import { pressDark } from './press';
@@ -595,6 +597,25 @@ export function ContentOsLanding({
           ))}
         </ul>
       </Section>
+
+      {/* ───── Made with Content OS: real videos from buyers' pages, by what they used it for ───── */}
+      {MADE.length > 0 && (
+        <Section divided labelledBy="cos-made" id="made" className="scroll-mt-8">
+          <Headline
+            compact
+            id="cos-made"
+            eyebrow={c.made.eyebrow}
+            icon="heart"
+            tone="create"
+            title={c.made.title}
+            rest={c.made.rest}
+            intro={c.made.intro}
+          />
+          <div className="mt-8 md:mt-12">
+            <MadeWith copy={c.made} />
+          </div>
+        </Section>
+      )}
 
       {/* ───── 4. Price ───── */}
       <Section divided labelledBy="cos-pricing" id="pricing" className="scroll-mt-8">

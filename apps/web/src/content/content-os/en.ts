@@ -830,6 +830,23 @@ export const en: ContentOsCopy = {
     ],
   },
 
+  made: {
+    eyebrow: 'Made with Content OS',
+    title: 'Real pages.',
+    rest: 'Real videos.',
+    intro: 'Videos people made and posted with it. Tap one to watch.',
+    all: 'All',
+    uses: {
+      faceless: 'Faceless videos',
+      reels: 'Reels & Shorts',
+      clipping: 'Clipping',
+      talking: 'Talking head',
+      carousel: 'Carousels',
+    },
+    play: 'Play',
+    open: 'Watch on {platform}',
+  },
+
   pricing: {
     eyebrow: 'Pricing',
     title: 'Pay once.',

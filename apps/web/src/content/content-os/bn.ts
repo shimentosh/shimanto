@@ -825,6 +825,23 @@ export const bn: ContentOsCopy = {
     ],
   },
 
+  made: {
+    eyebrow: 'Content OS দিয়ে বানানো',
+    title: 'আসল পেজ',
+    rest: 'আসল ভিডিও',
+    intro: 'মানুষ এটা দিয়ে যা বানিয়ে পোস্ট করেছে, দেখতে ট্যাপ করুন',
+    all: 'সব',
+    uses: {
+      faceless: 'Faceless ভিডিও',
+      reels: 'Reel আর Shorts',
+      clipping: 'Clipping',
+      talking: 'Talking head',
+      carousel: 'Carousel',
+    },
+    play: 'চালান',
+    open: '{platform}-এ দেখুন',
+  },
+
   pricing: {
     eyebrow: 'দাম',
     title: 'একবার কিনুন',

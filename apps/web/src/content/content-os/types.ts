@@ -368,6 +368,20 @@ export interface ContentOsCopy {
     items: Array<{ title: string; body: string; icon: IconName; tone: Accent }>;
   };
 
+  /** Made with Content OS: real videos from buyers' pages (the list is in made.ts). */
+  made: {
+    eyebrow: string;
+    title: string;
+    rest: string;
+    intro: string;
+    all: string;
+    /** What the system was used for: the filter chips and the tag on each card. */
+    uses: Record<'faceless' | 'reels' | 'clipping' | 'talking' | 'carousel', string>;
+    play: string;
+    /** Opens the video on its platform; `{platform}` is its name. */
+    open: string;
+  };
+
   pricing: {
     eyebrow: string;
     title: string;
