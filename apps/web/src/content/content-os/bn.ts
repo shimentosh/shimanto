@@ -37,7 +37,7 @@ export const bn: ContentOsCopy = {
     points: [
       { text: '২ মিনিটে সেটআপ', icon: 'clock' },
       { text: 'আজীবন আপডেট', icon: 'repeat' },
-      { text: '১৪ দিনে রিফান্ড', icon: 'refund' },
+      { text: 'আপনার কম্পিউটারেই চলে', icon: 'monitor' },
     ],
   },
 
@@ -49,6 +49,15 @@ export const bn: ContentOsCopy = {
     note: 'Checkout-এ নিজে থেকেই বসে যায়, কোনো কোড লাগে না, এরপর দাম {regular}',
     buy: '{price}-এ অর্ডার করুন',
   },
+  exit: {
+    label: 'যাওয়ার আগে',
+    title: 'এক লাইন লিখুন',
+    rest: 'এক সপ্তাহের কনটেন্ট পান',
+    body: 'ভিডিও, Shorts, carousel আর পোস্ট, আপনার কম্পিউটারে Claude-এর ভেতরে তৈরি হয়, একবার পেমেন্ট, সব আপডেট আপনার',
+    watch: 'আগে ডেমো দেখুন',
+    close: 'বন্ধ করুন',
+  },
+
   bot: {
     ask: {
       eyebrow: 'শুধু বলুন',
@@ -819,7 +828,7 @@ export const bn: ContentOsCopy = {
     comingSoon: 'শিগগিরই আসছে',
     refund: {
       before:
-        'যেমন বলা আছে তেমন কাজ না করলে, আর আমরা ঠিক করতে না পারলে? ১৪ দিনের মধ্যে পুরো টাকা ফেরত, বিস্তারিত: ',
+        'এটা digital product, তাই বিক্রির পর টাকা ফেরত হয় না, আগে ডেমো আর উদাহরণ দেখে নিন, কেনার আগে যা খুশি জিজ্ঞেস করুন, বিস্তারিত: ',
       link: 'refund policy',
       after: '',
     },

@@ -26,6 +26,7 @@ import { ClaudeMark, WithClaude } from './claude-mark';
 import { CopyCode } from './copy-code';
 import { GrowthMock } from './growth-mock';
 import { HowVisual } from './how-visuals';
+import { ExitOffer } from './exit-offer';
 import { HoverClip, PlayFilmButton, StoryVideo } from './media';
 import { BuyButton, Headline, IconTile, offer, rail, tint } from './parts';
 import { pressDark } from './press';
@@ -64,6 +65,12 @@ export function ContentOsLanding({
   // The store's automatic offer (e.g. the first 100 buyers), set in the admin under Coupons.
   // Checkout applies it by itself, so the order buttons only show its price.
   const deal = purchasable ? product?.offer : undefined;
+  // "7 of 100 left" only once it is true and low: a full quota is not a reason to hurry.
+  const fewLeft =
+    deal !== undefined &&
+    deal.remaining !== null &&
+    deal.limit !== null &&
+    deal.remaining <= Math.max(10, Math.round(deal.limit * 0.3));
   const count = (n: number | null) => (n === null ? '' : digits(String(n), lang));
   const dealText = (text: string) =>
     text
@@ -238,9 +245,7 @@ export function ContentOsLanding({
                   {offerBadge}
                 </span>
                 <span className="font-medium">{offerText}</span>
-                {deal.remaining !== null && (
-                  <span className="text-ink-soft">· {dealText(c.offer.left)}</span>
-                )}
+                {fewLeft && <span className="text-ink-soft">· {dealText(c.offer.left)}</span>}
               </p>
             )}
 
@@ -597,7 +602,7 @@ export function ContentOsLanding({
                     <span className="font-medium">{offerText}</span>
                   </p>
                   <p className="text-ink-soft mt-1.5 text-sm">
-                    {deal.remaining !== null && `${dealText(c.offer.left)} · `}
+                    {fewLeft && `${dealText(c.offer.left)} · `}
                     {dealText(c.offer.note)}
                   </p>
                 </div>
@@ -754,7 +759,7 @@ export function ContentOsLanding({
         }
         note={
           deal
-            ? deal.remaining !== null
+            ? fewLeft
               ? `${offerText} · ${dealText(c.offer.left)}`
               : (offerText ?? '')
             : c.hero.oneTime
@@ -768,6 +773,21 @@ export function ContentOsLanding({
           className="min-h-11 px-5 whitespace-nowrap"
         />
       </StickyBuy>
+      {purchasable && (
+        <ExitOffer
+          copy={c.exit}
+          price={deal ? deal.priceLabel : price}
+          fullPrice={deal ? price : fullPrice}
+          deal={offerText}
+        >
+          <BuyButton
+            href={orderHref}
+            label={orderLabel(c.hero.buy)}
+            comingSoon={c.pricing.comingSoon}
+            className="w-full"
+          />
+        </ExitOffer>
+      )}
     </ContentOsShell>
   );
 }

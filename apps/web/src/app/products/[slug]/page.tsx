@@ -80,7 +80,7 @@ function faqFor(product: StoreProduct) {
     },
     {
       q: 'What if it doesn’t work for me?',
-      a: 'If it doesn’t work as described and the problem can’t be fixed, you get a refund. See the refund policy for details.',
+      a: 'Write to support and I’ll help you get it running. Digital products are final sale, so check what’s included and what it needs before you buy. See the refund policy for details.',
     },
     {
       q: 'Can I get an invoice for my company?',

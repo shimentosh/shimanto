@@ -3,7 +3,8 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   title: 'Refund policy',
-  description: 'How refunds work for products bought on shimanto.xyz.',
+  description:
+    'Digital products on shimanto.xyz are final sale. What that means, and when money is returned.',
   path: '/legal/refund',
 });
 
@@ -12,14 +13,21 @@ export default function RefundPage() {
     <LegalPage
       title="Refund policy"
       path="/legal/refund"
-      updated={{ iso: '2026-09', label: 'September 2026' }}
-      intro="If something you bought doesn’t work as described, you shouldn’t pay for it. Here is how that works."
+      updated={{ iso: '2026-11', label: 'November 2026' }}
+      intro="Digital products are delivered at once and can’t be returned, so they are final sale. Here is what that means."
       sections={[
         {
           heading: 'Digital products',
           paragraphs: [
-            'If a product doesn’t work as described and the problem can’t be fixed, you get a full refund when you ask within 14 days of purchase.',
-            'Because digital files can’t be returned, refunds aren’t offered simply for a change of mind once a product has been downloaded or a licence activated.',
+            'All sales of digital products are final. Once you have access (a download, a licence or a private repository), the purchase can’t be refunded or exchanged.',
+            'Please look before you buy: every product page shows what is included, what it needs and real examples. If anything is unclear, ask first.',
+            'If something doesn’t work for you, write to support and I’ll help you get it running.',
+          ],
+        },
+        {
+          heading: 'When money is returned',
+          paragraphs: [
+            'If you were charged twice for the same order, or paid and never received access, the extra or undelivered payment is returned in full.',
           ],
         },
         {
@@ -37,7 +45,7 @@ export default function RefundPage() {
         {
           heading: 'How to ask',
           paragraphs: [
-            'Get in touch with your order email and what went wrong. Approved refunds go back to the original payment method, in the currency you paid (USD or BDT). Timing depends on your bank or payment provider.',
+            'Get in touch with your order email and what went wrong. Returned payments go back to the original payment method, in the currency you paid (USD or BDT). Timing depends on your bank or payment provider.',
           ],
         },
       ]}

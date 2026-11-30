@@ -37,7 +37,7 @@ export const en: ContentOsCopy = {
     points: [
       { text: 'Set up in 2 minutes', icon: 'clock' },
       { text: 'Lifetime updates', icon: 'repeat' },
-      { text: '14-day refund', icon: 'refund' },
+      { text: 'Runs on your computer', icon: 'monitor' },
     ],
   },
 
@@ -48,6 +48,15 @@ export const en: ContentOsCopy = {
     left: '{remaining} of {limit} left',
     note: 'Applied at checkout, no code to type. After that it’s {regular}.',
     buy: 'Order at {price}',
+  },
+
+  exit: {
+    label: 'Before you go',
+    title: 'One line in.',
+    rest: 'A week of content out.',
+    body: 'Videos, Shorts, carousels and posts, made on your computer in Claude. Pay once, keep every update.',
+    watch: 'Watch the demo first',
+    close: 'Close',
   },
 
   bot: {
@@ -824,7 +833,7 @@ export const en: ContentOsCopy = {
     comingSoon: 'Coming soon',
     refund: {
       before:
-        'Doesn’t work as described and we can’t fix it? You get a full refund within 14 days. See the ',
+        'A digital product: all sales are final. Watch the demo and the examples first, and ask anything before you buy. See the ',
       link: 'refund policy',
       after: '.',
     },

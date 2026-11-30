@@ -61,6 +61,8 @@ export interface ContentOsCopy {
   };
 
   /** The hero's chat: Content OS shown as a bot you talk to, cycling through real jobs. */
+  /** The offer shown once when a visitor is about to leave (desktop: the pointer leaves the page). */
+  exit: { label: string; title: string; rest: string; body: string; watch: string; close: string };
   bot: {
     /** The chat's own section, next to it: the headline, a line, and what comes back. */
     ask: { eyebrow: string; title: string; rest: string; intro: string; points: string[] };

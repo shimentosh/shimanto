@@ -45,9 +45,9 @@ const promises = [
     tone: 'signal' as const,
   },
   {
-    title: 'Fair refunds',
-    body: 'If it doesn’t work as described and can’t be fixed, you get your money back.',
-    icon: 'refund' as const,
+    title: 'Real support',
+    body: 'Stuck on setup? Write in and I’ll help you get it running. Digital products are final sale.',
+    icon: 'chat' as const,
     tone: 'create' as const,
   },
 ];

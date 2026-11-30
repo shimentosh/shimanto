@@ -182,7 +182,7 @@ export function OrderPanel({
                 ⚡ Everything lands in your account right after {free ? 'you claim it' : 'payment'}.
               </li>
               <li>
-                ↩ Fair refunds.{' '}
+                Digital product, final sale.{' '}
                 <Link href="/legal/refund" className="text-ink underline underline-offset-4">
                   Refund policy
                 </Link>
