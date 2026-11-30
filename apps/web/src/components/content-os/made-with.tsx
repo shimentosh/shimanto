@@ -71,6 +71,23 @@ function Card({ item, copy }: { item: MadeItem; copy: Copy }) {
               {picture}
             </button>
           )
+        ) : item.platform === 'Facebook' && playing ? (
+          <iframe
+            src={`https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(item.url)}&show_text=false&autoplay=true`}
+            title={item.title}
+            allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+            allowFullScreen
+            className="absolute inset-0 size-full border-0"
+          />
+        ) : item.platform === 'Facebook' ? (
+          <button
+            type="button"
+            onClick={() => setPlaying(true)}
+            className="absolute inset-0 size-full cursor-pointer"
+            aria-label={`${copy.play}: ${item.title}`}
+          >
+            {picture}
+          </button>
         ) : (
           <a
             href={item.url}
@@ -88,8 +105,18 @@ function Card({ item, copy }: { item: MadeItem; copy: Copy }) {
           {item.title}
         </h3>
         <p className="text-ink-soft mt-1 flex items-center gap-1.5 text-sm">
-          {item.channel ?? item.platform}
-          {item.platform !== 'YouTube' && <Icon name="external" className="size-3.5" />}
+          <span className="truncate">{item.channel ?? item.platform}</span>
+          {item.platform !== 'YouTube' && (
+            <a
+              href={item.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={copy.open.replace('{platform}', item.platform)}
+              className="shrink-0 hover:text-[#F3EFE4]"
+            >
+              <Icon name="external" className="size-3.5" />
+            </a>
+          )}
         </p>
       </div>
     </li>

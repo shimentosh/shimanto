@@ -7,6 +7,7 @@ import { Section } from '@/components/page/section';
 import { SocialIcon } from '@/components/page/social-icon';
 import { FaqSection } from '@/components/page/toolbox';
 import { CONTENT_OS_MARKETS, type ContentOsCopy, type ContentOsLocale } from '@/content/content-os';
+import { INSPIRATION } from '@/content/content-os/inspiration';
 import { MADE } from '@/content/content-os/made';
 import {
   beyondDemos,
@@ -30,6 +31,7 @@ import { GrowthMock } from './growth-mock';
 import { HowVisual } from './how-visuals';
 import { ExitOffer } from './exit-offer';
 import { HeroHud } from './hero-hud';
+import { Inspiration } from './inspiration';
 import { MadeWith } from './made-with';
 import { HoverClip, PlayFilmButton, StoryVideo } from './media';
 import { BuyButton, Headline, IconTile, offer, rail, tint, toneText } from './parts';
@@ -613,6 +615,25 @@ export function ContentOsLanding({
           />
           <div className="mt-8 md:mt-12">
             <MadeWith copy={c.made} />
+          </div>
+        </Section>
+      )}
+
+      {/* ───── Going viral now: other creators' reels as inspiration, said to be not ours ───── */}
+      {INSPIRATION.length > 0 && (
+        <Section divided labelledBy="cos-inspo" id="inspiration" className="scroll-mt-8">
+          <Headline
+            compact
+            id="cos-inspo"
+            eyebrow={c.inspo.eyebrow}
+            icon="bolt"
+            tone="spark"
+            title={c.inspo.title}
+            rest={c.inspo.rest}
+            intro={c.inspo.intro}
+          />
+          <div className="mt-8 md:mt-12">
+            <Inspiration copy={c.inspo} />
           </div>
         </Section>
       )}

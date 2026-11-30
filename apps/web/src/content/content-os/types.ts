@@ -382,6 +382,17 @@ export interface ContentOsCopy {
     open: string;
   };
 
+  /** Other creators' reels as inspiration (inspiration.ts). The intro must say they are not ours. */
+  inspo: {
+    eyebrow: string;
+    title: string;
+    rest: string;
+    intro: string;
+    by: string;
+    more: string;
+    open: string;
+  };
+
   pricing: {
     eyebrow: string;
     title: string;

@@ -1,0 +1,39 @@
+/**
+ * Other creators' reels that are doing well, shown in the "Going viral now" section of the Content
+ * OS landing page as inspiration: the kinds of content the product is built to make. They are NOT
+ * made with Content OS and the page says so; videos really made with it go in made.ts instead.
+ *
+ * Each is shown through Instagram's own embed (nothing is copied or re-hosted), with the creator's
+ * name. To add one: the code after instagram.com/p/ or /reel/, and the account's name.
+ */
+export const INSPIRATION: Array<{ id: string; by: string }> = [
+  { id: 'DdrV62axEVr', by: 'Sairam Veereddy' },
+  { id: 'DfY3CZ_BkXd', by: 'Do Agenticly' },
+  { id: 'DfhumMUEbCu', by: 'Shane Duggan' },
+  { id: 'DfFKLr2gao6', by: 'Elian Vox' },
+  { id: 'DfURhDBkzpw', by: 'Meghana Chandani' },
+  { id: 'DfN_Zw2iQtY', by: 'Avi Grondin' },
+  { id: 'DfOm-NzEbw0', by: 'madgeniusprevis' },
+  { id: 'De-vYtvinJB', by: 'Ibra AI' },
+  { id: 'DfLENmoO7e7', by: 'Your Trainer Arc' },
+  { id: 'DfKnQ97hvmE', by: 'Elian Vox' },
+  { id: 'DfKEQRUoIyd', by: 'Adilet' },
+  { id: 'DfFdUJLlSl9', by: 'Keshan' },
+  { id: 'DeUQm8QzyJS', by: 'Shane Duggan' },
+  { id: 'DfII6u2Nl_p', by: 'Gian Angioletti' },
+  { id: 'DfEpwT9SRHe', by: 'BreakingBreach' },
+  { id: 'De_3hwXIBYi', by: 'Adilet' },
+  { id: 'DeuTZmsxdzS', by: 'Neuron Visuals' },
+  { id: 'DfCGNT9ldeb', by: 'The Creative Dudes' },
+  { id: 'De_3AsJO9Ah', by: 'TAPPI' },
+  { id: 'De3j7xpoPJj', by: 'Zhakko' },
+  { id: 'DfEFBQ4PW5N', by: 'BYBO' },
+  { id: 'De-YnCbAq3g', by: 'Your Trainer Arc' },
+  { id: 'De2Ap1yEUJ2', by: 'Gui Paulino' },
+  { id: 'De5Ur0HNvIt', by: 'Gui Paulino' },
+  { id: 'De6cx6MRxbZ', by: 'Adilet' },
+  { id: 'De5dsuzDx6X', by: 'Jesse Rurka' },
+  { id: 'De167Hmhesj', by: 'Aperture Motion' },
+  { id: 'Detu9zAKHHa', by: 'Farshan Mohd' },
+  { id: 'Dew02u3FTfe', by: 'Jesse Rurka' },
+];

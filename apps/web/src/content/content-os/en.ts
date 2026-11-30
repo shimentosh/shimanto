@@ -847,6 +847,17 @@ export const en: ContentOsCopy = {
     open: 'Watch on {platform}',
   },
 
+  inspo: {
+    eyebrow: 'Going viral now',
+    title: 'Reels like these.',
+    rest: 'Yours next.',
+    intro:
+      'Reels from other creators that are doing well right now. They were not made with Content OS: they show the styles it is built to make.',
+    by: 'By {name}',
+    more: 'Show more',
+    open: 'Open on Instagram',
+  },
+
   pricing: {
     eyebrow: 'Pricing',
     title: 'Pay once.',

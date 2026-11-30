@@ -842,6 +842,17 @@ export const bn: ContentOsCopy = {
     open: '{platform}-এ দেখুন',
   },
 
+  inspo: {
+    eyebrow: 'এখন যা ভাইরাল',
+    title: 'এই রকম reel',
+    rest: 'এরপর আপনার',
+    intro:
+      'অন্য creator-দের reel, যেগুলো এখন ভালো চলছে, এগুলো Content OS দিয়ে বানানো নয়, Content OS কোন ধরনের কনটেন্ট বানানোর জন্য তৈরি সেটা দেখায়',
+    by: '{name}-এর',
+    more: 'আরও দেখুন',
+    open: 'Instagram-এ খুলুন',
+  },
+
   pricing: {
     eyebrow: 'দাম',
     title: 'একবার কিনুন',
