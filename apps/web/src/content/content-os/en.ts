@@ -988,6 +988,10 @@ export const en: ContentOsCopy = {
   },
 
   footer: {
+    secure: {
+      title: 'Secure payment',
+      note: 'You pay on Stripe’s secure page. Card details never touch this site.',
+    },
     by: 'Content OS is made by Shimanto.',
     back: 'Back to shimanto.xyz',
     links: [

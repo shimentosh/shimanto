@@ -442,6 +442,8 @@ export interface ContentOsCopy {
   final: { title: string; rest: string; buy: string; note: string };
 
   footer: {
+    /** The secure-payment block: a label, and one line under the marks. */
+    secure: { title: string; note: string };
     by: string;
     back: string;
     links: Array<{ href: string; label: string }>;

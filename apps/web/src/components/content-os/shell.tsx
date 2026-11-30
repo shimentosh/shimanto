@@ -7,6 +7,19 @@ import { Dock } from './dock';
 import { BuyButton, Wordmark, offer } from './parts';
 import { pressDark } from './press';
 
+const PAY = '/content-os/brands/pay';
+/** How each market pays: cards through Stripe, or bKash and Nagad in Bangladesh. */
+const PAY_EN = [
+  { name: 'Visa', src: `${PAY}/visa.svg` },
+  { name: 'Mastercard', src: `${PAY}/mastercard.svg` },
+  { name: 'American Express', src: `${PAY}/americanexpress.svg` },
+  { name: 'Stripe', src: `${PAY}/stripe.svg` },
+] as const;
+const PAY_BN = [
+  { name: 'bKash', color: '#E2136E' },
+  { name: 'Nagad', color: '#EC1C24' },
+] as const;
+
 /**
  * The frame every Content OS page shares: the header, the footer, and one way to move around.
  * The sales page is an ad funnel (`funnel`): its header is just the name and the order button,
@@ -117,6 +130,35 @@ export function ContentOsShell({
       {children}
 
       <footer className="border-t border-white/10 py-10">
+        {/* Secure payment: only the ways this market can really pay */}
+        <Container className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-white/10 pb-8">
+          <p className="flex items-center gap-2 text-xs font-medium tracking-[0.14em] text-[#F3EFE4] uppercase">
+            <Icon name="lock" className="text-build size-4" />
+            {c.footer.secure.title}
+          </p>
+          <ul className="flex flex-wrap gap-2.5">
+            {(lang === 'bn' ? PAY_BN : PAY_EN).map((method) => (
+              <li
+                key={method.name}
+                title={method.name}
+                className="grid h-11 w-[68px] place-items-center rounded-[10px] bg-white shadow-[0_0_0_3px_rgba(255,255,255,0.12)]"
+              >
+                {'src' in method ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- a tiny inline brand mark
+                  <img src={method.src} alt={method.name} className="h-6 w-10 object-contain" />
+                ) : (
+                  <span
+                    className="text-[15px] font-bold tracking-[-0.03em]"
+                    style={{ color: method.color }}
+                  >
+                    {method.name}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="text-ink-soft text-sm md:ml-auto">{c.footer.secure.note}</p>
+        </Container>
         <Container className="text-ink-soft flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
           <Wordmark className="h-6" />
           <span>{c.footer.by}</span>
