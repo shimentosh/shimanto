@@ -9,7 +9,6 @@ import {
   Input,
   LoadingState,
   Notice,
-  Section,
   StatusBadge,
 } from '@shimanto/ui';
 import Link from 'next/link';
@@ -25,6 +24,7 @@ import { api } from '@/lib/api';
 import { useAdmin } from '@/lib/session';
 import { useAction } from '@/lib/use-action';
 import { useApi } from '@/lib/use-api';
+import { SettingsCard } from '@/components/settings-card';
 
 const providerNames: Record<EmailSettingsView['provider'], string> = {
   resend: 'Resend',
@@ -91,7 +91,7 @@ function EmailForm({
 
   return (
     <>
-      <Section
+      <SettingsCard
         title="Email provider"
         description="Receipts, delivery, account and support emails all go out through one provider."
       >
@@ -132,9 +132,9 @@ function EmailForm({
             />
           </div>
         )}
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title={adminKey ? 'Resend' : 'Connect Resend'}
         description="Saved here, the key and sender are used instead of RESEND_API_KEY and MAIL_FROM. The key is stored encrypted and never shown again."
       >
@@ -199,7 +199,7 @@ function EmailForm({
             )}
           </Field>
           {canEdit && (
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="border-ink/10 mt-1 flex flex-wrap items-center gap-3 border-t pt-5">
               <ActionButton type="submit" loading={action.isBusy()}>
                 Save
               </ActionButton>
@@ -212,7 +212,7 @@ function EmailForm({
           )}
           {action.error && <Notice tone="danger">{action.error}</Notice>}
         </form>
-      </Section>
+      </SettingsCard>
     </>
   );
 }

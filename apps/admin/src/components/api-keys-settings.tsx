@@ -10,7 +10,6 @@ import {
   Input,
   LoadingState,
   Notice,
-  Section,
   Select,
   StatusBadge,
 } from '@shimanto/ui';
@@ -19,6 +18,7 @@ import { api } from '@/lib/api';
 import { API_URL } from '@/lib/config';
 import { useAction } from '@/lib/use-action';
 import { useApi } from '@/lib/use-api';
+import { SettingsCard } from '@/components/settings-card';
 
 const when = (iso: string | null) =>
   iso
@@ -118,7 +118,7 @@ export function ApiKeysSettings() {
 
   return (
     <div className="grid gap-10">
-      <Section
+      <SettingsCard
         title="Manage the store from Claude"
         description="The shimanto MCP server lets Claude list products, run sales, make coupons and free links, handle orders, reply to tickets and approve reviews, using an API key from below."
       >
@@ -138,9 +138,9 @@ export function ApiKeysSettings() {
           <CopyBlock label="Claude Code (terminal)" text={snippets.code} />
           <CopyBlock label="Claude Desktop (claude_desktop_config.json)" text={snippets.desktop} />
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title="API keys"
         description="A key acts as you, with your role. It can’t create keys, manage admins or change settings. Revoke a key the moment you stop using it."
       >
@@ -252,7 +252,7 @@ export function ApiKeysSettings() {
             />
           )}
         </div>
-      </Section>
+      </SettingsCard>
 
       <ConfirmDialog
         open={Boolean(revoking)}

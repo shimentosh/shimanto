@@ -15,7 +15,6 @@ import {
   Input,
   LoadingState,
   Notice,
-  Section,
   Select,
   StatusBadge,
 } from '@shimanto/ui';
@@ -25,6 +24,7 @@ import { api } from '@/lib/api';
 import { useAdmin } from '@/lib/session';
 import { useAction } from '@/lib/use-action';
 import { useApi } from '@/lib/use-api';
+import { SettingsCard } from '@/components/settings-card';
 
 const providerNames: Record<StorageSettingsView['provider'], string> = {
   r2: 'Cloudflare R2',
@@ -126,7 +126,7 @@ function StorageForm({
 
   return (
     <>
-      <Section
+      <SettingsCard
         title="File storage"
         description="Cover images, product files and support attachments. Product files stay private: buyers get 5-minute signed links."
       >
@@ -157,9 +157,9 @@ function StorageForm({
             }
           />
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title={view.saved ? 'Connection' : 'Connect Cloudflare R2'}
         description="Saved here, it's used instead of the S3_* environment variables. The secret key is stored encrypted and never shown again."
       >
@@ -345,7 +345,7 @@ function StorageForm({
             )}
           </form>
         </div>
-      </Section>
+      </SettingsCard>
 
       <ConfirmDialog
         open={confirmClear}

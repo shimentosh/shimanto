@@ -1,16 +1,7 @@
 'use client';
 
 import type { IntegrationCheck, PaymentSettingsUpdate, PaymentSettingsView } from '@shimanto/types';
-import {
-  ActionButton,
-  Checkbox,
-  Field,
-  Input,
-  Notice,
-  Section,
-  Select,
-  StatusBadge,
-} from '@shimanto/ui';
+import { ActionButton, Checkbox, Field, Input, Notice, Select, StatusBadge } from '@shimanto/ui';
 import { type FormEvent, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
@@ -23,6 +14,7 @@ import {
   WebhookSetup,
   secretUpdate,
 } from '@/components/settings-controls';
+import { SettingsCard } from '@/components/settings-card';
 
 const STRIPE_EVENTS = [
   'checkout.session.completed',
@@ -99,7 +91,7 @@ export function StripeCard({ view, canEdit, onSaved }: CardProps) {
   };
 
   return (
-    <Section
+    <SettingsCard
       title={
         <span className="flex flex-wrap items-center gap-2">
           Stripe <ProviderStatus enabled={stripe.enabled} active={stripe.active} />
@@ -154,7 +146,7 @@ export function StripeCard({ view, canEdit, onSaved }: CardProps) {
           help="Without it, paid orders can’t be confirmed. Shown when you add the endpoint below."
         />
         <WebhookSetup url={stripe.webhookUrl} events={STRIPE_EVENTS} />
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="border-ink/10 mt-1 flex flex-wrap items-center gap-3 border-t pt-5">
           {canEdit && (
             <ActionButton type="submit" loading={action.isBusy()}>
               Save Stripe
@@ -163,7 +155,7 @@ export function StripeCard({ view, canEdit, onSaved }: CardProps) {
           <CheckButton label="Test connection" run={check('payments')} />
         </div>
       </form>
-    </Section>
+    </SettingsCard>
   );
 }
 
@@ -211,7 +203,7 @@ export function PaypalCard({ view, canEdit, onSaved }: CardProps) {
   };
 
   return (
-    <Section
+    <SettingsCard
       title={
         <span className="flex flex-wrap items-center gap-2">
           PayPal <ProviderStatus enabled={paypal.enabled} active={paypal.active} />
@@ -306,7 +298,7 @@ export function PaypalCard({ view, canEdit, onSaved }: CardProps) {
           PayPal is offered only for carts in a currency it takes: {paypal.currencies.join(', ')}.
           Taka (BDT) isn’t one of them, so BDT products show your other ways to pay.
         </p>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="border-ink/10 mt-1 flex flex-wrap items-center gap-3 border-t pt-5">
           {canEdit && (
             <ActionButton type="submit" loading={action.isBusy()}>
               Save PayPal
@@ -315,6 +307,6 @@ export function PaypalCard({ view, canEdit, onSaved }: CardProps) {
           <CheckButton label="Test connection" run={check('paypal')} />
         </div>
       </form>
-    </Section>
+    </SettingsCard>
   );
 }

@@ -18,7 +18,6 @@ import {
   Icon,
   Input,
   Notice,
-  Section,
   Select,
   StatusBadge,
   Textarea,
@@ -27,6 +26,7 @@ import {
 import { type FormEvent, useId, useState } from 'react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/use-action';
+import { SettingsCard } from '@/components/settings-card';
 
 /** A method as the admin edits it: the stored method plus image previews. */
 type Method = PaymentSettingsView['manual']['methods'][number];
@@ -234,7 +234,7 @@ export function ManualMethods({
   const enabledCount = methods.filter((m) => m.enabled).length;
 
   return (
-    <Section
+    <SettingsCard
       title={
         <span className="flex flex-wrap items-center gap-2">
           Manual payments
@@ -470,7 +470,7 @@ export function ManualMethods({
           );
         }}
       />
-    </Section>
+    </SettingsCard>
   );
 }
 

@@ -30,7 +30,7 @@ export function PaymentsSettings() {
 
   return (
     <>
-      <div className="mb-2 grid gap-3">
+      <div className="mb-6 grid gap-3">
         {!canEdit && <Notice tone="info">Only super admins can change payment settings.</Notice>}
         {offered.length === 0 ? (
           <Notice tone="warning" title="No way to pay yet">

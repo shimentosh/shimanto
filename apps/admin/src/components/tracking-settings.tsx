@@ -10,7 +10,6 @@ import {
   Input,
   LoadingState,
   Notice,
-  Section,
   StatusBadge,
 } from '@shimanto/ui';
 import { type FormEvent, type ReactNode, useState } from 'react';
@@ -19,6 +18,7 @@ import { API_URL } from '@/lib/config';
 import { useAdmin } from '@/lib/session';
 import { useAction } from '@/lib/use-action';
 import { useApi } from '@/lib/use-api';
+import { SettingsCard } from '@/components/settings-card';
 
 function Status({
   ok,
@@ -127,7 +127,7 @@ function Form({
         </Notice>
       )}
 
-      <Section
+      <SettingsCard
         title="Connection status"
         description="Secrets (the GA4 API secret and the Meta access token) live in the server environment and are never shown here."
       >
@@ -162,9 +162,9 @@ function Form({
           <Test provider="ga4" label="Test GA4" />
           <Test provider="meta" label="Test Meta CAPI" />
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title="Google Analytics 4"
         description="Page views and shopping events from the browser; purchases, refunds and sign-ups from the server (Measurement Protocol)."
       >
@@ -190,9 +190,9 @@ function Form({
             )}
           </Field>
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title="Google Tag Manager"
         description="When set, GTM loads instead of GA4/Ads tags and receives every event through the dataLayer (purchase events carry server_tracked: true)."
       >
@@ -214,9 +214,9 @@ function Form({
             )}
           </Field>
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title="Meta"
         description="Browser Pixel and server-side Conversions API share event ids (purchase_<order id>), so Meta counts each conversion once."
       >
@@ -251,9 +251,9 @@ function Form({
             )}
           </Field>
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title="Google Ads"
         description="Optional. Purchase conversions are sent from the browser when GTM isn't used (with GTM, set this up there)."
       >
@@ -275,9 +275,9 @@ function Form({
             </Field>
           </div>
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section
+      <SettingsCard
         title="Attribution"
         description="Stored on each visitor (first-party cookies), then on their account and orders."
       >
@@ -303,9 +303,9 @@ function Form({
             onChange={(e) => set('lastTouch', e.target.checked)}
           />
         </div>
-      </Section>
+      </SettingsCard>
 
-      <Section title="Consent" description="Checkout and orders never depend on consent.">
+      <SettingsCard title="Consent" description="Checkout and orders never depend on consent.">
         <Checkbox
           label="Ask visitors before analytics and marketing tags run"
           description="Shows a cookie banner (Accept all / Essential only / Choose). GA4 needs Analytics consent; Meta Pixel, Conversions API and Google Ads need Marketing consent. Turn off only where the law allows it."
@@ -313,7 +313,7 @@ function Form({
           disabled={!canEdit}
           onChange={(e) => set('requireConsent', e.target.checked)}
         />
-      </Section>
+      </SettingsCard>
 
       <p className="text-ink-soft mb-6 text-sm">
         Public config endpoint: <Env>{`${API_URL}/v1/tracking/config`}</Env>

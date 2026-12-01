@@ -10,7 +10,6 @@ import {
   LoadingState,
   Notice,
   PageHeader,
-  Section,
   Select,
   StatusBadge,
   Tabs,
@@ -29,6 +28,7 @@ import { API_URL } from '@/lib/config';
 import { useAdmin } from '@/lib/session';
 import { useAction } from '@/lib/use-action';
 import { useApi } from '@/lib/use-api';
+import { SettingsCard } from '@/components/settings-card';
 
 type Tab = 'general' | 'payments' | 'emails' | 'storage' | 'github' | 'tracking' | 'api';
 
@@ -74,7 +74,7 @@ function General({
   };
 
   return (
-    <Section title="Store" description="Used in emails and on receipts.">
+    <SettingsCard title="Store" description="Used in emails and on receipts.">
       <form onSubmit={onSubmit} className="grid max-w-lg gap-5" noValidate>
         {!canEdit && <Notice tone="info">Only super admins can change store settings.</Notice>}
         {action.error && <Notice tone="danger">{action.error}</Notice>}
@@ -131,7 +131,7 @@ function General({
           </div>
         )}
       </form>
-    </Section>
+    </SettingsCard>
   );
 }
 
@@ -144,7 +144,7 @@ function Emails() {
   return (
     <>
       <EmailDeliverySettings />
-      <Section
+      <SettingsCard
         title="Test email"
         description={
           <>
@@ -190,7 +190,7 @@ function Emails() {
             {action.error}
           </Notice>
         )}
-      </Section>
+      </SettingsCard>
     </>
   );
 }
@@ -214,7 +214,7 @@ export function SettingsView() {
     <>
       <PageHeader
         title="Settings"
-        description="Store details and integrations. Payment keys entered here are encrypted and never shown again; other secrets live in the server environment."
+        description="Store details, payments and integrations. Keys you enter are encrypted and never shown again."
       />
       <Tabs
         items={tabs.map((t) => ({
@@ -251,7 +251,7 @@ function GithubSettings({ settings }: { settings: AdminSettings }) {
   const [owner, setOwner] = useState('');
   const [repo, setRepo] = useState('');
   return (
-    <Section
+    <SettingsCard
       title="GitHub repository delivery"
       description="Buyers connect their GitHub account (identity only) and are invited to the product’s private repository."
     >
@@ -297,6 +297,6 @@ function GithubSettings({ settings }: { settings: AdminSettings }) {
           }
         />
       </div>
-    </Section>
+    </SettingsCard>
   );
 }
