@@ -23,6 +23,7 @@ import {
 import { absoluteUrl, site } from '@/lib/site';
 import { type StoreProduct, majorUnits } from '@/lib/store';
 import { BotsVisual } from './bots-visual';
+import { CardRail } from './card-rail';
 import { BotChat, BotMark, type ChatAttachments } from './bot-chat';
 import { ClaudeMark, WithClaude } from './claude-mark';
 import { CopyCode } from './copy-code';
@@ -33,7 +34,7 @@ import { HeroHud } from './hero-hud';
 import { TeamAtWork } from './team-at-work';
 import { MadeWith } from './made-with';
 import { HoverClip, PlayFilmButton, StoryVideo } from './media';
-import { BuyButton, Headline, IconTile, offer, rail, tint, toneText } from './parts';
+import { BuyButton, Headline, IconTile, offer, tint, toneText } from './parts';
 import { pressDark } from './press';
 import { ContentOsReviews } from './reviews';
 import { ContentOsShell } from './shell';
@@ -340,11 +341,13 @@ export function ContentOsLanding({
           intro={c.does.intro}
         />
         {/* One card per job, each showing real work: plays on screen, opens full size on tap */}
-        <ul
-          className={cn(
-            rail,
-            'mt-8 gap-3 md:mt-10 md:grid-cols-2 md:gap-4 lg:grid-cols-4 [&>*]:w-[72%] sm:[&>*]:w-[44%] md:[&>*]:w-auto',
-          )}
+        <CardRail
+          className="mt-8 md:mt-10"
+          labels={
+            lang === 'bn'
+              ? { prev: 'আগের কাজগুলো', next: 'আরও কাজ দেখুন' }
+              : { prev: 'Previous', next: 'More' }
+          }
         >
           {c.does.items.map((item) => {
             const media = mediaOf(item.media);
@@ -420,7 +423,7 @@ export function ContentOsLanding({
               </span>
             </Link>
           </li>
-        </ul>
+        </CardRail>
       </Section>
 
       {/* ───── Just ask: the chat. One line in, finished files out ───── */}

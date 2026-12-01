@@ -16,9 +16,10 @@ const PAY_EN = [
   { name: 'American Express', src: `${PAY}/americanexpress.svg` },
   { name: 'Stripe', src: `${PAY}/stripe.svg` },
 ] as const;
+/** The wallets' own logos (the ones uploaded for checkout), with the name in brand colour. */
 const PAY_BN = [
-  { name: 'bKash', color: '#E2136E' },
-  { name: 'Nagad', color: '#EC1C24' },
+  { name: 'bKash', logo: `${PAY}/bkash.png`, color: '#E2136E' },
+  { name: 'Nagad', logo: `${PAY}/nagad.png`, color: '#EC1C24' },
 ] as const;
 
 /**
@@ -140,25 +141,32 @@ export function ContentOsShell({
             {c.footer.secure.title}
           </p>
           <ul className="flex flex-wrap gap-2.5">
-            {(lang === 'bn' ? PAY_BN : PAY_EN).map((method) => (
-              <li
-                key={method.name}
-                title={method.name}
-                className="grid h-11 w-[68px] place-items-center rounded-[10px] bg-white shadow-[0_0_0_3px_rgba(255,255,255,0.12)]"
-              >
-                {'src' in method ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- a tiny inline brand mark
-                  <img src={method.src} alt={method.name} className="h-6 w-10 object-contain" />
-                ) : (
-                  <span
-                    className="text-[15px] font-bold tracking-[-0.03em]"
-                    style={{ color: method.color }}
+            {lang === 'bn'
+              ? PAY_BN.map((method) => (
+                  <li
+                    key={method.name}
+                    className="flex h-11 items-center gap-2 rounded-[10px] bg-white pr-3.5 pl-1.5 shadow-[0_0_0_3px_rgba(255,255,255,0.12)]"
                   >
-                    {method.name}
-                  </span>
-                )}
-              </li>
-            ))}
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a tiny brand mark */}
+                    <img src={method.logo} alt="" className="size-8 rounded-md object-contain" />
+                    <span
+                      className="text-[15px] font-bold tracking-[-0.02em]"
+                      style={{ color: method.color }}
+                    >
+                      {method.name}
+                    </span>
+                  </li>
+                ))
+              : PAY_EN.map((method) => (
+                  <li
+                    key={method.name}
+                    title={method.name}
+                    className="grid h-11 w-[68px] place-items-center rounded-[10px] bg-white shadow-[0_0_0_3px_rgba(255,255,255,0.12)]"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a tiny brand mark */}
+                    <img src={method.src} alt={method.name} className="h-6 w-10 object-contain" />
+                  </li>
+                ))}
           </ul>
           <p className="text-ink-soft text-sm md:ml-auto">{c.footer.secure.note}</p>
         </Container>
