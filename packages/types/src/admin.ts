@@ -54,6 +54,29 @@ export type AdminOrderCreate = z.input<typeof AdminOrderCreateSchema>;
 
 export const AdminOrderUpdateSchema = z.object({ note: z.string().trim().max(2000).nullable() });
 
+/** One action on many orders from the list (each runs on its own; one failing doesn't stop the rest). */
+export const AdminOrderBulkActionSchema = z.enum([
+  'cancel',
+  'confirm-payment',
+  'fulfill',
+  'resend-confirmation',
+]);
+export type AdminOrderBulkAction = z.infer<typeof AdminOrderBulkActionSchema>;
+
+export const AdminOrderBulkSchema = z.object({
+  action: AdminOrderBulkActionSchema,
+  ids: z.array(z.string().min(1)).min(1).max(100),
+});
+export type AdminOrderBulk = z.infer<typeof AdminOrderBulkSchema>;
+
+export const AdminOrderBulkResultSchema = z.object({
+  done: z.array(z.object({ id: z.string(), number: z.number().int() })),
+  failed: z.array(
+    z.object({ id: z.string(), number: z.number().int().nullable(), reason: z.string() }),
+  ),
+});
+export type AdminOrderBulkResult = z.infer<typeof AdminOrderBulkResultSchema>;
+
 export const AdminDeliverySchema = z.object({
   id: z.string(),
   type: DeliveryTypeSchema,

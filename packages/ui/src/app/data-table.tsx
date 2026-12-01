@@ -22,6 +22,34 @@ export interface DataTableProps<T> {
   caption?: string;
   empty?: ReactNode;
   className?: string;
+  /** Adds a checkbox per row (and one to pick every row shown) for bulk actions. */
+  selection?: { selected: ReadonlySet<string>; onChange: (next: Set<string>) => void };
+}
+
+function Tick({
+  checked,
+  indeterminate,
+  onChange,
+  label,
+}: {
+  checked: boolean;
+  indeterminate?: boolean;
+  onChange: (checked: boolean) => void;
+  label: string;
+}) {
+  return (
+    <input
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      ref={(el) => {
+        if (el) el.indeterminate = Boolean(indeterminate);
+      }}
+      onChange={(e) => onChange(e.target.checked)}
+      onClick={(e) => e.stopPropagation()}
+      className="accent-ink relative z-10 size-[18px] cursor-pointer align-middle"
+    />
+  );
 }
 
 /**
@@ -36,14 +64,43 @@ export function DataTable<T>({
   caption,
   empty,
   className,
+  selection,
 }: DataTableProps<T>) {
   if (rows.length === 0 && empty) return <>{empty}</>;
+  const keys = rows.map(rowKey);
+  const picked = selection ? keys.filter((k) => selection.selected.has(k)).length : 0;
+  const toggleAll = (on: boolean) => {
+    if (!selection) return;
+    const next = new Set(selection.selected);
+    for (const k of keys) {
+      if (on) next.add(k);
+      else next.delete(k);
+    }
+    selection.onChange(next);
+  };
+  const toggle = (key: string, on: boolean) => {
+    if (!selection) return;
+    const next = new Set(selection.selected);
+    if (on) next.add(key);
+    else next.delete(key);
+    selection.onChange(next);
+  };
   return (
     <div className={cn('-mx-1 overflow-x-auto', className)}>
       <table className="w-full border-collapse text-left text-[15px]">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr className="border-ink/10 border-b">
+            {selection && (
+              <th scope="col" className="w-10 py-2.5 pr-1 pl-1 sm:pl-3">
+                <Tick
+                  label="Select all shown"
+                  checked={picked > 0 && picked === keys.length}
+                  indeterminate={picked > 0 && picked < keys.length}
+                  onChange={toggleAll}
+                />
+              </th>
+            )}
             {columns.map((col) => (
               <th
                 key={col.key}
@@ -63,14 +120,22 @@ export function DataTable<T>({
         <tbody>
           {rows.map((row) => {
             const href = rowHref?.(row);
+            const key = rowKey(row);
+            const on = selection?.selected.has(key) ?? false;
             return (
               <tr
-                key={rowKey(row)}
+                key={key}
                 className={cn(
                   'border-ink/[0.07] border-b last:border-b-0',
                   href && 'hover:bg-ink/[0.025] relative',
+                  on && 'bg-ink/[0.04]',
                 )}
               >
+                {selection && (
+                  <td className="w-10 py-3.5 pr-1 pl-1 align-middle sm:pl-3">
+                    <Tick label="Select row" checked={on} onChange={(v) => toggle(key, v)} />
+                  </td>
+                )}
                 {columns.map((col, i) => (
                   <td
                     key={col.key}

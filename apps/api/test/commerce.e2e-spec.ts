@@ -1215,6 +1215,37 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
   });
 
   describe('admin orders', () => {
+    it('cancels many orders at once and says which ones it couldn’t', async () => {
+      const open = await checkout({
+        items: [{ slug: 'content-os' }],
+        email: 'bulk@example.com',
+      }).expect(200);
+      expect(open.body).toMatchObject({ kind: 'redirect' });
+      const pending = await h.prisma.order.findFirstOrThrow({
+        where: { number: open.body.orderNumber },
+      });
+      const cancelled = await h.prisma.order.findFirstOrThrow({ where: { status: 'CANCELLED' } });
+      const res = await h.http
+        .post('/v1/admin/orders/bulk')
+        .set('Cookie', admin)
+        .send({ action: 'cancel', ids: [pending.id, cancelled.id, 'no-such-order'] })
+        .expect(200);
+      expect(res.body.done).toEqual([{ id: pending.id, number: pending.number }]);
+      expect(res.body.failed).toEqual([
+        { id: cancelled.id, number: cancelled.number, reason: 'This order is already cancelled' },
+        { id: 'no-such-order', number: null, reason: 'Order not found' },
+      ]);
+      expect(await h.prisma.order.findUniqueOrThrow({ where: { id: pending.id } })).toMatchObject({
+        status: 'CANCELLED',
+        paymentStatus: 'FAILED',
+      });
+      await h.http
+        .post('/v1/admin/orders/bulk')
+        .set('Cookie', admin)
+        .send({ action: 'delete', ids: [pending.id] })
+        .expect(400);
+    });
+
     it('creates a gift order through the same pipeline', async () => {
       const res = await h.http
         .post('/v1/admin/orders')

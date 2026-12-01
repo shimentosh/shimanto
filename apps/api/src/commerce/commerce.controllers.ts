@@ -1,5 +1,6 @@
 import {
   Controller,
+  HttpException,
   Get,
   Header,
   Headers,
@@ -18,6 +19,8 @@ import {
   AdminOrderCreateSchema,
   AdminOrderDetailSchema,
   AdminOrderSummarySchema,
+  AdminOrderBulkResultSchema,
+  AdminOrderBulkSchema,
   AdminOrderUpdateSchema,
   CheckoutConfirmationSchema,
   CheckoutInputSchema,
@@ -206,6 +209,43 @@ export class AdminOrdersController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.orders.createByAdmin(body, actor(user));
+  }
+
+  /**
+   * The same action on many orders (cancel, confirm manual payments, re-run delivery, resend the
+   * email). Each order goes through its normal action with its own checks; the result says which
+   * ones worked and why the others didn't.
+   */
+  @Post('bulk')
+  @HttpCode(200)
+  @ApiZodResponse(AdminOrderBulkResultSchema)
+  async bulk(
+    @ZodBody(AdminOrderBulkSchema) body: z.output<typeof AdminOrderBulkSchema>,
+    @CurrentUser() user: AuthUser,
+  ) {
+    const who = actor(user);
+    const result: z.output<typeof AdminOrderBulkResultSchema> = { done: [], failed: [] };
+    for (const id of [...new Set(body.ids)]) {
+      const number = await this.orders.numberOf(id);
+      if (number === null) {
+        result.failed.push({ id, number, reason: 'Order not found' });
+        continue;
+      }
+      try {
+        if (body.action === 'cancel') await this.orders.cancel(id, who);
+        else if (body.action === 'confirm-payment') await this.manual.confirm(id, who);
+        else if (body.action === 'fulfill') await this.orders.fulfill(id, who);
+        else await this.orders.resendConfirmation(id, who);
+        result.done.push({ id, number });
+      } catch (error) {
+        const reason =
+          error instanceof HttpException
+            ? String((error.getResponse() as { message?: unknown }).message ?? error.message)
+            : 'Something went wrong';
+        result.failed.push({ id, number, reason });
+      }
+    }
+    return result;
   }
 
   @Get(':id')

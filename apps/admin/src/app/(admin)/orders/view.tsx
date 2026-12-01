@@ -1,14 +1,20 @@
 'use client';
 
-import type { AdminOrderSummary } from '@shimanto/types';
+import type {
+  AdminOrderBulkAction,
+  AdminOrderBulkResult,
+  AdminOrderSummary,
+} from '@shimanto/types';
 import {
   ActionButton,
+  ConfirmDialog,
   DataTable,
   EmptyState,
   ErrorState,
   FilterChips,
   LoadMore,
   LoadingState,
+  Notice,
   PageHeader,
   SearchInput,
   Select,
@@ -41,6 +47,51 @@ const FULFILLMENT = [
   'COMPLETED',
 ] as const;
 
+/** Which selected orders each bulk action applies to (the API checks again, order by order). */
+const BULK: Array<{
+  action: AdminOrderBulkAction;
+  label: string;
+  done: string;
+  fits: (o: AdminOrderSummary) => boolean;
+}> = [
+  {
+    action: 'confirm-payment',
+    label: 'Confirm payment',
+    done: 'Payment confirmed',
+    fits: (o) => o.provider === 'MANUAL' && o.status === 'PENDING' && o.paymentStatus === 'PENDING',
+  },
+  {
+    action: 'fulfill',
+    label: 'Re-run delivery',
+    done: 'Delivery re-run',
+    fits: (o) => ['PAID', 'PROCESSING', 'COMPLETED'].includes(o.status),
+  },
+  {
+    action: 'resend-confirmation',
+    label: 'Resend email',
+    done: 'Email sent',
+    fits: () => true,
+  },
+  {
+    action: 'cancel',
+    label: 'Cancel',
+    done: 'Cancelled',
+    fits: (o) => o.status !== 'CANCELLED' && o.status !== 'REFUNDED',
+  },
+];
+
+/** "Cancelled #6, #7. Skipped #4: This order is already cancelled." */
+function bulkSummary(done: string, result: AdminOrderBulkResult) {
+  const nums = (list: Array<{ number: number | null }>) =>
+    list.map((o) => (o.number === null ? '?' : `#${o.number}`)).join(', ');
+  const parts = [];
+  if (result.done.length) parts.push(`${done}: ${nums(result.done)}.`);
+  for (const f of result.failed) {
+    parts.push(`Skipped ${f.number === null ? 'an order' : `#${f.number}`}: ${f.reason}`);
+  }
+  return parts.join(' ');
+}
+
 export function OrdersView() {
   const params = useSearchParams();
   const router = useRouter();
@@ -65,6 +116,34 @@ export function OrdersView() {
     [status, fulfillmentStatus, source, customerId, query, toVerify],
   );
   const list = usePaged<AdminOrderSummary>('/v1/admin/orders', filter);
+
+  // Bulk actions: pick rows, then act on the ones each action fits.
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmCancel, setConfirmCancel] = useState(false);
+  const [running, setRunning] = useState<AdminOrderBulkAction | null>(null);
+  const [outcome, setOutcome] = useState<{ ok: boolean; text: string } | null>(null);
+  // Only rows on screen count, so a filter change never acts on orders you can't see.
+  const picked = list.items.filter((o) => selected.has(o.id));
+  const runBulk = async (action: AdminOrderBulkAction) => {
+    const bulk = BULK.find((b) => b.action === action)!;
+    const ids = picked.filter(bulk.fits).map((o) => o.id);
+    if (!ids.length) return;
+    setRunning(action);
+    setOutcome(null);
+    try {
+      const result = await api.post<AdminOrderBulkResult>('/v1/admin/orders/bulk', {
+        action,
+        ids,
+      });
+      setOutcome({ ok: result.failed.length === 0, text: bulkSummary(bulk.done, result) });
+      setSelected(new Set());
+      list.reload();
+    } catch (e) {
+      setOutcome({ ok: false, text: e instanceof Error ? e.message : 'Something went wrong.' });
+    } finally {
+      setRunning(null);
+    }
+  };
 
   const setParams = (values: Record<string, string>) => {
     const next = new URLSearchParams(params);
@@ -167,6 +246,12 @@ export function OrdersView() {
         />
       </div>
 
+      {outcome && (
+        <Notice tone={outcome.ok ? 'success' : 'warning'} className="mb-6">
+          {outcome.text}
+        </Notice>
+      )}
+
       {list.error ? (
         <ErrorState message={list.error} onRetry={list.reload} />
       ) : list.loading ? (
@@ -178,6 +263,7 @@ export function OrdersView() {
             rows={list.items}
             rowKey={(o) => o.id}
             rowHref={(o) => `/orders/${o.id}`}
+            selection={{ selected, onChange: setSelected }}
             empty={
               <EmptyState
                 spot="magnifier"
@@ -248,6 +334,57 @@ export function OrdersView() {
           />
         </>
       )}
+
+      {picked.length > 0 && (
+        <div className="sticky bottom-4 z-30 mt-6 flex justify-center">
+          <div
+            role="toolbar"
+            aria-label="Bulk actions"
+            className="bg-ink text-canvas flex flex-wrap items-center gap-2 rounded-[18px] px-3 py-2 shadow-2xl"
+          >
+            <span className="px-2 text-sm font-medium">{picked.length} selected</span>
+            {BULK.map((b) => {
+              const count = picked.filter(b.fits).length;
+              if (!count) return null;
+              return (
+                <button
+                  key={b.action}
+                  type="button"
+                  disabled={running !== null}
+                  onClick={() =>
+                    b.action === 'cancel' ? setConfirmCancel(true) : void runBulk(b.action)
+                  }
+                  className={
+                    b.action === 'cancel'
+                      ? 'rounded-pill bg-[var(--create)] px-3.5 py-1.5 text-sm font-medium text-white disabled:opacity-60'
+                      : 'rounded-pill bg-canvas/15 hover:bg-canvas/25 px-3.5 py-1.5 text-sm font-medium disabled:opacity-60'
+                  }
+                >
+                  {running === b.action ? 'Working…' : b.label}
+                  {count !== picked.length && ` (${count})`}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              onClick={() => setSelected(new Set())}
+              className="text-canvas/70 hover:text-canvas px-2 text-sm"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={confirmCancel}
+        onOpenChange={setConfirmCancel}
+        tone="danger"
+        title={`Cancel ${picked.filter(BULK[3]!.fits).length} orders?`}
+        description="Access is removed and each customer is emailed. Paid orders keep their payment: refund those from the order page."
+        confirmLabel="Cancel orders"
+        onConfirm={() => runBulk('cancel')}
+      />
     </>
   );
 }

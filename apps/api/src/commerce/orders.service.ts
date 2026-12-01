@@ -344,6 +344,12 @@ export class OrdersService {
     return { items: page.items.map(toAdminOrderSummary), nextCursor: page.nextCursor };
   }
 
+  /** The order's number, or null when there's no such order. */
+  async numberOf(id: string): Promise<number | null> {
+    const order = await this.prisma.order.findUnique({ where: { id }, select: { number: true } });
+    return order?.number ?? null;
+  }
+
   async detail(id: string): Promise<AdminOrderDetail> {
     const order = await this.prisma.order.findUnique({
       where: { id },
