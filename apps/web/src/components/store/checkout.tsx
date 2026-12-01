@@ -10,7 +10,7 @@ import { analytics } from '@/components/analytics/analytics';
 import { PORTAL_URL, PUBLIC_API_URL, PUBLIC_SITE_URL } from '@/lib/public-env';
 import { formatPrice } from '@/lib/store';
 import { CheckoutSummary } from './checkout-summary';
-import { type ManualProofDraft, PaymentOptions, inputClass } from './payment-options';
+import { PaymentOptions, inputClass } from './payment-options';
 
 const api = createHttpClient({ baseUrl: PUBLIC_API_URL });
 
@@ -62,10 +62,6 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
   const [fields, setFields] = useState<Record<string, string>>({});
   const [blocked, setBlocked] = useState<Blocked>(null);
   const [chosenOption, setChosenOption] = useState<string | null>(null);
-  const [manualProof, setManualProof] = useState<ManualProofDraft>({
-    reference: '',
-    senderAccount: '',
-  });
   // The buyer's choice while it's still offered (a coupon can't change the currency, but be safe),
   // else the store's first way to pay.
   const option =
@@ -171,14 +167,6 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
           utm: Object.keys(utm).length ? utm : undefined,
           attribution: analytics.attributionPayload(),
           ...(quote.paymentRequired && option ? { paymentOption: option.id } : {}),
-          ...(quote.paymentRequired && option?.type === 'manual' && manualProof.reference.trim()
-            ? {
-                manualProof: {
-                  reference: manualProof.reference.trim(),
-                  senderAccount: manualProof.senderAccount.trim() || undefined,
-                },
-              }
-            : {}),
           website,
         });
         if (result.kind === 'redirect') {
@@ -211,20 +199,7 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
         setBusy(false);
       }
     },
-    [
-      quote,
-      me,
-      email,
-      params,
-      items,
-      name,
-      withPassword,
-      password,
-      website,
-      router,
-      option,
-      manualProof,
-    ],
+    [quote, me, email, params, items, name, withPassword, password, website, router, option],
   );
 
   if (!items.length) {
@@ -521,8 +496,6 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
                 total={quote.total}
                 currency={quote.currency}
                 windowHours={quote.paymentWindowHours}
-                proof={manualProof}
-                onProof={setManualProof}
               />
             </Section>
           )}

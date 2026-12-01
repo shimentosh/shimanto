@@ -10,3 +10,4 @@ export * from './email-templates.js';
 export * from './email-settings.js';
 export * from './reviews.js';
 export * from './api-keys.js';
+export * from './manual-proof.js';

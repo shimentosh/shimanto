@@ -846,6 +846,44 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
       expect(view.body.manualPayment.dueAt).toBeTruthy();
     });
 
+    it('refuses made-up bKash details and stores real ones cleaned', async () => {
+      const kit = await product({
+        slug: 'bd-kit',
+        name: 'BD Kit',
+        price: 160000,
+        currency: 'BDT',
+        deliverManual: true,
+        manualNote: 'Sent by hand.',
+      }).expect(201);
+      await publish(kit.body.id).expect(200);
+      const res = await checkout(
+        { items: [{ slug: 'bd-kit' }], paymentOption: 'manual:bkash' },
+        buyer,
+      ).expect(200);
+      const n = res.body.orderNumber;
+
+      const junk = await submit(n, buyer)
+        .send({ reference: 'asdf', senderAccount: '12345' })
+        .expect(422);
+      expect(junk.body.message).toContain('8 to 12');
+      const ours = await submit(n, buyer)
+        .send({ reference: 'BHK4A7XYZ1', senderAccount: '01700000000' })
+        .expect(422);
+      expect(ours.body.message).toContain('our bKash number');
+
+      const sent = await submit(n, buyer)
+        .send({ reference: ' bhk4 a7xyz1 ', senderAccount: '+880 1712-345678' })
+        .expect(200);
+      expect(sent.body.manualPayment).toMatchObject({
+        state: 'SUBMITTED',
+        reference: 'BHK4A7XYZ1',
+        senderAccount: '01712345678',
+      });
+      // Out of the way of the counts the next tests check.
+      const placed = await h.prisma.order.findFirstOrThrow({ where: { number: n } });
+      await h.http.post(`/v1/admin/orders/${placed.id}/cancel`).set('Cookie', admin).expect(200);
+    });
+
     it('takes the reference, sender and a screenshot, only on the buyer’s own order', async () => {
       const other = (await registerCustomer(h, 'other-manual@example.com')).cookie;
       await submit(orderNumber, other).send({ reference: 'TRX123456' }).expect(404);
@@ -1283,7 +1321,7 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
     it('shows a dashboard summary', async () => {
       const res = await h.http.get('/v1/admin/dashboard').set('Cookie', admin).expect(200);
       expect(res.body.revenue).toEqual({ USD: 4900 });
-      expect(res.body.products).toEqual({ published: 3, total: 4 });
+      expect(res.body.products).toEqual({ published: 4, total: 5 });
       expect(res.body.recentOrders.length).toBeGreaterThan(0);
     });
 

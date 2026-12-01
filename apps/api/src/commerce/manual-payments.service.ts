@@ -7,7 +7,7 @@ import {
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
-import type { ManualMethodView, ManualPaymentSubmit } from '@shimanto/types';
+import { type ManualMethodView, type ManualPaymentSubmit, checkManualProof } from '@shimanto/types';
 import { type Actor, AuditService } from '../audit/audit.service.js';
 import { unprocessable } from '../common/validate.js';
 import { ENV } from '../config/config.module.js';
@@ -168,9 +168,13 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
       unprocessable('This order is not waiting for a payment');
     }
     const method = methodSnapshot(payment);
-    const sender = input.senderAccount?.trim() || null;
-    if (method.senderLabel && !sender && !atCheckout) {
-      unprocessable(`Enter the ${method.senderLabel.toLowerCase()}`, 'senderAccount');
+    // Same rules as the browser: a wallet id is 8–12 letters and digits, the sending number a
+    // valid 01XXXXXXXXX that isn't the store's own. Values are stored cleaned.
+    const checked = checkManualProof(method, input);
+    const sender = checked.senderAccount || null;
+    for (const [field, message] of Object.entries(checked.errors)) {
+      if (field === 'senderAccount' && !sender && atCheckout) continue;
+      unprocessable(message, field);
     }
     const proof = file ? await this.saveProof(file, order.id) : null;
     if (method.proof === 'REQUIRED' && !proof && !payment.proof && !atCheckout) {
@@ -181,7 +185,7 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
     await this.prisma.payment.update({
       where: { id: payment.id },
       data: {
-        reference: input.reference.trim(),
+        reference: checked.reference,
         senderAccount: sender,
         ...(proof ? { proofId: proof.id } : {}),
         submittedAt: now,
@@ -202,7 +206,7 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
           customer: customer.name ? `${customer.name} <${customer.email}>` : customer.email,
           amount: formatMoney(order.total, order.currency),
           method: method.name,
-          reference: input.reference.trim(),
+          reference: checked.reference,
           senderAccount: sender,
           hasProof: Boolean(proof ?? payment.proof),
           url: `${this.env.ADMIN_URL}/orders/${order.id}`,

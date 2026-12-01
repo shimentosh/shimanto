@@ -1,7 +1,7 @@
 'use client';
 
 import { ApiError, createHttpClient, errorMessage, fieldErrors } from '@shimanto/sdk';
-import type { OrderDetail } from '@shimanto/types';
+import { type OrderDetail, checkManualProof } from '@shimanto/types';
 import { ManualPaymentPanel, type ManualOrder } from '@shimanto/ui';
 import { useEffect, useState } from 'react';
 import { PUBLIC_API_URL } from '@/lib/public-env';
@@ -54,6 +54,7 @@ export function ManualPaymentForm({
         api.upload<OrderDetail>(`/v1/account/orders/${orderNumber}/manual-payment`, form)
       }
       readError={readError}
+      check={(input) => checkManualProof(order.manualPayment!.method, input)}
     />
   );
 }

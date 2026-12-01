@@ -1,9 +1,9 @@
 'use client';
 
-import { type FormEvent, useEffect, useState } from 'react';
+import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { Icon } from '../components/art/icon';
 import { cn } from '../lib/cn';
-import { CopyButton, FileDrop } from './commerce';
+import { FileDrop } from './commerce';
 import { ActionButton, Field, Input } from './controls';
 import { Notice } from './feedback';
 import { formatDateTime, formatMoney } from './format';
@@ -128,6 +128,68 @@ function Deadline({ dueAt }: { dueAt: string }) {
   );
 }
 
+/** A value to copy: tap anywhere on the row and it says "Copied". */
+function CopyRow({ label, value, big }: { label: string; value: string; big?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(value);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1500);
+        } catch {
+          // Clipboard blocked: the value is on screen to copy by hand.
+        }
+      }}
+      className="group bg-canvas/60 ring-ink/10 hover:ring-ink/25 flex w-full items-center justify-between gap-3 rounded-2xl px-4 py-3 text-left ring-1 transition"
+    >
+      <span className="min-w-0">
+        <span className="text-ink-soft block text-xs font-medium tracking-wide uppercase">
+          {label}
+        </span>
+        <span
+          className={cn(
+            'block truncate font-medium tabular-nums',
+            big ? 'text-2xl tracking-[-0.02em] sm:text-[28px]' : 'text-lg',
+          )}
+        >
+          {value}
+        </span>
+      </span>
+      <span
+        aria-live="polite"
+        className={cn(
+          'rounded-pill inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-sm font-medium transition-colors',
+          copied ? 'bg-build/20 text-build' : 'bg-ink/[0.07] group-hover:bg-ink/[0.12]',
+        )}
+      >
+        <Icon name={copied ? 'check' : 'copy'} className="size-3.5" />
+        {copied ? 'Copied' : 'Copy'}
+      </span>
+    </button>
+  );
+}
+
+/** A numbered step heading inside the panel. */
+function StepTitle({ n, children, done }: { n: number; children: ReactNode; done?: boolean }) {
+  return (
+    <h3 className="flex items-center gap-3 text-lg font-medium tracking-tight">
+      <span
+        className={cn(
+          'grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums',
+          done ? 'bg-build text-[#0e0f0c]' : 'bg-ink text-canvas',
+        )}
+      >
+        {done ? <Icon name="check" className="size-4" /> : n}
+      </span>
+      {children}
+    </h3>
+  );
+}
+
+/** Step 1: what to send where, every value one tap to copy; the long steps fold away. */
 function HowToPay({ order }: { order: ManualOrder }) {
   const { method } = order.manualPayment;
   const amount = formatMoney(order.total, order.currency);
@@ -135,80 +197,90 @@ function HowToPay({ order }: { order: ManualOrder }) {
     .split(/\n+/)
     .map((s) => s.trim())
     .filter(Boolean);
+  const [main, ...rest] = method.fields;
   return (
-    <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto]">
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-ink-soft text-sm">Amount to pay</p>
-            <p className="text-3xl font-medium tracking-tight tabular-nums">{amount}</p>
-          </div>
-          <CopyButton value={amount.replace(/[^\d.,]/g, '')} label="Copy amount" />
+    <div className="grid gap-4">
+      <StepTitle n={1}>
+        Send {amount} with {method.name}
+      </StepTitle>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+        <div className="grid gap-2.5">
+          {main && <CopyRow label={main.label} value={main.value} big />}
+          <CopyRow label="Amount" value={amount.replace(/[^\d.,]/g, '')} />
+          {rest.map((field) => (
+            <CopyRow
+              key={`${field.label}:${field.value}`}
+              label={field.label}
+              value={field.value}
+            />
+          ))}
+          <CopyRow label="Reference" value={`Order #${order.number}`} />
         </div>
-        {method.fields.length > 0 && (
-          <dl className="divide-ink/[0.08] mt-4 divide-y">
-            {method.fields.map((field) => (
-              <div
-                key={`${field.label}:${field.value}`}
-                className="flex items-center justify-between gap-4 py-2.5"
-              >
-                <div className="min-w-0">
-                  <dt className="text-ink-soft text-sm">{field.label}</dt>
-                  <dd className="truncate text-lg font-medium tabular-nums">{field.value}</dd>
-                </div>
-                <CopyButton value={field.value} />
-              </div>
-            ))}
-            <div className="flex items-center justify-between gap-4 py-2.5">
-              <div>
-                <dt className="text-ink-soft text-sm">Reference / note</dt>
-                <dd className="text-lg font-medium tabular-nums">Order #{order.number}</dd>
-              </div>
-              <CopyButton value={`Order #${order.number}`} />
-            </div>
-          </dl>
+        {method.qrUrl && (
+          <figure className="justify-self-center">
+            <img
+              src={method.qrUrl}
+              alt={`${method.name} QR code`}
+              className="size-40 rounded-2xl bg-white object-contain p-2"
+            />
+            <figcaption className="text-ink-soft mt-1.5 text-center text-xs">
+              Scan to pay
+            </figcaption>
+          </figure>
         )}
-        {instructions.length > 0 && (
-          <ol className="mt-4 space-y-2">
+      </div>
+      {instructions.length > 0 && (
+        <details className="group ring-ink/10 rounded-2xl ring-1">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[15px] font-medium [&::-webkit-details-marker]:hidden">
+            How to send money with {method.name}
+            <Icon
+              name="chevronDown"
+              className="size-4 transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <ol className="grid gap-2.5 px-4 pb-4">
             {instructions.map((step, i) => (
-              <li key={`${i}:${step}`} className="flex gap-3 text-[15px]">
-                <span className="bg-ink text-canvas flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular-nums">
+              <li key={`${i}:${step}`} className="flex gap-3 text-[15px] leading-snug">
+                <span className="bg-ink/[0.08] grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold tabular-nums">
                   {i + 1}
                 </span>
                 <span className="pt-0.5">{step}</span>
               </li>
             ))}
           </ol>
-        )}
-      </div>
-      {method.qrUrl && (
-        <figure className="justify-self-start">
-          <img
-            src={method.qrUrl}
-            alt={`${method.name} QR code`}
-            className="size-40 rounded-[12px] bg-white object-contain p-2"
-          />
-          <figcaption className="text-ink-soft mt-1.5 text-center text-xs">Scan to pay</figcaption>
-        </figure>
+        </details>
       )}
     </div>
   );
 }
 
+/** What the form checks before sending (the shared rules in @shimanto/types). */
+export type ManualProofCheck = (input: { reference: string; senderAccount: string }) => {
+  reference: string;
+  senderAccount: string;
+  errors: Record<string, string>;
+};
+
+/** Step 2: the transaction id, the number it came from and a screenshot, checked as you go. */
 function ProofForm<R>({
   order,
   onChange,
   onCancel,
   upload,
   readError,
+  check,
+  step,
 }: {
   order: ManualOrder;
   onChange: (next: R) => void;
   onCancel?: () => void;
   upload: (form: FormData) => Promise<R>;
   readError: (error: unknown) => ManualPaymentError;
+  check?: ManualProofCheck;
+  step?: number;
 }) {
   const { method } = order.manualPayment;
+  const wallet = method.kind === 'MOBILE_WALLET';
   const [reference, setReference] = useState(order.manualPayment.reference ?? '');
   const [sender, setSender] = useState(order.manualPayment.senderAccount ?? '');
   const [file, setFile] = useState<File | null>(null);
@@ -218,11 +290,34 @@ function ProofForm<R>({
   const [fileError, setFileError] = useState<string | null>(null);
   const needsFile = method.proof === 'REQUIRED' && !order.manualPayment.proof;
 
+  /** Re-checks one field when the buyer leaves it, and tidies what they typed. */
+  const recheck = (field: 'reference' | 'senderAccount') => {
+    if (!check) return;
+    const value = field === 'reference' ? reference : sender;
+    if (!value.trim()) return;
+    const result = check({ reference, senderAccount: sender });
+    if (field === 'reference') setReference(result.reference);
+    else setSender(result.senderAccount);
+    setFields((current) => {
+      const next = { ...current };
+      if (result.errors[field]) next[field] = result.errors[field];
+      else delete next[field];
+      return next;
+    });
+  };
+
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     setError(null);
-    setFields({});
     setFileError(null);
+    const result = check?.({ reference, senderAccount: sender }) ?? {
+      reference: reference.trim(),
+      senderAccount: sender.trim(),
+      errors: {},
+    };
+    setReference(result.reference);
+    setSender(result.senderAccount);
+    setFields(result.errors);
     if (file && file.size > MAX_BYTES) {
       setFileError('Files can be up to 10 MB.');
       return;
@@ -231,9 +326,10 @@ function ProofForm<R>({
       setFileError('Attach a screenshot or receipt of the payment.');
       return;
     }
+    if (Object.keys(result.errors).length) return;
     const form = new FormData();
-    form.set('reference', reference.trim());
-    if (sender.trim()) form.set('senderAccount', sender.trim());
+    form.set('reference', result.reference);
+    if (result.senderAccount) form.set('senderAccount', result.senderAccount);
     if (file) form.set('proof', file);
     setBusy(true);
     try {
@@ -249,40 +345,54 @@ function ProofForm<R>({
   };
 
   return (
-    <form onSubmit={onSubmit} className="grid max-w-lg gap-4" noValidate>
+    <form onSubmit={onSubmit} className="grid gap-5" noValidate>
+      {step !== undefined && <StepTitle n={step}>Paid? Enter the payment details</StepTitle>}
       {error && <Notice tone="danger">{error}</Notice>}
-      <Field
-        label={method.referenceLabel}
-        error={fields.reference}
-        hint="Copy it from the payment confirmation (SMS, app or bank statement)."
-      >
-        {(f) => (
-          <Input
-            {...f}
-            required
-            autoComplete="off"
-            value={reference}
-            onChange={(e) => setReference(e.target.value)}
-          />
-        )}
-      </Field>
-      {method.senderLabel && (
-        <Field label={method.senderLabel} error={fields.senderAccount}>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field
+          label={method.referenceLabel}
+          error={fields.reference}
+          hint={wallet ? `In the message ${method.name} sent you, e.g. 9BG4A7XYZ1` : undefined}
+        >
           {(f) => (
             <Input
               {...f}
               required
               autoComplete="off"
-              value={sender}
-              onChange={(e) => setSender(e.target.value)}
+              autoCapitalize={wallet ? 'characters' : undefined}
+              spellCheck={false}
+              maxLength={wallet ? 14 : 120}
+              placeholder={wallet ? '9BG4A7XYZ1' : undefined}
+              className={wallet ? 'font-mono tracking-wider uppercase' : undefined}
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+              onBlur={() => recheck('reference')}
             />
           )}
         </Field>
-      )}
+        {method.senderLabel && (
+          <Field label={method.senderLabel} error={fields.senderAccount}>
+            {(f) => (
+              <Input
+                {...f}
+                required
+                autoComplete="off"
+                inputMode={wallet ? 'tel' : undefined}
+                maxLength={wallet ? 17 : 120}
+                placeholder={wallet ? '01XXXXXXXXX' : undefined}
+                className={wallet ? 'tabular-nums' : undefined}
+                value={sender}
+                onChange={(e) => setSender(e.target.value)}
+                onBlur={() => recheck('senderAccount')}
+              />
+            )}
+          </Field>
+        )}
+      </div>
       {method.proof !== 'OFF' && (
         <div>
           <p className="mb-2 font-medium">
-            Screenshot or receipt{' '}
+            Screenshot of the payment{' '}
             {method.proof === 'OPTIONAL' && (
               <span className="text-ink-soft font-normal">(optional)</span>
             )}
@@ -309,7 +419,7 @@ function ProofForm<R>({
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <ActionButton type="submit" loading={busy} icon="send">
+        <ActionButton type="submit" loading={busy} icon="send" className="h-12 px-6 text-base">
           Send payment details
         </ActionButton>
         {onCancel && (
@@ -331,6 +441,7 @@ export function ManualPaymentPanel<R>({
   onChange,
   upload,
   readError,
+  check,
   className,
 }: {
   order: ManualOrder;
@@ -338,6 +449,8 @@ export function ManualPaymentPanel<R>({
   /** Sends the details (multipart: reference, senderAccount, proof) and returns the order. */
   upload: (form: FormData) => Promise<R>;
   readError: (error: unknown) => ManualPaymentError;
+  /** Checks and tidies the details before sending; the server runs the same rules. */
+  check?: ManualProofCheck;
   className?: string;
 }) {
   const payment = order.manualPayment;
@@ -357,7 +470,7 @@ export function ManualPaymentPanel<R>({
   return (
     <section
       aria-labelledby="manual-payment-title"
-      className={cn('border-ink/10 rounded-[20px] border p-5 md:p-6', className)}
+      className={cn('bg-canvas/40 ring-ink/10 rounded-[24px] p-5 ring-1 md:p-7', className)}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -444,15 +557,14 @@ export function ManualPaymentPanel<R>({
               <HowToPay order={order} />
             </div>
           )}
-          <div className="border-ink/10 mt-6 border-t pt-5">
-            <h3 className="mb-1 text-lg font-medium tracking-tight">
-              {state === 'SUBMITTED' ? 'Update payment details' : 'Paid? Send us the details'}
-            </h3>
-            <p className="text-ink-soft mb-4 text-[15px]">
-              We match them with the payment we received, then deliver your order.
-            </p>
+          <div className="border-ink/10 mt-6 border-t pt-6">
+            {state === 'SUBMITTED' && (
+              <h3 className="mb-4 text-lg font-medium tracking-tight">Update payment details</h3>
+            )}
             <ProofForm
               order={order}
+              step={state === 'SUBMITTED' ? undefined : 2}
+              check={check}
               onChange={(next) => {
                 onChange(next);
                 setEditing(false);

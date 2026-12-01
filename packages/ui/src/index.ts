@@ -119,6 +119,7 @@ export {
   ManualPaymentPanel,
   type ManualOrder,
   type ManualPaymentError,
+  type ManualProofCheck,
 } from './app/manual-payment';
 export { StarInput, Stars } from './app/stars';
 export {

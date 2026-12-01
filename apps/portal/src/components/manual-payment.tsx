@@ -1,7 +1,7 @@
 'use client';
 
 import { errorMessage, fieldErrors } from '@shimanto/sdk';
-import type { OrderDetail } from '@shimanto/types';
+import { type OrderDetail, checkManualProof } from '@shimanto/types';
 import { type ManualOrder, ManualPaymentPanel as Panel } from '@shimanto/ui';
 import { api } from '@/lib/api';
 
@@ -28,6 +28,7 @@ export function ManualPaymentPanel({
         api.upload<OrderDetail>(`/v1/account/orders/${order.number}/manual-payment`, form)
       }
       readError={readPaymentError}
+      check={(input) => checkManualProof(order.manualPayment.method, input)}
     />
   );
 }
