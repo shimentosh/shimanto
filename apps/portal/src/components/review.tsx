@@ -5,6 +5,7 @@ import type { CustomerReview, ReviewStatus } from '@shimanto/types';
 import {
   ActionButton,
   Field,
+  Icon,
   Input,
   Notice,
   StarInput,
@@ -103,11 +104,7 @@ export function ReviewBlock({
 
   if (editing) {
     return (
-      <form
-        onSubmit={save}
-        noValidate
-        className="bg-ink/[0.03] ring-ink/10 grid gap-5 rounded-2xl p-5 ring-1 md:p-6"
-      >
+      <form onSubmit={save} noValidate className="grid gap-5">
         <div>
           <h3 className="font-medium">
             {review ? 'Edit your review' : `How is ${productName} working for you?`}
@@ -174,7 +171,15 @@ export function ReviewBlock({
   if (!review) {
     return (
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-ink-soft text-[15px]">Using it? A short review helps others decide.</p>
+        <div className="flex items-center gap-3">
+          <span className="bg-ink/[0.06] grid size-9 shrink-0 place-items-center rounded-xl">
+            <Icon name="heart" className="text-ink-soft size-[18px]" />
+          </span>
+          <div>
+            <p className="font-medium">How is it working for you?</p>
+            <p className="text-ink-soft text-sm">A short review helps others decide.</p>
+          </div>
+        </div>
         <ActionButton variant="secondary" size="sm" icon="pen" onClick={open}>
           Write a review
         </ActionButton>
@@ -184,7 +189,7 @@ export function ReviewBlock({
 
   const status = STATUS[review.status];
   return (
-    <div className="ring-ink/10 grid gap-3 rounded-2xl p-5 ring-1">
+    <div className="grid gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Stars rating={review.rating} />
         <StatusBadge status={review.status} label={status.label} tone={status.tone} />

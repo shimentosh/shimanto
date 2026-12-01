@@ -2,12 +2,13 @@
 
 import { errorMessage, fieldErrors } from '@shimanto/sdk';
 import type { CustomerMe } from '@shimanto/types';
-import { ActionButton, Field, Input, Notice, PageHeader, Section } from '@shimanto/ui';
+import { ActionButton, Field, Input, Notice, PageHeader } from '@shimanto/ui';
 import { useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { AccountTabs } from '../view';
+import { Panel } from '@/components/panel';
 
 export function SecurityView() {
   const { me, setMe, signOut } = useSession();
@@ -47,77 +48,84 @@ export function SecurityView() {
 
   return (
     <>
-      <PageHeader title="Account" description="Your details and how we contact you." />
-      <AccountTabs active="security" />
+      <PageHeader title="Security" description="Your password and where you’re signed in." />
+      <div className="grid max-w-3xl gap-6">
+        <AccountTabs active="security" />
 
-      <Section
-        title={me.hasPassword ? 'Change password' : 'Set a password'}
-        description={
-          me.hasPassword
-            ? 'Changing your password signs you out on every other device.'
-            : 'You signed in with an email link. Set a password to sign in any time without one.'
-        }
-      >
-        {setup && !me.hasPassword && (
-          <Notice tone="info" className="mb-5 max-w-lg">
-            Welcome! Your purchase is in your account. Set a password now, or skip it and use email
-            links.
-          </Notice>
-        )}
-        <form onSubmit={onSubmit} className="grid max-w-lg gap-5" noValidate>
-          {done && <Notice tone="success">Password saved. Other devices were signed out.</Notice>}
-          {error && <Notice tone="danger">{error}</Notice>}
-          {me.hasPassword && (
-            <Field label="Current password" error={fields.currentPassword}>
+        <Panel
+          icon="key"
+          title={me.hasPassword ? 'Change password' : 'Set a password'}
+          description={
+            me.hasPassword
+              ? 'Changing your password signs you out on every other device.'
+              : 'You signed in with an email link. Set a password to sign in any time without one.'
+          }
+        >
+          {setup && !me.hasPassword && (
+            <Notice tone="info" className="mb-5">
+              Welcome! Your purchase is in your account. Set a password now, or skip it and use
+              email links.
+            </Notice>
+          )}
+          <form onSubmit={onSubmit} className="grid gap-5" noValidate>
+            {done && <Notice tone="success">Password saved. Other devices were signed out.</Notice>}
+            {error && <Notice tone="danger">{error}</Notice>}
+            {me.hasPassword && (
+              <Field label="Current password" error={fields.currentPassword}>
+                {(f) => (
+                  <Input
+                    {...f}
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                    value={form.currentPassword}
+                    onChange={set('currentPassword')}
+                  />
+                )}
+              </Field>
+            )}
+            <Field label="New password" error={fields.password} hint="At least 8 characters.">
               {(f) => (
                 <Input
                   {...f}
                   type="password"
-                  autoComplete="current-password"
+                  autoComplete="new-password"
                   required
-                  value={form.currentPassword}
-                  onChange={set('currentPassword')}
+                  value={form.password}
+                  onChange={set('password')}
                 />
               )}
             </Field>
-          )}
-          <Field label="New password" error={fields.password} hint="At least 8 characters.">
-            {(f) => (
-              <Input
-                {...f}
-                type="password"
-                autoComplete="new-password"
-                required
-                value={form.password}
-                onChange={set('password')}
-              />
-            )}
-          </Field>
-          <Field label="Confirm new password" error={fields.confirmPassword}>
-            {(f) => (
-              <Input
-                {...f}
-                type="password"
-                autoComplete="new-password"
-                required
-                value={form.confirmPassword}
-                onChange={set('confirmPassword')}
-              />
-            )}
-          </Field>
-          <div>
-            <ActionButton type="submit" loading={busy}>
-              {me.hasPassword ? 'Change password' : 'Set password'}
-            </ActionButton>
-          </div>
-        </form>
-      </Section>
+            <Field label="Confirm new password" error={fields.confirmPassword}>
+              {(f) => (
+                <Input
+                  {...f}
+                  type="password"
+                  autoComplete="new-password"
+                  required
+                  value={form.confirmPassword}
+                  onChange={set('confirmPassword')}
+                />
+              )}
+            </Field>
+            <div>
+              <ActionButton type="submit" loading={busy}>
+                {me.hasPassword ? 'Change password' : 'Set password'}
+              </ActionButton>
+            </div>
+          </form>
+        </Panel>
 
-      <Section title="Sign out" description="Sign out of your account on this device.">
-        <ActionButton variant="secondary" icon="logout" onClick={() => void signOut()}>
-          Sign out
-        </ActionButton>
-      </Section>
+        <Panel
+          icon="logout"
+          title="Sign out"
+          description="Sign out of your account on this device."
+        >
+          <ActionButton variant="secondary" icon="logout" onClick={() => void signOut()}>
+            Sign out
+          </ActionButton>
+        </Panel>
+      </div>
     </>
   );
 }

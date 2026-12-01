@@ -3,13 +3,11 @@
 import type { DeliveryView, OrderDetail } from '@shimanto/types';
 import {
   ActionButton,
-  DescriptionList,
   ErrorState,
   LoadingState,
   Notice,
   OrderSummary,
   PageHeader,
-  Section,
   StatusBadge,
   formatDateTime,
   humanize,
@@ -17,6 +15,7 @@ import {
 import { useParams } from 'next/navigation';
 import { DeliveryBlock } from '@/components/delivery';
 import { ManualPaymentPanel } from '@/components/manual-payment';
+import { Facts, Panel } from '@/components/panel';
 import { useApi } from '@/lib/use-api';
 
 const paymentText: Record<string, string> = {
@@ -105,45 +104,40 @@ export function OrderView() {
         </Notice>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div>
-          <Section
-            title="Delivery"
-            description={
-              active ? 'Download your files and manage repository access here.' : undefined
-            }
-          >
-            {order.items.length === 0 ? null : (
-              <ul className="grid gap-8">
-                {order.items.map((item) => {
-                  const deliveries = byItem.get(item.productId) ?? [];
-                  return (
-                    <li key={item.id}>
-                      <h3 className="text-lg font-medium tracking-tight">{item.productName}</h3>
-                      <p className="text-ink-soft text-sm">{humanize(item.productType)}</p>
-                      <div className="mt-4 grid gap-6">
-                        {deliveries.length ? (
-                          deliveries.map((d) => (
-                            <DeliveryBlock key={d.id} delivery={d} onChange={replaceDelivery} />
-                          ))
-                        ) : (
-                          <p className="text-ink-soft text-[15px]">
-                            {active
-                              ? 'Preparing your delivery…'
-                              : 'Delivery starts once the payment is confirmed.'}
-                          </p>
-                        )}
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </Section>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid min-w-0 gap-6">
+          {order.items.map((item) => {
+            const deliveries = byItem.get(item.productId) ?? [];
+            return (
+              <Panel
+                key={item.id}
+                icon="box"
+                title={item.productName}
+                description={
+                  active
+                    ? `${humanize(item.productType)} · download your files and manage access here`
+                    : humanize(item.productType)
+                }
+              >
+                {deliveries.length ? (
+                  <div className="divide-ink/[0.07] grid divide-y [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+                    {deliveries.map((d) => (
+                      <DeliveryBlock key={d.id} delivery={d} onChange={replaceDelivery} />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-ink-soft text-[15px]">
+                    {active
+                      ? 'Preparing your delivery…'
+                      : 'Delivery starts once the payment is confirmed.'}
+                  </p>
+                )}
+              </Panel>
+            );
+          })}
         </div>
 
-        <aside className="lg:border-ink/10 lg:border-l lg:pl-8">
-          <h2 className="mb-4 text-lg font-medium tracking-tight">Summary</h2>
+        <Panel icon="receipt" title="Summary" className="lg:sticky lg:top-6">
           <OrderSummary
             currency={order.currency}
             subtotal={order.subtotal}
@@ -159,19 +153,19 @@ export function OrderView() {
               total: i.total,
             }))}
           />
-          <DescriptionList
-            columns={1}
-            className="border-ink/10 mt-6 border-t pt-6"
-            items={[
-              {
-                label: 'Payment',
-                value: paymentText[order.paymentStatus] ?? humanize(order.paymentStatus),
-              },
-              order.paidAt ? { label: 'Paid on', value: formatDateTime(order.paidAt) } : null,
-              { label: 'Delivery', value: <StatusBadge status={order.fulfillmentStatus} /> },
-            ]}
-          />
-        </aside>
+          <div className="border-ink/10 mt-5 border-t pt-5">
+            <Facts
+              items={[
+                {
+                  label: 'Payment',
+                  value: paymentText[order.paymentStatus] ?? humanize(order.paymentStatus),
+                },
+                order.paidAt ? { label: 'Paid on', value: formatDateTime(order.paidAt) } : null,
+                { label: 'Delivery', value: <StatusBadge status={order.fulfillmentStatus} /> },
+              ]}
+            />
+          </div>
+        </Panel>
       </div>
     </>
   );

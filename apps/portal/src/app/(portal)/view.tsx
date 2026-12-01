@@ -10,7 +10,6 @@ import {
   LoadingState,
   Notice,
   PageHeader,
-  Section,
   StatRow,
   StatusBadge,
   formatDate,
@@ -21,6 +20,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { Panel } from '@/components/panel';
 import { SITE_URL } from '@/lib/config';
 import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
@@ -128,129 +128,138 @@ export function DashboardView() {
             ]}
           />
 
-          <Section
-            title="Recent orders"
-            actions={
-              data.recentOrders.length > 0 && (
-                <ActionButton size="sm" variant="ghost" href="/orders">
-                  View all
-                </ActionButton>
-              )
-            }
-          >
-            <DataTable
-              caption="Recent orders"
-              rows={data.recentOrders}
-              rowKey={(o) => o.id}
-              rowHref={(o) => `/orders/${o.number}`}
-              empty={
-                <EmptyState
-                  spot="rocket"
-                  title="No orders yet"
-                  description="When you buy or claim something from the store, it shows up here."
-                  action={
-                    <ActionButton href={`${SITE_URL}/products`}>Browse the store</ActionButton>
-                  }
-                />
-              }
-              columns={[
-                { key: 'number', header: 'Order', cell: (o) => `#${o.number}` },
-                {
-                  key: 'items',
-                  header: 'Items',
-                  cell: (o) => o.items.map((i) => i.productName).join(', '),
-                },
-                {
-                  key: 'date',
-                  header: 'Date',
-                  cell: (o) => formatDate(o.createdAt),
-                  hideOnMobile: true,
-                },
-                { key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} /> },
-                {
-                  key: 'total',
-                  header: 'Total',
-                  align: 'right',
-                  cell: (o) => formatMoney(o.total, o.currency, { free: 'Free' }),
-                },
-              ]}
-            />
-          </Section>
-
-          {data.products.length > 0 && (
-            <Section
-              title="Your products"
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <Panel
+              icon="receipt"
+              title="Recent orders"
+              flush
               actions={
-                <ActionButton size="sm" variant="ghost" href="/products">
-                  Manage
-                </ActionButton>
+                data.recentOrders.length > 0 && (
+                  <ActionButton size="sm" variant="ghost" href="/orders">
+                    View all
+                  </ActionButton>
+                )
               }
             >
-              <ul className="divide-ink/[0.07] divide-y">
-                {data.products.slice(0, 5).map((p) => (
-                  <li
-                    key={p.productId}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3"
-                  >
-                    <div>
-                      <p className="font-medium">{p.name}</p>
-                      <p className="text-ink-soft text-sm">
-                        Order #{p.orderNumber} · {formatDate(p.purchasedAt)}
-                      </p>
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {p.deliveries.map((d) => (
-                        <StatusBadge
-                          key={d.id}
-                          status={d.status}
-                          label={`${d.type === 'R2' ? 'Files' : d.type === 'MANUAL' ? 'By hand' : 'GitHub'}: ${d.status === 'READY' ? (d.type === 'MANUAL' ? 'delivered' : 'ready') : d.status.toLowerCase().replace(/_/g, ' ')}`}
-                        />
-                      ))}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+              <DataTable
+                caption="Recent orders"
+                rows={data.recentOrders}
+                rowKey={(o) => o.id}
+                rowHref={(o) => `/orders/${o.number}`}
+                empty={
+                  <EmptyState
+                    spot="rocket"
+                    title="No orders yet"
+                    description="When you buy or claim something from the store, it shows up here."
+                    action={
+                      <ActionButton href={`${SITE_URL}/products`}>Browse the store</ActionButton>
+                    }
+                  />
+                }
+                columns={[
+                  { key: 'number', header: 'Order', cell: (o) => `#${o.number}` },
+                  {
+                    key: 'items',
+                    header: 'Items',
+                    cell: (o) => o.items.map((i) => i.productName).join(', '),
+                  },
+                  {
+                    key: 'date',
+                    header: 'Date',
+                    cell: (o) => formatDate(o.createdAt),
+                    hideOnMobile: true,
+                  },
+                  {
+                    key: 'status',
+                    header: 'Status',
+                    cell: (o) => <StatusBadge status={o.status} />,
+                  },
+                  {
+                    key: 'total',
+                    header: 'Total',
+                    align: 'right',
+                    cell: (o) => formatMoney(o.total, o.currency, { free: 'Free' }),
+                  },
+                ]}
+              />
+            </Panel>
 
-          <Section
-            title="Support"
-            actions={
-              <ActionButton size="sm" variant="secondary" icon="plus" href="/support/new">
-                New ticket
-              </ActionButton>
-            }
-          >
-            {data.openTickets.length === 0 ? (
-              <p className="text-ink-soft text-[15px]">
-                No open tickets. Need a hand? We usually reply within a day.
-              </p>
-            ) : (
-              <ul className="divide-ink/[0.07] divide-y">
-                {data.openTickets.map((t) => (
-                  <li key={t.number}>
-                    <Link
-                      href={`/support/${t.number}`}
-                      className="flex items-center justify-between gap-3 py-3 hover:underline"
-                    >
-                      <span className="font-medium">
-                        #{t.number} {t.subject}
-                      </span>
-                      <span className="flex items-center gap-3">
-                        <span className="text-ink-soft hidden text-sm sm:inline">
-                          {formatRelative(t.lastMessageAt)}
-                        </span>
-                        <StatusBadge
-                          status={t.status}
-                          label={t.status === 'PENDING' ? 'Waiting on you' : undefined}
-                        />
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Section>
+            <div className="grid gap-6">
+              {data.products.length > 0 && (
+                <Panel
+                  icon="box"
+                  title="Your products"
+                  actions={
+                    <ActionButton size="sm" variant="ghost" href="/products">
+                      Manage
+                    </ActionButton>
+                  }
+                >
+                  <ul className="divide-ink/[0.07] divide-y">
+                    {data.products.slice(0, 5).map((p) => (
+                      <li key={p.productId} className="grid gap-2 py-3 first:pt-0 last:pb-0">
+                        <div>
+                          <p className="font-medium">{p.name}</p>
+                          <p className="text-ink-soft text-sm">
+                            Order #{p.orderNumber} · {formatDate(p.purchasedAt)}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {p.deliveries.map((d) => (
+                            <StatusBadge
+                              key={d.id}
+                              status={d.status}
+                              label={`${d.type === 'R2' ? 'Files' : d.type === 'MANUAL' ? 'By hand' : 'GitHub'}: ${d.status === 'READY' ? (d.type === 'MANUAL' ? 'delivered' : 'ready') : d.status.toLowerCase().replace(/_/g, ' ')}`}
+                            />
+                          ))}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              )}
+
+              <Panel
+                icon="chat"
+                title="Support"
+                actions={
+                  <ActionButton size="sm" variant="ghost" icon="plus" href="/support/new">
+                    New ticket
+                  </ActionButton>
+                }
+              >
+                {data.openTickets.length === 0 ? (
+                  <p className="text-ink-soft text-[15px]">
+                    No open tickets. Need a hand? We usually reply within a day.
+                  </p>
+                ) : (
+                  <ul className="divide-ink/[0.07] divide-y">
+                    {data.openTickets.map((t) => (
+                      <li key={t.number}>
+                        <Link
+                          href={`/support/${t.number}`}
+                          className="flex items-center justify-between gap-3 py-3 hover:underline"
+                        >
+                          <span className="font-medium">
+                            #{t.number} {t.subject}
+                          </span>
+                          <span className="flex items-center gap-3">
+                            <span className="text-ink-soft hidden text-sm sm:inline">
+                              {formatRelative(t.lastMessageAt)}
+                            </span>
+                            <StatusBadge
+                              status={t.status}
+                              label={t.status === 'PENDING' ? 'Waiting on you' : undefined}
+                            />
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Panel>
+            </div>
+          </div>
         </>
       ) : null}
     </>

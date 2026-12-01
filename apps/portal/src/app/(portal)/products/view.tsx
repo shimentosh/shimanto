@@ -12,6 +12,7 @@ import {
 } from '@shimanto/ui';
 import Link from 'next/link';
 import { DeliveryBlock } from '@/components/delivery';
+import { Panel } from '@/components/panel';
 import { ReviewBlock } from '@/components/review';
 import { SITE_URL } from '@/lib/config';
 import { useApi } from '@/lib/use-api';
@@ -52,43 +53,54 @@ export function ProductsView() {
           action={<ActionButton href={`${SITE_URL}/products`}>Browse the store</ActionButton>}
         />
       ) : (
-        <ul className="divide-ink/10 divide-y">
+        <ul className="grid gap-6">
           {data.map((p) => (
-            <li
-              key={p.productId}
-              className="grid gap-6 py-8 first:pt-0 md:grid-cols-[16rem_minmax(0,1fr)]"
-            >
-              <div>
-                <h2 className="text-xl font-medium tracking-tight">{p.name}</h2>
-                <p className="text-ink-soft mt-1 text-sm">
-                  {humanize(p.type)}
-                  {p.version && ` · v${p.version}`}
-                </p>
-                <p className="text-ink-soft mt-3 text-sm">
-                  <Link
-                    href={`/orders/${p.orderNumber}`}
-                    className="hover:text-ink underline underline-offset-4"
+            <li key={p.productId}>
+              <Panel
+                icon="box"
+                title={p.name}
+                description={
+                  <>
+                    {humanize(p.type)}
+                    {p.version && ` · v${p.version}`} ·{' '}
+                    <Link
+                      href={`/orders/${p.orderNumber}`}
+                      className="hover:text-ink underline underline-offset-4"
+                    >
+                      Order #{p.orderNumber}
+                    </Link>{' '}
+                    · {formatDate(p.purchasedAt)}
+                  </>
+                }
+                actions={
+                  <ActionButton
+                    size="sm"
+                    variant="ghost"
+                    icon="chat"
+                    href={`/support/new?product=${p.productId}`}
                   >
-                    Order #{p.orderNumber}
-                  </Link>{' '}
-                  · {formatDate(p.purchasedAt)}
-                </p>
-              </div>
-              <div className="grid gap-6">
+                    Get help
+                  </ActionButton>
+                }
+                footer={
+                  <ReviewBlock
+                    productId={p.productId}
+                    productName={p.name}
+                    review={p.review}
+                    onChange={(review) => setReview(p.productId, review)}
+                  />
+                }
+              >
                 {p.deliveries.length ? (
-                  p.deliveries.map((d) => (
-                    <DeliveryBlock key={d.id} delivery={d} onChange={replace} />
-                  ))
+                  <div className="divide-ink/[0.07] grid divide-y [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
+                    {p.deliveries.map((d) => (
+                      <DeliveryBlock key={d.id} delivery={d} onChange={replace} />
+                    ))}
+                  </div>
                 ) : (
                   <p className="text-ink-soft text-[15px]">Preparing your delivery…</p>
                 )}
-                <ReviewBlock
-                  productId={p.productId}
-                  productName={p.name}
-                  review={p.review}
-                  onChange={(review) => setReview(p.productId, review)}
-                />
-              </div>
+              </Panel>
             </li>
           ))}
         </ul>

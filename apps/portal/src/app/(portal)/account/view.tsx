@@ -9,7 +9,6 @@ import {
   Input,
   Notice,
   PageHeader,
-  Section,
   Select,
   StatusBadge,
   Tabs,
@@ -18,6 +17,7 @@ import {
 import { type FormEvent, useState } from 'react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
+import { Panel } from '@/components/panel';
 
 export function AccountTabs({ active }: { active: 'profile' | 'security' | 'github' }) {
   return (
@@ -66,87 +66,94 @@ function ProfileForm({ me }: { me: CustomerMe }) {
 
   return (
     <>
-      <PageHeader title="Account" description="Your details and how we contact you." />
-      <AccountTabs active="profile" />
+      <PageHeader
+        title="Profile"
+        description="Your name and the email we use for receipts and replies."
+      />
+      <div className="grid max-w-3xl gap-6">
+        <AccountTabs active="profile" />
 
-      <Section title="Profile">
-        <form onSubmit={onSave} className="grid max-w-lg gap-5" noValidate>
-          {saved && <Notice tone="success">Saved.</Notice>}
-          {error && !Object.keys(fields).length && <Notice tone="danger">{error}</Notice>}
-          <Field label="Name" error={fields.name}>
-            {(f) => (
-              <Input
-                {...f}
-                autoComplete="name"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-            )}
-          </Field>
-          <Field label="Email language" hint="Language for emails about your orders.">
-            {(f) => (
-              <Select
-                {...f}
-                value={locale}
-                onChange={(e) => setLocale(e.target.value as 'en' | 'bn')}
-              >
-                <option value="en">English</option>
-                <option value="bn">বাংলা</option>
-              </Select>
-            )}
-          </Field>
-          <div>
-            <ActionButton type="submit" loading={busy}>
-              Save changes
-            </ActionButton>
-          </div>
-        </form>
-      </Section>
-
-      <Section title="Email">
-        <DescriptionList
-          items={[
-            { label: 'Email address', value: me.email },
-            {
-              label: 'Status',
-              value: me.emailVerified ? (
-                <StatusBadge status="ACTIVE" label="Verified" />
-              ) : (
-                <StatusBadge status="PENDING" label="Not verified" />
-              ),
-            },
-            { label: 'Member since', value: formatDate(me.createdAt) },
-          ]}
-        />
-        {!me.emailVerified && (
-          <div className="mt-5">
-            {verify === 'sent' ? (
-              <Notice tone="success">A new verification link is on its way to {me.email}.</Notice>
-            ) : (
-              <ActionButton
-                size="sm"
-                variant="secondary"
-                icon="mail"
-                loading={verify === 'sending'}
-                onClick={async () => {
-                  setVerify('sending');
-                  try {
-                    await api.post('/v1/customer/auth/resend-verification');
-                    setVerify('sent');
-                  } catch (e) {
-                    setError(errorMessage(e));
-                    setVerify('idle');
-                  }
-                }}
-              >
-                Send verification email
+        <Panel icon="user" title="Profile">
+          <form onSubmit={onSave} className="grid gap-5" noValidate>
+            {saved && <Notice tone="success">Saved.</Notice>}
+            {error && !Object.keys(fields).length && <Notice tone="danger">{error}</Notice>}
+            <Field label="Name" error={fields.name}>
+              {(f) => (
+                <Input
+                  {...f}
+                  autoComplete="name"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field label="Email language" hint="Language for emails about your orders.">
+              {(f) => (
+                <Select
+                  {...f}
+                  value={locale}
+                  onChange={(e) => setLocale(e.target.value as 'en' | 'bn')}
+                >
+                  <option value="en">English</option>
+                  <option value="bn">বাংলা</option>
+                </Select>
+              )}
+            </Field>
+            <div>
+              <ActionButton type="submit" loading={busy}>
+                Save changes
               </ActionButton>
-            )}
-          </div>
-        )}
-        <p className="text-ink-soft mt-5 text-sm">To change your email address, contact support.</p>
-      </Section>
+            </div>
+          </form>
+        </Panel>
+
+        <Panel icon="mail" title="Email">
+          <DescriptionList
+            items={[
+              { label: 'Email address', value: me.email },
+              {
+                label: 'Status',
+                value: me.emailVerified ? (
+                  <StatusBadge status="ACTIVE" label="Verified" />
+                ) : (
+                  <StatusBadge status="PENDING" label="Not verified" />
+                ),
+              },
+              { label: 'Member since', value: formatDate(me.createdAt) },
+            ]}
+          />
+          {!me.emailVerified && (
+            <div className="mt-5">
+              {verify === 'sent' ? (
+                <Notice tone="success">A new verification link is on its way to {me.email}.</Notice>
+              ) : (
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
+                  icon="mail"
+                  loading={verify === 'sending'}
+                  onClick={async () => {
+                    setVerify('sending');
+                    try {
+                      await api.post('/v1/customer/auth/resend-verification');
+                      setVerify('sent');
+                    } catch (e) {
+                      setError(errorMessage(e));
+                      setVerify('idle');
+                    }
+                  }}
+                >
+                  Send verification email
+                </ActionButton>
+              )}
+            </div>
+          )}
+          <p className="text-ink-soft mt-5 text-sm">
+            To change your email address, contact support.
+          </p>
+        </Panel>
+      </div>
     </>
   );
 }

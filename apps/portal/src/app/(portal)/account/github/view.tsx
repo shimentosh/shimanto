@@ -9,7 +9,6 @@ import {
   Icon,
   Notice,
   PageHeader,
-  Section,
   StatusBadge,
   formatDate,
 } from '@shimanto/ui';
@@ -19,6 +18,7 @@ import { api } from '@/lib/api';
 import { API_URL } from '@/lib/config';
 import { useSession } from '@/lib/session';
 import { AccountTabs } from '../view';
+import { Panel } from '@/components/panel';
 
 const results: Record<string, { tone: 'success' | 'warning' | 'danger' | 'info'; text: string }> = {
   connected: {
@@ -49,85 +49,91 @@ export function GithubView() {
 
   return (
     <>
-      <PageHeader title="Account" description="Your details and how we contact you." />
-      <AccountTabs active="github" />
+      <PageHeader
+        title="GitHub"
+        description="Connect GitHub to get access to private repositories you buy."
+      />
+      <div className="grid max-w-3xl gap-6">
+        <AccountTabs active="github" />
 
-      {notice && (
-        <Notice tone={notice.tone} className="mb-6">
-          {notice.text}
-        </Notice>
-      )}
-      {error && (
-        <Notice tone="danger" className="mb-6">
-          {error}
-        </Notice>
-      )}
-
-      <Section
-        title="GitHub account"
-        description="Products delivered as a private repository are shared with the GitHub account you connect here. We only read your GitHub username and id; we never get access to your repositories."
-      >
-        {me.github.connected ? (
-          <>
-            <DescriptionList
-              items={[
-                {
-                  label: 'Connected account',
-                  value: (
-                    <span className="inline-flex items-center gap-2 font-medium">
-                      <Icon name="github" className="size-4" />@{me.github.login}
-                    </span>
-                  ),
-                },
-                { label: 'Connected on', value: formatDate(me.github.connectedAt) },
-                { label: 'Status', value: <StatusBadge status="ACTIVE" label="Connected" /> },
-              ]}
-            />
-            <div className="mt-6 flex flex-wrap gap-2">
-              <ActionButton
-                variant="secondary"
-                icon="repeat"
-                href={`${API_URL}/v1/account/github/connect`}
-              >
-                Switch account
-              </ActionButton>
-              <ActionButton variant="ghost" onClick={() => setConfirm(true)}>
-                Disconnect
-              </ActionButton>
-            </div>
-          </>
-        ) : me.github.available ? (
-          <div className="flex flex-wrap items-center gap-4">
-            <ActionButton icon="github" href={`${API_URL}/v1/account/github/connect`}>
-              Connect GitHub
-            </ActionButton>
-            <p className="text-ink-soft text-sm">
-              You’ll approve the connection on github.com and come right back.
-            </p>
-          </div>
-        ) : (
-          <Notice tone="info">
-            Connecting GitHub isn’t available yet. If you bought a repository product, contact
-            support and we’ll sort it out.
+        {notice && (
+          <Notice tone={notice.tone} className="mb-6">
+            {notice.text}
           </Notice>
         )}
-      </Section>
+        {error && (
+          <Notice tone="danger" className="mb-6">
+            {error}
+          </Notice>
+        )}
 
-      <ConfirmDialog
-        open={confirm}
-        onOpenChange={setConfirm}
-        title="Disconnect GitHub?"
-        description="Repository access you already have stays. New repository deliveries will wait until you connect an account again."
-        confirmLabel="Disconnect"
-        tone="danger"
-        onConfirm={async () => {
-          try {
-            setMe(await api.delete<CustomerMe>('/v1/account/github'));
-          } catch (e) {
-            setError(errorMessage(e));
-          }
-        }}
-      />
+        <Panel
+          icon="github"
+          title="GitHub account"
+          description="Products delivered as a private repository are shared with the GitHub account you connect here. We only read your GitHub username and id; we never get access to your repositories."
+        >
+          {me.github.connected ? (
+            <>
+              <DescriptionList
+                items={[
+                  {
+                    label: 'Connected account',
+                    value: (
+                      <span className="inline-flex items-center gap-2 font-medium">
+                        <Icon name="github" className="size-4" />@{me.github.login}
+                      </span>
+                    ),
+                  },
+                  { label: 'Connected on', value: formatDate(me.github.connectedAt) },
+                  { label: 'Status', value: <StatusBadge status="ACTIVE" label="Connected" /> },
+                ]}
+              />
+              <div className="mt-6 flex flex-wrap gap-2">
+                <ActionButton
+                  variant="secondary"
+                  icon="repeat"
+                  href={`${API_URL}/v1/account/github/connect`}
+                >
+                  Switch account
+                </ActionButton>
+                <ActionButton variant="ghost" onClick={() => setConfirm(true)}>
+                  Disconnect
+                </ActionButton>
+              </div>
+            </>
+          ) : me.github.available ? (
+            <div className="flex flex-wrap items-center gap-4">
+              <ActionButton icon="github" href={`${API_URL}/v1/account/github/connect`}>
+                Connect GitHub
+              </ActionButton>
+              <p className="text-ink-soft text-sm">
+                You’ll approve the connection on github.com and come right back.
+              </p>
+            </div>
+          ) : (
+            <Notice tone="info">
+              Connecting GitHub isn’t available yet. If you bought a repository product, contact
+              support and we’ll sort it out.
+            </Notice>
+          )}
+        </Panel>
+
+        <ConfirmDialog
+          open={confirm}
+          onOpenChange={setConfirm}
+          title="Disconnect GitHub?"
+          description="Repository access you already have stays. New repository deliveries will wait until you connect an account again."
+          confirmLabel="Disconnect"
+          tone="danger"
+          onConfirm={async () => {
+            try {
+              setMe(await api.delete<CustomerMe>('/v1/account/github'));
+            } catch (e) {
+              setError(errorMessage(e));
+            }
+          }}
+        />
+      </div>
     </>
   );
 }

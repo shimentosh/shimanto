@@ -18,6 +18,7 @@ import {
 import Link from 'next/link';
 import { useParams, useSearchParams } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
+import { Facts, Panel } from '@/components/panel';
 import { api } from '@/lib/api';
 import { useApi } from '@/lib/use-api';
 
@@ -118,14 +119,16 @@ export function TicketView() {
         </Notice>
       )}
 
-      <div className="max-w-3xl">
-        <SupportConversation
-          messages={ticket.messages}
-          viewer="CUSTOMER"
-          onOpenAttachment={(m) => void openAttachment(m.id)}
-        />
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid min-w-0 gap-6">
+          <Panel icon="chat" title="Conversation">
+            <SupportConversation
+              messages={ticket.messages}
+              viewer="CUSTOMER"
+              onOpenAttachment={(m) => void openAttachment(m.id)}
+            />
+          </Panel>
 
-        <div className="border-ink/10 mt-10 border-t pt-8">
           {ticket.status === 'CLOSED' ? (
             <Notice
               tone="info"
@@ -138,38 +141,75 @@ export function TicketView() {
               This ticket is closed. Open a new one if you need anything else.
             </Notice>
           ) : (
-            <form onSubmit={reply} className="grid gap-4" noValidate>
-              {sendError && <Notice tone="danger">{sendError}</Notice>}
-              {ticket.status === 'RESOLVED' && (
-                <p className="text-ink-soft text-sm">
-                  This ticket is marked resolved. Replying reopens it.
-                </p>
-              )}
-              <Field label="Your reply">
-                {(f) => (
-                  <Textarea
-                    {...f}
-                    rows={5}
-                    required
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                  />
-                )}
-              </Field>
-              <FileDrop
-                file={file}
-                onFile={setFile}
-                accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,application/zip"
-                hint="Optional: image, PDF or ZIP, up to 10 MB"
-              />
-              <div>
-                <ActionButton type="submit" loading={busy} icon="send" disabled={!message.trim()}>
-                  Send reply
-                </ActionButton>
-              </div>
-            </form>
+            <Panel
+              icon="send"
+              title="Reply"
+              description={
+                ticket.status === 'RESOLVED'
+                  ? 'This ticket is marked resolved. Replying reopens it.'
+                  : 'We’ll email you when we answer.'
+              }
+            >
+              <form onSubmit={reply} className="grid gap-4" noValidate>
+                {sendError && <Notice tone="danger">{sendError}</Notice>}
+                <Field label="Your reply">
+                  {(f) => (
+                    <Textarea
+                      {...f}
+                      rows={5}
+                      required
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                    />
+                  )}
+                </Field>
+                <FileDrop
+                  file={file}
+                  onFile={setFile}
+                  accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,application/zip"
+                  hint="Optional: image, PDF or ZIP, up to 10 MB"
+                />
+                <div>
+                  <ActionButton type="submit" loading={busy} icon="send" disabled={!message.trim()}>
+                    Send reply
+                  </ActionButton>
+                </div>
+              </form>
+            </Panel>
           )}
         </div>
+
+        <Panel icon="ticket" title="Ticket" className="lg:sticky lg:top-6">
+          <Facts
+            items={[
+              { label: 'Number', value: `#${ticket.number}` },
+              {
+                label: 'Status',
+                value: (
+                  <StatusBadge
+                    status={ticket.status}
+                    label={ticket.status === 'PENDING' ? 'Waiting on you' : undefined}
+                  />
+                ),
+              },
+              { label: 'Opened', value: formatDateTime(ticket.createdAt) },
+              ticket.product ? { label: 'Product', value: ticket.product.name } : null,
+              ticket.order
+                ? {
+                    label: 'Order',
+                    value: (
+                      <Link
+                        href={`/orders/${ticket.order.number}`}
+                        className="underline underline-offset-4"
+                      >
+                        #{ticket.order.number}
+                      </Link>
+                    ),
+                  }
+                : null,
+            ]}
+          />
+        </Panel>
       </div>
     </>
   );

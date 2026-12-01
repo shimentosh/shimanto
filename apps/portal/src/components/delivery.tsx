@@ -2,7 +2,8 @@
 
 import { errorMessage } from '@shimanto/sdk';
 import type { DeliveryView } from '@shimanto/types';
-import { ActionButton, Icon, Notice, StatusBadge, formatBytes } from '@shimanto/ui';
+import { ActionButton, Icon, type IconName, Notice, StatusBadge, formatBytes } from '@shimanto/ui';
+import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { analytics } from '@/lib/analytics';
 import { api } from '@/lib/api';
@@ -49,6 +50,21 @@ const githubCopy: Record<DeliveryView['status'], string> = {
   REVOKED: 'Access to this repository was removed.',
 };
 
+/** A delivery's title line: what it is on the left, where it stands on the right. */
+function DeliveryHead({ icon, title, badge }: { icon: IconName; title: string; badge: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="bg-ink/[0.06] grid size-9 shrink-0 place-items-center rounded-xl">
+          <Icon name={icon} className="text-ink-soft size-[18px]" />
+        </span>
+        <span className="font-medium">{title}</span>
+      </div>
+      {badge}
+    </div>
+  );
+}
+
 /** One delivery (files or repository) with the right next step for its status. */
 export function DeliveryBlock({
   delivery,
@@ -85,16 +101,18 @@ export function DeliveryBlock({
   if (delivery.type === 'R2') {
     return (
       <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Icon name="download" className="text-ink-soft size-4" />
-          <span className="text-sm font-medium">Files</span>
-          <StatusBadge
-            status={delivery.status}
-            label={delivery.status === 'READY' ? 'Ready to download' : undefined}
-          />
-        </div>
+        <DeliveryHead
+          icon="download"
+          title="Files"
+          badge={
+            <StatusBadge
+              status={delivery.status}
+              label={delivery.status === 'READY' ? 'Ready to download' : undefined}
+            />
+          }
+        />
         {delivery.files.length > 0 ? (
-          <ul className="divide-ink/[0.07] mt-3 divide-y">
+          <ul className="divide-ink/[0.07] ring-ink/10 mt-4 divide-y rounded-2xl px-4 ring-1">
             {delivery.files.map((file) => (
               <li key={file.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0">
@@ -123,7 +141,7 @@ export function DeliveryBlock({
             ))}
           </ul>
         ) : (
-          <p className="text-ink-soft mt-2 text-[15px]">
+          <p className="text-ink-soft mt-3 text-[15px] md:pl-12">
             {delivery.status === 'REVOKED'
               ? 'Downloads are no longer available for this order.'
               : 'Your files are being prepared.'}
@@ -142,15 +160,17 @@ export function DeliveryBlock({
     const sent = delivery.status === 'READY';
     return (
       <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Icon name="send" className="text-ink-soft size-4" />
-          <span className="text-sm font-medium">Sent to you by hand</span>
-          <StatusBadge
-            status={delivery.status}
-            label={sent ? 'Delivered' : delivery.status === 'PENDING' ? 'On its way' : undefined}
-          />
-        </div>
-        <p className="text-ink-soft mt-2 text-[15px]">
+        <DeliveryHead
+          icon="send"
+          title="Sent to you by hand"
+          badge={
+            <StatusBadge
+              status={delivery.status}
+              label={sent ? 'Delivered' : delivery.status === 'PENDING' ? 'On its way' : undefined}
+            />
+          }
+        />
+        <p className="text-ink-soft mt-3 text-[15px] md:pl-12">
           {delivery.status === 'REVOKED'
             ? 'This delivery was cancelled.'
             : sent
@@ -165,12 +185,12 @@ export function DeliveryBlock({
   const gh = delivery.github;
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Icon name="github" className="text-ink-soft size-4" />
-        <span className="text-sm font-medium">GitHub repository</span>
-        <StatusBadge status={delivery.status} />
-      </div>
-      <p className="text-ink-soft mt-2 text-[15px]">
+      <DeliveryHead
+        icon="github"
+        title="GitHub repository"
+        badge={<StatusBadge status={delivery.status} />}
+      />
+      <p className="text-ink-soft mt-3 text-[15px] md:pl-12">
         {githubCopy[delivery.status]}
         {delivery.status === 'INVITATION_SENT' && gh?.login && (
           <>
@@ -179,8 +199,8 @@ export function DeliveryBlock({
           </>
         )}
       </p>
-      {gh?.repository && <p className="mt-1 font-mono text-sm">{gh.repository}</p>}
-      <div className="mt-3 flex flex-wrap gap-2">
+      {gh?.repository && <p className="mt-1 font-mono text-sm md:pl-12">{gh.repository}</p>}
+      <div className="mt-4 flex flex-wrap gap-2 md:pl-12">
         {delivery.status === 'ACTION_REQUIRED' &&
           (me?.github.available ? (
             <ActionButton
