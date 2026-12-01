@@ -52,6 +52,15 @@ describe('StripeGateway.parseWebhook (real SDK signature verification)', () => {
     });
   });
 
+  it('matches the amount before tax (Managed Payments may add tax on top)', async () => {
+    const { body, signature } = signed({
+      id: 'evt_tax',
+      type: 'checkout.session.completed',
+      data: { object: session({ amount_subtotal: 4900, amount_total: 5390 }) },
+    });
+    expect(await gateway.parseWebhook(body, signature)).toMatchObject({ amount: 4900 });
+  });
+
   it('does not fulfil a completed-but-unpaid session (async payment still pending)', async () => {
     const { body, signature } = signed({
       id: 'evt_2',

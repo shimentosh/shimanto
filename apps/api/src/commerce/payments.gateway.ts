@@ -73,6 +73,13 @@ export function paymentErrorReason(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).slice(0, 500);
 }
 
+/**
+ * Stripe tax code for every line: "General - Electronically Supplied Services", which covers all
+ * of the store's digital goods and is on Managed Payments' eligible list. Accounts with Managed
+ * Payments (Stripe as merchant of record) refuse a Checkout line without one.
+ */
+export const STRIPE_TAX_CODE = 'txcd_10000000';
+
 @Injectable()
 export class StripeGateway extends PaymentsGateway {
   /** One client per key, so a key changed in the admin is used right away. */
@@ -120,6 +127,7 @@ export class StripeGateway extends PaymentsGateway {
               unit_amount: line.amount,
               product_data: {
                 name: line.name,
+                tax_code: STRIPE_TAX_CODE,
                 ...(line.description ? { description: line.description } : {}),
                 ...(line.imageUrl ? { images: [line.imageUrl] } : {}),
               },
@@ -175,7 +183,9 @@ export class StripeGateway extends PaymentsGateway {
           orderId,
           sessionId: session.id,
           paymentRef,
-          amount: session.amount_total ?? 0,
+          // Before tax: with Managed Payments, Stripe may add tax on top of our prices, and that
+          // tax isn't ours to match against the order. Lines already carry any coupon discount.
+          amount: session.amount_subtotal ?? session.amount_total ?? 0,
           currency: (session.currency ?? '').toUpperCase(),
         };
       }
