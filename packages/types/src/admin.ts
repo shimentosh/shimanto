@@ -158,6 +158,8 @@ export const AdminOrderDetailSchema = AdminOrderSummarySchema.extend({
   payments: z.array(AdminPaymentSchema),
   deliveries: z.array(AdminDeliverySchema),
   emails: z.array(AdminEmailEventSchema),
+  /** Why the card payment could not start, in the provider's words (from the audit log). */
+  paymentError: z.string().nullable(),
 });
 export type AdminOrderDetail = z.infer<typeof AdminOrderDetailSchema>;
 

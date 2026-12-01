@@ -287,6 +287,7 @@ type AdminOrderDetailRow = Prisma.OrderGetPayload<{ include: typeof adminOrderDe
 export function toAdminOrderDetail(
   o: AdminOrderDetailRow,
   duplicates: Map<string, number[]> = new Map(),
+  paymentError: string | null = null,
 ): AdminOrderDetail {
   return {
     id: o.id,
@@ -352,6 +353,7 @@ export function toAdminOrderDetail(
     })),
     deliveries: o.deliveries.map(toAdminDelivery),
     emails: o.emails.map(toEmailEvent),
+    paymentError,
   };
 }
 

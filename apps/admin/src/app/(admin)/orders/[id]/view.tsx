@@ -528,6 +528,11 @@ export function OrderView() {
       />
 
       <div className="mb-6 grid gap-3">
+        {order.paymentError && (
+          <Notice tone="danger" title="Why the card payment did not start">
+            <span className="font-mono text-xs break-words">{order.paymentError}</span>
+          </Notice>
+        )}
         {action.error && <Notice tone="danger">{action.error}</Notice>}
         {action.success && <Notice tone="success">{action.success}</Notice>}
       </div>

@@ -362,7 +362,17 @@ export class OrdersService {
     for (const p of others) {
       duplicates.set(p.reference!, [...(duplicates.get(p.reference!) ?? []), p.order.number]);
     }
-    return toAdminOrderDetail(order, duplicates);
+    // A checkout whose payment never started: the provider's reason is in the audit log.
+    const failure =
+      order.paymentStatus === 'FAILED'
+        ? await this.prisma.auditLog.findFirst({
+            where: { entity: 'Order', entityId: id, action: 'payment.start_failed' },
+            orderBy: { createdAt: 'desc' },
+            select: { meta: true },
+          })
+        : null;
+    const reason = (failure?.meta as { reason?: unknown } | null)?.reason;
+    return toAdminOrderDetail(order, duplicates, typeof reason === 'string' ? reason : null);
   }
 
   /** Admin-created order: same pipeline as checkout, never a shortcut around it. */

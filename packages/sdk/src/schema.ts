@@ -5644,6 +5644,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };
@@ -5872,6 +5873,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };
@@ -6066,6 +6068,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };
@@ -6254,6 +6257,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };
@@ -6442,6 +6446,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };
@@ -6636,6 +6641,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };
@@ -6863,6 +6869,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };
@@ -7051,6 +7058,7 @@ export interface operations {
                             orderId: string | null;
                             customerId: string | null;
                         }[];
+                        paymentError: string | null;
                     };
                 };
             };

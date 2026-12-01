@@ -10946,6 +10946,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -10976,7 +10980,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }
@@ -11865,6 +11870,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -11895,7 +11904,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }
@@ -12675,6 +12685,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -12705,7 +12719,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }
@@ -13467,6 +13482,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -13497,7 +13516,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }
@@ -14259,6 +14279,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -14289,7 +14313,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }
@@ -15071,6 +15096,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -15101,7 +15130,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }
@@ -15924,6 +15954,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -15954,7 +15988,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }
@@ -16716,6 +16751,10 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "paymentError": {
+                      "nullable": true,
+                      "type": "string"
                     }
                   },
                   "required": [
@@ -16746,7 +16785,8 @@
                     "attribution",
                     "payments",
                     "deliveries",
-                    "emails"
+                    "emails",
+                    "paymentError"
                   ],
                   "additionalProperties": false
                 }

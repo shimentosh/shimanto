@@ -444,6 +444,20 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
     let orderId: string;
     let buyer: string;
 
+    it('shows the admin why a card payment could not start', async () => {
+      h.payments.failNext = 'Invalid URL: success_url';
+      await checkout({ items: [{ slug: 'content-os' }], email: 'nostart@example.com' }).expect(422);
+      const order = await h.prisma.order.findFirstOrThrow({
+        where: { customer: { email: 'nostart@example.com' } },
+      });
+      expect(order).toMatchObject({ status: 'CANCELLED', paymentStatus: 'FAILED' });
+      const detail = await h.http
+        .get(`/v1/admin/orders/${order.id}`)
+        .set('Cookie', admin)
+        .expect(200);
+      expect(detail.body.paymentError).toBe('Invalid URL: success_url');
+    });
+
     it('creates a pending order + payment and sends the buyer to the payment page', async () => {
       buyer = (await registerCustomer(h, 'buyer@example.com', 'Buyer One')).cookie;
       await h.http

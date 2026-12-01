@@ -84,7 +84,14 @@ export class FakePayments extends PaymentsGateway {
   }
   readonly sessions: CheckoutSessionArgs[] = [];
   readonly refunds: string[] = [];
+  /** Set to make the next checkout fail the way a provider error would. */
+  failNext: string | null = null;
   async createCheckout(args: CheckoutSessionArgs) {
+    if (this.failNext) {
+      const message = this.failNext;
+      this.failNext = null;
+      throw new Error(message);
+    }
     this.sessions.push(args);
     return { id: `cs_test_${args.orderId}`, url: `https://checkout.stripe.test/${args.orderId}` };
   }
