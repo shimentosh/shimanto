@@ -2,6 +2,7 @@ import { Button, Container, Spot, Squiggle } from '@shimanto/ui';
 import type { Metadata } from 'next';
 import { AccessLinkForm } from '@/components/store/access-link-form';
 import { ConfirmPurchase } from '@/components/store/confirm-purchase';
+import { ManualPaymentForm } from '@/components/store/manual-payment-form';
 import { PORTAL_URL } from '@/lib/public-env';
 
 export const metadata: Metadata = {
@@ -54,23 +55,39 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
                 {free
                   ? 'It’s in your account, ready to use.'
                   : manual
-                    ? 'Pay as shown in your email, then send the payment details from your order page.'
+                    ? 'Send the payment, then add the transaction details below. We deliver as soon as we confirm it.'
                     : 'Your payment is in. The receipt is on its way to your inbox.'}
                 {!signedIn && ' We also emailed you a link to your account.'}
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Button href={orderUrl}>
-                  {manual ? 'Send payment details' : 'Open your account'}
-                </Button>
-                <Button href="/products" variant="secondary">
-                  Back to the store
-                </Button>
-              </div>
+              {!manual && (
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <Button href={orderUrl}>Open your account</Button>
+                  <Button href="/products" variant="secondary">
+                    Back to the store
+                  </Button>
+                </div>
+              )}
             </div>
             <div className="hidden w-64 md:block lg:w-72">
               <Spot name="mail" float />
             </div>
           </div>
+
+          {manual && order && (
+            <div className="mt-10 max-w-4xl">
+              <ManualPaymentForm
+                orderNumber={order}
+                fallback={
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Button href={orderUrl}>Send payment details</Button>
+                    <Button href="/products" variant="secondary">
+                      Back to the store
+                    </Button>
+                  </div>
+                }
+              />
+            </div>
+          )}
 
           <div className="border-ink/10 mt-16 grid gap-12 border-t pt-12 md:grid-cols-2">
             {!signedIn && (

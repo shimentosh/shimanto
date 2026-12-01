@@ -115,6 +115,11 @@ export {
   Tabs,
   type PageHeaderProps,
 } from './app/page';
+export {
+  ManualPaymentPanel,
+  type ManualOrder,
+  type ManualPaymentError,
+} from './app/manual-payment';
 export { StarInput, Stars } from './app/stars';
 export {
   StatusBadge,
