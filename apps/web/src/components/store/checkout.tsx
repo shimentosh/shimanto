@@ -434,7 +434,7 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
                   <span>
                     <span className="block text-sm font-medium">Create a password now</span>
                     <span className="text-ink-soft block text-sm">
-                      Or sign in later with an email link.
+                      Optional. You’re signed in as soon as you order either way.
                     </span>
                   </span>
                   <input

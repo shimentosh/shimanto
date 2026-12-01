@@ -285,8 +285,12 @@ export class CheckoutService {
         method: 'checkout',
       });
     }
-    const startSession = created && customer.passwordHash ? customer : undefined;
-    if (startSession) await this.customers.sendVerifyWelcome(customer);
+    // A brand-new account is signed in on this browser right away, password or not: the buyer
+    // never has to log in after ordering. (Existing accounts still sign in first, so typing
+    // someone else's email never opens their account.) Passwordless ones also get a welcome
+    // email with a sign-in link for other devices, sent when the order is confirmed.
+    const startSession = created ? customer : undefined;
+    if (startSession?.passwordHash) await this.customers.sendVerifyWelcome(customer);
 
     if (!paid) {
       await this.orders.confirm(order.id, { paid: false, email: 'free' });
@@ -321,6 +325,8 @@ export class CheckoutService {
     }
 
     const prefix = input.locale === 'bn' ? '/bn' : '';
+    // Tells the success page the buyer is already signed in (no "check your email to sign in").
+    const account = ctx.customerId || startSession ? '&account=1' : '';
     const provider = option!.type === 'paypal' ? 'PAYPAL' : 'STRIPE';
     const args: CheckoutSessionArgs = {
       orderId: order.id,
@@ -342,7 +348,7 @@ export class CheckoutService {
       successUrl:
         provider === 'PAYPAL'
           ? `${this.env.API_PUBLIC_URL}/v1/checkout/paypal/return`
-          : `${this.env.SITE_URL}${prefix}/checkout/success?order=${order.number}&session={CHECKOUT_SESSION_ID}`,
+          : `${this.env.SITE_URL}${prefix}/checkout/success?order=${order.number}${account}&session={CHECKOUT_SESSION_ID}`,
       cancelUrl:
         provider === 'PAYPAL'
           ? `${this.env.API_PUBLIC_URL}/v1/checkout/paypal/cancel`

@@ -259,7 +259,10 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
         email: 'Fan@Example.com',
         name: 'Fan',
       }).expect(200);
-      expect(res.body).toMatchObject({ kind: 'complete', signedIn: false });
+      // A new account is signed in straight away, even without a password.
+      expect(res.body).toMatchObject({ kind: 'complete', signedIn: true });
+      const session = cookieHeader(setCookies(res), ['sx_cs']);
+      await h.http.get('/v1/account/orders').set('Cookie', session).expect(200);
 
       const order = await h.prisma.order.findUniqueOrThrow({
         where: { number: res.body.orderNumber },
