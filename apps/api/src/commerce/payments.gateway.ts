@@ -125,6 +125,9 @@ export class StripeGateway extends PaymentsGateway {
             price_data: {
               currency: args.currency.toLowerCase(),
               unit_amount: line.amount,
+              // The buyer pays exactly the listed price: any tax Stripe must collect comes out of
+              // it, never on top (Managed Payments would otherwise add it at checkout).
+              tax_behavior: 'inclusive',
               product_data: {
                 name: line.name,
                 tax_code: STRIPE_TAX_CODE,
