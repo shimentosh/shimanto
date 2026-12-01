@@ -47,22 +47,16 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
                 {order ? `Order #${order}` : 'Your order'}
               </p>
               <h1 className="mt-4 max-w-[16ch] text-[clamp(38px,5.4vw,68px)] leading-[1.02] font-medium tracking-[-0.045em]">
-                {free ? 'It’s yours.' : manual ? 'Order placed.' : 'Thank you!'}{' '}
-                <Squiggle world="build">Check</Squiggle> your inbox.
+                {free ? 'It’s ' : manual ? 'Order ' : 'Thank '}
+                <Squiggle world="build">{free ? 'yours.' : manual ? 'placed.' : 'you!'}</Squiggle>
               </h1>
-              <p className="text-ink-soft mt-5 max-w-[56ch] text-lg leading-relaxed md:text-xl">
+              <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-relaxed md:text-xl">
                 {free
-                  ? 'Your order is confirmed and delivered to your account.'
+                  ? 'It’s in your account, ready to use.'
                   : manual
-                    ? 'Your order is reserved. Pay as described in the email we just sent (the same steps are on your order page), then send us the transaction details and a screenshot from your order page. We deliver as soon as we confirm the payment.'
-                    : 'We’re confirming your payment; it takes a few seconds. Your receipt follows by email.'}{' '}
-                {manual
-                  ? signedIn
-                    ? ''
-                    : 'We’ve also emailed you a sign-in link to your order. Check spam or promotions if you don’t see it.'
-                  : signedIn
-                    ? 'Open your account to download files or manage repository access.'
-                    : 'We’ve emailed you a link to your account, where your downloads and repository access live. Check spam or promotions if you don’t see it.'}
+                    ? 'Pay as shown in your email, then send the payment details from your order page.'
+                    : 'Your payment is in. The receipt is on its way to your inbox.'}
+                {!signedIn && ' We also emailed you a link to your account.'}
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Button href={orderUrl}>
@@ -79,21 +73,18 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
           </div>
 
           <div className="border-ink/10 mt-16 grid gap-12 border-t pt-12 md:grid-cols-2">
+            {!signedIn && (
+              <div>
+                <h2 className="text-2xl font-medium tracking-[-0.03em]">No email?</h2>
+                <p className="text-ink-soft mt-2 mb-6">
+                  Enter your checkout email and we’ll send a sign-in link.
+                </p>
+                <AccessLinkForm />
+              </div>
+            )}
             <div>
-              <p className="text-ink-soft text-sm font-medium">No email?</p>
-              <h2 className="mt-2 text-2xl font-medium tracking-[-0.03em]">Get a sign-in link.</h2>
-              <p className="text-ink-soft mt-2 mb-6">
-                Enter the email you used at checkout and we’ll send a one-time link to your account.
-              </p>
-              <AccessLinkForm />
-            </div>
-            <div>
-              <p className="text-ink-soft text-sm font-medium">Need a hand?</p>
-              <h2 className="mt-2 text-2xl font-medium tracking-[-0.03em]">I’m here.</h2>
-              <p className="text-ink-soft mt-2 mb-6">
-                Problems downloading, GitHub access, a question about your order or an invoice for
-                your company: open a support ticket from your account.
-              </p>
+              <h2 className="text-2xl font-medium tracking-[-0.03em]">Need help?</h2>
+              <p className="text-ink-soft mt-2 mb-6">Open a ticket. We reply within a day.</p>
               <Button href={`${PORTAL_URL}/support/new`} variant="secondary">
                 Open a ticket
               </Button>

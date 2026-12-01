@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
       // The Bangla Content OS pages moved under /content-os; old links and ads keep working.
       { source: '/bn/content-os', destination: '/content-os/bn', permanent: true },
       { source: '/bn/content-os/:path*', destination: '/content-os/bn/:path*', permanent: true },
+      // The API sends Bangla buyers to /bn/checkout…, which has no page of its own: keep the
+      // query (order, session) and show the one checkout.
+      { source: '/bn/checkout', destination: '/checkout', permanent: false },
+      { source: '/bn/checkout/:path*', destination: '/checkout/:path*', permanent: false },
     ];
   },
 };
