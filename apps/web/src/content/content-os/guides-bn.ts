@@ -14,6 +14,7 @@ export const guidesBn: GuidesCopy = {
     intro: 'ছোট গাইড, কপি, পেস্ট, হয়ে গেল',
     time: 'সেট আপ করতে মোটামুটি ২০ মিনিট',
   },
+  startHere: 'একদম নতুন? এখান থেকে শুরু করুন, ধাপে ধাপে, কোডিং ছাড়া',
   sections: [
     { href: '#ai-setup', label: 'AI সেটআপ', icon: 'spark' },
     { href: '#first-page', label: 'প্রথম page', icon: 'book' },

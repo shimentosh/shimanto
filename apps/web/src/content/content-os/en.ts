@@ -1012,6 +1012,7 @@ export const en: ContentOsCopy = {
     by: 'Content OS is made by Shimanto.',
     back: 'Back to shimanto.xyz',
     links: [
+      { href: '/content-os/start', label: 'Start here' },
       { href: '/legal/terms', label: 'Terms' },
       { href: '/legal/privacy', label: 'Privacy' },
       { href: '/legal/refund', label: 'Refunds' },

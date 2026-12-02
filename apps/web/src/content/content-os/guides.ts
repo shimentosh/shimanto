@@ -24,6 +24,8 @@ export interface Guide {
 export interface GuidesCopy {
   meta: { title: string; description: string };
   hero: { badge: string; title: string; rest: string; intro: string; time: string };
+  /** Link to the step-by-step "Start here" page, for people who are new. */
+  startHere: string;
   sections: Array<{ href: string; label: string; icon: IconName }>;
   toc: string;
   copy: string;
@@ -47,6 +49,7 @@ export const guidesEn: GuidesCopy = {
     intro: 'Short guides. Copy, paste, done.',
     time: 'About 20 minutes to set up',
   },
+  startHere: 'New to this? Start here: step by step, no coding',
   sections: [
     { href: '#ai-setup', label: 'AI setup', icon: 'spark' },
     { href: '#first-page', label: 'First page', icon: 'book' },

@@ -1007,6 +1007,7 @@ export const bn: ContentOsCopy = {
     by: 'Content OS বানিয়েছেন Shimanto',
     back: 'shimanto.xyz-এ ফিরে যান',
     links: [
+      { href: '/content-os/bn/start', label: 'এখান থেকে শুরু' },
       { href: '/legal/terms', label: 'শর্তাবলি' },
       { href: '/legal/privacy', label: 'প্রাইভেসি' },
       { href: '/legal/refund', label: 'রিফান্ড' },

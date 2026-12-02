@@ -5,23 +5,27 @@ import { featuresEn } from '@/content/content-os/features';
 import { featuresBn } from '@/content/content-os/features-bn';
 import { guidesEn } from '@/content/content-os/guides';
 import { guidesBn } from '@/content/content-os/guides-bn';
+import { startEn } from '@/content/content-os/start';
+import { startBn } from '@/content/content-os/start-bn';
 import { pageMetadata } from '@/lib/seo';
 import { formatPrice, getStoreProduct } from '@/lib/store';
 import { ContentOsExamples } from './examples';
 import { ContentOsFeatures } from './features';
 import { ContentOsGuides } from './guides';
 import { ContentOsLanding } from './landing';
+import { ContentOsStart } from './start';
 
 /**
- * The Content OS pages (sales page, examples, features, guides), built once for each market:
+ * The Content OS pages (sales page, examples, features, guides, start here), built once for each market:
  * `/content-os/*` in English and `/content-os/bn/*` in Bangla (Bangladesh, taka). The route files
  * only pick the language. Each page names its other-language twin for search engines.
  */
 
 const featuresCopy = { en: featuresEn, bn: featuresBn };
 const guidesCopy = { en: guidesEn, bn: guidesBn };
+const startCopy = { en: startEn, bn: startBn };
 
-type SubPage = '' | '/examples' | '/features' | '/guides';
+type SubPage = '' | '/examples' | '/features' | '/guides' | '/start';
 
 function metadata(
   title: string,
@@ -119,6 +123,23 @@ export async function GuidesRoute({ lang }: { lang: ContentOsLocale }) {
       product={await productOf(lang)}
       lang={lang}
       path={`${CONTENT_OS_MARKETS[lang].base}/guides`}
+    />
+  );
+}
+
+export function startMetadata(lang: ContentOsLocale): Metadata {
+  const st = startCopy[lang];
+  return metadata(st.meta.title, st.meta.description, lang, '/start');
+}
+
+export async function StartRoute({ lang }: { lang: ContentOsLocale }) {
+  return (
+    <ContentOsStart
+      copy={contentOsCopy[lang]}
+      start={startCopy[lang]}
+      product={await productOf(lang)}
+      lang={lang}
+      path={`${CONTENT_OS_MARKETS[lang].base}/start`}
     />
   );
 }

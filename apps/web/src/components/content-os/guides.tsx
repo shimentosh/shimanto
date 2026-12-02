@@ -9,7 +9,13 @@ import { BuyButton, IconTile, offer, tint } from './parts';
 import { pressDark } from './press';
 import { ContentOsShell } from './shell';
 
-function Block({ block, g }: { block: GuideBlock; g: GuidesCopy }) {
+export function Block({
+  block,
+  g,
+}: {
+  block: GuideBlock;
+  g: Pick<GuidesCopy, 'copy' | 'copied' | 'promptFor'>;
+}) {
   switch (block.kind) {
     case 'p':
       return <p className="text-ink-soft text-[17px] leading-relaxed">{block.text}</p>;
@@ -118,6 +124,14 @@ export function ContentOsGuides({
             <Icon name="clock" className="size-4" />
             {g.hero.time}
           </p>
+          <Link
+            href={`${market.base}/start`}
+            className="mt-6 flex w-fit items-center gap-3 rounded-[16px] bg-white/[0.06] py-3 pr-4 pl-3 text-[15px] font-medium ring-1 ring-white/15 transition hover:bg-white/[0.1]"
+          >
+            <Icon name="rocket" className="text-signal size-5" />
+            {g.startHere}
+            <Icon name="arrowRight" className="size-4" />
+          </Link>
         </Container>
       </section>
 
