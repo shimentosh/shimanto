@@ -25,6 +25,7 @@ export const startBn: StartCopy = {
     intro:
       'সাতটা ধাপ, কোডিং জানা লাগবে না, যে AI app আপনি আগে থেকেই ব্যবহার করেন সেটা বেছে নিন, prompt কপি করুন, বাকিটা Content OS করে দেবে',
     time: 'মোটামুটি ৩০ মিনিট, বেশিরভাগটাই অপেক্ষা',
+    worksWith: 'যেগুলোতে চলে',
   },
   sections: [
     { href: '#download', label: 'ডাউনলোড', icon: 'download' },
@@ -233,6 +234,52 @@ export const startBn: StartCopy = {
       ],
     },
   ],
+  visuals: {
+    download: {
+      from: 'Shimanto',
+      subject: 'is your sign-in code',
+      downloads: 'Downloads',
+      download: 'ডাউনলোড',
+      version: 'সর্বশেষ ভার্সন',
+    },
+    unzip: { where: 'Documents' },
+    app: { openFolder: 'Open folder…', placeholder: 'এখানে prompt পেস্ট করুন' },
+    setup: {
+      ask: 'এই folder-এ Content OS সেট আপ করে দাও',
+      question: 'FFmpeg নেই, install করব?',
+      yes: 'হ্যাঁ',
+      checks: ['Node.js 22', 'pnpm আর Git', 'FFmpeg', 'সব install হয়েছে'],
+      ready: 'Studio চালু',
+    },
+    page: {
+      name: 'ঢাকার খাবার ডায়েরি',
+      initial: 'ঢ',
+      rows: [
+        ['দর্শক', 'ঢাকার খাদ্যপ্রেমী'],
+        ['ভঙ্গি', 'আন্তরিক, মজার, ছোট'],
+        ['ভাষা', 'বাংলা'],
+      ],
+      ready: 'Page তৈরি',
+    },
+    video: {
+      title: '৩০০ টাকার নিচে সেরা বিরিয়ানি',
+      steps: ['স্ক্রিপ্ট', 'দৃশ্য', 'ভয়েস', 'Render', 'চেক'],
+      final: 'Final render',
+      exported: 'Export হয়েছে',
+      tags: ['Caption', '#hashtag', 'Thumbnail'],
+    },
+    daily: {
+      ideas: [
+        {
+          title: '৫০ টাকার নিচে ৩টা স্ট্রিট ফুড',
+          why: 'গত সপ্তাহে সস্তা খাবারের পোস্ট সবচেয়ে ভালো চলেছে',
+        },
+        { title: 'সকাল ৭টায় পুরান ঢাকার নাস্তা', why: 'সকালের পোস্ট বেশি save হয়' },
+        { title: 'কাচ্চি না তেহারি, সত্যি করে', why: 'তুলনার পোস্টে কমেন্ট বেশি আসে' },
+      ],
+      pick: 'এটা বানাও',
+    },
+  },
   help: {
     title: 'আটকে গেছেন?',
     body: 'আপনার AI-কে সোজা ভাষায় জিজ্ঞেস করুন, পুরো project টা ও চেনে, তাও না হলে ক্রেতাদের WhatsApp গ্রুপে জিজ্ঞেস করুন, link টা আপনার কেনার ইমেইলে আর অ্যাকাউন্টে আছে',

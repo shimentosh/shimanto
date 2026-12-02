@@ -4,17 +4,19 @@ import { CONTENT_OS_MARKETS, type ContentOsCopy, type ContentOsLocale } from '@/
 import type { StartBlock, StartCopy } from '@/content/content-os/start';
 import { PORTAL_URL } from '@/lib/public-env';
 import type { StoreProduct } from '@/lib/store';
+import { AI_APPS, AiMark } from './ai-marks';
 import { BotMark } from './bot-chat';
 import { Block } from './guides';
 import { IconTile, tint } from './parts';
 import { PlatformTabs } from './platform-tabs';
 import { pressDark } from './press';
 import { ContentOsShell } from './shell';
+import { StartVisual, hasStartVisual } from './start-visuals';
 
 function StartBlockView({ block, s }: { block: StartBlock; s: StartCopy }) {
   switch (block.kind) {
     case 'platforms':
-      return <PlatformTabs platforms={s.platforms} />;
+      return <PlatformTabs platforms={s.platforms} app={s.visuals.app} />;
     case 'link':
       return (
         <a
@@ -71,6 +73,22 @@ export function ContentOsStart({
             <Icon name="clock" className="size-4" />
             {s.hero.time}
           </p>
+          <div className="mt-8">
+            <p className="text-ink-soft text-sm">{s.hero.worksWith}</p>
+            <ul className="mt-3 flex flex-wrap gap-2.5">
+              {AI_APPS.map((a) => (
+                <li
+                  key={a.id}
+                  className="flex items-center gap-2.5 rounded-[14px] bg-white/[0.05] py-2 pr-4 pl-2 ring-1 ring-white/10"
+                >
+                  <span className="grid size-8 place-items-center rounded-[10px] bg-[#141618]">
+                    <AiMark app={a.id} className="size-[18px]" />
+                  </span>
+                  <span className="text-[15px] font-medium">{a.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </Container>
       </section>
 
@@ -106,25 +124,39 @@ export function ContentOsStart({
                 i % 2 ? 'bg-white/[0.02]' : tint[step.tone],
               )}
             >
-              <div className="flex items-start gap-4">
-                <IconTile icon={step.icon} tone={step.tone} />
-                <div>
-                  <p className="text-ink-soft font-mono text-xs">
-                    {String(i + 1).padStart(2, '0')}
-                  </p>
-                  <h2
-                    id={`${step.id}-title`}
-                    className="text-2xl font-medium tracking-[-0.03em] md:text-3xl"
-                  >
-                    {step.title}
-                  </h2>
-                  <p className="text-ink-soft mt-1">{step.lead}</p>
+              {/* Phones: heading, picture, then the steps. Wide: the picture in its own column. */}
+              <div
+                className={cn(
+                  'grid gap-6 [grid-template-areas:"head"_"pic"_"body"]',
+                  hasStartVisual(step.id) &&
+                    'md:grid-cols-[minmax(0,1fr)_280px] md:[grid-template-areas:"head_pic"_"body_pic"] lg:grid-cols-1 lg:[grid-template-areas:"head"_"pic"_"body"] xl:grid-cols-[minmax(0,1fr)_300px] xl:[grid-template-areas:"head_pic"_"body_pic"]',
+                )}
+              >
+                <div className="flex items-start gap-4 [grid-area:head]">
+                  <IconTile icon={step.icon} tone={step.tone} />
+                  <div>
+                    <p className="text-ink-soft font-mono text-xs">
+                      {String(i + 1).padStart(2, '0')}
+                    </p>
+                    <h2
+                      id={`${step.id}-title`}
+                      className="text-2xl font-medium tracking-[-0.03em] md:text-3xl"
+                    >
+                      {step.title}
+                    </h2>
+                    <p className="text-ink-soft mt-1">{step.lead}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="mt-6 grid gap-4">
-                {step.blocks.map((block, j) => (
-                  <StartBlockView key={j} block={block} s={s} />
-                ))}
+                {hasStartVisual(step.id) && (
+                  <div className="mx-auto w-full max-w-[340px] [grid-area:pic] md:max-w-none md:self-start">
+                    <StartVisual step={step.id} v={s.visuals} />
+                  </div>
+                )}
+                <div className="grid content-start gap-4 [grid-area:body]">
+                  {step.blocks.map((block, j) => (
+                    <StartBlockView key={j} block={block} s={s} />
+                  ))}
+                </div>
               </div>
             </li>
           ))}

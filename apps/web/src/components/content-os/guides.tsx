@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { CONTENT_OS_MARKETS, type ContentOsCopy, type ContentOsLocale } from '@/content/content-os';
 import type { GuideBlock, GuidesCopy } from '@/content/content-os/guides';
 import type { StoreProduct } from '@/lib/store';
+import { AiMarks } from './ai-marks';
 import { BotMark } from './bot-chat';
 import { CopyCode } from './copy-code';
 import { BuyButton, IconTile, offer, tint } from './parts';
@@ -68,6 +69,7 @@ export function Block({
             <BotMark className="size-5 rounded-full text-[8px]" />
             <span className="font-medium">{block.label}</span>
             <span className="text-ink-soft">· {g.promptFor}</span>
+            <AiMarks className="ml-auto" size="size-3.5" />
           </p>
           <CopyCode code={block.text} copyLabel={g.copy} copiedLabel={g.copied} prompt />
         </div>

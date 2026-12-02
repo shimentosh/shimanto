@@ -39,7 +39,15 @@ export interface StartPlatform {
 
 export interface StartCopy {
   meta: { title: string; description: string };
-  hero: { badge: string; title: string; rest: string; intro: string; time: string };
+  hero: {
+    badge: string;
+    title: string;
+    rest: string;
+    intro: string;
+    time: string;
+    /** Above the three AI app logos. */
+    worksWith: string;
+  };
   sections: Array<{ href: string; label: string; icon: IconName }>;
   toc: string;
   copy: string;
@@ -54,7 +62,30 @@ export interface StartCopy {
     items: StartPlatform[];
   };
   steps: StartStep[];
+  /** Words inside the drawn pictures next to each step. */
+  visuals: StartVisuals;
   help: { title: string; body: string; guides: string };
+}
+
+export interface StartVisuals {
+  download: { from: string; subject: string; downloads: string; download: string; version: string };
+  unzip: { where: string };
+  app: { openFolder: string; placeholder: string };
+  setup: {
+    ask: string;
+    question: string;
+    yes: string;
+    checks: string[];
+    ready: string;
+  };
+  page: {
+    name: string;
+    initial: string;
+    rows: Array<[string, string]>;
+    ready: string;
+  };
+  video: { title: string; steps: string[]; final: string; exported: string; tags: string[] };
+  daily: { ideas: Array<{ title: string; why: string }>; pick: string };
 }
 
 const setupPrompt = `Set up Content OS in this folder.
@@ -82,6 +113,7 @@ export const startEn: StartCopy = {
     intro:
       'Seven steps, no coding. Pick the AI app you already use, copy the prompts, and Content OS does the rest.',
     time: 'About 30 minutes, most of it waiting',
+    worksWith: 'Works in',
   },
   sections: [
     { href: '#download', label: 'Download', icon: 'download' },
@@ -285,6 +317,49 @@ export const startEn: StartCopy = {
       ],
     },
   ],
+  visuals: {
+    download: {
+      from: 'Shimanto',
+      subject: 'is your sign-in code',
+      downloads: 'Downloads',
+      download: 'Download',
+      version: 'Latest version',
+    },
+    unzip: { where: 'Documents' },
+    app: { openFolder: 'Open folder…', placeholder: 'Paste the prompt here' },
+    setup: {
+      ask: 'Set up Content OS in this folder.',
+      question: 'FFmpeg is missing. Install it?',
+      yes: 'Yes',
+      checks: ['Node.js 22', 'pnpm and Git', 'FFmpeg', 'Everything installed'],
+      ready: 'Studio is running',
+    },
+    page: {
+      name: 'Dhaka Food Diary',
+      initial: 'D',
+      rows: [
+        ['Audience', 'Food lovers in Dhaka'],
+        ['Voice', 'Warm, funny, short'],
+        ['Language', 'Bangla'],
+      ],
+      ready: 'Page ready',
+    },
+    video: {
+      title: 'Best biryani under 300 taka',
+      steps: ['Script', 'Scenes', 'Voice', 'Render', 'Checked'],
+      final: 'Render final',
+      exported: 'Exported',
+      tags: ['Caption', '#hashtags', 'Thumbnail'],
+    },
+    daily: {
+      ideas: [
+        { title: '3 street foods under 50 taka', why: 'Cheap eats did best last week' },
+        { title: 'Old Dhaka breakfast at 7am', why: 'Morning posts get more saves' },
+        { title: 'Kacchi vs tehari, honestly', why: 'Comparisons start comments' },
+      ],
+      pick: 'Make this',
+    },
+  },
   help: {
     title: 'Stuck?',
     body: 'Ask your AI in plain words: it knows the whole project. Still stuck? Ask in the buyers’ WhatsApp group: the link is in your purchase email and your account.',
