@@ -703,6 +703,31 @@ export function ContentOsLanding({
                   </li>
                 ))}
               </ul>
+              {/* After you buy: the community */}
+              <div className="bg-spark/10 ring-spark/25 mt-7 rounded-[20px] p-5 ring-1">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="bg-spark grid size-9 shrink-0 place-items-center rounded-[11px] text-[#0E0F0C]"
+                  >
+                    <Icon name="users" className="size-4" />
+                  </span>
+                  <p className="font-medium">{c.pricing.community.title}</p>
+                </div>
+                <p className="text-ink-soft mt-3 text-[15px] leading-relaxed">
+                  {c.pricing.community.body}
+                </p>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {c.pricing.community.channels.map((channel) => (
+                    <li
+                      key={channel}
+                      className="rounded-pill bg-white/[0.06] px-3 py-1 text-[13px] ring-1 ring-white/10"
+                    >
+                      {channel}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
           </div>
         </div>

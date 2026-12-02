@@ -50,16 +50,16 @@ function Order({ v, price }: { v: Visual; price: string }) {
   );
 }
 
-/** 2 · GitHub: the private repository's invite, accepted. */
+/** 2 · The download: the Content OS zip, ready in the buyer's portal. */
 function Github({ v }: { v: Visual }) {
   return (
     <Frame>
       <div className="flex items-center gap-2.5">
         <span className="grid size-8 place-items-center rounded-lg bg-white/10">
-          <Icon name="github" className="size-4" />
+          <Icon name="download" className="size-4" />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-medium">ContentOS</p>
+          <p className="truncate font-medium">content-os.zip</p>
           <span className="rounded-pill text-ink-soft px-1.5 text-[10px] ring-1 ring-white/20">
             {v.private}
           </span>

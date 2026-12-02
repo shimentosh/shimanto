@@ -69,9 +69,9 @@ export const guidesEn: GuidesCopy = {
         {
           kind: 'steps',
           items: [
-            'Accept the GitHub invite and copy the repository link.',
-            'Open an empty folder in Claude Code (the Claude app, VS Code or claude in a terminal), or start codex there.',
-            'Paste the prompt below, put your link in it, and answer its questions.',
+            'Download the Content OS zip from Downloads in your account and unzip it into an empty folder.',
+            'Open that folder in Claude Code (the Claude app, VS Code or claude in a terminal), or start codex there.',
+            'Paste the prompt below and answer its questions.',
           ],
         },
         {
@@ -106,17 +106,16 @@ export const guidesEn: GuidesCopy = {
     {
       id: 'access',
       title: 'Get the code',
-      icon: 'github',
+      icon: 'download',
       tone: 'idea',
-      lead: 'A private GitHub repository, yours for life.',
+      lead: 'A zip in your account, yours for life.',
       blocks: [
         {
           kind: 'steps',
           items: [
             'Buy Content OS.',
-            'In your account, connect your GitHub.',
-            'Accept the invite GitHub emails you.',
-            'Clone the repository it opens, then open the folder.',
+            'Once your payment is confirmed, Content OS appears under Downloads in your account.',
+            'Download the zip and unzip it into a folder.',
           ],
         },
       ],
@@ -314,7 +313,15 @@ export const guidesEn: GuidesCopy = {
       icon: 'repeat',
       tone: 'signal',
       lead: 'Every update, for life.',
-      blocks: [{ kind: 'code', code: 'git pull\npnpm install' }],
+      blocks: [
+        {
+          kind: 'steps',
+          items: [
+            'Download the new zip from Downloads in your account. Its version is shown next to the file.',
+            'Tell your AI: "Update Content OS from this new zip, and keep my .env.local and content folder as they are."',
+          ],
+        },
+      ],
     },
     {
       id: 'troubleshooting',

@@ -4,7 +4,7 @@ export const en: ContentOsCopy = {
   meta: {
     title: 'Content OS: the AI content machine for growing channels',
     description:
-      'Post every day without burning out. Content OS clips long videos, edits talking heads and makes cinematic and AI video, Shorts, carousels and posts inside Claude or Codex, for YouTube, TikTok, Instagram and Facebook. {price}, one-time.',
+      'Post every day without burning out. Content OS clips long videos, edits talking heads and makes cinematic and AI video, Shorts, carousels and posts inside Claude, Codex (ChatGPT) or Gemini, for YouTube, TikTok, Instagram and Facebook. {price}, one-time.',
   },
 
   nav: {
@@ -54,7 +54,7 @@ export const en: ContentOsCopy = {
     label: 'Before you go',
     title: 'One line in.',
     rest: 'A week of content out.',
-    body: 'Videos, Shorts, carousels and posts, made on your computer in Claude. Pay once, keep every update.',
+    body: 'Videos, Shorts, carousels and posts, made on your computer in Claude, Codex or Gemini. Pay once, keep every update.',
     watch: 'Watch the demo first',
     close: 'Close',
   },
@@ -613,15 +613,15 @@ export const en: ContentOsCopy = {
         tone: 'spark',
       },
       {
-        title: 'Get GitHub access',
-        body: 'Connect GitHub and accept the invite.',
+        title: 'Download it',
+        body: 'Get the zip from Downloads in your account and unzip it.',
         who: 'you',
-        icon: 'github',
+        icon: 'download',
         tone: 'signal',
       },
       {
         title: 'Paste one prompt',
-        body: 'In an empty folder, in Claude or Codex.',
+        body: 'Open the folder in Claude, Codex or Gemini.',
         who: 'ai',
         icon: 'spark',
         tone: 'idea',
@@ -639,20 +639,20 @@ export const en: ContentOsCopy = {
     visual: {
       paid: 'Paid',
       account: 'Your account is open',
-      private: 'Private',
-      accepted: 'Invite accepted',
+      private: 'Latest version',
+      accepted: 'Downloaded',
       prompt: 'Install Content OS in this folder',
-      setup: ['Cloned', 'Installed', 'Studio running'],
+      setup: ['Files in place', 'Installed', 'Studio running'],
       video: 'The Fall of Rome · Ep. 1',
       ready: 'Ready',
     },
     prompt: {
       label: 'The install prompt',
       show: 'See the install prompt',
-      text: 'Install Content OS in this folder.\n\nMy repository: [paste the link from your GitHub invite]\n\n1. Clone it into this folder with git. If GitHub asks me to sign in, walk me through it.\n2. Check Node.js 22+, pnpm, Git and FFmpeg. Install what’s missing after I say yes.\n3. Run pnpm install, then pnpm exec playwright install chromium.\n4. Copy .env.example to .env.local.\n5. Run pnpm cos doctor and fix everything it flags.\n6. Start the Studio with pnpm dev and give me the link.\n\nOne short line per step. Ask before anything that needs my password or costs money.',
+      text: 'Install Content OS in this folder.\n\nI downloaded the Content OS zip into this folder. Its files are inside a content-os folder.\n\n1. Unzip it if it is still zipped, then move everything inside content-os into this folder.\n2. Check Node.js 22+, pnpm, Git and FFmpeg. Install what’s missing after I say yes.\n3. Run pnpm install, then pnpm exec playwright install chromium.\n4. Copy .env.example to .env.local.\n5. Run pnpm cos doctor and fix everything it flags.\n6. Start the Studio with pnpm dev and give me the link.\n\nOne short line per step. Ask before anything that needs my password or costs money.',
       copy: 'Copy',
       copied: 'Copied',
-      note: 'Works in Claude (the desktop app, VS Code or the terminal) and in Codex. Nothing else to install by hand.',
+      note: 'Works in Claude (the desktop app, VS Code or the terminal), OpenAI’s Codex and Google’s Gemini CLI. Nothing else to install by hand.',
     },
   },
 
@@ -874,14 +874,23 @@ export const en: ContentOsCopy = {
     includedTitle: 'What you get',
     included: [
       { text: 'The full Content OS source code', icon: 'code' },
-      { text: 'Installs with one prompt in Claude or Codex', icon: 'spark' },
+      { text: 'Installs with one prompt in Claude, Codex or Gemini', icon: 'spark' },
       { text: 'The Studio to review and export every video', icon: 'monitor' },
       { text: '43 skills and 18 specialist agents', icon: 'cpu' },
       { text: 'Every video format, headline and motion demo', icon: 'video' },
-      { text: 'Private GitHub repository: update with one git pull', icon: 'github' },
+      { text: 'The latest version, always downloadable from your account', icon: 'download' },
       { text: 'Every future update, for life', icon: 'repeat' },
       { text: 'Optional team sync server you can host yourself', icon: 'cloud' },
+      {
+        text: "Help after you buy: the buyers' WhatsApp group, Discord and Telegram",
+        icon: 'chat',
+      },
     ],
+    community: {
+      title: 'You are not on your own',
+      body: 'Buyers join a private community. Ask anything there, from setup onwards, and get help.',
+      channels: ['WhatsApp group', 'Discord', 'Telegram'],
+    },
     buy: 'Order Content OS',
     comingSoon: 'Coming soon',
     refund: {
@@ -908,8 +917,8 @@ export const en: ContentOsCopy = {
     rest: 'Less than you think.',
     items: [
       {
-        title: 'Claude (or Codex)',
-        body: 'On your own Claude or ChatGPT plan, on a Mac or Windows computer.',
+        title: 'Claude, ChatGPT or Gemini',
+        body: 'Your own plan for any one of them (Claude, OpenAI’s ChatGPT/Codex or Google’s Gemini), on a Mac or Windows computer.',
         icon: 'cpu',
         mark: 'claude',
         tone: 'signal',
@@ -958,8 +967,8 @@ export const en: ContentOsCopy = {
         a: 'It gives you what growth needs most: good content, every single day. The ideas, the niche and the patience are still yours. No tool can promise numbers or monetisation, and we won’t. YouTube and Facebook hold back mass-produced, near-identical videos, so Content OS writes a fresh script and makes new visuals for every one.',
       },
       {
-        q: 'Claude or Codex?',
-        a: 'Either. Content OS ships with instructions for both, and you use your own Claude or ChatGPT plan.',
+        q: 'Does it only work in Claude?',
+        a: 'No. It works in Claude Code, OpenAI’s Codex and Google’s Gemini CLI. Content OS ships with instructions for all three (CLAUDE.md, AGENTS.md and GEMINI.md), and you use your own plan.',
       },
       {
         q: 'Can my own bot run it?',
@@ -971,7 +980,11 @@ export const en: ContentOsCopy = {
       },
       {
         q: 'What does it cost to run?',
-        a: 'Your Claude or ChatGPT plan, plus any optional media APIs you switch on (images, voice, AI video), billed to your own accounts. Content OS itself is a one-time {price}.',
+        a: 'Your Claude, ChatGPT or Gemini plan, plus any optional media APIs you switch on (images, voice, AI video), billed to your own accounts. Content OS itself is a one-time {price}.',
+      },
+      {
+        q: 'Do I get help after I buy?',
+        a: "Yes. After you buy, we add you to the buyers' WhatsApp group, where you can ask for help with anything, starting with setup. There is a Discord and a Telegram channel too.",
       },
       {
         q: 'Does it work in Bangla?',
@@ -984,7 +997,7 @@ export const en: ContentOsCopy = {
     title: 'A year from now,',
     rest: 'you’ll be glad you started today.',
     buy: 'Order Content OS · {price}',
-    note: 'One-time payment · One-prompt install · Lifetime updates',
+    note: 'One-time payment · One-prompt install · Lifetime updates · Help on WhatsApp',
   },
 
   footer: {

@@ -4,7 +4,7 @@ export const bn: ContentOsCopy = {
   meta: {
     title: 'Content OS: আপনার পেজ আর চ্যানেলের AI কনটেন্ট টিম',
     description:
-      'রোজ পোস্ট দিতে গিয়ে হাঁপিয়ে উঠছেন? Content OS লম্বা ভিডিও থেকে clip কাটে, talking-head এডিট করে, cinematic আর AI ভিডিও, Short, carousel আর পোস্ট বানিয়ে দেয় Claude বা Codex-এর ভেতরে, YouTube, Facebook, TikTok আর Instagram-এর জন্য, {price}, একবারই পেমেন্ট',
+      'রোজ পোস্ট দিতে গিয়ে হাঁপিয়ে উঠছেন? Content OS লম্বা ভিডিও থেকে clip কাটে, talking-head এডিট করে, cinematic আর AI ভিডিও, Short, carousel আর পোস্ট বানিয়ে দেয় Claude, Codex (ChatGPT) বা Gemini-র ভেতরে, YouTube, Facebook, TikTok আর Instagram-এর জন্য, {price}, একবারই পেমেন্ট',
   },
 
   nav: {
@@ -54,7 +54,7 @@ export const bn: ContentOsCopy = {
     label: 'একটু দাঁড়ান',
     title: 'এক লাইন লিখবেন',
     rest: 'সপ্তাহের কনটেন্ট রেডি',
-    body: 'ভিডিও, Shorts, carousel, পোস্ট সব তৈরি হবে আপনার কম্পিউটারেই, Claude-এর ভেতরে, একবার কিনলে পরের সব আপডেট ফ্রি',
+    body: 'ভিডিও, Shorts, carousel, পোস্ট সব তৈরি হবে আপনার কম্পিউটারেই, Claude, Codex বা Gemini-র ভেতরে, একবার কিনলে পরের সব আপডেট ফ্রি',
     watch: 'আগে ডেমোটা দেখি',
     close: 'বন্ধ করুন',
   },
@@ -611,15 +611,15 @@ export const bn: ContentOsCopy = {
         tone: 'spark',
       },
       {
-        title: 'GitHub access নিন',
-        body: 'GitHub কানেক্ট করুন, invite-টা accept করুন',
+        title: 'ডাউনলোড করুন',
+        body: 'আপনার অ্যাকাউন্টের Downloads থেকে zip-টা নামিয়ে খুলুন',
         who: 'you',
-        icon: 'github',
+        icon: 'download',
         tone: 'signal',
       },
       {
         title: 'একটা prompt পেস্ট করুন',
-        body: 'Claude বা Codex-এ একটা খালি ফোল্ডার খুলে',
+        body: 'Claude, Codex বা Gemini-তে ফোল্ডারটা খুলে',
         who: 'ai',
         icon: 'spark',
         tone: 'idea',
@@ -637,20 +637,20 @@ export const bn: ContentOsCopy = {
     visual: {
       paid: 'পেমেন্ট হয়েছে',
       account: 'অ্যাকাউন্ট চালু',
-      private: 'Private',
-      accepted: 'Invite accept হয়েছে',
+      private: 'সর্বশেষ ভার্সন',
+      accepted: 'ডাউনলোড হয়েছে',
       prompt: 'এই ফোল্ডারে Content OS ইনস্টল করো',
-      setup: ['Clone হয়েছে', 'ইনস্টল হয়েছে', 'Studio চালু'],
+      setup: ['ফাইল পেয়েছে', 'ইনস্টল হয়েছে', 'Studio চালু'],
       video: 'রোমের পতন · পর্ব ১',
       ready: 'তৈরি',
     },
     prompt: {
       label: 'ইনস্টলের prompt',
       show: 'ইনস্টলের prompt দেখুন',
-      text: 'এই folder-এ Content OS ইনস্টল করে দাও\n\nআমার repository: [এখানে GitHub invite-এর link পেস্ট করুন]\n\n১. git দিয়ে repository টা এই folder-এ clone করো, GitHub-এ sign in লাগলে ধাপে ধাপে দেখিয়ে দাও\n২. Node.js 22+, pnpm, Git আর FFmpeg আছে কিনা চেক করো, যা নেই আমি হ্যাঁ বললে install করো\n৩. pnpm install চালাও, তারপর pnpm exec playwright install chromium\n৪. .env.example কপি করে .env.local বানাও\n৫. pnpm cos doctor চালাও, যা ধরা পড়ে সব ঠিক করো\n৬. pnpm dev দিয়ে Studio চালু করো, আর link টা দাও\n\nপ্রতিটা ধাপ এক লাইনে বাংলায় বলো, আমার password লাগে বা টাকা খরচ হয়, এমন কিছুর আগে জিজ্ঞেস করো',
+      text: 'এই folder-এ Content OS ইনস্টল করে দাও\n\nআমি Content OS-এর zip ডাউনলোড করে এই folder-এ খুলেছি, ফাইলগুলো content-os folder-এর ভেতরে\n\n১. content-os folder-এর ভেতরের সব ফাইল এই folder-এ নিয়ে এসো, zip এখনো না খোলা থাকলে খুলে নাও\n২. Node.js 22+, pnpm, Git আর FFmpeg আছে কিনা চেক করো, যা নেই আমি হ্যাঁ বললে install করো\n৩. pnpm install চালাও, তারপর pnpm exec playwright install chromium\n৪. .env.example কপি করে .env.local বানাও\n৫. pnpm cos doctor চালাও, যা ধরা পড়ে সব ঠিক করো\n৬. pnpm dev দিয়ে Studio চালু করো, আর link টা দাও\n\nপ্রতিটা ধাপ এক লাইনে বাংলায় বলো, আমার password লাগে বা টাকা খরচ হয়, এমন কিছুর আগে জিজ্ঞেস করো',
       copy: 'কপি',
       copied: 'কপি হয়েছে',
-      note: 'Claude (desktop app, VS Code বা terminal) আর Codex, দুটোতেই চলে, হাতে আর কিছু ইনস্টল করতে হবে না',
+      note: 'Claude (desktop app, VS Code বা terminal), OpenAI-এর Codex আর Google-এর Gemini CLI, তিনটাতেই চলে, হাতে আর কিছু ইনস্টল করতে হবে না',
     },
   },
 
@@ -872,14 +872,20 @@ export const bn: ContentOsCopy = {
     offer: 'বাংলাদেশের জন্য আলাদা দাম',
     included: [
       { text: 'Content OS-এর পুরো সোর্স কোড', icon: 'code' },
-      { text: 'Claude বা Codex-এ এক prompt-এ ইনস্টল', icon: 'spark' },
+      { text: 'Claude, Codex বা Gemini-তে এক prompt-এ ইনস্টল', icon: 'spark' },
       { text: 'প্রতিটা ভিডিও রিভিউ আর export করার Studio', icon: 'monitor' },
       { text: '৪৩টা skill আর ১৮টা specialist agent', icon: 'cpu' },
       { text: 'সব ভিডিও format, headline আর motion ডেমো', icon: 'video' },
-      { text: 'Private GitHub repository: এক git pull-এ আপডেট', icon: 'github' },
+      { text: 'আপনার অ্যাকাউন্ট থেকে সবসময় সর্বশেষ ভার্সন ডাউনলোড', icon: 'download' },
       { text: 'ভবিষ্যতের সব আপডেট, আজীবন', icon: 'repeat' },
       { text: 'চাইলে নিজে হোস্ট করার মতো টিম sync সার্ভার', icon: 'cloud' },
+      { text: 'কেনার পর সাহায্যের জন্য WhatsApp গ্রুপ, Discord আর Telegram চ্যানেল', icon: 'chat' },
     ],
+    community: {
+      title: 'কেনার পর একা না',
+      body: 'ক্রেতাদের প্রাইভেট কমিউনিটিতে যোগ করে নেওয়া হয়, সেটআপ থেকে শুরু করে যেকোনো প্রশ্নে ওখানেই সাহায্য পাবেন',
+      channels: ['WhatsApp গ্রুপ', 'Discord', 'Telegram'],
+    },
     buy: 'Content OS অর্ডার করুন',
     comingSoon: 'শিগগিরই আসছে',
     refund: {
@@ -906,8 +912,8 @@ export const bn: ContentOsCopy = {
     rest: 'যা ভাবছেন তার চেয়ে কম',
     items: [
       {
-        title: 'Claude (বা Codex)',
-        body: 'আপনার নিজের Claude বা ChatGPT plan, আর একটা Mac বা Windows কম্পিউটার',
+        title: 'Claude, ChatGPT বা Gemini',
+        body: 'এর যেকোনো একটার নিজের plan (Claude, OpenAI-এর ChatGPT/Codex বা Google-এর Gemini), আর একটা Mac বা Windows কম্পিউটার',
         icon: 'cpu',
         mark: 'claude',
         tone: 'signal',
@@ -956,8 +962,8 @@ export const bn: ContentOsCopy = {
         a: 'Growth-এর জন্য সবচেয়ে বেশি যা লাগে, প্রতিদিন ভালো কনটেন্ট, সেটা Content OS দেয়, আইডিয়া, niche আর ধৈর্য এখনো আপনার, কোনো টুল নির্দিষ্ট সংখ্যা বা monetization-এর গ্যারান্টি দিতে পারে না, আমরাও দিই না, YouTube আর Facebook গণহারে বানানো একই রকম ভিডিও পিছিয়ে দেয়, তাই Content OS প্রতিটা ভিডিওর জন্য নতুন স্ক্রিপ্ট আর নতুন ভিজ্যুয়াল বানায়',
       },
       {
-        q: 'Claude না Codex?',
-        a: 'যেকোনোটা, Content OS-এ দুটোর জন্যই নির্দেশনা দেওয়া আছে, চলবে আপনার নিজের Claude বা ChatGPT plan-এ',
+        q: 'শুধু Claude-এ চলে?',
+        a: 'না, Claude Code, OpenAI-এর Codex আর Google-এর Gemini CLI, তিনটাতেই চলে, Content OS-এ তিনটার জন্যই নির্দেশনা দেওয়া আছে (CLAUDE.md, AGENTS.md আর GEMINI.md), চলবে আপনার নিজের plan-এ',
       },
       {
         q: 'নিজের bot দিয়ে চালানো যাবে?',
@@ -969,7 +975,11 @@ export const bn: ContentOsCopy = {
       },
       {
         q: 'চালাতে খরচ কত?',
-        a: 'আপনার Claude বা ChatGPT plan, আর যে optional media API চালু করবেন (ছবি, voice, AI ভিডিও), সেগুলোর বিল আপনার নিজের অ্যাকাউন্টে, Content OS নিজে একবারের {price}',
+        a: 'আপনার Claude, ChatGPT বা Gemini plan, আর যে optional media API চালু করবেন (ছবি, voice, AI ভিডিও), সেগুলোর বিল আপনার নিজের অ্যাকাউন্টে, Content OS নিজে একবারের {price}',
+      },
+      {
+        q: 'কেনার পর আটকে গেলে সাহায্য পাব?',
+        a: 'হ্যাঁ, কেনার পর আপনাকে ক্রেতাদের WhatsApp গ্রুপে যোগ করে নেওয়া হবে, সেটআপ থেকে শুরু করে যেকোনো বিষয়ে সাহায্য লাগলে ওখানেই পাবেন, সাথে Discord আর Telegram চ্যানেলও আছে',
       },
       {
         q: 'বাংলায় কাজ করে?',
@@ -982,7 +992,7 @@ export const bn: ContentOsCopy = {
     title: 'এক বছর পর',
     rest: 'আজ শুরু করার জন্য নিজেকে ধন্যবাদ দেবেন',
     buy: 'Content OS অর্ডার করুন · {price}',
-    note: 'একবারই পেমেন্ট · এক prompt-এ সেটআপ · আজীবন আপডেট',
+    note: 'একবারই পেমেন্ট · এক prompt-এ সেটআপ · আজীবন আপডেট · WhatsApp গ্রুপে সাহায্য',
   },
 
   footer: {
