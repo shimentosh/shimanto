@@ -33,7 +33,8 @@ const viewStore = {
       window.removeEventListener('admin-products-view', onChange);
     };
   },
-  get: (): ViewMode => (localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'),
+  // The list is the default; the grid only when chosen.
+  get: (): ViewMode => (localStorage.getItem(VIEW_KEY) === 'grid' ? 'grid' : 'list'),
   set(mode: ViewMode) {
     localStorage.setItem(VIEW_KEY, mode);
     window.dispatchEvent(new Event('admin-products-view'));
@@ -178,9 +179,9 @@ function ProductGrid({ rows }: { rows: AdminProduct[] }) {
 
 export function ProductsView() {
   const { data, error, loading, reload } = useApi<AdminProduct[]>('/v1/admin/products');
-  const [status, setStatus] = useState<'' | 'PUBLISHED' | 'DRAFT' | 'ARCHIVED'>('');
+  const [status, setStatus] = useState<'' | 'PUBLISHED' | 'DRAFT' | 'ARCHIVED'>('PUBLISHED');
   const [q, setQ] = useState('');
-  const view = useSyncExternalStore(viewStore.subscribe, viewStore.get, (): ViewMode => 'grid');
+  const view = useSyncExternalStore(viewStore.subscribe, viewStore.get, (): ViewMode => 'list');
 
   const rows = (data ?? []).filter(
     (p) =>
