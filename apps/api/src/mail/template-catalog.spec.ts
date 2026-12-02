@@ -85,3 +85,23 @@ describe('templateCatalog', () => {
     expect(isTemplateKey('toString')).toBe(false);
   });
 });
+
+describe('orderCancelled for an unpaid order', () => {
+  it('offers to order again, from the page they came from', () => {
+    const { html, text } = renderTemplate(
+      'orderCancelled',
+      {
+        name: 'Ayesha Rahman',
+        orderNumber: 13,
+        refunded: false,
+        unpaid: true,
+        orderAgainUrl: 'https://example.com/content-os/bn',
+        supportUrl: 'https://portal.example.com/support',
+      },
+      ctx,
+    );
+    expect(html).toContain('href="https://example.com/content-os/bn"');
+    expect(text).toContain('Order again: https://example.com/content-os/bn');
+    expect(html).not.toContain('Contact support &rarr;');
+  });
+});

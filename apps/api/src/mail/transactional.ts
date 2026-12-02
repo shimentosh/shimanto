@@ -390,6 +390,8 @@ export const templates = {
     refunded: boolean;
     /** Manual payment that never arrived before the deadline. */
     unpaid?: boolean;
+    /** Unpaid orders: the page to order from again (where they first landed). */
+    orderAgainUrl?: string;
     supportUrl: string;
   }) => ({
     subject: `Order #${d.orderNumber} ${d.refunded ? 'refunded' : 'cancelled'}`,
@@ -405,7 +407,13 @@ export const templates = {
             ? 'We didn’t receive your payment in time, so the order was cancelled. You’re welcome to order again any time. Paid already? Reply to this email with the transaction details.'
             : 'Your order was cancelled. If you think this is a mistake, just reply or contact support.',
       ],
-      cta: { label: 'Contact support', url: d.supportUrl },
+      cta:
+        d.unpaid && d.orderAgainUrl
+          ? { label: 'Order again', url: d.orderAgainUrl }
+          : { label: 'Contact support', url: d.supportUrl },
+      ...(d.unpaid && d.orderAgainUrl
+        ? { note: 'Questions before you order? Just reply to this email.' }
+        : {}),
       tone: 'create',
     },
   })) satisfies Template<never>,

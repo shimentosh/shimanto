@@ -20,6 +20,7 @@ import { PaymentsGateway, StripeGateway } from './payments.gateway.js';
 import { PaymentsService } from './payments.service.js';
 import { HttpPaypalGateway, PaypalGateway } from './paypal.gateway.js';
 import { AdminProductsController, ProductsService, PublicProductsController } from './products.js';
+import { UnpaidLeadsService } from './unpaid-leads.service.js';
 
 /**
  * Products, checkout, orders, payments (Stripe, PayPal, manual) and fulfillment (R2 files +
@@ -48,6 +49,7 @@ import { AdminProductsController, ProductsService, PublicProductsController } fr
     PaymentConfigService,
     ManualPaymentsService,
     FulfillmentService,
+    UnpaidLeadsService,
     AccountService,
     { provide: PaymentsGateway, useClass: StripeGateway },
     { provide: PaypalGateway, useClass: HttpPaypalGateway },

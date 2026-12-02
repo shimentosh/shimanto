@@ -163,6 +163,8 @@ enum LeadIntent {
   SPEAKING
   SUPPORT
   OTHER
+  /// Saved by the store: someone who ordered and never paid (follow them up).
+  UNPAID_ORDER
 }
 
 enum LeadStatus {
@@ -470,6 +472,8 @@ model Order {
   /// Manual payments: unpaid orders are cancelled after this, with a reminder before it.
   paymentDueAt      DateTime?
   paymentRemindedAt DateTime?
+  /// When this unpaid, cancelled order was saved as a lead (so it is saved once).
+  leadSavedAt       DateTime?
   paidAt            DateTime?
   completedAt       DateTime?
   cancelledAt       DateTime?

@@ -5,7 +5,7 @@ import { type Accent, Button, accentBg, cn } from '@shimanto/ui';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { submitLead } from '@/app/collaborate/actions';
 
-export type PublicIntent = Exclude<LeadIntent, 'SUPPORT'>;
+export type PublicIntent = Exclude<LeadIntent, 'SUPPORT' | 'UNPAID_ORDER'>;
 
 export const intents: Array<{ id: PublicIntent; label: string; note: string; tone: Accent }> = [
   {

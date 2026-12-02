@@ -30,6 +30,8 @@ export const LeadIntentSchema = z.enum([
   'SPEAKING',
   'SUPPORT',
   'OTHER',
+  /** Not a form: someone who ordered a product and never paid. Saved by the store itself. */
+  'UNPAID_ORDER',
 ]);
 export type LeadIntent = z.infer<typeof LeadIntentSchema>;
 

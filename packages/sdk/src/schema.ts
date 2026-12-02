@@ -3139,7 +3139,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "NEW" | "CONTACTED" | "QUALIFIED" | "WON" | "LOST";
-                intent?: "WORK_WITH_ME" | "BUILD_SOMETHING" | "BUSINESS_COLLABORATION" | "PRODUCT_COLLABORATION" | "CONSULTING" | "PARTNERSHIP" | "SPEAKING" | "SUPPORT" | "OTHER";
+                intent?: "WORK_WITH_ME" | "BUILD_SOMETHING" | "BUSINESS_COLLABORATION" | "PRODUCT_COLLABORATION" | "CONSULTING" | "PARTNERSHIP" | "SPEAKING" | "SUPPORT" | "OTHER" | "UNPAID_ORDER";
                 q?: string;
                 limit?: number;
                 cursor?: string;
@@ -3207,7 +3207,7 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "NEW" | "CONTACTED" | "QUALIFIED" | "WON" | "LOST";
-                intent?: "WORK_WITH_ME" | "BUILD_SOMETHING" | "BUSINESS_COLLABORATION" | "PRODUCT_COLLABORATION" | "CONSULTING" | "PARTNERSHIP" | "SPEAKING" | "SUPPORT" | "OTHER";
+                intent?: "WORK_WITH_ME" | "BUILD_SOMETHING" | "BUSINESS_COLLABORATION" | "PRODUCT_COLLABORATION" | "CONSULTING" | "PARTNERSHIP" | "SPEAKING" | "SUPPORT" | "OTHER" | "UNPAID_ORDER";
                 q?: string;
             };
             header?: never;

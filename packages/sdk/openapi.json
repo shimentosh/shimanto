@@ -2593,7 +2593,8 @@
                 "PARTNERSHIP",
                 "SPEAKING",
                 "SUPPORT",
-                "OTHER"
+                "OTHER",
+                "UNPAID_ORDER"
               ]
             }
           },
@@ -2712,7 +2713,8 @@
                 "PARTNERSHIP",
                 "SPEAKING",
                 "SUPPORT",
-                "OTHER"
+                "OTHER",
+                "UNPAID_ORDER"
               ]
             }
           },

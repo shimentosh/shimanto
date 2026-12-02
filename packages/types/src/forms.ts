@@ -13,7 +13,7 @@ export const TIMELINES = ['ASAP', '1–3 months', '3–6 months', 'Flexible'] as
 const honeypot = z.string().max(500).optional();
 
 export const LeadCreateInputSchema = z.object({
-  intent: LeadIntentSchema.exclude(['SUPPORT']),
+  intent: LeadIntentSchema.exclude(['SUPPORT', 'UNPAID_ORDER']),
   name: z.string().trim().min(1).max(120),
   email: z.email().max(254),
   company: z.string().trim().max(160).optional(),

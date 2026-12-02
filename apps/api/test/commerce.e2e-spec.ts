@@ -1035,7 +1035,22 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
       await sweeper.sweep(new Date(order.createdAt.getTime() + 49 * hour));
       const cancelled = await h.prisma.order.findUniqueOrThrow({ where: { id: order.id } });
       expect(cancelled).toMatchObject({ status: 'CANCELLED', paymentStatus: 'FAILED' });
-      expect(lastMailTo(h, 'manual-late@example.com')?.text).toContain('in time');
+      const cancelMail = lastMailTo(h, 'manual-late@example.com');
+      expect(cancelMail?.text).toContain('in time');
+      expect(cancelMail?.text).toContain('Order again:');
+      expect(cancelMail?.text).toContain('/products/content-os');
+
+      // The person behind the unpaid order is kept as a lead, once.
+      await sweeper.sweep(new Date(order.createdAt.getTime() + 50 * hour));
+      const leads = await h.prisma.lead.findMany({
+        where: { email: 'manual-late@example.com', intent: 'UNPAID_ORDER' },
+      });
+      expect(leads).toHaveLength(1);
+      expect(leads[0]).toMatchObject({ status: 'NEW' });
+      expect(leads[0]!.message).toContain(`Order #${order.number}`);
+      expect(
+        (await h.prisma.order.findUniqueOrThrow({ where: { id: order.id } })).leadSavedAt,
+      ).not.toBeNull();
     });
 
     it('never cancels an order whose proof is waiting for review', async () => {

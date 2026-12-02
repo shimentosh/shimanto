@@ -29,6 +29,7 @@ import {
   orderStatusFor,
   staleDeliveries,
 } from './status.js';
+import { UnpaidLeadsService } from './unpaid-leads.service.js';
 
 const SYSTEM: Actor = { type: 'system' };
 /** Portal views re-check pending GitHub invitations at most this often. */
@@ -64,6 +65,7 @@ export class FulfillmentService implements OnModuleInit {
     private readonly jobs: JobsService,
     private readonly audit: AuditService,
     private readonly analytics: AnalyticsService,
+    private readonly unpaidLeads: UnpaidLeadsService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -82,6 +84,10 @@ export class FulfillmentService implements OnModuleInit {
       include: { items: { include: { product: true } } },
     });
     if (!order || !ENTITLED_ORDER.includes(order.status)) return;
+    // They paid: a follow-up lead from an earlier unpaid order is won, never in the way.
+    await this.unpaidLeads
+      .markWon(orderId)
+      .catch((error: Error) => this.logger.warn(`Lead not marked won: ${error.message}`));
 
     for (const item of order.items) {
       const types: DeliveryType[] = [

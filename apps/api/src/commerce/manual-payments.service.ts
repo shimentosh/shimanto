@@ -22,6 +22,7 @@ import { SettingsService } from '../settings/settings.service.js';
 import { OrdersService } from './orders.service.js';
 import { PaymentsGateway } from './payments.gateway.js';
 import { methodSnapshot } from './views.js';
+import { UnpaidLeadsService } from './unpaid-leads.service.js';
 
 /** Payment screenshots / receipts: images or a PDF, up to 10 MB. */
 export const PROOF_MAX_BYTES = 10 * 1024 * 1024;
@@ -72,6 +73,7 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
     private readonly email: EmailService,
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
+    private readonly unpaidLeads: UnpaidLeadsService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
@@ -86,6 +88,23 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
 
   onModuleDestroy() {
     clearInterval(this.timer);
+  }
+
+  /**
+   * Where to order again: the page they landed on (its path only, on our own site), else the
+   * product's sales page.
+   */
+  private orderAgainUrl(landingPage: string | null, slug?: string): string | undefined {
+    const site = new URL(this.env.SITE_URL);
+    if (landingPage) {
+      try {
+        const url = new URL(landingPage);
+        if (url.hostname === site.hostname) return `${site.origin}${url.pathname}`;
+      } catch {
+        // not a URL: fall back to the product page
+      }
+    }
+    return slug ? `${site.origin}/products/${slug}` : undefined;
   }
 
   private orderUrl(number: number) {
@@ -322,7 +341,8 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
 
   /**
    * Reminds buyers halfway to the deadline, cancels manual orders nobody paid (unless proof is
-   * waiting for review), and cancels card / PayPal checkouts abandoned for hours. Safe to run on
+   * waiting for review), cancels card / PayPal checkouts abandoned for hours, and keeps the people
+   * behind unpaid orders as leads. Safe to run on
    * several instances: every step is a conditional update.
    */
   async sweep(now = new Date()) {
@@ -381,6 +401,9 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
         reason: 'Checkout abandoned',
       });
     }
+
+    // Whoever ordered and never paid (cancelled above, by an admin, or earlier) becomes a lead.
+    await this.unpaidLeads.saveAll(now);
   }
 
   private async remind(
@@ -421,7 +444,10 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
     });
     await this.audit.record(SYSTEM, 'order.paymentExpired', 'Order', orderId);
     const { email, mail } = await this.orders.mailData(orderId);
-    const order = await this.prisma.order.findUniqueOrThrow({ where: { id: orderId } });
+    const order = await this.prisma.order.findUniqueOrThrow({
+      where: { id: orderId },
+      include: { items: { take: 1, include: { product: { select: { slug: true } } } } },
+    });
     await this.email.send('orderCancelled', {
       to: email,
       customerId: order.customerId,
@@ -432,6 +458,7 @@ export class ManualPaymentsService implements OnModuleInit, OnModuleDestroy {
         orderNumber: order.number,
         refunded: false,
         unpaid: true,
+        orderAgainUrl: this.orderAgainUrl(order.landingPage, order.items[0]?.product.slug),
         supportUrl: `${this.env.PORTAL_URL}/support`,
       },
     });

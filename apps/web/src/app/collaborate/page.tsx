@@ -23,7 +23,9 @@ type Props = { searchParams: Promise<{ intent?: string | string[] }> };
 
 export default async function CollaboratePage({ searchParams }: Props) {
   const raw = (await searchParams).intent;
-  const parsed = LeadIntentSchema.exclude(['SUPPORT']).safeParse(Array.isArray(raw) ? raw[0] : raw);
+  const parsed = LeadIntentSchema.exclude(['SUPPORT', 'UNPAID_ORDER']).safeParse(
+    Array.isArray(raw) ? raw[0] : raw,
+  );
   const initialIntent: PublicIntent | undefined = parsed.success ? parsed.data : undefined;
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
