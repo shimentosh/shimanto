@@ -652,7 +652,7 @@ export const en: ContentOsCopy = {
       text: 'Install Content OS in this folder.\n\nI downloaded the Content OS zip into this folder. Its files are inside a content-os folder.\n\n1. Unzip it if it is still zipped, then move everything inside content-os into this folder.\n2. Check Node.js 22+, pnpm, Git and FFmpeg. Install what’s missing after I say yes.\n3. Run pnpm install, then pnpm exec playwright install chromium.\n4. Copy .env.example to .env.local.\n5. Run pnpm cos doctor and fix everything it flags.\n6. Start the Studio with pnpm dev and give me the link.\n\nOne short line per step. Ask before anything that needs my password or costs money.',
       copy: 'Copy',
       copied: 'Copied',
-      note: 'Works in Claude (the desktop app, VS Code or the terminal), OpenAI’s Codex and Google’s Gemini CLI. Nothing else to install by hand.',
+      note: 'Works in Claude (the desktop app, VS Code or the terminal), OpenAI’s Codex and Google’s Antigravity. Nothing else to install by hand.',
     },
   },
 
@@ -918,7 +918,7 @@ export const en: ContentOsCopy = {
     items: [
       {
         title: 'Claude, ChatGPT or Gemini',
-        body: 'Your own plan for any one of them (Claude, OpenAI’s ChatGPT/Codex or Google’s Gemini), on a Mac or Windows computer.',
+        body: 'Claude Pro or higher, ChatGPT Plus or higher, or a free Google account in Antigravity (Gemini). On a Mac or Windows computer.',
         icon: 'cpu',
         mark: 'claude',
         tone: 'signal',
@@ -968,7 +968,11 @@ export const en: ContentOsCopy = {
       },
       {
         q: 'Does it only work in Claude?',
-        a: 'No. It works in Claude Code, OpenAI’s Codex and Google’s Gemini CLI. Content OS ships with instructions for all three (CLAUDE.md, AGENTS.md and GEMINI.md), and you use your own plan.',
+        a: 'No. It works in Claude Code, OpenAI’s Codex and Google’s Antigravity (Gemini). Content OS ships with instructions for all three (CLAUDE.md, AGENTS.md and GEMINI.md), and you use your own plan.',
+      },
+      {
+        q: 'Will a free account work?',
+        a: 'With Google, yes: Antigravity runs Gemini on a free Google account, with a weekly usage limit (a Google AI Pro plan raises it). Claude needs Pro or higher, because Claude Code is not part of Claude’s free plan. With OpenAI, use ChatGPT Plus or higher: the free plan only offers Codex in its desktop app, with small limits, enough to try it but not for daily content.',
       },
       {
         q: 'Can my own bot run it?',

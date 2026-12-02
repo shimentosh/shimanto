@@ -650,7 +650,7 @@ export const bn: ContentOsCopy = {
       text: 'এই folder-এ Content OS ইনস্টল করে দাও\n\nআমি Content OS-এর zip ডাউনলোড করে এই folder-এ খুলেছি, ফাইলগুলো content-os folder-এর ভেতরে\n\n১. content-os folder-এর ভেতরের সব ফাইল এই folder-এ নিয়ে এসো, zip এখনো না খোলা থাকলে খুলে নাও\n২. Node.js 22+, pnpm, Git আর FFmpeg আছে কিনা চেক করো, যা নেই আমি হ্যাঁ বললে install করো\n৩. pnpm install চালাও, তারপর pnpm exec playwright install chromium\n৪. .env.example কপি করে .env.local বানাও\n৫. pnpm cos doctor চালাও, যা ধরা পড়ে সব ঠিক করো\n৬. pnpm dev দিয়ে Studio চালু করো, আর link টা দাও\n\nপ্রতিটা ধাপ এক লাইনে বাংলায় বলো, আমার password লাগে বা টাকা খরচ হয়, এমন কিছুর আগে জিজ্ঞেস করো',
       copy: 'কপি',
       copied: 'কপি হয়েছে',
-      note: 'Claude (desktop app, VS Code বা terminal), OpenAI-এর Codex আর Google-এর Gemini CLI, তিনটাতেই চলে, হাতে আর কিছু ইনস্টল করতে হবে না',
+      note: 'Claude (desktop app, VS Code বা terminal), OpenAI-এর Codex আর Google-এর Antigravity, তিনটাতেই চলে, হাতে আর কিছু ইনস্টল করতে হবে না',
     },
   },
 
@@ -913,7 +913,7 @@ export const bn: ContentOsCopy = {
     items: [
       {
         title: 'Claude, ChatGPT বা Gemini',
-        body: 'এর যেকোনো একটার নিজের plan (Claude, OpenAI-এর ChatGPT/Codex বা Google-এর Gemini), আর একটা Mac বা Windows কম্পিউটার',
+        body: 'Claude Pro বা তার উপরের plan, ChatGPT Plus বা তার উপরের plan, অথবা Antigravity-তে (Gemini) একটা ফ্রি Google অ্যাকাউন্ট, আর একটা Mac বা Windows কম্পিউটার',
         icon: 'cpu',
         mark: 'claude',
         tone: 'signal',
@@ -963,7 +963,11 @@ export const bn: ContentOsCopy = {
       },
       {
         q: 'শুধু Claude-এ চলে?',
-        a: 'না, Claude Code, OpenAI-এর Codex আর Google-এর Gemini CLI, তিনটাতেই চলে, Content OS-এ তিনটার জন্যই নির্দেশনা দেওয়া আছে (CLAUDE.md, AGENTS.md আর GEMINI.md), চলবে আপনার নিজের plan-এ',
+        a: 'না, Claude Code, OpenAI-এর Codex আর Google-এর Antigravity (Gemini), তিনটাতেই চলে, Content OS-এ তিনটার জন্যই নির্দেশনা দেওয়া আছে (CLAUDE.md, AGENTS.md আর GEMINI.md), চলবে আপনার নিজের plan-এ',
+      },
+      {
+        q: 'ফ্রি অ্যাকাউন্টে চলবে?',
+        a: 'Google-এ চলবে, Antigravity একটা ফ্রি Google অ্যাকাউন্টেই Gemini চালায়, তবে সপ্তাহে একটা ব্যবহারের সীমা আছে (Google AI Pro নিলে সীমা বাড়ে), Claude-এ লাগবে Pro বা তার উপরের plan, কারণ Claude-এর ফ্রি plan-এ Claude Code নেই, OpenAI-তে ChatGPT Plus বা তার উপরের plan নিন, ফ্রি plan-এ Codex শুধু ওদের desktop app-এ পাওয়া যায়, আর সীমা এত কম যে চালিয়ে দেখা যায়, রোজকার কনটেন্টের জন্য যথেষ্ট না',
       },
       {
         q: 'নিজের bot দিয়ে চালানো যাবে?',
