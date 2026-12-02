@@ -5058,6 +5058,28 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "communityLinks": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
                       "files": {
                         "type": "array",
                         "items": {
@@ -5149,6 +5171,7 @@
                       "manualNote",
                       "githubOwner",
                       "githubRepo",
+                      "communityLinks",
                       "files",
                       "sales",
                       "publishedAt",
@@ -5331,6 +5354,29 @@
                       },
                       "required": [
                         "mediaId"
+                      ]
+                    }
+                  },
+                  "communityLinks": {
+                    "default": [],
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "url"
                       ]
                     }
                   },
@@ -5762,6 +5808,28 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "communityLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -5853,6 +5921,7 @@
                     "manualNote",
                     "githubOwner",
                     "githubRepo",
+                    "communityLinks",
                     "files",
                     "sales",
                     "publishedAt",
@@ -6211,6 +6280,28 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "communityLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -6302,6 +6393,7 @@
                     "manualNote",
                     "githubOwner",
                     "githubRepo",
+                    "communityLinks",
                     "files",
                     "sales",
                     "publishedAt",
@@ -6483,6 +6575,28 @@
                       },
                       "required": [
                         "mediaId"
+                      ]
+                    }
+                  },
+                  "communityLinks": {
+                    "maxItems": 5,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 60
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "label",
+                        "url"
                       ]
                     }
                   },
@@ -6902,6 +7016,28 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "communityLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -6993,6 +7129,7 @@
                     "manualNote",
                     "githubOwner",
                     "githubRepo",
+                    "communityLinks",
                     "files",
                     "sales",
                     "publishedAt",
@@ -7386,6 +7523,28 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "communityLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -7477,6 +7636,7 @@
                     "manualNote",
                     "githubOwner",
                     "githubRepo",
+                    "communityLinks",
                     "files",
                     "sales",
                     "publishedAt",
@@ -7835,6 +7995,28 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "communityLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -7926,6 +8108,7 @@
                     "manualNote",
                     "githubOwner",
                     "githubRepo",
+                    "communityLinks",
                     "files",
                     "sales",
                     "publishedAt",
@@ -8284,6 +8467,28 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "communityLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -8375,6 +8580,7 @@
                     "manualNote",
                     "githubOwner",
                     "githubRepo",
+                    "communityLinks",
                     "files",
                     "sales",
                     "publishedAt",
@@ -18235,6 +18441,29 @@
                               "updatedAt"
                             ],
                             "additionalProperties": false
+                          },
+                          "communityLinks": {
+                            "default": [],
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "label": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 60
+                                },
+                                "url": {
+                                  "type": "string",
+                                  "format": "uri"
+                                }
+                              },
+                              "required": [
+                                "label",
+                                "url"
+                              ],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -18246,7 +18475,8 @@
                           "purchasedAt",
                           "orderNumber",
                           "deliveries",
-                          "review"
+                          "review",
+                          "communityLinks"
                         ],
                         "additionalProperties": false
                       }
@@ -18735,6 +18965,29 @@
                         "additionalProperties": false
                       }
                     },
+                    "community": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "manualPayment": {
                       "nullable": true,
                       "type": "object",
@@ -18899,6 +19152,7 @@
                     "source",
                     "paidAt",
                     "deliveries",
+                    "community",
                     "manualPayment"
                   ],
                   "additionalProperties": false
@@ -19259,6 +19513,29 @@
                         "additionalProperties": false
                       }
                     },
+                    "community": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60
+                          },
+                          "url": {
+                            "type": "string",
+                            "format": "uri"
+                          }
+                        },
+                        "required": [
+                          "label",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "manualPayment": {
                       "nullable": true,
                       "type": "object",
@@ -19423,6 +19700,7 @@
                     "source",
                     "paidAt",
                     "deliveries",
+                    "community",
                     "manualPayment"
                   ],
                   "additionalProperties": false
@@ -19663,6 +19941,29 @@
                           "updatedAt"
                         ],
                         "additionalProperties": false
+                      },
+                      "communityLinks": {
+                        "default": [],
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "label": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 60
+                            },
+                            "url": {
+                              "type": "string",
+                              "format": "uri"
+                            }
+                          },
+                          "required": [
+                            "label",
+                            "url"
+                          ],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": [
@@ -19674,7 +19975,8 @@
                       "purchasedAt",
                       "orderNumber",
                       "deliveries",
-                      "review"
+                      "review",
+                      "communityLinks"
                     ],
                     "additionalProperties": false
                   }

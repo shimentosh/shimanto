@@ -24,6 +24,28 @@ export interface OrderMailData {
   orderUrl: string;
   /** Products sent by hand: "Name: what arrives and when", one line each. */
   deliveryNotes?: string[];
+  /** Community invites from the order's products (buyers only), each URL once. */
+  community?: CommunityLink[];
+}
+
+export interface CommunityLink {
+  label: string;
+  url: string;
+}
+
+/** The "Join the community" box: one button per invite, or nothing when there are none. */
+function communityBlock(links?: CommunityLink[]): Pick<EmailContent, 'links'> {
+  if (!links?.length) return {};
+  return {
+    links: {
+      heading: 'Join the community',
+      text:
+        links.length === 1
+          ? 'Ask questions, get help and meet other buyers. This invite is for customers only, so please don’t share it.'
+          : 'Ask questions, get help and meet other buyers. These invites are for customers only, so please don’t share them.',
+      items: links.map((l) => ({ label: l.label, url: l.url })),
+    },
+  };
 }
 
 function orderLines(d: OrderMailData): Pick<EmailContent, 'items' | 'details'> {
@@ -165,6 +187,7 @@ export const templates = {
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
+      ...communityBlock(d.community),
     },
   })) satisfies Template<never>,
 
@@ -181,6 +204,7 @@ export const templates = {
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
+      ...communityBlock(d.community),
     },
   })) satisfies Template<never>,
 
@@ -197,6 +221,7 @@ export const templates = {
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
+      ...communityBlock(d.community),
     },
   })) satisfies Template<never>,
 
@@ -352,6 +377,8 @@ export const templates = {
     orderNumber: number;
     fileCount: number;
     url: string;
+    /** The product's community invites (buyers only). */
+    community?: CommunityLink[];
   }) => ({
     subject: `Your download is ready: ${d.productName}`,
     content: {
@@ -363,6 +390,7 @@ export const templates = {
         `${d.productName} is ready. ${d.fileCount === 1 ? 'Your file is' : `All ${d.fileCount} files are`} waiting in your customer portal, and you can download ${d.fileCount === 1 ? 'it' : 'them'} again any time.`,
       ],
       cta: { label: 'Go to downloads', url: d.url },
+      ...communityBlock(d.community),
       note: 'Download links are created fresh each time you click, so they never expire in your inbox.',
     },
   })) satisfies Template<never>,

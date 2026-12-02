@@ -8,6 +8,7 @@ import type {
 } from '@shimanto/types';
 import { AnalyticsService } from '../analytics/analytics.service.js';
 import type { Actor } from '../audit/audit.service.js';
+import { communityLinksOf } from '../commerce/community.js';
 import { FulfillmentService } from '../commerce/fulfillment.service.js';
 import { ENTITLED_ORDER } from '../commerce/status.js';
 import {
@@ -75,7 +76,9 @@ export class AccountService {
       where: { order: { customerId, status: { in: ENTITLED_ORDER } } },
       include: {
         order: { select: { number: true, createdAt: true, paidAt: true } },
-        product: { select: { name: true, slug: true, type: true, version: true } },
+        product: {
+          select: { name: true, slug: true, type: true, version: true, communityLinks: true },
+        },
         deliveries: { include: deliveryInclude, orderBy: { createdAt: 'asc' } },
       },
       orderBy: { createdAt: 'desc' },
@@ -97,6 +100,8 @@ export class AccountService {
           toDeliveryView(d, { orderActive: true, githubConnected: connected }),
         ),
         review: reviewOf.get(item.productId) ?? null,
+        // Only reached for entitled orders (the query above), so only buyers see these.
+        communityLinks: communityLinksOf(item.product.communityLinks),
       });
     }
     return owned;

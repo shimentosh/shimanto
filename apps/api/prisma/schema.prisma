@@ -292,6 +292,9 @@ model Product {
   deliverManual  Boolean           @default(false)
   /// Manual delivery: what the buyer gets and when, e.g. "License key by email within a day".
   manualNote     String?
+  /// Community invite links for buyers only: [{ label, url }] (WhatsApp, Discord, Telegram…).
+  /// Never sent in public responses; shown in the portal and paid/confirmation emails.
+  communityLinks Json              @default("[]")
   /// Trusted repository, set by an admin only. Never taken from customer input.
   githubOwner    String?
   githubRepo     String?

@@ -94,6 +94,23 @@ const productFields = {
     ),
   githubOwner: z.string().nullish(),
   githubRepo: z.string().nullish(),
+  communityLinks: z
+    .array(
+      z.object({
+        label: z.string().min(1).max(60).describe('e.g. "WhatsApp group" or "Discord server"'),
+        url: z
+          .string()
+          .url()
+          .max(500)
+          .refine((v) => v.startsWith('https://'), 'must start with https://')
+          .describe('The invite link (https only)'),
+      }),
+    )
+    .max(5)
+    .optional()
+    .describe(
+      'Community invites for buyers only (WhatsApp, Discord, Telegram…), up to 5. Shown in the customer portal and the payment and download emails, never on the public page. Replaces the whole list; [] removes them',
+    ),
   paymentMethods: z
     .array(z.string().min(1).max(80))
     .max(30)

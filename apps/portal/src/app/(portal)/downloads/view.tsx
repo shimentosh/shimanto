@@ -1,6 +1,6 @@
 'use client';
 
-import type { DownloadItem } from '@shimanto/types';
+import type { DownloadItem, OwnedProduct } from '@shimanto/types';
 import {
   ActionButton,
   DataTable,
@@ -15,11 +15,15 @@ import Link from 'next/link';
 import { useDownload } from '@/components/delivery';
 import { SITE_URL } from '@/lib/config';
 import { useApi } from '@/lib/use-api';
+import { CommunityPanel, ownedCommunity } from '@/components/community';
 import { Panel } from '@/components/panel';
 
 export function DownloadsView() {
   const { data, error, loading, reload } = useApi<DownloadItem[]>('/v1/account/downloads');
   const { download, busy, error: downloadError } = useDownload();
+  // Community invites of the products the customer owns (only owned ones come back).
+  const owned = useApi<OwnedProduct[]>('/v1/account/products');
+  const community = ownedCommunity(owned.data ?? []);
 
   return (
     <>
@@ -105,6 +109,7 @@ export function DownloadsView() {
           />
         </Panel>
       )}
+      <CommunityPanel links={community} className="mt-6" />
     </>
   );
 }

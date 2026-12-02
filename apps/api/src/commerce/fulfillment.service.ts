@@ -21,6 +21,7 @@ import { GitHubClient } from '../github/github.client.js';
 import { JobsService } from '../jobs/jobs.types.js';
 import { EmailService } from '../mail/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { mergeCommunityLinks } from './community.js';
 import { ENTITLED_ORDER, RETRYABLE, fulfillmentFor, orderStatusFor } from './status.js';
 
 const SYSTEM: Actor = { type: 'system' };
@@ -107,6 +108,7 @@ export class FulfillmentService implements OnModuleInit {
       orderBy: { createdAt: 'asc' },
     });
     const readyFiles: string[] = [];
+    const readyProductIds = new Set<string>();
     let fileCount = 0;
     for (const delivery of pending) {
       // Sent by hand: it waits, PENDING, until an admin marks it delivered.
@@ -115,6 +117,7 @@ export class FulfillmentService implements OnModuleInit {
         const count = await this.deliverFiles(delivery);
         if (count > 0) {
           readyFiles.push(delivery.product.name);
+          readyProductIds.add(delivery.productId);
           fileCount += count;
         }
       } else {
@@ -135,6 +138,12 @@ export class FulfillmentService implements OnModuleInit {
           orderNumber: order.number,
           fileCount,
           url: this.portal('/downloads'),
+          // The order is entitled (checked above), so its buyer gets the community invites.
+          community: mergeCommunityLinks(
+            order.items
+              .filter((i) => readyProductIds.has(i.productId))
+              .map((i) => i.product.communityLinks),
+          ),
         },
       });
     }

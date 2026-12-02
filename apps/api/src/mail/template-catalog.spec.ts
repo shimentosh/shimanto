@@ -26,6 +26,45 @@ describe('templateCatalog', () => {
     expect(text.length).toBeGreaterThan(20);
   });
 
+  it.each([
+    'paymentSuccessful',
+    'freeOrderConfirmation',
+    'orderConfirmation',
+    'downloadAvailable',
+  ] as const)('%s shows the community invites when the order has them', (key) => {
+    const { html, text } = renderTemplate(key, templateCatalog[key].sample(urls) as never, ctx);
+    expect(html).toContain('Join the community');
+    expect(html).toContain('href="https://chat.whatsapp.com/sample"');
+    expect(html).toContain('href="https://discord.gg/sample"');
+    expect(text).toContain('- WhatsApp group: https://chat.whatsapp.com/sample');
+  });
+
+  it('leaves the community box out when there are no invites', () => {
+    const data = { ...templateCatalog.paymentSuccessful.sample(urls), community: [] };
+    const { html, text } = renderTemplate('paymentSuccessful', data, ctx);
+    expect(html).not.toContain('Join the community');
+    expect(text).not.toContain('Join the community');
+  });
+
+  it('never shows community invites in unpaid-order emails', () => {
+    const { html } = renderTemplate(
+      'manualPaymentInstructions',
+      templateCatalog.manualPaymentInstructions.sample(urls),
+      ctx,
+    );
+    expect(html).not.toContain('Join the community');
+  });
+
+  it('escapes invite labels and links', () => {
+    const data = {
+      ...templateCatalog.paymentSuccessful.sample(urls),
+      community: [{ label: '<b>Group</b>', url: 'https://example.com/?a=1&b="2"' }],
+    };
+    const { html } = renderTemplate('paymentSuccessful', data, ctx);
+    expect(html).toContain('&lt;b&gt;Group&lt;/b&gt;');
+    expect(html).toContain('href="https://example.com/?a=1&amp;b=&quot;2&quot;"');
+  });
+
   it('knows its keys', () => {
     expect(isTemplateKey('orderConfirmation')).toBe(true);
     expect(isTemplateKey('toString')).toBe(false);

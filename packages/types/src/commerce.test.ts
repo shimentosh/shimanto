@@ -7,6 +7,8 @@ import {
   CouponInputSchema,
   GitHubRepoSchema,
   ProductInputSchema,
+  ProductUpdateSchema,
+  PublicProductSchema,
   RegisterInputSchema,
   TicketCreateInputSchema,
 } from './index.js';
@@ -36,6 +38,32 @@ describe('products', () => {
     expect(GitHubRepoSchema.safeParse('saas-kit.v2').success).toBe(true);
     expect(GitHubRepoSchema.safeParse('../other').success).toBe(false);
     expect(GitHubRepoSchema.safeParse('owner/repo').success).toBe(false);
+  });
+
+  it('takes up to five https community links, trimmed, and keeps them off the public product', () => {
+    const link = (n: number) => ({
+      label: ` Group ${n} `,
+      url: ` https://chat.whatsapp.com/${n} `,
+    });
+    expect(ProductInputSchema.parse(product).communityLinks).toEqual([]);
+    expect(
+      ProductInputSchema.parse({ ...product, communityLinks: [link(1)] }).communityLinks,
+    ).toEqual([{ label: 'Group 1', url: 'https://chat.whatsapp.com/1' }]);
+    const five = [1, 2, 3, 4, 5].map(link);
+    expect(ProductUpdateSchema.safeParse({ communityLinks: five }).success).toBe(true);
+    expect(ProductUpdateSchema.safeParse({ communityLinks: [...five, link(6)] }).success).toBe(
+      false,
+    );
+    for (const bad of [
+      { label: 'Plain http', url: 'http://discord.gg/abc' },
+      { label: 'Script', url: 'javascript:alert(1)' },
+      { label: '', url: 'https://discord.gg/abc' },
+      { label: 'x'.repeat(61), url: 'https://discord.gg/abc' },
+      { label: 'Long', url: `https://discord.gg/${'a'.repeat(500)}` },
+    ]) {
+      expect(ProductUpdateSchema.safeParse({ communityLinks: [bad] }).success).toBe(false);
+    }
+    expect(PublicProductSchema.shape).not.toHaveProperty('communityLinks');
   });
 });
 

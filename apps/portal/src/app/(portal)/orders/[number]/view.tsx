@@ -13,6 +13,7 @@ import {
   humanize,
 } from '@shimanto/ui';
 import { useParams } from 'next/navigation';
+import { CommunityPanel } from '@/components/community';
 import { DeliveryBlock } from '@/components/delivery';
 import { ManualPaymentPanel } from '@/components/manual-payment';
 import { Facts, Panel } from '@/components/panel';
@@ -135,6 +136,8 @@ export function OrderView() {
               </Panel>
             );
           })}
+          {/* Sent by the API only while the order is paid or confirmed. */}
+          <CommunityPanel links={order.community ?? []} />
         </div>
 
         <Panel icon="receipt" title="Summary" className="lg:sticky lg:top-6">

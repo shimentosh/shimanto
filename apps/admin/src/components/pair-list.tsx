@@ -8,8 +8,8 @@ export interface Pair {
 }
 
 /**
- * A repeatable list of two-field rows (feature title + description, question + answer), with
- * add, remove and move up. Empty rows are dropped when the form is saved.
+ * A repeatable list of two-field rows (feature title + description, question + answer, label +
+ * link), with add, remove and move up. Empty rows are dropped when the form is saved.
  */
 export function PairList({
   items,
@@ -20,6 +20,9 @@ export function PairList({
   max,
   firstMax,
   secondMax,
+  secondType = 'text',
+  firstPlaceholder,
+  secondPlaceholder,
 }: {
   items: Pair[];
   onChange: (items: Pair[]) => void;
@@ -29,6 +32,10 @@ export function PairList({
   max: number;
   firstMax: number;
   secondMax: number;
+  /** "url" makes the second field a one-line link input instead of a text box. */
+  secondType?: 'text' | 'url';
+  firstPlaceholder?: string;
+  secondPlaceholder?: string;
 }) {
   const update = (i: number, patch: Partial<Pair>) =>
     onChange(items.map((item, j) => (j === i ? { ...item, ...patch } : item)));
@@ -52,21 +59,35 @@ export function PairList({
                   <Input
                     {...p}
                     maxLength={firstMax}
+                    placeholder={firstPlaceholder}
                     value={item.first}
                     onChange={(e) => update(i, { first: e.target.value })}
                   />
                 )}
               </Field>
               <Field label={secondLabel}>
-                {(p) => (
-                  <Textarea
-                    {...p}
-                    rows={2}
-                    maxLength={secondMax}
-                    value={item.second}
-                    onChange={(e) => update(i, { second: e.target.value })}
-                  />
-                )}
+                {(p) =>
+                  secondType === 'url' ? (
+                    <Input
+                      {...p}
+                      type="url"
+                      inputMode="url"
+                      maxLength={secondMax}
+                      placeholder={secondPlaceholder}
+                      value={item.second}
+                      onChange={(e) => update(i, { second: e.target.value })}
+                    />
+                  ) : (
+                    <Textarea
+                      {...p}
+                      rows={2}
+                      maxLength={secondMax}
+                      placeholder={secondPlaceholder}
+                      value={item.second}
+                      onChange={(e) => update(i, { second: e.target.value })}
+                    />
+                  )
+                }
               </Field>
             </div>
             <div className="flex shrink-0 flex-col gap-1">

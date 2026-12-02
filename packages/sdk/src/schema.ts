@@ -4041,6 +4041,11 @@ export interface operations {
                         manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         files: {
                             id: string;
                             mediaId: string;
@@ -4118,6 +4123,11 @@ export interface operations {
                         mediaId: string;
                         label?: string;
                         version?: string;
+                    }[];
+                    /** @default [] */
+                    communityLinks?: {
+                        label: string;
+                        url: string;
                     }[];
                     /**
                      * @default LISTED
@@ -4226,6 +4236,11 @@ export interface operations {
                         manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         files: {
                             id: string;
                             mediaId: string;
@@ -4343,6 +4358,11 @@ export interface operations {
                         manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         files: {
                             id: string;
                             mediaId: string;
@@ -4445,6 +4465,10 @@ export interface operations {
                         label?: string;
                         version?: string;
                     }[];
+                    communityLinks?: {
+                        label: string;
+                        url: string;
+                    }[];
                     /** @enum {string} */
                     visibility?: "LISTED" | "UNLISTED";
                     featured?: boolean;
@@ -4543,6 +4567,11 @@ export interface operations {
                         manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         files: {
                             id: string;
                             mediaId: string;
@@ -4660,6 +4689,11 @@ export interface operations {
                         manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         files: {
                             id: string;
                             mediaId: string;
@@ -4777,6 +4811,11 @@ export interface operations {
                         manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         files: {
                             id: string;
                             mediaId: string;
@@ -4894,6 +4933,11 @@ export interface operations {
                         manualNote: string | null;
                         githubOwner: string | null;
                         githubRepo: string | null;
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         files: {
                             id: string;
                             mediaId: string;
@@ -7638,6 +7682,12 @@ export interface operations {
                                 createdAt: string;
                                 updatedAt: string;
                             } | null;
+                            /** @default [] */
+                            communityLinks: {
+                                label: string;
+                                /** Format: uri */
+                                url: string;
+                            }[];
                         }[];
                         downloadCount: number;
                         actionRequired: number;
@@ -7778,6 +7828,12 @@ export interface operations {
                             /** @default null */
                             note: string | null;
                         }[];
+                        /** @default [] */
+                        community: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         manualPayment: {
                             method: {
                                 id: string;
@@ -7910,6 +7966,12 @@ export interface operations {
                             /** @default null */
                             note: string | null;
                         }[];
+                        /** @default [] */
+                        community: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                         manualPayment: {
                             method: {
                                 id: string;
@@ -8013,6 +8075,12 @@ export interface operations {
                             createdAt: string;
                             updatedAt: string;
                         } | null;
+                        /** @default [] */
+                        communityLinks: {
+                            label: string;
+                            /** Format: uri */
+                            url: string;
+                        }[];
                     }[];
                 };
             };

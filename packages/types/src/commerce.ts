@@ -78,6 +78,21 @@ export const ProductFaqSchema = z.object({
 export type ProductFaq = z.infer<typeof ProductFaqSchema>;
 
 const WebUrlSchema = z.url({ protocol: /^https?$/ }).max(300);
+
+/**
+ * A community invite for buyers (a WhatsApp group, a Discord server, a Telegram channel).
+ * Buyers only: never part of the public product.
+ */
+export const ProductCommunityLinkSchema = z.object({
+  label: z.string().trim().min(1).max(60),
+  url: z
+    .string()
+    .trim()
+    .max(500)
+    .pipe(z.url({ protocol: /^https$/, error: 'an https:// link' })),
+});
+export type ProductCommunityLink = z.infer<typeof ProductCommunityLinkSchema>;
+export const ProductCommunityLinksSchema = z.array(ProductCommunityLinkSchema).max(5);
 const YouTubeUrlSchema = WebUrlSchema.refine((v) => youtubeId(v) !== null, 'a YouTube video link');
 
 /** Sales-page fields, shared by create (with defaults) and update (all optional). */
@@ -188,6 +203,8 @@ export const ProductInputSchema = z
     githubOwner: GitHubOwnerSchema.nullish(),
     githubRepo: GitHubRepoSchema.nullish(),
     files: z.array(ProductFileInputSchema).max(50).default([]),
+    /** Community invites sent to buyers after payment. Never public. */
+    communityLinks: ProductCommunityLinksSchema.default([]),
     visibility: salesPage.visibility.default('LISTED'),
     featured: salesPage.featured.default(false),
     /** In the store as "coming soon": early access, not for sale; checkout refuses it. */
@@ -241,6 +258,7 @@ export const ProductUpdateSchema = z.object({
   githubOwner: GitHubOwnerSchema.nullish(),
   githubRepo: GitHubRepoSchema.nullish(),
   files: z.array(ProductFileInputSchema).max(50).optional(),
+  communityLinks: ProductCommunityLinksSchema.optional(),
   visibility: salesPage.visibility.optional(),
   featured: salesPage.featured.optional(),
   comingSoon: z.boolean().optional(),
@@ -289,6 +307,8 @@ export const AdminProductSchema = z.object({
   manualNote: z.string().nullable(),
   githubOwner: z.string().nullable(),
   githubRepo: z.string().nullable(),
+  /** Community invites for buyers only. */
+  communityLinks: z.array(ProductCommunityLinkSchema),
   files: z.array(
     z.object({
       id: z.string(),
@@ -550,6 +570,11 @@ export const OrderDetailSchema = OrderSummarySchema.extend({
   paidAt: z.string().nullable(),
   items: z.array(OrderItemViewSchema),
   deliveries: z.array(DeliveryViewSchema),
+  /**
+   * Community invites for the order's products, once the order is paid (empty before, and after a
+   * refund or cancellation). Each URL once.
+   */
+  community: z.array(ProductCommunityLinkSchema).default([]),
   /** Manual-payment checkout orders: how to pay, and where the payment stands. */
   manualPayment: z
     .object({

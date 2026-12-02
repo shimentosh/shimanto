@@ -20,6 +20,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { CommunityPanel, ownedCommunity } from '@/components/community';
 import { Panel } from '@/components/panel';
 import { SITE_URL } from '@/lib/config';
 import { useSession } from '@/lib/session';
@@ -218,6 +219,8 @@ export function DashboardView() {
                   </ul>
                 </Panel>
               )}
+
+              <CommunityPanel links={ownedCommunity(data.products)} />
 
               <Panel
                 icon="chat"

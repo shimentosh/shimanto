@@ -37,6 +37,7 @@ import { JobsService } from '../jobs/jobs.types.js';
 import { toPublicMedia } from '../media/media.mapper.js';
 import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { communityLinksOf } from './community.js';
 import { type CouponRule, priceCart } from './pricing.js';
 import { ENTITLED_ORDER } from './status.js';
 
@@ -214,6 +215,7 @@ export class ProductsService {
       manualNote: p.manualNote,
       githubOwner: p.githubOwner,
       githubRepo: p.githubRepo,
+      communityLinks: communityLinksOf(p.communityLinks),
       files: p.files.map((f) => ({
         id: f.id,
         mediaId: f.mediaId,
@@ -274,6 +276,7 @@ export class ProductsService {
           manualNote: input.manualNote ?? null,
           githubOwner: input.githubOwner ?? null,
           githubRepo: input.githubRepo ?? null,
+          communityLinks: input.communityLinks,
           files: { create: await this.fileRows(input.files) },
           visibility: input.visibility,
           featured: input.featured,
@@ -356,6 +359,7 @@ export class ProductsService {
             manualNote: input.manualNote,
             githubOwner: input.githubOwner,
             githubRepo: input.githubRepo,
+            communityLinks: input.communityLinks,
             visibility: input.visibility,
             featured: input.featured,
             comingSoon: input.comingSoon,

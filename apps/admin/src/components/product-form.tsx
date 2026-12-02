@@ -140,6 +140,9 @@ export function ProductForm({
   const [faq, setFaq] = useState<Pair[]>(
     (product?.faq ?? []).map((item) => ({ first: item.q, second: item.a })),
   );
+  const [community, setCommunity] = useState<Pair[]>(
+    (product?.communityLinks ?? []).map((link) => ({ first: link.label, second: link.url })),
+  );
   const [gallery, setGallery] = useState<GalleryImage[]>(
     (product?.gallery ?? []).map((m) => ({ id: m.id, url: m.url, alt: m.alt })),
   );
@@ -275,6 +278,10 @@ export function ProductForm({
       highlights: lines(form.highlights),
       benefits: filledPairs(benefits).map((b) => ({ title: b.first, body: b.second })),
       faq: filledPairs(faq).map((item) => ({ q: item.first, a: item.second })),
+      communityLinks: filledPairs(community).map((link) => ({
+        label: link.first,
+        url: link.second,
+      })),
       demoUrl: form.demoUrl.trim() || null,
       videoUrl: form.videoUrl.trim() || null,
       galleryIds: gallery.map((image) => image.id),
@@ -290,6 +297,13 @@ export function ProductForm({
   };
 
   const f = action.fields;
+  // Errors come back per row ("communityLinks.1.url"): show the first one with its row number.
+  const communityError = (() => {
+    const key = Object.keys(f).find((k) => k.startsWith('communityLinks'));
+    if (!key) return null;
+    const row = key.split('.')[1];
+    return row ? `Link ${Number(row) + 1}: ${f[key]}` : f[key];
+  })();
 
   return (
     <form onSubmit={onSubmit} noValidate>
@@ -986,6 +1000,32 @@ export function ProductForm({
               </div>
             )}
           </div>
+        </div>
+      </Section>
+
+      <Section
+        title="Community links (buyers only)"
+        description="Invites to your WhatsApp group, Discord server or Telegram channel. Buyers get them in their portal and in the payment and download emails. They never appear on the public product page."
+      >
+        <div className="grid gap-2">
+          {communityError && <p className="text-create text-sm font-medium">{communityError}</p>}
+          <PairList
+            items={community}
+            onChange={setCommunity}
+            firstLabel="Label"
+            secondLabel="Invite link"
+            addLabel="Add a community link"
+            max={5}
+            firstMax={60}
+            secondMax={500}
+            secondType="url"
+            firstPlaceholder="WhatsApp group"
+            secondPlaceholder="https://chat.whatsapp.com/…"
+          />
+          <p className="text-ink-soft text-sm">
+            Up to 5 links, each starting with https://. Rows with an empty label or link are left
+            out.
+          </p>
         </div>
       </Section>
 

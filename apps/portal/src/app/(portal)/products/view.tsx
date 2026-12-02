@@ -11,6 +11,7 @@ import {
   humanize,
 } from '@shimanto/ui';
 import Link from 'next/link';
+import { CommunityLinks } from '@/components/community';
 import { DeliveryBlock } from '@/components/delivery';
 import { Panel } from '@/components/panel';
 import { ReviewBlock } from '@/components/review';
@@ -100,6 +101,18 @@ export function ProductsView() {
                 ) : (
                   <p className="text-ink-soft text-[15px]">Preparing your delivery…</p>
                 )}
+                {p.communityLinks?.length ? (
+                  <div className="border-ink/10 mt-5 grid gap-3 border-t pt-5">
+                    <div>
+                      <p className="text-[15px] font-medium">Community</p>
+                      <p className="text-ink-soft text-sm">
+                        Ask questions, get help and meet other buyers. For customers only, so please
+                        keep these invites to yourself.
+                      </p>
+                    </div>
+                    <CommunityLinks links={p.communityLinks} />
+                  </div>
+                ) : null}
               </Panel>
             </li>
           ))}

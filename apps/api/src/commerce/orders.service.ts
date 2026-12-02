@@ -23,6 +23,7 @@ import { csvCell } from '../leads/leads.service.js';
 import { EmailService } from '../mail/email.service.js';
 import type { OrderMailData } from '../mail/transactional.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { mergeCommunityLinks } from './community.js';
 import { FulfillmentService } from './fulfillment.service.js';
 import { PaymentsGateway } from './payments.gateway.js';
 import { PaypalGateway } from './paypal.gateway.js';
@@ -33,6 +34,7 @@ import {
   PricingError,
   priceCart,
 } from './pricing.js';
+import { ENTITLED_ORDER } from './status.js';
 import {
   adminOrderDetailInclude,
   adminOrderSummaryInclude,
@@ -271,7 +273,9 @@ export class OrdersService {
         customer: true,
         items: {
           orderBy: { createdAt: 'asc' },
-          include: { product: { select: { deliverManual: true, manualNote: true } } },
+          include: {
+            product: { select: { deliverManual: true, manualNote: true, communityLinks: true } },
+          },
         },
       },
     });
@@ -294,6 +298,10 @@ export class OrdersService {
         deliveryNotes: order.items
           .filter((i) => i.product.deliverManual)
           .map((i) => `${i.productName}: ${i.product.manualNote ?? MANUAL_FALLBACK}`),
+        // Buyers only: the invites go out once the order is paid or confirmed, never before.
+        community: ENTITLED_ORDER.includes(order.status)
+          ? mergeCommunityLinks(order.items.map((i) => i.product.communityLinks))
+          : [],
       },
     };
   }

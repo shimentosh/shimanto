@@ -35,6 +35,11 @@ export interface EmailContent {
   details?: Array<[string, string]>;
   /** Line items: name + amount. */
   items?: Array<{ name: string; amount: string }>;
+  /**
+   * A boxed group of links under the CTA, one button each (e.g. "Join the community" with a
+   * WhatsApp group and a Discord server). Left out when it has no links.
+   */
+  links?: { heading: string; text?: string; items: Array<{ label: string; url: string }> };
   /** Smaller print under the CTA (link expiry, security notes). */
   note?: string;
   /** Tone of the accent bar at the top. */
@@ -79,6 +84,19 @@ export function renderEmail(content: EmailContent, ctx: LayoutContext): Rendered
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="border-radius:999px;background:${BRAND.ink}"><a href="${escapeHtml(content.cta.url)}" style="display:inline-block;padding:13px 24px;font-size:15px;font-weight:600;color:${BRAND.canvas};text-decoration:none;border-radius:999px">${escapeHtml(content.cta.label)} &rarr;</a></td></tr></table>`
     : '';
 
+  const links = content.links?.items.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:${BRAND.canvas};border-radius:12px"><tr><td style="padding:20px 20px 8px">
+<p style="margin:0 0 6px;font-size:16px;font-weight:600;color:${BRAND.ink}">${escapeHtml(content.links.heading)}</p>
+${content.links.text ? `<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:${BRAND.inkSoft}">${escapeHtml(content.links.text)}</p>` : ''}
+${content.links.items
+  .map(
+    (link) =>
+      `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 12px"><tr><td style="border-radius:999px;background:${BRAND.paper};border:1px solid ${BRAND.ink}"><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:10px 20px;font-size:14px;font-weight:600;color:${BRAND.ink};text-decoration:none;border-radius:999px">${escapeHtml(link.label)} &rarr;</a></td></tr></table>`,
+  )
+  .join('\n')}
+</td></tr></table>`
+    : '';
+
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(content.heading)}</title></head>
 <body style="margin:0;padding:0;background:${BRAND.canvas};font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:${BRAND.ink}">
@@ -93,7 +111,7 @@ ${content.eyebrow ? `<p style="margin:0 0 8px;font-size:13px;color:${BRAND.inkSo
 <h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-0.03em;color:${BRAND.ink}">${escapeHtml(content.heading)}</h1>
 ${content.greeting ? p(content.greeting) : ''}
 ${content.paragraphs.map(p).join('\n')}
-${items}${details}${cta}
+${items}${details}${cta}${links}
 ${content.note ? `<p style="margin:0;font-size:13px;line-height:1.6;color:${BRAND.inkSoft}">${escapeHtml(content.note)}</p>` : ''}
 </div></td></tr>
 <tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.6;color:${BRAND.inkSoft}">
@@ -111,6 +129,13 @@ You're receiving this email because of activity on your ${escapeHtml(ctx.storeNa
     ...(content.items?.map((i) => `- ${i.name}: ${i.amount}`) ?? []),
     ...(content.details?.map(([k, v]) => `${k}: ${v}`) ?? []),
     content.cta ? `\n${content.cta.label}: ${content.cta.url}` : undefined,
+    ...(content.links?.items.length
+      ? [
+          `\n${content.links.heading}`,
+          content.links.text,
+          ...content.links.items.map((link) => `- ${link.label}: ${link.url}`),
+        ]
+      : []),
     content.note ? `\n${content.note}` : undefined,
     '',
     `— ${ctx.storeName} · ${ctx.siteUrl}`,

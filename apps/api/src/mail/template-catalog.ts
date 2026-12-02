@@ -16,6 +16,12 @@ interface Entry<K extends TemplateKey> {
   sample: (urls: Urls) => TemplateData<K>;
 }
 
+/** Sample invites, as set per product in the admin ("Community links"). */
+const sampleCommunity = [
+  { label: 'WhatsApp group', url: 'https://chat.whatsapp.com/sample' },
+  { label: 'Discord server', url: 'https://discord.gg/sample' },
+];
+
 const order = (u: Urls): OrderMailData => ({
   name: 'Ayesha Rahman',
   orderNumber: 1042,
@@ -29,6 +35,7 @@ const order = (u: Urls): OrderMailData => ({
   currency: 'USD',
   couponCode: 'LAUNCH10',
   orderUrl: `${u.portal}/orders/1042`,
+  community: sampleCommunity,
 });
 
 /**
@@ -216,6 +223,7 @@ export const templateCatalog: { [K in TemplateKey]: Entry<K> } = {
       orderNumber: 1042,
       fileCount: 3,
       url: `${u.portal}/downloads`,
+      community: sampleCommunity,
     }),
   },
   githubAccessRequired: {

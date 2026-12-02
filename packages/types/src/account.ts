@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { AttributionInputSchema } from './analytics.js';
-import { DeliveryViewSchema, DeliveryFileSchema, OrderSummarySchema } from './commerce.js';
+import {
+  DeliveryViewSchema,
+  DeliveryFileSchema,
+  OrderSummarySchema,
+  ProductCommunityLinkSchema,
+} from './commerce.js';
 import {
   CustomerStatusSchema,
   LocaleSchema,
@@ -124,6 +129,8 @@ export const OwnedProductSchema = z.object({
   deliveries: z.array(DeliveryViewSchema),
   /** The customer's review of this product, if they wrote one. */
   review: CustomerReviewSchema.nullable(),
+  /** Community invites (WhatsApp, Discord, Telegram…) for owners of this product. */
+  communityLinks: z.array(ProductCommunityLinkSchema).default([]),
 });
 export type OwnedProduct = z.infer<typeof OwnedProductSchema>;
 
