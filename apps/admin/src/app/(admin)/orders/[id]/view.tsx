@@ -27,6 +27,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/api';
+import { deliveryStatusOf } from '@/lib/delivery';
 import { useAction } from '@/lib/use-action';
 import { useApi } from '@/lib/use-api';
 
@@ -475,8 +476,8 @@ export function OrderView() {
               label={`Payment: ${humanize(order.paymentStatus).toLowerCase()}`}
             />
             <StatusBadge
-              status={order.fulfillmentStatus}
-              label={`Delivery: ${humanize(order.fulfillmentStatus).toLowerCase()}`}
+              status={deliveryStatusOf(order)}
+              label={`Delivery: ${humanize(deliveryStatusOf(order)).toLowerCase()}`}
             />
           </>
         }

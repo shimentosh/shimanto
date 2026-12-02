@@ -5455,6 +5455,7 @@ export interface operations {
                 productId?: string;
                 q?: string;
                 toVerify?: "true" | "false";
+                paid?: "true" | "false";
                 limit?: number;
                 cursor?: string;
             };
@@ -5735,6 +5736,7 @@ export interface operations {
                 productId?: string;
                 q?: string;
                 toVerify?: "true" | "false";
+                paid?: "true" | "false";
             };
             header?: never;
             path?: never;

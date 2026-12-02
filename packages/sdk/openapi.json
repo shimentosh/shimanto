@@ -10164,6 +10164,18 @@
             }
           },
           {
+            "name": "paid",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
             "name": "limit",
             "required": false,
             "in": "query",
@@ -11306,6 +11318,18 @@
           },
           {
             "name": "toVerify",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "paid",
             "required": false,
             "in": "query",
             "schema": {

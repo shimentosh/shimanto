@@ -71,6 +71,8 @@ export interface OrderFilter {
   q?: string;
   /** Manual payments with proof sent, waiting for an admin. */
   toVerify?: boolean;
+  /** Paid orders only: paid, being delivered or completed (ignored when `status` is set). */
+  paid?: boolean;
 }
 
 const SYSTEM: Actor = { type: 'system' };
@@ -605,7 +607,7 @@ export class OrdersService {
   private where(query: OrderFilter): Prisma.OrderWhereInput {
     const q = query.q?.trim().replace(/^#/, '');
     return {
-      status: query.status,
+      status: query.status ?? (query.paid ? { in: ENTITLED_ORDER } : undefined),
       paymentStatus: query.paymentStatus,
       fulfillmentStatus: query.fulfillmentStatus,
       source: query.source,

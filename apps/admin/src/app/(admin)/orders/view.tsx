@@ -26,11 +26,16 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { api } from '@/lib/api';
+import { deliveryStatusOf } from '@/lib/delivery';
 import { useDebounced, usePaged } from '@/lib/use-paged';
 
-const STATUSES = ['PENDING', 'PAID', 'PROCESSING', 'COMPLETED', 'CANCELLED', 'REFUNDED'] as const;
+const STATUSES = ['PENDING', 'PROCESSING', 'COMPLETED', 'CANCELLED', 'REFUNDED'] as const;
 /** Not an order status: manual payments with proof sent, waiting for the team. */
 const TO_VERIFY = 'TO_VERIFY';
+/** Every paid order (paid, being delivered or completed): what the list opens on. */
+const PAID = 'PAID';
+const ALL = 'ALL';
+type Chip = (typeof STATUSES)[number] | typeof TO_VERIFY | typeof PAID | typeof ALL;
 
 const PROVIDERS: Record<AdminOrderSummary['provider'], string> = {
   FREE: 'Free',
@@ -96,13 +101,19 @@ export function OrdersView() {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const status = params.get('status') ?? '';
+  const statusParam = params.get('status') ?? '';
   const fulfillmentStatus = params.get('fulfillmentStatus') ?? '';
   const source = params.get('source') ?? '';
   const customerId = params.get('customerId') ?? '';
   const toVerify = params.get('toVerify') === 'true';
   const [q, setQ] = useState(params.get('q') ?? '');
   const query = useDebounced(q);
+  // Opens on paid orders. A search or a customer's orders look through everything instead,
+  // so a cancelled order is still found by its number.
+  const chip: Chip = toVerify
+    ? TO_VERIFY
+    : ((statusParam || (query || customerId ? ALL : PAID)) as Chip);
+  const status = chip === PAID || chip === ALL || chip === TO_VERIFY ? '' : chip;
 
   const filter = useMemo(
     () => ({
@@ -112,8 +123,9 @@ export function OrdersView() {
       customerId,
       q: query,
       toVerify: toVerify ? 'true' : '',
+      paid: chip === PAID ? 'true' : '',
     }),
-    [status, fulfillmentStatus, source, customerId, query, toVerify],
+    [status, fulfillmentStatus, source, customerId, query, toVerify, chip],
   );
   const list = usePaged<AdminOrderSummary>('/v1/admin/orders', filter);
 
@@ -232,16 +244,17 @@ export function OrdersView() {
         </div>
         <FilterChips
           label="Order status"
-          value={toVerify ? TO_VERIFY : (status as (typeof STATUSES)[number] | '')}
+          value={chip}
           onChange={(v) =>
             v === TO_VERIFY
               ? setParams({ toVerify: 'true', status: '' })
               : setParams({ status: v, toVerify: '' })
           }
           options={[
-            { value: '', label: 'All' },
+            { value: PAID, label: 'Paid' },
             { value: TO_VERIFY, label: 'Payments to verify' },
             ...STATUSES.map((s) => ({ value: s, label: humanize(s) })),
+            { value: ALL, label: 'All' },
           ]}
         />
       </div>
@@ -267,7 +280,13 @@ export function OrdersView() {
             empty={
               <EmptyState
                 spot="magnifier"
-                title={toVerify ? 'Nothing to verify' : 'No orders found'}
+                title={
+                  toVerify
+                    ? 'Nothing to verify'
+                    : chip === PAID
+                      ? 'No paid orders yet'
+                      : 'No orders found'
+                }
                 description={
                   toVerify
                     ? 'Manual payments show up here once a customer sends their transaction details.'
@@ -310,7 +329,7 @@ export function OrdersView() {
                 key: 'delivery',
                 header: 'Delivery',
                 hideOnMobile: true,
-                cell: (o) => <StatusBadge status={o.fulfillmentStatus} />,
+                cell: (o) => <StatusBadge status={deliveryStatusOf(o)} />,
               },
               { key: 'status', header: 'Status', cell: (o) => <StatusBadge status={o.status} /> },
               {

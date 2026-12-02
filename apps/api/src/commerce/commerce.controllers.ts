@@ -170,6 +170,11 @@ const OrderFilter = z.object({
     .enum(['true', 'false'])
     .transform((v) => v === 'true')
     .optional(),
+  /** `true`: paid orders only (paid, processing or completed). Ignored when `status` is set. */
+  paid: z
+    .enum(['true', 'false'])
+    .transform((v) => v === 'true')
+    .optional(),
 });
 const OrderListQuery = OrderFilter.extend({
   limit: z.coerce.number().int().min(1).max(200).default(50),
