@@ -114,17 +114,31 @@ export const templates = {
     },
   })) satisfies Template<never>,
 
-  signInLink: ((d: { name: string | null; url: string; days: number }) => ({
-    subject: 'Your sign-in link',
+  signInLink: ((d: {
+    name: string | null;
+    url: string;
+    days: number;
+    /** 6-digit code for the portal's sign-in form. Older emails were sent without one. */
+    code?: string;
+    minutes?: number;
+  }) => ({
+    subject: d.code ? `${d.code} is your sign-in code` : 'Your sign-in link',
     content: {
-      preview: 'Use this link to sign in to your customer portal.',
+      preview: d.code
+        ? `Enter ${d.code} to sign in, or tap the button.`
+        : 'Use this link to sign in to your customer portal.',
       heading: 'Sign in to your account',
       greeting: hello(d.name),
       paragraphs: [
-        'Here’s the sign-in link you asked for. It opens your orders, downloads and support.',
+        d.code
+          ? 'Type this code on the sign-in page, or tap the button below. Either one opens your orders, downloads and support. No password needed.'
+          : 'Here’s the sign-in link you asked for. It opens your orders, downloads and support.',
       ],
+      ...(d.code ? { code: { label: 'Your sign-in code', value: d.code } } : {}),
       cta: { label: 'Sign in', url: d.url },
-      note: `The link works once and expires in ${d.days} days. Didn’t ask for it? Ignore this email.`,
+      note: d.code
+        ? `The code works once for ${d.minutes ?? 10} minutes, and the button for ${d.days} days. Never share the code: we will never ask you for it. Didn’t ask for this? Ignore this email.`
+        : `The link works once and expires in ${d.days} days. Didn’t ask for it? Ignore this email.`,
     },
   })) satisfies Template<never>,
 

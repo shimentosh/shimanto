@@ -232,6 +232,63 @@ describe('Customer accounts (e2e)', () => {
       .expect(200);
   });
 
+  it('signs in with the emailed 6-digit code, once, and never reveals unknown emails', async () => {
+    const guest = await h.prisma.customer.create({ data: { email: 'code@buyer.test' } });
+    await h.http.post('/v1/customer/auth/login-link').send({ email: guest.email }).expect(202);
+    const mail = lastMailTo(h, guest.email);
+    const code = mail?.text.match(/Your sign-in code: (\d{6})/)?.[1];
+    expect(code).toMatch(/^\d{6}$/);
+    expect(mail?.subject).toBe(`${code} is your sign-in code`);
+    // The same email still carries the one-tap link.
+    expect(tokenFrom(mail, '/auth/link')).toBeTruthy();
+
+    const wrong = code === '000000' ? '111111' : '000000';
+    const bad = await h.http
+      .post('/v1/customer/auth/code')
+      .send({ email: guest.email, code: wrong })
+      .expect(422);
+    // An unknown email gets the very same answer.
+    const unknown = await h.http
+      .post('/v1/customer/auth/code')
+      .send({ email: 'nobody@buyer.test', code })
+      .expect(422);
+    expect(unknown.body.message).toBe(bad.body.message);
+
+    // Spaces are fine ("123 456"), and the right code signs in and proves the inbox.
+    const res = await h.http
+      .post('/v1/customer/auth/code')
+      .send({ email: guest.email.toUpperCase(), code: `${code!.slice(0, 3)} ${code!.slice(3)}` })
+      .expect(200);
+    expect(res.body).toMatchObject({ email: guest.email, emailVerified: true, hasPassword: false });
+    expect(setCookies(res).some((c) => c.startsWith('sx_cs='))).toBe(true);
+    await h.http.post('/v1/customer/auth/code').send({ email: guest.email, code }).expect(422);
+  });
+
+  it('ends a sign-in code after 5 wrong tries, and a new code replaces the old one', async () => {
+    const guest = await h.prisma.customer.create({ data: { email: 'guess@buyer.test' } });
+    await h.http.post('/v1/customer/auth/login-link').send({ email: guest.email }).expect(202);
+    const first = lastMailTo(h, guest.email)?.text.match(/Your sign-in code: (\d{6})/)?.[1];
+    const wrong = first === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) {
+      await h.http
+        .post('/v1/customer/auth/code')
+        .send({ email: guest.email, code: wrong })
+        .expect(422);
+    }
+    // Out of tries: even the right code no longer works.
+    await h.http
+      .post('/v1/customer/auth/code')
+      .send({ email: guest.email, code: first })
+      .expect(422);
+
+    await h.http.post('/v1/customer/auth/login-link').send({ email: guest.email }).expect(202);
+    const second = lastMailTo(h, guest.email)?.text.match(/Your sign-in code: (\d{6})/)?.[1];
+    await h.http
+      .post('/v1/customer/auth/code')
+      .send({ email: guest.email, code: second })
+      .expect(200);
+  });
+
   it('rejects disabled accounts and their existing sessions', async () => {
     const { cookie } = await registerCustomer(h, 'bad@buyer.test');
     await h.prisma.customer.update({

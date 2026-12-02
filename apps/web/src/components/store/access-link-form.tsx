@@ -20,7 +20,10 @@ export function AccessLinkForm() {
           const result = await sendAccessLink({ email, locale: 'en' });
           setMessage(
             result.ok
-              ? { ok: true, text: 'If that email has an account, a sign-in link is on its way.' }
+              ? {
+                  ok: true,
+                  text: 'If that email has an account, a sign-in code and link are on their way. Check Spam too.',
+                }
               : { ok: false, text: result.error ?? 'Something went wrong.' },
           );
         });

@@ -33,10 +33,16 @@ export function LoginForm() {
     if (!checking && me) go();
   }, [checking, me, go]);
 
-  const [mode, setMode] = useState<'password' | 'link'>('password');
+  // Email code first: buyers from checkout have no password. Back from a password reset, the
+  // password tab is the one they want.
+  const [mode, setMode] = useState<'code' | 'password'>(
+    params.get('reset') === '1' ? 'password' : 'code',
+  );
   const [email, setEmail] = useState(params.get('email') ?? '');
   const [password, setPassword] = useState('');
-  const [linkSent, setLinkSent] = useState(false);
+  const [code, setCode] = useState('');
+  const [codeSent, setCodeSent] = useState(false);
+  const [resent, setResent] = useState(false);
   const { busy, error, fields, submit } = useFormSubmit();
 
   const onPassword = submit(async () => {
@@ -48,10 +54,42 @@ export function LoginForm() {
     analytics.trackLogin();
     setMe(signedIn); // the effect above navigates on
   });
-  const onLink = submit(async () => {
+  const sendCode = async () => {
     await api.post('/v1/customer/auth/login-link', { email });
-    setLinkSent(true);
+    setCode('');
+    setCodeSent(true);
+  };
+  const onSendCode = submit(sendCode);
+  const onResend = submit(async () => {
+    await sendCode();
+    setResent(true);
   });
+  const onCode = submit(async () => {
+    const signedIn = await api.post<CustomerMe>('/v1/customer/auth/code', {
+      email,
+      code,
+      anonymousId: analytics.anonymousId,
+    });
+    analytics.trackLogin();
+    setMe(signedIn);
+  });
+
+  const emailField = (
+    <Field label="Email" error={fields.email}>
+      {(f) => (
+        <AuthInput
+          icon="mail"
+          placeholder="you@example.com"
+          {...f}
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      )}
+    </Field>
+  );
 
   return (
     <>
@@ -72,8 +110,8 @@ export function LoginForm() {
       >
         {(
           [
+            ['code', 'mail', 'Email code'],
             ['password', 'key', 'Password'],
-            ['link', 'mail', 'Email link'],
           ] as const
         ).map(([value, icon, label]) => (
           <button
@@ -82,7 +120,8 @@ export function LoginForm() {
             aria-pressed={mode === value}
             onClick={() => {
               setMode(value);
-              setLinkSent(false);
+              setCodeSent(false);
+              setResent(false);
             }}
             className={cn(
               'inline-flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-medium transition',
@@ -100,20 +139,7 @@ export function LoginForm() {
       {mode === 'password' ? (
         <form onSubmit={onPassword} className="grid gap-5" noValidate>
           <FormError error={error} />
-          <Field label="Email" error={fields.email}>
-            {(f) => (
-              <AuthInput
-                icon="mail"
-                placeholder="you@example.com"
-                {...f}
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            )}
-          </Field>
+          {emailField}
           <Field label="Password" error={fields.password}>
             {(f) => (
               <AuthInput
@@ -137,46 +163,77 @@ export function LoginForm() {
           </div>
           <SubmitButton busy={busy}>Sign in</SubmitButton>
         </form>
-      ) : linkSent ? (
-        <Notice tone="success" title="Check your inbox">
-          If <strong>{email}</strong> has an account, a sign-in link is on its way. It works once
-          and expires in 7 days.
-        </Notice>
-      ) : (
-        <form onSubmit={onLink} className="grid gap-5" noValidate>
+      ) : codeSent ? (
+        <form onSubmit={onCode} className="grid gap-5" noValidate>
+          <Notice tone="success" title="Check your inbox">
+            If <strong>{email}</strong> has an account, a 6-digit code is on its way. Not there?
+            Look in Spam or Promotions.
+          </Notice>
           <FormError error={error} />
           <Field
-            label="Email"
-            error={fields.email}
-            hint="We’ll email you a one-time link. No password needed."
+            label="Sign-in code"
+            error={fields.code}
+            hint="Works once, for 10 minutes. You can also tap the button in the email."
           >
             {(f) => (
               <AuthInput
-                icon="mail"
-                placeholder="you@example.com"
+                icon="lock"
+                placeholder="123456"
                 {...f}
-                type="email"
-                autoComplete="email"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={7}
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                autoFocus
+                className="font-mono text-lg tracking-[0.3em]"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))}
               />
             )}
           </Field>
-          <SubmitButton busy={busy}>Email me a sign-in link</SubmitButton>
+          <SubmitButton busy={busy}>Sign in</SubmitButton>
+          <div className="text-ink-soft flex flex-wrap items-center justify-between gap-2 text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setCodeSent(false);
+                setResent(false);
+              }}
+              className="hover:text-ink font-medium"
+            >
+              Use a different email
+            </button>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={(e) => void onResend(e)}
+              className="hover:text-ink font-medium disabled:opacity-60"
+            >
+              {resent ? 'New code sent' : 'Send a new code'}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <form onSubmit={onSendCode} className="grid gap-5" noValidate>
+          <FormError error={error} />
+          {emailField}
+          <p className="text-ink-soft -mt-2 text-sm">
+            We’ll email you a 6-digit code. No password needed.
+          </p>
+          <SubmitButton busy={busy}>Email me a code</SubmitButton>
         </form>
       )}
 
       <div className="border-ink/10 mt-8 grid gap-3 border-t pt-6 text-[15px]">
         {mode === 'password' && (
           <p className="text-ink-soft">
-            Bought as a guest?{' '}
+            No password, or bought as a guest?{' '}
             <button
               type="button"
-              onClick={() => setMode('link')}
+              onClick={() => setMode('code')}
               className="text-ink font-medium underline decoration-1 underline-offset-4"
             >
-              Get a sign-in link
+              Get a code by email
             </button>
           </p>
         )}

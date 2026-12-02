@@ -65,10 +65,16 @@ export const templateCatalog: { [K in TemplateKey]: Entry<K> } = {
   },
   signInLink: {
     group: 'account',
-    name: 'Sign-in link',
-    trigger: 'A customer asks for an email sign-in link.',
+    name: 'Sign-in code and link',
+    trigger: 'A customer asks to sign in by email (a 6-digit code and a one-tap link).',
     audience: 'customer',
-    sample: (u) => ({ name: 'Ayesha Rahman', url: `${u.portal}/login?token=sample`, days: 7 }),
+    sample: (u) => ({
+      name: 'Ayesha Rahman',
+      url: `${u.portal}/auth/link?token=sample`,
+      days: 7,
+      code: '482913',
+      minutes: 10,
+    }),
   },
   passwordReset: {
     group: 'account',

@@ -8,6 +8,7 @@ import {
   type CustomerSession,
   CustomerSessionSchema,
   EmailInputSchema,
+  LoginCodeInputSchema,
   OkSchema,
   type RegisterInput,
   RegisterInputSchema,
@@ -123,6 +124,23 @@ export class CustomerAuthController {
   async loginLink(@ZodBody(EmailInputSchema) body: z.output<typeof EmailInputSchema>) {
     await this.auth.requestLoginLink(body.email);
     return ok;
+  }
+
+  /** Exchanges the emailed 6-digit code for a session. Each code allows a few wrong tries. */
+  @Post('code')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @ApiZodResponse(CustomerMeSchema)
+  async code(
+    @ZodBody(LoginCodeInputSchema) body: z.output<typeof LoginCodeInputSchema>,
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    return this.start(
+      req,
+      res,
+      await this.auth.consumeLoginCode(body.email, body.code, this.context(req, body.anonymousId)),
+    );
   }
 
   /** Exchanges an emailed sign-in link for a session. */

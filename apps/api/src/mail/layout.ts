@@ -31,6 +31,8 @@ export interface EmailContent {
   /** Plain-text paragraphs (escaped); blank lines are not needed. */
   paragraphs: string[];
   cta?: { label: string; url: string };
+  /** A one-time code shown large, above the CTA (e.g. a 6-digit sign-in code). */
+  code?: { label: string; value: string };
   /** Key/value rows (order totals, account details…). */
   details?: Array<[string, string]>;
   /** Line items: name + amount. */
@@ -80,6 +82,13 @@ export function renderEmail(content: EmailContent, ctx: LayoutContext): Rendered
         .join('')}</table>`
     : '';
 
+  const code = content.code
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;background:${BRAND.canvas};border-radius:12px"><tr><td align="center" style="padding:20px 16px">
+<p style="margin:0 0 8px;font-size:13px;color:${BRAND.inkSoft}">${escapeHtml(content.code.label)}</p>
+<p style="margin:0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:0.18em;color:${BRAND.ink}">${escapeHtml(content.code.value)}</p>
+</td></tr></table>`
+    : '';
+
   const cta = content.cta
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="border-radius:999px;background:${BRAND.ink}"><a href="${escapeHtml(content.cta.url)}" style="display:inline-block;padding:13px 24px;font-size:15px;font-weight:600;color:${BRAND.canvas};text-decoration:none;border-radius:999px">${escapeHtml(content.cta.label)} &rarr;</a></td></tr></table>`
     : '';
@@ -111,7 +120,7 @@ ${content.eyebrow ? `<p style="margin:0 0 8px;font-size:13px;color:${BRAND.inkSo
 <h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-0.03em;color:${BRAND.ink}">${escapeHtml(content.heading)}</h1>
 ${content.greeting ? p(content.greeting) : ''}
 ${content.paragraphs.map(p).join('\n')}
-${items}${details}${cta}${links}
+${items}${details}${code}${cta}${links}
 ${content.note ? `<p style="margin:0;font-size:13px;line-height:1.6;color:${BRAND.inkSoft}">${escapeHtml(content.note)}</p>` : ''}
 </div></td></tr>
 <tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.6;color:${BRAND.inkSoft}">
@@ -128,6 +137,7 @@ You're receiving this email because of activity on your ${escapeHtml(ctx.storeNa
     ...content.paragraphs,
     ...(content.items?.map((i) => `- ${i.name}: ${i.amount}`) ?? []),
     ...(content.details?.map(([k, v]) => `${k}: ${v}`) ?? []),
+    content.code ? `\n${content.code.label}: ${content.code.value}` : undefined,
     content.cta ? `\n${content.cta.label}: ${content.cta.url}` : undefined,
     ...(content.links?.items.length
       ? [

@@ -548,6 +548,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/customer/auth/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomerAuth_code"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/customer/auth/link": {
         parameters: {
             query?: never;
@@ -3585,6 +3601,53 @@ export interface operations {
                     "application/json": {
                         /** @enum {boolean} */
                         ok: true;
+                    };
+                };
+            };
+        };
+    };
+    CustomerAuth_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: email */
+                    email: string;
+                    code: string;
+                    anonymousId?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        email: string;
+                        name: string | null;
+                        /** @enum {string} */
+                        locale: "en" | "bn";
+                        /** @enum {string} */
+                        status: "ACTIVE" | "DISABLED";
+                        emailVerified: boolean;
+                        hasPassword: boolean;
+                        createdAt: string;
+                        github: {
+                            connected: boolean;
+                            login: string | null;
+                            connectedAt: string | null;
+                            available: boolean;
+                        };
+                        adminUrl: string | null;
                     };
                 };
             };

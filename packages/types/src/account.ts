@@ -58,6 +58,18 @@ export const EmailInputSchema = z.object({
 
 export const TokenInputSchema = z.object({ token: z.string().min(20).max(200) });
 
+/** Sign in with the 6-digit code from the sign-in email. Spaces in the code are ignored. */
+export const LoginCodeInputSchema = z.object({
+  email: z.email('Enter a valid email').max(254),
+  code: z
+    .string()
+    .transform((v) => v.replace(/\s+/g, ''))
+    .pipe(z.string().regex(/^\d{6}$/, 'Enter the 6-digit code from the email')),
+  /** The browser's anonymous analytics id: its earlier visits become this customer's. */
+  anonymousId: z.string().max(64).optional(),
+});
+export type LoginCodeInput = z.input<typeof LoginCodeInputSchema>;
+
 export const ResetPasswordInputSchema = z
   .object({
     token: z.string().min(20).max(200),

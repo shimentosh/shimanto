@@ -5,6 +5,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import { JobsService } from '../jobs/jobs.types.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SettingsService } from '../settings/settings.service.js';
+import { EmailConfigService } from './email-config.service.js';
 import { type TemplateData, type TemplateKey, renderTemplate } from './transactional.js';
 
 export interface SendOptions<K extends TemplateKey> {
@@ -32,12 +33,14 @@ export class EmailService {
     private readonly prisma: PrismaService,
     private readonly jobs: JobsService,
     private readonly settings: SettingsService,
+    private readonly mailConfig: EmailConfigService,
     @Inject(ENV) private readonly env: Env,
   ) {}
 
   /**
    * Returns false when this email was already sent (or queued) for the same key. One that only
-   * went to the `log` provider counts as never sent, and goes out again.
+   * went to the `log` provider counts as never sent, and goes out again once a real provider
+   * (Resend or SMTP) is set up.
    */
   async send<K extends TemplateKey>(key: K, options: SendOptions<K>): Promise<boolean> {
     const general = await this.settings.general();
@@ -66,19 +69,23 @@ export class EmailService {
         throw error;
       }
       // Sent earlier by the `log` provider (email not set up yet), so the customer never got it:
-      // send it for real now. Claiming the row atomically keeps two retries from both sending.
-      const claimed = await this.prisma.emailEvent.updateMany({
-        where: { idempotencyKey: options.idempotencyKey, provider: 'log' },
-        data: {
-          status: 'QUEUED',
-          provider: null,
-          providerMessageId: null,
-          failureReason: null,
-          sentAt: null,
-          recipient: options.to,
-          subject: rendered.subject,
-        },
-      });
+      // now that a real provider is set up, send it for real. Claiming the row atomically keeps
+      // two retries from both sending. With `log` still in use, a duplicate stays a no-op.
+      const realProvider = (await this.mailConfig.config()).provider !== 'log';
+      const claimed = realProvider
+        ? await this.prisma.emailEvent.updateMany({
+            where: { idempotencyKey: options.idempotencyKey, provider: 'log' },
+            data: {
+              status: 'QUEUED',
+              provider: null,
+              providerMessageId: null,
+              failureReason: null,
+              sentAt: null,
+              recipient: options.to,
+              subject: rendered.subject,
+            },
+          })
+        : { count: 0 };
       if (!claimed.count) {
         this.logger.debug(`Skipped duplicate ${key} (${options.idempotencyKey})`);
         return false;

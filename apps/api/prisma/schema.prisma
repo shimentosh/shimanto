@@ -122,6 +122,8 @@ enum CustomerStatus {
 
 enum CustomerTokenPurpose {
   LOGIN_LINK
+  /// A 6-digit code emailed with the sign-in link, typed into the portal.
+  LOGIN_CODE
   VERIFY_EMAIL
   RESET_PASSWORD
 }
@@ -390,6 +392,8 @@ model CustomerToken {
   tokenHash  String               @unique
   expiresAt  DateTime
   usedAt     DateTime?
+  /// Wrong guesses so far (sign-in codes only); the code stops working after a few.
+  attempts   Int                  @default(0)
   createdAt  DateTime             @default(now())
 
   customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)

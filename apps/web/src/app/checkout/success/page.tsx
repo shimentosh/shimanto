@@ -94,7 +94,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
               <div>
                 <h2 className="text-2xl font-medium tracking-[-0.03em]">No email?</h2>
                 <p className="text-ink-soft mt-2 mb-6">
-                  Enter your checkout email and we’ll send a sign-in link.
+                  Enter your checkout email and we’ll send a sign-in code and link (check Spam too).
                 </p>
                 <AccessLinkForm />
               </div>

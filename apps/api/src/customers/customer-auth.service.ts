@@ -233,19 +233,51 @@ export class CustomerAuthService {
     return customer;
   }
 
-  /** Email sign-in link: always "sent", so the response can't be used to probe emails. */
+  /**
+   * Email sign-in: one email with a 6-digit code (typed into the portal, works on any device)
+   * and a link (one tap on the same device). Always "sent", so the response can't probe emails.
+   */
   async requestLoginLink(emailInput: string): Promise<void> {
     const customer = await this.prisma.customer.findUnique({
       where: { email: emailInput.toLowerCase() },
     });
     if (!customer || customer.status !== 'ACTIVE') return;
     const link = await this.tokens.issue(customer.id, 'LOGIN_LINK');
+    const code = await this.tokens.issueCode(customer.id);
     await this.email.send('signInLink', {
       to: customer.email,
       customerId: customer.id,
       idempotencyKey: `customer:${customer.id}:login-link:${link.id}`,
-      data: { name: customer.name, url: this.portal(`/auth/link?token=${link.token}`), days: 7 },
+      data: {
+        name: customer.name,
+        url: this.portal(`/auth/link?token=${link.token}`),
+        days: 7,
+        code,
+        minutes: TOKEN_TTL_MINUTES.LOGIN_CODE,
+      },
     });
+  }
+
+  /** Signs in with the emailed 6-digit code. Like the link, it proves the inbox. */
+  async consumeLoginCode(emailInput: string, code: string, ctx: SignInContext): Promise<Customer> {
+    const customer = await this.prisma.customer.findUnique({
+      where: { email: emailInput.toLowerCase() },
+    });
+    const right = customer ? await this.tokens.consumeCode(customer.id, code) : false;
+    if (!customer || !right) {
+      unprocessable('That code is wrong or has expired. Check the email, or send a new code.');
+    }
+    if (customer.status !== 'ACTIVE') {
+      throw new ForbiddenException('This account is disabled. Please contact support.');
+    }
+    const updated = customer.emailVerifiedAt
+      ? customer
+      : await this.prisma.customer.update({
+          where: { id: customer.id },
+          data: { emailVerifiedAt: new Date() },
+        });
+    await this.analytics.trackLogin(updated.id, ctx.anonymousId);
+    return this.signedIn(updated, ctx);
   }
 
   /** Signs in with an emailed link. Using it also proves the inbox, so the email is verified. */
