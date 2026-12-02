@@ -319,9 +319,9 @@ export function OrdersView() {
                 header: 'Payment',
                 hideOnMobile: true,
                 cell: (o) => (
-                  <div className="flex flex-col items-start gap-0.5">
+                  <div className="flex items-center gap-2 whitespace-nowrap">
                     <StatusBadge status={o.paymentStatus} />
-                    <span className="text-ink-soft text-xs">{PROVIDERS[o.provider]}</span>
+                    <span className="text-ink-soft text-sm">{PROVIDERS[o.provider]}</span>
                   </div>
                 ),
               },
