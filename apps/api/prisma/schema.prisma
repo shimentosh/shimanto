@@ -297,6 +297,8 @@ model Product {
   /// Community invite links for buyers only: [{ label, url }] (WhatsApp, Discord, Telegram…).
   /// Never sent in public responses; shown in the portal and paid/confirmation emails.
   communityLinks Json              @default("[]")
+  /// Step-by-step setup guide (an https page), sent to buyers with their delivery.
+  setupGuideUrl  String?
   /// Trusted repository, set by an admin only. Never taken from customer input.
   githubOwner    String?
   githubRepo     String?

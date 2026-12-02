@@ -14,6 +14,7 @@ import {
 } from '@shimanto/ui';
 import { useParams } from 'next/navigation';
 import { CommunityPanel } from '@/components/community';
+import { GuidePanel } from '@/components/setup-guide';
 import { DeliveryBlock } from '@/components/delivery';
 import { ManualPaymentPanel } from '@/components/manual-payment';
 import { Facts, Panel } from '@/components/panel';
@@ -137,6 +138,7 @@ export function OrderView() {
             );
           })}
           {/* Sent by the API only while the order is paid or confirmed. */}
+          <GuidePanel guides={order.guides ?? []} />
           <CommunityPanel links={order.community ?? []} />
         </div>
 

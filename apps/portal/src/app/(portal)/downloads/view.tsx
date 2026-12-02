@@ -16,6 +16,7 @@ import { useDownload } from '@/components/delivery';
 import { SITE_URL } from '@/lib/config';
 import { useApi } from '@/lib/use-api';
 import { CommunityPanel, ownedCommunity } from '@/components/community';
+import { GuidePanel, ownedGuides } from '@/components/setup-guide';
 import { Panel } from '@/components/panel';
 
 export function DownloadsView() {
@@ -24,6 +25,7 @@ export function DownloadsView() {
   // Community invites of the products the customer owns (only owned ones come back).
   const owned = useApi<OwnedProduct[]>('/v1/account/products');
   const community = ownedCommunity(owned.data ?? []);
+  const guides = ownedGuides(owned.data ?? []);
 
   return (
     <>
@@ -109,6 +111,7 @@ export function DownloadsView() {
           />
         </Panel>
       )}
+      <GuidePanel guides={guides} className="mt-6" />
       <CommunityPanel links={community} className="mt-6" />
     </>
   );

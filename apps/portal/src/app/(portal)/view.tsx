@@ -21,6 +21,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { api } from '@/lib/api';
 import { CommunityPanel, ownedCommunity } from '@/components/community';
+import { GuidePanel, ownedGuides } from '@/components/setup-guide';
 import { Panel } from '@/components/panel';
 import { SITE_URL } from '@/lib/config';
 import { useSession } from '@/lib/session';
@@ -220,6 +221,7 @@ export function DashboardView() {
                 </Panel>
               )}
 
+              <GuidePanel guides={ownedGuides(data.products)} />
               <CommunityPanel links={ownedCommunity(data.products)} />
 
               <Panel

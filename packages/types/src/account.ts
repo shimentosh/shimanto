@@ -143,6 +143,8 @@ export const OwnedProductSchema = z.object({
   review: CustomerReviewSchema.nullable(),
   /** Community invites (WhatsApp, Discord, Telegram…) for owners of this product. */
   communityLinks: z.array(ProductCommunityLinkSchema).default([]),
+  /** How to set it up, step by step (a page on the store's site), if the product has one. */
+  setupGuideUrl: z.string().nullable().default(null),
 });
 export type OwnedProduct = z.infer<typeof OwnedProductSchema>;
 

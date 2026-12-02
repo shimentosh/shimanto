@@ -12,6 +12,7 @@ import {
 } from '@shimanto/ui';
 import Link from 'next/link';
 import { CommunityLinks } from '@/components/community';
+import { GuideLinks } from '@/components/setup-guide';
 import { DeliveryBlock } from '@/components/delivery';
 import { Panel } from '@/components/panel';
 import { ReviewBlock } from '@/components/review';
@@ -101,6 +102,17 @@ export function ProductsView() {
                 ) : (
                   <p className="text-ink-soft text-[15px]">Preparing your delivery…</p>
                 )}
+                {p.setupGuideUrl ? (
+                  <div className="border-ink/10 mt-5 grid gap-3 border-t pt-5">
+                    <div>
+                      <p className="text-[15px] font-medium">Set it up, step by step</p>
+                      <p className="text-ink-soft text-sm">
+                        A short guide with pictures, from the download to your first result.
+                      </p>
+                    </div>
+                    <GuideLinks guides={[{ product: p.name, url: p.setupGuideUrl }]} />
+                  </div>
+                ) : null}
                 {p.communityLinks?.length ? (
                   <div className="border-ink/10 mt-5 grid gap-3 border-t pt-5">
                     <div>

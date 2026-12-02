@@ -5208,6 +5208,10 @@
                           "additionalProperties": false
                         }
                       },
+                      "setupGuideUrl": {
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "files": {
                         "type": "array",
                         "items": {
@@ -5300,6 +5304,7 @@
                       "githubOwner",
                       "githubRepo",
                       "communityLinks",
+                      "setupGuideUrl",
                       "files",
                       "sales",
                       "publishedAt",
@@ -5507,6 +5512,11 @@
                         "url"
                       ]
                     }
+                  },
+                  "setupGuideUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
                   },
                   "visibility": {
                     "default": "LISTED",
@@ -5958,6 +5968,10 @@
                         "additionalProperties": false
                       }
                     },
+                    "setupGuideUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -6050,6 +6064,7 @@
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
+                    "setupGuideUrl",
                     "files",
                     "sales",
                     "publishedAt",
@@ -6430,6 +6445,10 @@
                         "additionalProperties": false
                       }
                     },
+                    "setupGuideUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -6522,6 +6541,7 @@
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
+                    "setupGuideUrl",
                     "files",
                     "sales",
                     "publishedAt",
@@ -6727,6 +6747,11 @@
                         "url"
                       ]
                     }
+                  },
+                  "setupGuideUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 500
                   },
                   "visibility": {
                     "type": "string",
@@ -7166,6 +7191,10 @@
                         "additionalProperties": false
                       }
                     },
+                    "setupGuideUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -7258,6 +7287,7 @@
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
+                    "setupGuideUrl",
                     "files",
                     "sales",
                     "publishedAt",
@@ -7673,6 +7703,10 @@
                         "additionalProperties": false
                       }
                     },
+                    "setupGuideUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -7765,6 +7799,7 @@
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
+                    "setupGuideUrl",
                     "files",
                     "sales",
                     "publishedAt",
@@ -8145,6 +8180,10 @@
                         "additionalProperties": false
                       }
                     },
+                    "setupGuideUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -8237,6 +8276,7 @@
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
+                    "setupGuideUrl",
                     "files",
                     "sales",
                     "publishedAt",
@@ -8617,6 +8657,10 @@
                         "additionalProperties": false
                       }
                     },
+                    "setupGuideUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "files": {
                       "type": "array",
                       "items": {
@@ -8709,6 +8753,7 @@
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
+                    "setupGuideUrl",
                     "files",
                     "sales",
                     "publishedAt",
@@ -18616,6 +18661,11 @@
                               ],
                               "additionalProperties": false
                             }
+                          },
+                          "setupGuideUrl": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
                           }
                         },
                         "required": [
@@ -18628,7 +18678,8 @@
                           "orderNumber",
                           "deliveries",
                           "review",
-                          "communityLinks"
+                          "communityLinks",
+                          "setupGuideUrl"
                         ],
                         "additionalProperties": false
                       }
@@ -19140,6 +19191,26 @@
                         "additionalProperties": false
                       }
                     },
+                    "guides": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "product": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "product",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "manualPayment": {
                       "nullable": true,
                       "type": "object",
@@ -19305,6 +19376,7 @@
                     "paidAt",
                     "deliveries",
                     "community",
+                    "guides",
                     "manualPayment"
                   ],
                   "additionalProperties": false
@@ -19688,6 +19760,26 @@
                         "additionalProperties": false
                       }
                     },
+                    "guides": {
+                      "default": [],
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "product": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "product",
+                          "url"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
                     "manualPayment": {
                       "nullable": true,
                       "type": "object",
@@ -19853,6 +19945,7 @@
                     "paidAt",
                     "deliveries",
                     "community",
+                    "guides",
                     "manualPayment"
                   ],
                   "additionalProperties": false
@@ -20116,6 +20209,11 @@
                           ],
                           "additionalProperties": false
                         }
+                      },
+                      "setupGuideUrl": {
+                        "default": null,
+                        "nullable": true,
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -20128,7 +20226,8 @@
                       "orderNumber",
                       "deliveries",
                       "review",
-                      "communityLinks"
+                      "communityLinks",
+                      "setupGuideUrl"
                     ],
                     "additionalProperties": false
                   }

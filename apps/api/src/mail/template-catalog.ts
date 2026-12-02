@@ -22,6 +22,9 @@ const sampleCommunity = [
   { label: 'Discord server', url: 'https://discord.gg/sample' },
 ];
 
+/** A sample setup guide, as set per product in the admin ("Setup guide link"). */
+const sampleGuides = [{ product: 'Content OS', url: 'https://example.com/content-os/start' }];
+
 const order = (u: Urls): OrderMailData => ({
   name: 'Ayesha Rahman',
   orderNumber: 1042,
@@ -36,6 +39,7 @@ const order = (u: Urls): OrderMailData => ({
   couponCode: 'LAUNCH10',
   orderUrl: `${u.portal}/orders/1042`,
   community: sampleCommunity,
+  guides: sampleGuides,
 });
 
 /**
@@ -230,6 +234,7 @@ export const templateCatalog: { [K in TemplateKey]: Entry<K> } = {
       fileCount: 3,
       url: `${u.portal}/downloads`,
       community: sampleCommunity,
+      guides: sampleGuides,
     }),
   },
   githubAccessRequired: {

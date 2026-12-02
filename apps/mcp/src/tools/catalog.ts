@@ -111,6 +111,15 @@ const productFields = {
     .describe(
       'Community invites for buyers only (WhatsApp, Discord, Telegram…), up to 5. Shown in the customer portal and the payment and download emails, never on the public page. Replaces the whole list; [] removes them',
     ),
+  setupGuideUrl: z
+    .string()
+    .url()
+    .max(500)
+    .refine((v) => v.startsWith('https://'), 'must start with https://')
+    .nullish()
+    .describe(
+      'A step-by-step setup guide page. Buyers get it in the payment and download emails and in their portal. null removes it',
+    ),
   paymentMethods: z
     .array(z.string().min(1).max(80))
     .max(30)

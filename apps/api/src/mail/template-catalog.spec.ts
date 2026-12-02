@@ -31,6 +31,21 @@ describe('templateCatalog', () => {
     'freeOrderConfirmation',
     'orderConfirmation',
     'downloadAvailable',
+  ] as const)('%s shows the setup guide above the community invites', (key) => {
+    const { html, text } = renderTemplate(key, templateCatalog[key].sample(urls) as never, ctx);
+    expect(html).toContain('Set it up, step by step');
+    expect(html).toContain('href="https://example.com/content-os/start"');
+    expect(html.indexOf('Set it up, step by step')).toBeLessThan(
+      html.indexOf('Join the community'),
+    );
+    expect(text).toContain('- Open the setup guide: https://example.com/content-os/start');
+  });
+
+  it.each([
+    'paymentSuccessful',
+    'freeOrderConfirmation',
+    'orderConfirmation',
+    'downloadAvailable',
   ] as const)('%s shows the community invites when the order has them', (key) => {
     const { html, text } = renderTemplate(key, templateCatalog[key].sample(urls) as never, ctx);
     expect(html).toContain('Join the community');

@@ -12,6 +12,23 @@ export function communityLinksOf(value: unknown): ProductCommunityLink[] {
   });
 }
 
+/**
+ * The setup guides of an order's products, in order, each URL once: what buyers get with their
+ * delivery to set the product up step by step.
+ */
+export function setupGuidesOf(
+  products: Array<{ name: string; setupGuideUrl: string | null }>,
+): Array<{ product: string; url: string }> {
+  const seen = new Set<string>();
+  const guides: Array<{ product: string; url: string }> = [];
+  for (const p of products) {
+    if (!p.setupGuideUrl || seen.has(p.setupGuideUrl)) continue;
+    seen.add(p.setupGuideUrl);
+    guides.push({ product: p.name, url: p.setupGuideUrl });
+  }
+  return guides;
+}
+
 /** Several products' links as one list, in order, each URL once (two products can share a group). */
 export function mergeCommunityLinks(lists: unknown[]): ProductCommunityLink[] {
   const seen = new Set<string>();

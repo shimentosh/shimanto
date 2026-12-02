@@ -4109,6 +4109,7 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        setupGuideUrl: string | null;
                         files: {
                             id: string;
                             mediaId: string;
@@ -4192,6 +4193,7 @@ export interface operations {
                         label: string;
                         url: string;
                     }[];
+                    setupGuideUrl?: string | null;
                     /**
                      * @default LISTED
                      * @enum {string}
@@ -4304,6 +4306,7 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        setupGuideUrl: string | null;
                         files: {
                             id: string;
                             mediaId: string;
@@ -4426,6 +4429,7 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        setupGuideUrl: string | null;
                         files: {
                             id: string;
                             mediaId: string;
@@ -4532,6 +4536,7 @@ export interface operations {
                         label: string;
                         url: string;
                     }[];
+                    setupGuideUrl?: string | null;
                     /** @enum {string} */
                     visibility?: "LISTED" | "UNLISTED";
                     featured?: boolean;
@@ -4635,6 +4640,7 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        setupGuideUrl: string | null;
                         files: {
                             id: string;
                             mediaId: string;
@@ -4757,6 +4763,7 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        setupGuideUrl: string | null;
                         files: {
                             id: string;
                             mediaId: string;
@@ -4879,6 +4886,7 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        setupGuideUrl: string | null;
                         files: {
                             id: string;
                             mediaId: string;
@@ -5001,6 +5009,7 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        setupGuideUrl: string | null;
                         files: {
                             id: string;
                             mediaId: string;
@@ -7753,6 +7762,8 @@ export interface operations {
                                 /** Format: uri */
                                 url: string;
                             }[];
+                            /** @default null */
+                            setupGuideUrl: string | null;
                         }[];
                         downloadCount: number;
                         actionRequired: number;
@@ -7899,6 +7910,11 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        /** @default [] */
+                        guides: {
+                            product: string;
+                            url: string;
+                        }[];
                         manualPayment: {
                             method: {
                                 id: string;
@@ -8037,6 +8053,11 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        /** @default [] */
+                        guides: {
+                            product: string;
+                            url: string;
+                        }[];
                         manualPayment: {
                             method: {
                                 id: string;
@@ -8146,6 +8167,8 @@ export interface operations {
                             /** Format: uri */
                             url: string;
                         }[];
+                        /** @default null */
+                        setupGuideUrl: string | null;
                     }[];
                 };
             };

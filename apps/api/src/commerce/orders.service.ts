@@ -23,7 +23,7 @@ import { csvCell } from '../leads/leads.service.js';
 import { EmailService } from '../mail/email.service.js';
 import type { OrderMailData } from '../mail/transactional.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { mergeCommunityLinks } from './community.js';
+import { mergeCommunityLinks, setupGuidesOf } from './community.js';
 import { FulfillmentService } from './fulfillment.service.js';
 import { PaymentsGateway } from './payments.gateway.js';
 import { PaypalGateway } from './paypal.gateway.js';
@@ -276,7 +276,15 @@ export class OrdersService {
         items: {
           orderBy: { createdAt: 'asc' },
           include: {
-            product: { select: { deliverManual: true, manualNote: true, communityLinks: true } },
+            product: {
+              select: {
+                name: true,
+                deliverManual: true,
+                manualNote: true,
+                communityLinks: true,
+                setupGuideUrl: true,
+              },
+            },
           },
         },
       },
@@ -304,6 +312,7 @@ export class OrdersService {
         community: ENTITLED_ORDER.includes(order.status)
           ? mergeCommunityLinks(order.items.map((i) => i.product.communityLinks))
           : [],
+        guides: setupGuidesOf(order.items.map((i) => i.product)),
       },
     };
   }

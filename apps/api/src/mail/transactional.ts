@@ -26,6 +26,29 @@ export interface OrderMailData {
   deliveryNotes?: string[];
   /** Community invites from the order's products (buyers only), each URL once. */
   community?: CommunityLink[];
+  /** Step-by-step setup guides of the order's products, each URL once. */
+  guides?: SetupGuide[];
+}
+
+export interface SetupGuide {
+  /** The product it's for. */
+  product: string;
+  url: string;
+}
+
+/** The "Set it up, step by step" box: one button per product guide, or nothing when there are none. */
+function guideBlock(guides?: SetupGuide[]): Pick<EmailContent, 'guide'> {
+  if (!guides?.length) return {};
+  return {
+    guide: {
+      heading: 'Set it up, step by step',
+      text: 'A short guide with pictures takes you from the download to your first result. No coding needed.',
+      items: guides.map((g) => ({
+        label: guides.length === 1 ? 'Open the setup guide' : `${g.product}: setup guide`,
+        url: g.url,
+      })),
+    },
+  };
 }
 
 export interface CommunityLink {
@@ -201,6 +224,7 @@ export const templates = {
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
+      ...guideBlock(d.guides),
       ...communityBlock(d.community),
     },
   })) satisfies Template<never>,
@@ -218,6 +242,7 @@ export const templates = {
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
+      ...guideBlock(d.guides),
       ...communityBlock(d.community),
     },
   })) satisfies Template<never>,
@@ -235,6 +260,7 @@ export const templates = {
       ],
       ...orderLines(d),
       cta: { label: 'View order', url: d.orderUrl },
+      ...guideBlock(d.guides),
       ...communityBlock(d.community),
     },
   })) satisfies Template<never>,
@@ -393,6 +419,8 @@ export const templates = {
     url: string;
     /** The product's community invites (buyers only). */
     community?: CommunityLink[];
+    /** How to set it up, step by step. */
+    guides?: SetupGuide[];
   }) => ({
     subject: `Your download is ready: ${d.productName}`,
     content: {
@@ -404,6 +432,7 @@ export const templates = {
         `${d.productName} is ready. ${d.fileCount === 1 ? 'Your file is' : `All ${d.fileCount} files are`} waiting in your customer portal, and you can download ${d.fileCount === 1 ? 'it' : 'them'} again any time.`,
       ],
       cta: { label: 'Go to downloads', url: d.url },
+      ...guideBlock(d.guides),
       ...communityBlock(d.community),
       note: 'Download links are created fresh each time you click, so they never expire in your inbox.',
     },

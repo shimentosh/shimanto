@@ -216,6 +216,7 @@ export class ProductsService {
       githubOwner: p.githubOwner,
       githubRepo: p.githubRepo,
       communityLinks: communityLinksOf(p.communityLinks),
+      setupGuideUrl: p.setupGuideUrl,
       files: p.files.map((f) => ({
         id: f.id,
         mediaId: f.mediaId,
@@ -277,6 +278,7 @@ export class ProductsService {
           githubOwner: input.githubOwner ?? null,
           githubRepo: input.githubRepo ?? null,
           communityLinks: input.communityLinks,
+          setupGuideUrl: input.setupGuideUrl ?? null,
           files: { create: await this.fileRows(input.files) },
           visibility: input.visibility,
           featured: input.featured,
@@ -360,6 +362,7 @@ export class ProductsService {
             githubOwner: input.githubOwner,
             githubRepo: input.githubRepo,
             communityLinks: input.communityLinks,
+            setupGuideUrl: input.setupGuideUrl,
             visibility: input.visibility,
             featured: input.featured,
             comingSoon: input.comingSoon,

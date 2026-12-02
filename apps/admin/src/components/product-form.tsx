@@ -132,6 +132,7 @@ export function ProductForm({
     badge: product?.badge ?? '',
     highlights: (product?.highlights ?? []).join('\n'),
     demoUrl: product?.demoUrl ?? '',
+    setupGuideUrl: product?.setupGuideUrl ?? '',
     videoUrl: product?.videoUrl ?? '',
   });
   const [benefits, setBenefits] = useState<Pair[]>(
@@ -283,6 +284,7 @@ export function ProductForm({
         url: link.second,
       })),
       demoUrl: form.demoUrl.trim() || null,
+      setupGuideUrl: form.setupGuideUrl.trim() || null,
       videoUrl: form.videoUrl.trim() || null,
       galleryIds: gallery.map((image) => image.id),
     };
@@ -1001,6 +1003,28 @@ export function ProductForm({
             )}
           </div>
         </div>
+      </Section>
+
+      <Section
+        title="Setup guide"
+        description="A step-by-step page that shows buyers how to set the product up. They get it as a button in the payment and download emails, and next to the product in their portal."
+      >
+        <Field
+          label="Setup guide link"
+          optional
+          error={f.setupGuideUrl}
+          hint="Starts with https://. For Content OS: https://shimanto.xyz/content-os/start (Bangla: /content-os/bn/start)."
+        >
+          {(p) => (
+            <Input
+              {...p}
+              type="url"
+              value={form.setupGuideUrl}
+              onChange={(e) => set('setupGuideUrl')(e.target.value)}
+              placeholder="https://shimanto.xyz/content-os/start"
+            />
+          )}
+        </Field>
       </Section>
 
       <Section

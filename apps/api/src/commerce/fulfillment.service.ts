@@ -21,7 +21,7 @@ import { GitHubClient } from '../github/github.client.js';
 import { JobsService } from '../jobs/jobs.types.js';
 import { EmailService } from '../mail/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { mergeCommunityLinks } from './community.js';
+import { mergeCommunityLinks, setupGuidesOf } from './community.js';
 import {
   ENTITLED_ORDER,
   RETRYABLE,
@@ -169,6 +169,9 @@ export class FulfillmentService implements OnModuleInit {
             order.items
               .filter((i) => readyProductIds.has(i.productId))
               .map((i) => i.product.communityLinks),
+          ),
+          guides: setupGuidesOf(
+            order.items.filter((i) => readyProductIds.has(i.productId)).map((i) => i.product),
           ),
         },
       });

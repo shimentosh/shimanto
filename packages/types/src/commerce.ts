@@ -93,6 +93,17 @@ export const ProductCommunityLinkSchema = z.object({
 });
 export type ProductCommunityLink = z.infer<typeof ProductCommunityLinkSchema>;
 export const ProductCommunityLinksSchema = z.array(ProductCommunityLinkSchema).max(5);
+
+/** A product's step-by-step setup guide: an https:// page, sent to buyers with their delivery. */
+export const SetupGuideUrlSchema = z
+  .string()
+  .trim()
+  .max(500)
+  .pipe(z.url({ protocol: /^https$/, error: 'an https:// link' }));
+
+/** One product's setup guide, as buyers see it next to their order. */
+export const SetupGuideSchema = z.object({ product: z.string(), url: z.string() });
+export type SetupGuide = z.infer<typeof SetupGuideSchema>;
 const YouTubeUrlSchema = WebUrlSchema.refine((v) => youtubeId(v) !== null, 'a YouTube video link');
 
 /** Sales-page fields, shared by create (with defaults) and update (all optional). */
@@ -205,6 +216,8 @@ export const ProductInputSchema = z
     files: z.array(ProductFileInputSchema).max(50).default([]),
     /** Community invites sent to buyers after payment. Never public. */
     communityLinks: ProductCommunityLinksSchema.default([]),
+    /** A step-by-step setup guide, sent to buyers with their delivery and shown in the portal. */
+    setupGuideUrl: SetupGuideUrlSchema.nullish(),
     visibility: salesPage.visibility.default('LISTED'),
     featured: salesPage.featured.default(false),
     /** In the store as "coming soon": early access, not for sale; checkout refuses it. */
@@ -259,6 +272,7 @@ export const ProductUpdateSchema = z.object({
   githubRepo: GitHubRepoSchema.nullish(),
   files: z.array(ProductFileInputSchema).max(50).optional(),
   communityLinks: ProductCommunityLinksSchema.optional(),
+  setupGuideUrl: SetupGuideUrlSchema.nullish(),
   visibility: salesPage.visibility.optional(),
   featured: salesPage.featured.optional(),
   comingSoon: z.boolean().optional(),
@@ -309,6 +323,8 @@ export const AdminProductSchema = z.object({
   githubRepo: z.string().nullable(),
   /** Community invites for buyers only. */
   communityLinks: z.array(ProductCommunityLinkSchema),
+  /** Step-by-step setup guide sent to buyers with their delivery. */
+  setupGuideUrl: z.string().nullable(),
   files: z.array(
     z.object({
       id: z.string(),
@@ -575,6 +591,8 @@ export const OrderDetailSchema = OrderSummarySchema.extend({
    * refund or cancellation). Each URL once.
    */
   community: z.array(ProductCommunityLinkSchema).default([]),
+  /** Setup guides of the order's products, once the order is paid. Each URL once. */
+  guides: z.array(SetupGuideSchema).default([]),
   /** Manual-payment checkout orders: how to pay, and where the payment stands. */
   manualPayment: z
     .object({

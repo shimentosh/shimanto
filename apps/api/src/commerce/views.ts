@@ -13,7 +13,7 @@ import {
 } from '@shimanto/types';
 import type { Order, Payment, Prisma } from '../generated/prisma/client.js';
 import { toOrderAttribution } from '../analytics/attribution.js';
-import { mergeCommunityLinks } from './community.js';
+import { mergeCommunityLinks, setupGuidesOf } from './community.js';
 import { ENTITLED_ORDER } from './status.js';
 
 const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
@@ -149,7 +149,7 @@ export function toOrderSummary(o: OrderSummaryRow): OrderSummary {
 export const orderDetailInclude = {
   items: {
     orderBy: { createdAt: 'asc' },
-    include: { product: { select: { communityLinks: true } } },
+    include: { product: { select: { name: true, communityLinks: true, setupGuideUrl: true } } },
   },
   deliveries: { include: deliveryInclude, orderBy: { createdAt: 'asc' } },
   payments: {
@@ -193,6 +193,7 @@ export function toOrderDetail(o: OrderDetailRow, githubConnected: boolean): Orde
     deliveries: o.deliveries.map((d) => toDeliveryView(d, { orderActive, githubConnected })),
     // Buyers only: nothing until the order is paid, and gone again after a refund.
     community: orderActive ? mergeCommunityLinks(o.items.map((i) => i.product.communityLinks)) : [],
+    guides: orderActive ? setupGuidesOf(o.items.map((i) => i.product)) : [],
     manualPayment: (() => {
       const payment = o.payments[0];
       if (o.provider !== 'MANUAL' || o.source !== 'CHECKOUT' || !payment) return null;

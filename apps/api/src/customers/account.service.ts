@@ -77,7 +77,14 @@ export class AccountService {
       include: {
         order: { select: { number: true, createdAt: true, paidAt: true } },
         product: {
-          select: { name: true, slug: true, type: true, version: true, communityLinks: true },
+          select: {
+            name: true,
+            slug: true,
+            type: true,
+            version: true,
+            communityLinks: true,
+            setupGuideUrl: true,
+          },
         },
         deliveries: { include: deliveryInclude, orderBy: { createdAt: 'asc' } },
       },
@@ -102,6 +109,7 @@ export class AccountService {
         review: reviewOf.get(item.productId) ?? null,
         // Only reached for entitled orders (the query above), so only buyers see these.
         communityLinks: communityLinksOf(item.product.communityLinks),
+        setupGuideUrl: item.product.setupGuideUrl,
       });
     }
     return owned;
