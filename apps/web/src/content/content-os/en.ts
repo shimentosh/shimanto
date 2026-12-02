@@ -882,14 +882,14 @@ export const en: ContentOsCopy = {
       { text: 'Every future update, for life', icon: 'repeat' },
       { text: 'Optional team sync server you can host yourself', icon: 'cloud' },
       {
-        text: "Help after you buy: the buyers' WhatsApp group, Discord and Telegram",
+        text: "Help after you buy: the buyers' WhatsApp group",
         icon: 'chat',
       },
     ],
     community: {
       title: 'You are not on your own',
       body: 'Buyers join a private community. Ask anything there, from setup onwards, and get help.',
-      channels: ['WhatsApp group', 'Discord', 'Telegram'],
+      channels: ['WhatsApp group'],
     },
     buy: 'Order Content OS',
     comingSoon: 'Coming soon',
@@ -988,7 +988,7 @@ export const en: ContentOsCopy = {
       },
       {
         q: 'Do I get help after I buy?',
-        a: "Yes. After you buy, we add you to the buyers' WhatsApp group, where you can ask for help with anything, starting with setup. There is a Discord and a Telegram channel too.",
+        a: "Yes. After you buy, we add you to the buyers' WhatsApp group, where you can ask for help with anything, starting with setup.",
       },
       {
         q: 'Does it work in Bangla?',
