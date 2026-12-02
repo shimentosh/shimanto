@@ -1,4 +1,9 @@
-import type { DeliveryStatus, FulfillmentStatus, OrderStatus } from '../generated/prisma/client.js';
+import type {
+  DeliveryStatus,
+  DeliveryType,
+  FulfillmentStatus,
+  OrderStatus,
+} from '../generated/prisma/client.js';
 
 /** Deliveries the customer fully has: files ready to download, repository access accepted. */
 export const DONE: DeliveryStatus[] = ['READY', 'ACCEPTED'];
@@ -26,4 +31,16 @@ export function fulfillmentFor(statuses: DeliveryStatus[]): FulfillmentStatus {
 /** An entitled order is COMPLETED once everything is delivered and accepted, PROCESSING until then. */
 export function orderStatusFor(fulfillment: FulfillmentStatus): OrderStatus {
   return fulfillment === 'COMPLETED' ? 'COMPLETED' : 'PROCESSING';
+}
+
+/**
+ * Deliveries left over from a way the product no longer delivers (e.g. it moved from a GitHub
+ * invitation to a download) that never reached the buyer. They are retired so they stop holding
+ * the order open. Anything the buyer already got (files ready, invitation sent or accepted) stays.
+ */
+export function staleDeliveries<D extends { type: DeliveryType; status: DeliveryStatus }>(
+  current: DeliveryType[],
+  deliveries: D[],
+): D[] {
+  return deliveries.filter((d) => !current.includes(d.type) && RETRYABLE.includes(d.status));
 }

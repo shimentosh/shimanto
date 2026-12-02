@@ -22,7 +22,13 @@ import { JobsService } from '../jobs/jobs.types.js';
 import { EmailService } from '../mail/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { mergeCommunityLinks } from './community.js';
-import { ENTITLED_ORDER, RETRYABLE, fulfillmentFor, orderStatusFor } from './status.js';
+import {
+  ENTITLED_ORDER,
+  RETRYABLE,
+  fulfillmentFor,
+  orderStatusFor,
+  staleDeliveries,
+} from './status.js';
 
 const SYSTEM: Actor = { type: 'system' };
 /** Portal views re-check pending GitHub invitations at most this often. */
@@ -98,6 +104,26 @@ export class FulfillmentService implements OnModuleInit {
               : {}),
           },
           update: {},
+        });
+      }
+      // The product changed how it delivers: what never reached the buyer the old way is retired.
+      const existing = await this.prisma.delivery.findMany({
+        where: { orderItemId: item.id },
+        select: { id: true, type: true, status: true },
+      });
+      for (const stale of staleDeliveries(types, existing)) {
+        await this.prisma.delivery.update({
+          where: { id: stale.id },
+          data: {
+            status: 'REVOKED',
+            revokedAt: new Date(),
+            lastError: 'Retired: the product no longer delivers this way',
+          },
+        });
+        await this.audit.record(SYSTEM, 'delivery.retire', 'Delivery', stale.id, {
+          orderId,
+          type: stale.type,
+          from: stale.status,
         });
       }
     }
