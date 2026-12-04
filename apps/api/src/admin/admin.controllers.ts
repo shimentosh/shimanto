@@ -61,6 +61,7 @@ import { EmailService } from '../mail/email.service.js';
 import { StorageSettingsService } from '../media/storage-settings.service.js';
 import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { notTeamCustomer, notTeamOrder, teamEmails } from '../analytics/team-orders.js';
 import { SettingsService } from '../settings/settings.service.js';
 
 const actor = (user: AuthUser) => ({ type: 'user' as const, id: user.id });
@@ -75,6 +76,9 @@ export class AdminDashboardController {
   @ApiZodResponse(AdminDashboardSchema)
   async get(): Promise<AdminDashboard> {
     const since = new Date(Date.now() - 30 * 86_400_000);
+    // The owner's own test orders (placed with a team login's email) don't count.
+    const team = await teamEmails(this.prisma);
+    const real = notTeamOrder(team);
     const [
       paid,
       paid30,
@@ -93,19 +97,19 @@ export class AdminDashboardController {
     ] = await Promise.all([
       this.prisma.order.groupBy({
         by: ['currency'],
-        where: { paymentStatus: 'PAID' },
+        where: { paymentStatus: 'PAID', ...real },
         _sum: { total: true },
       }),
       this.prisma.order.groupBy({
         by: ['currency'],
-        where: { paymentStatus: 'PAID', paidAt: { gte: since } },
+        where: { paymentStatus: 'PAID', paidAt: { gte: since }, ...real },
         _sum: { total: true },
       }),
-      this.prisma.order.count({ where: { status: { in: ENTITLED_ORDER } } }),
+      this.prisma.order.count({ where: { status: { in: ENTITLED_ORDER }, ...real } }),
       this.prisma.order.count({
-        where: { status: { in: ENTITLED_ORDER }, createdAt: { gte: since } },
+        where: { status: { in: ENTITLED_ORDER }, createdAt: { gte: since }, ...real },
       }),
-      this.prisma.customer.count(),
+      this.prisma.customer.count({ where: notTeamCustomer(team) }),
       this.prisma.product.count({ where: { status: 'PUBLISHED' } }),
       this.prisma.product.count({ where: { status: { not: 'ARCHIVED' } } }),
       this.prisma.supportTicket.count({ where: { status: 'OPEN' } }),
@@ -120,12 +124,13 @@ export class AdminDashboardController {
       }),
       this.prisma.productReview.count({ where: { status: 'PENDING' } }),
       this.prisma.order.findMany({
-        where: { NOT: { status: 'CANCELLED', paidAt: null, source: 'CHECKOUT' } },
+        where: { NOT: { status: 'CANCELLED', paidAt: null, source: 'CHECKOUT' }, ...real },
         include: adminOrderSummaryInclude,
         orderBy: { createdAt: 'desc' },
         take: 8,
       }),
       this.prisma.customer.findMany({
+        where: notTeamCustomer(team),
         include: customerSummaryInclude,
         orderBy: { createdAt: 'desc' },
         take: 5,

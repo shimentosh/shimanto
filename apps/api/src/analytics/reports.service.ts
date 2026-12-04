@@ -10,6 +10,7 @@ import type {
 import { cursorArgs, paginate } from '../common/cursor.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { notTeamCustomer, notTeamOrder, teamEmails } from './team-orders.js';
 
 export interface Range {
   from: Date;
@@ -37,16 +38,17 @@ export class ReportsService {
 
   async sales(range: Range): Promise<SalesReport> {
     const inRange = { gte: range.from, lte: range.to };
+    const team = await teamEmails(this.prisma);
     const [orders, refunded, newCustomers, traffic] = await Promise.all([
       this.prisma.order.findMany({
-        where: { ...CONFIRMED, createdAt: inRange },
+        where: { ...CONFIRMED, createdAt: inRange, ...notTeamOrder(team) },
         select: { total: true, currency: true, paymentStatus: true, createdAt: true },
       }),
       this.prisma.order.findMany({
-        where: { refundedAt: inRange, paymentStatus: 'REFUNDED' },
+        where: { refundedAt: inRange, paymentStatus: 'REFUNDED', ...notTeamOrder(team) },
         select: { total: true, currency: true },
       }),
-      this.prisma.customer.count({ where: { createdAt: inRange } }),
+      this.prisma.customer.count({ where: { createdAt: inRange, ...notTeamCustomer(team) } }),
       this.prisma.$queryRaw<Array<{ visitors: bigint; sessions: bigint }>>`
         SELECT COUNT(DISTINCT "anonymousId") AS visitors, COUNT(DISTINCT "sessionId") AS sessions
         FROM "AnalyticsEvent"
@@ -118,6 +120,7 @@ export class ReportsService {
 
   /** Funnel per product: events (by slug) + confirmed order items. */
   async products(range: Range): Promise<ProductReportRow[]> {
+    const team = await teamEmails(this.prisma);
     const [funnel, items, products] = await Promise.all([
       this.prisma.$queryRaw<Array<{ slug: string; name: string; n: bigint }>>`
         SELECT item->>'item_id' AS slug, e.name AS name, COUNT(*) AS n
@@ -126,7 +129,13 @@ export class ReportsService {
           AND e."createdAt" BETWEEN ${range.from} AND ${range.to}
         GROUP BY 1, 2`,
       this.prisma.orderItem.findMany({
-        where: { order: { ...CONFIRMED, createdAt: { gte: range.from, lte: range.to } } },
+        where: {
+          order: {
+            ...CONFIRMED,
+            createdAt: { gte: range.from, lte: range.to },
+            ...notTeamOrder(team),
+          },
+        },
         select: {
           productId: true,
           productSlug: true,
@@ -180,9 +189,14 @@ export class ReportsService {
 
   /** Orders and revenue by source / medium / campaign (first- or last-touch), plus visitors. */
   async sources(range: Range, model: AttributionModel): Promise<SourceReportRow[]> {
+    const team = await teamEmails(this.prisma);
     const [orders, visitors] = await Promise.all([
       this.prisma.order.findMany({
-        where: { ...CONFIRMED, createdAt: { gte: range.from, lte: range.to } },
+        where: {
+          ...CONFIRMED,
+          createdAt: { gte: range.from, lte: range.to },
+          ...notTeamOrder(team),
+        },
         select: {
           total: true,
           currency: true,
