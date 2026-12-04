@@ -286,4 +286,105 @@ describe('shimanto MCP server', () => {
     expect(res.text).toContain('https URL');
     expect(calls.some((c) => c.path.includes('media'))).toBe(false);
   });
+
+  it('returns money in taka and dollars, never paisa or cents', async () => {
+    const { call } = await setup((c) => {
+      if (c.path === '/v1/admin/dashboard')
+        return Response.json({
+          revenue: { BDT: 1437600, USD: 500 },
+          revenueLast30Days: { BDT: 1437600 },
+          orders: 24,
+          products: { published: 3, total: 3 },
+          recentOrders: [
+            {
+              number: 1042,
+              currency: 'BDT',
+              total: 59900,
+              items: [{ unitPrice: 59900, quantity: 1 }],
+            },
+          ],
+        });
+      if (c.path === '/v1/admin/coupons')
+        return Response.json([
+          { code: 'SAVE20', type: 'PERCENT', value: 20, currency: null },
+          { code: 'TAKA100', type: 'FIXED', value: 10000, currency: 'BDT' },
+        ]);
+      return undefined;
+    });
+    const dash = JSON.parse((await call('dashboard')).text);
+    expect(dash.revenue).toEqual({ BDT: '14,376.00 BDT', USD: '5.00 USD' });
+    expect(dash.orders).toBe(24);
+    expect(dash.products).toEqual({ published: 3, total: 3 });
+    expect(dash.recentOrders[0]).toMatchObject({
+      number: 1042,
+      total: '599.00 BDT',
+      items: [{ unitPrice: '599.00 BDT', quantity: 1 }],
+    });
+    const coupons = JSON.parse((await call('list_coupons')).text);
+    expect(coupons[0].value).toBe(20);
+    expect(coupons[1].value).toBe('100.00 BDT');
+  });
+
+  it('shows a bKash payment with its screenshot, and flags a reused transaction id', async () => {
+    const { client, calls } = await setup((c) => {
+      if (c.path.startsWith('/v1/admin/orders?'))
+        return Response.json({ items: [{ id: 'o9', number: 1042 }], nextCursor: null });
+      if (c.path === '/v1/admin/orders/o9')
+        return Response.json({
+          number: 1042,
+          customer: { email: 'rafi@example.com' },
+          payments: [
+            {
+              id: 'pay1',
+              amount: 59900,
+              currency: 'BDT',
+              manual: {
+                method: { name: 'bKash', fields: [] },
+                state: 'SUBMITTED',
+                reference: 'TRX123',
+                senderAccount: '01700000000',
+                proof: { filename: 'proof.png', mimeType: 'image/png' },
+                submittedAt: '2026-12-04T10:00:00Z',
+                duplicateOrders: [1040],
+              },
+            },
+          ],
+        });
+      if (c.path === '/v1/admin/orders/o9/payments/pay1/proof')
+        return Response.json({ url: 'https://files.test/proof.png' });
+      if (c.path === '/proof.png') return new Response(new Uint8Array([137, 80, 78, 71]));
+      return undefined;
+    });
+    const res = (await client.callTool({
+      name: 'check_payment',
+      arguments: { order: '1042' },
+    })) as {
+      content: Array<{ type: string; text?: string; data?: string; mimeType?: string }>;
+    };
+    const facts = JSON.parse(res.content[0]!.text!);
+    expect(facts).toMatchObject({ owes: '599.00 BDT', transactionId: 'TRX123' });
+    expect(facts.warning).toContain('#1040');
+    expect(res.content[1]).toMatchObject({ type: 'image', mimeType: 'image/png' });
+    expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/confirm'))).toBe(false);
+  });
+
+  it('confirms many checked payments at once', async () => {
+    const { call, calls } = await setup((c) =>
+      c.path.startsWith('/v1/admin/orders?')
+        ? Response.json({
+            items: [
+              { id: 'o1', number: 1041 },
+              { id: 'o2', number: 1042 },
+            ],
+            nextCursor: null,
+          })
+        : undefined,
+    );
+    await call('bulk_orders', { orders: ['#1041', '#1042'], action: 'confirm_payment' });
+    expect(calls.at(-1)).toMatchObject({
+      method: 'POST',
+      path: '/v1/admin/orders/bulk',
+      body: { action: 'confirm-payment', ids: ['o1', 'o2'] },
+    });
+  });
 });

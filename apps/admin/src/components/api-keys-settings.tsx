@@ -151,9 +151,15 @@ const CAPABILITIES: Array<{
     levels: ['FULL', 'SUPPORT'],
   },
   {
+    icon: 'eye',
+    title: 'Check bKash and bank payments',
+    detail: 'The amount, TrxID, sender number and the buyer’s screenshot; reused TrxIDs flagged',
+    levels: ['FULL', 'SUPPORT'],
+  },
+  {
     icon: 'receipt',
-    title: 'Confirm bKash and bank payments',
-    detail: 'Approve or reject a manual payment after checking it arrived',
+    title: 'Confirm payments and deliver',
+    detail: 'Approve or reject a bKash or bank payment, one or many at once; confirming delivers',
     levels: ['FULL'],
   },
   {
@@ -171,7 +177,8 @@ const CAPABILITIES: Array<{
   {
     icon: 'refund',
     title: 'Orders by hand, refunds and cancels',
-    detail: 'Gifts and outside sales, refunds, cancellations, revoking access',
+    detail:
+      'Gifts and outside sales, refunds, cancellations, hand-sent deliveries, revoking access',
     levels: ['FULL'],
   },
   {

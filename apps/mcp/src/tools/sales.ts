@@ -1,3 +1,4 @@
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import {
   DANGER,
@@ -11,10 +12,31 @@ import {
   limit,
   money,
   orderId,
+  rawResult,
+  readableMoney,
   run,
   show,
   toMinor,
 } from '../helpers.js';
+
+interface OrderDetail {
+  number: number;
+  customer: { email: string } | null;
+  payments: Array<{
+    id: string;
+    amount: number;
+    currency: string;
+    manual: {
+      method: { name: string; fields: unknown[] };
+      state: string;
+      reference: string | null;
+      senderAccount: string | null;
+      proof: { filename: string; mimeType: string } | null;
+      submittedAt: string | null;
+      duplicateOrders: number[];
+    } | null;
+  }>;
+}
 
 interface Quote {
   currency: string;
@@ -45,7 +67,7 @@ export const registerSales: Register = (server, { api, siteUrl, access }) => {
     {
       title: 'Store dashboard',
       description:
-        'The admin home in one call: revenue (all time, 30 days), orders, customers, open tickets, payments to verify, failed deliveries, pending reviews, recent orders. Amounts are in cents.',
+        'The admin home in one call: revenue (all time, 30 days), orders, customers, open tickets, payments to verify, failed deliveries, pending reviews, recent orders. Revenue is per currency.',
       inputSchema: {},
       annotations: READ,
     },
@@ -57,7 +79,7 @@ export const registerSales: Register = (server, { api, siteUrl, access }) => {
     {
       title: 'Sales report',
       description:
-        'Revenue and orders over a date range, best-selling products, and where buyers came from (first or last touch). Amounts are in cents.',
+        'Revenue and orders over a date range, best-selling products, and where buyers came from (first or last touch). Revenue is per currency.',
       inputSchema: {
         ...dateRange,
         model: z.enum(['first', 'last']).optional().describe('Attribution: first or last touch'),
@@ -228,6 +250,77 @@ export const registerSales: Register = (server, { api, siteUrl, access }) => {
   );
 
   server.registerTool(
+    'check_payment',
+    {
+      title: 'Check a bKash or bank payment',
+      description:
+        'For a manual payment waiting to be verified: what the buyer owes, the method, the transaction id (TrxID) and number they paid from, whether that TrxID was already used on another order, and the screenshot they sent, as an image. Compare it with the money that actually arrived, then confirm_payment or reject_payment with order_action.',
+      inputSchema: { order: orderRef },
+      annotations: READ,
+    },
+    ({ order }) =>
+      run(async () => {
+        const id = await orderId(api, order);
+        const detail = await api.get<OrderDetail>(`/admin/orders/${id}`);
+        const payment = [...detail.payments].reverse().find((p) => p.manual);
+        if (!payment?.manual)
+          throw new Error(`Order #${detail.number} has no bKash or bank payment.`);
+        const m = payment.manual;
+        const facts = {
+          order: detail.number,
+          customer: detail.customer?.email ?? null,
+          owes: show(payment.amount, payment.currency),
+          method: m.method.name,
+          paidTo: m.method.fields,
+          state: m.state,
+          transactionId: m.reference,
+          paidFrom: m.senderAccount,
+          sentAt: m.submittedAt,
+          warning: m.duplicateOrders.length
+            ? `This transaction id was also used on order ${m.duplicateOrders.map((n) => `#${n}`).join(', ')}: likely reused. Don't confirm without checking.`
+            : undefined,
+          screenshot: m.proof ? m.proof.filename : 'none sent',
+          next: 'Confirm only after the money shows in the account. A screenshot alone is not proof.',
+        };
+        const content: CallToolResult['content'] = [
+          { type: 'text', text: JSON.stringify(readableMoney(facts), null, 2) },
+        ];
+        // Read-only keys can't open proofs (the API signs a link with a POST).
+        if (m.proof && access !== 'READ') {
+          const { url } = await api.post<{ url: string }>(
+            `/admin/orders/${id}/payments/${payment.id}/proof`,
+          );
+          const image = m.proof.mimeType.startsWith('image/') ? await api.download(url) : null;
+          content.push(
+            image
+              ? { type: 'image', data: image.base64, mimeType: m.proof.mimeType }
+              : { type: 'text', text: `Proof (link works for 5 minutes): ${url}` },
+          );
+        }
+        return rawResult({ content });
+      }),
+  );
+
+  server.registerTool(
+    'bulk_orders',
+    {
+      title: 'Act on many orders',
+      description:
+        'Runs one action on up to 100 orders and says which worked and why the others didn’t. confirm_payment: manual payments you have checked (delivers them). fulfill: deliver again. resend_confirmation: email receipts again. cancel: cancel unpaid orders.',
+      inputSchema: {
+        orders: z.array(orderRef).min(1).max(100),
+        action: z.enum(['confirm_payment', 'fulfill', 'resend_confirmation', 'cancel']),
+      },
+      annotations: DANGER,
+    },
+    ({ orders, action }) =>
+      run(async () => {
+        const ids = await Promise.all(orders.map((o) => orderId(api, o)));
+        return api.post('/admin/orders/bulk', { action: action.replace(/_/g, '-'), ids });
+      }),
+  );
+
+  server.registerTool(
     'set_order_note',
     {
       title: 'Order note',
@@ -288,10 +381,12 @@ export const registerSales: Register = (server, { api, siteUrl, access }) => {
     {
       title: 'Fix a delivery',
       description:
-        'For a delivery id from get_order: retry a failed one, refresh (re-check GitHub access), or revoke access.',
+        'For a delivery id from get_order: retry a failed one, refresh (re-check GitHub access), delivered (one you sent by hand went out), or revoke access.',
       inputSchema: {
         delivery: z.string().describe('Delivery id'),
-        action: z.enum(actionsFor(access, { support: ['retry', 'refresh'], full: ['revoke'] })),
+        action: z.enum(
+          actionsFor(access, { support: ['retry', 'refresh'], full: ['delivered', 'revoke'] }),
+        ),
       },
       annotations: DANGER,
     },

@@ -36,7 +36,7 @@ Hosted, uploads only take public `https` links, never paths on the server.
 A key acts as the admin who made it, with that admin's role, within its access level:
 
 - **Full access:** everything below.
-- **Sales & support:** read everything, `payment_link`, reply to and close tickets, resend
+- **Sales & support:** read everything, `payment_link`, `check_payment`, reply to and close tickets, resend
   receipts, deliver again, retry deliveries, password resets, lead updates. For bots that talk to
   customers.
 - **Read only:** read tools and `payment_link`.
@@ -55,10 +55,12 @@ key, letting it expire, or disabling its admin stops it at once.
   `upload_product_file`, `list_files`
 - **Coupons:** `list_coupons`, `create_coupon`, `update_coupon`, `delete_coupon`,
   `create_free_access_link`
-- **Orders:** `list_orders`, `get_order`, `order_action`, `set_order_note`,
+- **Orders:** `list_orders`, `get_order`, `check_payment` (bKash/bank: amount, TrxID, sender,
+  screenshot as an image), `order_action`, `bulk_orders`, `set_order_note`,
   `create_manual_order`, `delivery_action`
 - **Customers:** `list_customers`, `get_customer`, `customer_action`
 - **Inbox:** `list_tickets`, `get_ticket`, `reply_ticket`, `set_ticket_status`, `list_reviews`,
   `moderate_review`, `add_review`, `edit_review`, `delete_review`, `list_leads`, `get_lead`, `update_lead`
 
-Prices you send are normal units (`49` = $49). Raw amounts the API returns are cents.
+Money is in normal units both ways: you send `599` for ৳599, and every amount a tool returns is
+written out with its currency (`"14,376.00 BDT"`). The API's minor units never reach the model.

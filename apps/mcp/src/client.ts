@@ -74,6 +74,15 @@ export class AdminClient {
     return this.request<T>('POST', path, { form });
   }
 
+  /** Fetches a file (e.g. a signed proof link) for the model to look at. Up to 5 MB. */
+  async download(url: string): Promise<{ base64: string } | null> {
+    const res = await this.fetch(url, { signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) return null;
+    const bytes = await res.arrayBuffer();
+    if (bytes.byteLength > 5 * 1024 * 1024) return null;
+    return { base64: Buffer.from(bytes).toString('base64') };
+  }
+
   /** Multipart without a file (e.g. a ticket reply, whose endpoint also takes an attachment). */
   postForm<T = unknown>(path: string, fields: Record<string, string>) {
     const form = new FormData();

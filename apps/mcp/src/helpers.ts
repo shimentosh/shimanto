@@ -26,9 +26,61 @@ export type Register = (server: McpServer, ctx: Ctx) => void;
 
 /** Major units (49.99) → minor units (4999), as the API stores money. */
 export const toMinor = (amount: number) => Math.round(amount * 100);
-/** Minor units → "49.99 USD". */
+/** Minor units → "1,499.00 BDT". */
 export const show = (minor: number | null | undefined, currency: string) =>
-  minor == null ? null : `${(minor / 100).toFixed(2)} ${currency}`;
+  minor == null
+    ? null
+    : `${(minor / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${currency}`;
+
+/** Fields that hold money (in minor units) on an object that has, or sits inside, a `currency`. */
+const AMOUNT_KEYS = new Set([
+  'price',
+  'compareAtPrice',
+  'unitPrice',
+  'lineTotal',
+  'subtotal',
+  'discount',
+  'total',
+  'amount',
+  'refunded',
+  'refundedAmount',
+  'revenue',
+]);
+const CURRENCY = /^[A-Z]{3}$/;
+
+/** `{ BDT: 1437600, USD: 500 }`: money per currency, as the reports and dashboard return it. */
+function isCurrencyMap(value: unknown): value is Record<string, number> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const entries = Object.entries(value);
+  return entries.length > 0 && entries.every(([k, v]) => CURRENCY.test(k) && typeof v === 'number');
+}
+
+/**
+ * The API stores money in minor units (paisa, cents). Models misread those as taka or dollars
+ * (৳14,376 reported as ৳14,37,600), so every result is rewritten with amounts as text in normal
+ * units and their currency, "14,376.00 BDT", the same units tools take as input.
+ */
+export function readableMoney(data: unknown, currency?: string): unknown {
+  if (Array.isArray(data)) return data.map((item) => readableMoney(item, currency));
+  if (!data || typeof data !== 'object') return data;
+  const obj = data as Record<string, unknown>;
+  const here =
+    typeof obj.currency === 'string' && CURRENCY.test(obj.currency) ? obj.currency : currency;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (isCurrencyMap(value)) {
+      out[key] = Object.fromEntries(Object.entries(value).map(([c, v]) => [c, show(v, c)]));
+    } else if (typeof value === 'number' && here && AMOUNT_KEYS.has(key)) {
+      out[key] = show(value, here);
+    } else if (key === 'value' && typeof value === 'number' && obj.type === 'FIXED' && here) {
+      // A fixed coupon's value is money; a PERCENT coupon's value is a percentage.
+      out[key] = show(value, here);
+    } else {
+      out[key] = readableMoney(value, here);
+    }
+  }
+  return out;
+}
 
 export const money = (what: string) =>
   z.number().min(0).describe(`${what}, in normal units, e.g. 49 or 19.99 (not cents)`);
@@ -40,13 +92,20 @@ export function json(data: unknown): CallToolResult {
   return { content: [{ type: 'text', text: JSON.stringify(data, null, 2) }] };
 }
 
+const RAW = Symbol('raw tool result');
+/** A finished tool result (e.g. with an image) that `run` passes through untouched. */
+export const rawResult = (result: CallToolResult) => ({ [RAW]: result });
+
 /** Runs a tool body; API errors come back as readable tool errors instead of crashing the call. */
 export async function run(body: () => Promise<unknown>): Promise<CallToolResult> {
   try {
     const result = await body();
+    if (result && typeof result === 'object' && RAW in result) {
+      return (result as { [RAW]: CallToolResult })[RAW];
+    }
     return typeof result === 'string'
       ? { content: [{ type: 'text', text: result }] }
-      : json(result ?? { ok: true });
+      : json(readableMoney(result ?? { ok: true }));
   } catch (err) {
     const message =
       err instanceof ApiError

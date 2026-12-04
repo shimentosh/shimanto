@@ -300,6 +300,7 @@ export class AdminOrdersController {
 
   /** A 5-minute link to the buyer's payment screenshot / receipt. */
   @Post(':id/payments/:paymentId/proof')
+  @SupportKeys()
   @HttpCode(200)
   @ApiZodResponse(SignedUrlSchema)
   proof(@Param('id') id: string, @Param('paymentId') paymentId: string) {

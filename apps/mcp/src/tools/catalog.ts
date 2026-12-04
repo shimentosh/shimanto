@@ -203,7 +203,7 @@ export const registerCatalog: Register = (server, { api, siteUrl }) => {
     {
       title: 'Get a product',
       description:
-        'Everything about one product: sales-page copy, prices (in cents in the raw fields), gallery, files, delivery.',
+        'Everything about one product: sales-page copy, prices, gallery, files, delivery.',
       inputSchema: { product: productRef },
       annotations: READ,
     },
