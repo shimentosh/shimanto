@@ -21,7 +21,10 @@ const product = {
 
 type Call = { method: string; path: string; body?: unknown; auth: string | null };
 
-async function setup(handler?: (call: Call) => Response | undefined) {
+async function setup(
+  handler?: (call: Call) => Response | undefined,
+  options: Partial<Parameters<typeof createServer>[0]> = {},
+) {
   const calls: Call[] = [];
   const fakeFetch = (async (input: URL | string, init?: RequestInit) => {
     const url = new URL(String(input));
@@ -45,6 +48,7 @@ async function setup(handler?: (call: Call) => Response | undefined) {
     apiKey: 'sxk_test',
     siteUrl: 'https://shimanto.xyz',
     fetch: fakeFetch,
+    ...options,
   });
   const client = new Client({ name: 'test', version: '1' });
   const [a, b] = InMemoryTransport.createLinkedPair();
@@ -209,5 +213,77 @@ describe('shimanto MCP server', () => {
     const res = await call('dashboard');
     expect(res.isError).toBe(true);
     expect(res.text).toContain('wrong, revoked or expired');
+  });
+
+  it('offers a support key only reads and support actions', async () => {
+    const { client } = await setup(undefined, { access: 'SUPPORT' });
+    const { tools } = await client.listTools();
+    const names = tools.map((t) => t.name);
+    expect(names).toEqual(
+      expect.arrayContaining(['payment_link', 'reply_ticket', 'order_action', 'list_orders']),
+    );
+    expect(names).not.toContain('create_product');
+    expect(names).not.toContain('set_discount');
+    expect(names).not.toContain('create_coupon');
+    const action = tools.find((t) => t.name === 'order_action')?.inputSchema.properties?.action as {
+      enum: string[];
+    };
+    expect(action.enum).toEqual(['resend_confirmation', 'fulfill']);
+  });
+
+  it('offers a read-only key no changes at all', async () => {
+    const { client } = await setup(undefined, { access: 'READ' });
+    const { tools } = await client.listTools();
+    expect(tools.every((t) => t.annotations?.readOnlyHint === true)).toBe(true);
+    expect(tools.map((t) => t.name)).toContain('payment_link');
+  });
+
+  it('prices a cart and returns a checkout link to take a payment', async () => {
+    const { call, calls } = await setup((c) =>
+      c.path === '/v1/checkout/quote'
+        ? Response.json({
+            currency: 'USD',
+            items: [],
+            subtotal: 4900,
+            discount: 980,
+            total: 3920,
+            coupon: { code: 'SAVE20', type: 'PERCENT', value: 20 },
+            couponError: null,
+            paymentRequired: true,
+            requiresGithub: false,
+            paymentOptions: [
+              { id: 'stripe', type: 'STRIPE', name: 'Card', description: null, manual: null },
+            ],
+            paymentWindowHours: 24,
+          })
+        : undefined,
+    );
+    const res = JSON.parse(
+      (
+        await call('payment_link', {
+          products: ['content os'],
+          coupon: 'save20',
+          email: 'rafi@example.com',
+        })
+      ).text,
+    );
+    expect(calls.at(-1)).toMatchObject({
+      method: 'POST',
+      path: '/v1/checkout/quote',
+      body: { items: [{ slug: 'content-os' }], couponCode: 'SAVE20' },
+    });
+    expect(res).toMatchObject({
+      link: 'https://shimanto.xyz/checkout?items=content-os&coupon=SAVE20&email=rafi%40example.com',
+      total: '39.20 USD',
+      payWith: [{ name: 'Card' }],
+    });
+  });
+
+  it('never reads local files when hosted', async () => {
+    const { call, calls } = await setup(undefined, { allowLocalFiles: false });
+    const res = await call('upload_image', { source: '/app/.env', alt: 'x' });
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain('https URL');
+    expect(calls.some((c) => c.path.includes('media'))).toBe(false);
   });
 });

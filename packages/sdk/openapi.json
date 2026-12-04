@@ -2012,6 +2012,14 @@
                       "prefix": {
                         "type": "string"
                       },
+                      "access": {
+                        "type": "string",
+                        "enum": [
+                          "FULL",
+                          "SUPPORT",
+                          "READ"
+                        ]
+                      },
                       "lastUsedAt": {
                         "nullable": true,
                         "type": "string"
@@ -2032,6 +2040,7 @@
                       "id",
                       "name",
                       "prefix",
+                      "access",
                       "lastUsedAt",
                       "expiresAt",
                       "revokedAt",
@@ -2082,6 +2091,15 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 3650
+                  },
+                  "access": {
+                    "default": "FULL",
+                    "type": "string",
+                    "enum": [
+                      "FULL",
+                      "SUPPORT",
+                      "READ"
+                    ]
                   }
                 },
                 "required": [
@@ -2108,6 +2126,14 @@
                     "prefix": {
                       "type": "string"
                     },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "FULL",
+                        "SUPPORT",
+                        "READ"
+                      ]
+                    },
                     "lastUsedAt": {
                       "nullable": true,
                       "type": "string"
@@ -2131,6 +2157,7 @@
                     "id",
                     "name",
                     "prefix",
+                    "access",
                     "lastUsedAt",
                     "expiresAt",
                     "revokedAt",
@@ -2178,6 +2205,63 @@
         "responses": {
           "204": {
             "description": ""
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Insufficient role"
+          }
+        },
+        "security": [
+          {
+            "sx_at": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin · api keys"
+        ]
+      }
+    },
+    "/v1/admin/api-key": {
+      "get": {
+        "operationId": "CurrentApiKey_current",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "access": {
+                      "type": "string",
+                      "enum": [
+                        "FULL",
+                        "SUPPORT",
+                        "READ"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "access"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
           },
           "401": {
             "description": "Not signed in"

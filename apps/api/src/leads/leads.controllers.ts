@@ -12,7 +12,7 @@ import {
 } from '@shimanto/types';
 import { z } from 'zod';
 import type { AuthUser } from '../auth/auth.types.js';
-import { AdminAuth, CurrentUser } from '../auth/guards.js';
+import { AdminAuth, CurrentUser, SupportKeys } from '../auth/guards.js';
 import { ApiZodResponse, ZodBody, ZodQuery } from '../common/zod.js';
 import { LeadsService } from './leads.service.js';
 
@@ -79,6 +79,7 @@ export class AdminLeadsController {
   }
 
   @Patch(':id')
+  @SupportKeys()
   update(
     @Param('id') id: string,
     @ZodBody(LeadUpdateInputSchema) body: z.output<typeof LeadUpdateInputSchema>,
@@ -88,6 +89,7 @@ export class AdminLeadsController {
   }
 
   @Post(':id/notes')
+  @SupportKeys()
   addNote(
     @Param('id') id: string,
     @ZodBody(LeadNoteInputSchema) body: z.output<typeof LeadNoteInputSchema>,

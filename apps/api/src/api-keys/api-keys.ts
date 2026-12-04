@@ -9,6 +9,7 @@ import {
   NotFoundException,
   Param,
   Post,
+  Req,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
@@ -18,10 +19,12 @@ import {
   ApiKeySchema,
   type CreatedApiKey,
   CreatedApiKeySchema,
+  type CurrentApiKey,
+  CurrentApiKeySchema,
 } from '@shimanto/types';
 import { z } from 'zod';
 import { type Actor, AuditService } from '../audit/audit.service.js';
-import type { AuthUser } from '../auth/auth.types.js';
+import type { AuthUser, AuthedRequest } from '../auth/auth.types.js';
 import { sha256 } from '../auth/crypto.js';
 import { AdminAuth, CurrentUser, SessionOnly } from '../auth/guards.js';
 import { unprocessable } from '../common/validate.js';
@@ -36,6 +39,7 @@ function toApiKey(k: ApiKeyRow): ApiKey {
     id: k.id,
     name: k.name,
     prefix: k.prefix,
+    access: k.access,
     lastUsedAt: k.lastUsedAt?.toISOString() ?? null,
     expiresAt: k.expiresAt?.toISOString() ?? null,
     revokedAt: k.revokedAt?.toISOString() ?? null,
@@ -75,14 +79,24 @@ export class ApiKeysService {
         name: input.name,
         prefix: key.slice(0, API_KEY_PREFIX.length + 8),
         hash: sha256(key),
+        access: input.access,
         userId,
         expiresAt: input.expiresInDays
           ? new Date(Date.now() + input.expiresInDays * 86_400_000)
           : null,
       },
     });
-    await this.audit.record(actor, 'api-key.create', 'ApiKey', row.id, { name: row.name });
+    await this.audit.record(actor, 'api-key.create', 'ApiKey', row.id, {
+      name: row.name,
+      access: row.access,
+    });
     return { ...toApiKey(row), key };
+  }
+
+  async current(id: string | undefined): Promise<CurrentApiKey> {
+    const row = id ? await this.prisma.apiKey.findUnique({ where: { id } }) : null;
+    if (!row) throw new NotFoundException('This request was not signed with an API key');
+    return { id: row.id, name: row.name, access: row.access };
   }
 
   async revoke(userId: string, id: string, actor: Actor): Promise<void> {
@@ -126,8 +140,22 @@ export class AdminApiKeysController {
   }
 }
 
+/** The key that signed this request: the MCP server asks, to offer only the tools it allows. */
+@ApiTags('admin · api keys')
+@AdminAuth()
+@Controller('admin/api-key')
+export class CurrentApiKeyController {
+  constructor(private readonly keys: ApiKeysService) {}
+
+  @Get()
+  @ApiZodResponse(CurrentApiKeySchema)
+  current(@Req() req: AuthedRequest) {
+    return this.keys.current(req.apiKeyId);
+  }
+}
+
 @Module({
-  controllers: [AdminApiKeysController],
+  controllers: [AdminApiKeysController, CurrentApiKeyController],
   providers: [ApiKeysService],
 })
 export class ApiKeysModule {}

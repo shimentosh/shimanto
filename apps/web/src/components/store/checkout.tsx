@@ -52,7 +52,8 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
   const [quoteRetryable, setQuoteRetryable] = useState(true);
   const [couponInput, setCouponInput] = useState(params.get('coupon') ?? '');
   const [coupon, setCoupon] = useState(params.get('coupon') ?? '');
-  const [email, setEmail] = useState('');
+  // A payment link sent by the store (or its bot) can fill in the buyer's email.
+  const [email, setEmail] = useState(() => (params.get('email') ?? '').trim().slice(0, 254));
   const [name, setName] = useState('');
   const [withPassword, setWithPassword] = useState(false);
   const [password, setPassword] = useState('');

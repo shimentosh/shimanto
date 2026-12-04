@@ -292,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/api-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CurrentApiKey_current"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -2785,6 +2801,8 @@ export interface operations {
                         id: string;
                         name: string;
                         prefix: string;
+                        /** @enum {string} */
+                        access: "FULL" | "SUPPORT" | "READ";
                         lastUsedAt: string | null;
                         expiresAt: string | null;
                         revokedAt: string | null;
@@ -2820,6 +2838,11 @@ export interface operations {
                 "application/json": {
                     name: string;
                     expiresInDays?: number | null;
+                    /**
+                     * @default FULL
+                     * @enum {string}
+                     */
+                    access?: "FULL" | "SUPPORT" | "READ";
                 };
             };
         };
@@ -2834,6 +2857,8 @@ export interface operations {
                         id: string;
                         name: string;
                         prefix: string;
+                        /** @enum {string} */
+                        access: "FULL" | "SUPPORT" | "READ";
                         lastUsedAt: string | null;
                         expiresAt: string | null;
                         revokedAt: string | null;
@@ -2874,6 +2899,45 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Insufficient role */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CurrentApiKey_current: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: string;
+                        name: string;
+                        /** @enum {string} */
+                        access: "FULL" | "SUPPORT" | "READ";
+                    };
+                };
             };
             /** @description Not signed in */
             401: {

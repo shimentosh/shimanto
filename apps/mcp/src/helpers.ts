@@ -3,10 +3,23 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { type AdminClient, ApiError } from './client.js';
 
+/** What the API key may do. Mirrors ApiKeyAccess in @shimanto/types (the API enforces it). */
+export type Access = 'FULL' | 'SUPPORT' | 'READ';
+
 export interface Ctx {
   api: AdminClient;
   /** Public site, for links: https://shimanto.xyz */
   siteUrl: string;
+  access: Access;
+}
+
+/** Narrows an action enum to what a key may do; the first group is always offered. */
+export function actionsFor<T extends string>(
+  access: Access,
+  actions: { support: readonly T[]; full: readonly T[] },
+): [T, ...T[]] {
+  const list = access === 'FULL' ? [...actions.support, ...actions.full] : [...actions.support];
+  return list as [T, ...T[]];
 }
 
 export type Register = (server: McpServer, ctx: Ctx) => void;

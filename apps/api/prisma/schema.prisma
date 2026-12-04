@@ -838,18 +838,26 @@ model AnalyticsDelivery {
 
 /// Long-lived admin API keys for the MCP server and scripts. A key acts as its user, with that
 /// user's role. Only a SHA-256 hash is stored; the full key is shown once, at creation.
+/// What an admin API key may do on top of its admin's role (see @shimanto/types).
+enum ApiKeyAccess {
+  FULL
+  SUPPORT
+  READ
+}
+
 model ApiKey {
-  id         String    @id @default(cuid())
+  id         String       @id @default(cuid())
   name       String
   /// The start of the key ("sxk_ab12cd34"), so it can be recognised in the list.
   prefix     String
-  hash       String    @unique
+  access     ApiKeyAccess @default(FULL)
+  hash       String       @unique
   userId     String
-  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   lastUsedAt DateTime?
   expiresAt  DateTime?
   revokedAt  DateTime?
-  createdAt  DateTime  @default(now())
+  createdAt  DateTime     @default(now())
 
   @@index([userId])
 }

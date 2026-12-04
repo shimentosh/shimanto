@@ -1,3 +1,4 @@
+import type { ApiKeyAccess } from '@shimanto/types';
 import type { AuthUser } from '@shimanto/types';
 import type { Request } from 'express';
 
@@ -21,7 +22,13 @@ export interface CustomerTokenPayload {
 }
 
 /** `apiKeyId` is set when an admin API key (not a browser session) signed the request. */
-export type AuthedRequest = Request & { user?: AuthUser; customerId?: string; apiKeyId?: string };
+export type AuthedRequest = Request & {
+  user?: AuthUser;
+  customerId?: string;
+  apiKeyId?: string;
+  /** What the API key may do (FULL, SUPPORT or READ); unset for browser sessions. */
+  apiKeyAccess?: ApiKeyAccess;
+};
 
 export const ACCESS_COOKIE = 'sx_at';
 export const REFRESH_COOKIE = 'sx_rt';

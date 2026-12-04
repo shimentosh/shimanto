@@ -4,6 +4,7 @@ import {
   READ,
   type Register,
   WRITE,
+  actionsFor,
   cursor,
   customerId,
   findProduct,
@@ -11,8 +12,26 @@ import {
   money,
   orderId,
   run,
+  show,
   toMinor,
 } from '../helpers.js';
+
+interface Quote {
+  currency: string;
+  subtotal: number;
+  discount: number;
+  total: number;
+  coupon: { code: string } | null;
+  couponError: string | null;
+  paymentRequired: boolean;
+  paymentOptions: Array<{
+    type: string;
+    name: string;
+    description: string | null;
+    manual: unknown;
+  }>;
+  paymentWindowHours: number;
+}
 
 const orderRef = z.string().describe('Order number (e.g. 1042 or #1042) or id');
 const dateRange = {
@@ -20,7 +39,7 @@ const dateRange = {
   to: z.string().optional().describe('End date, YYYY-MM-DD. Default: today'),
 };
 
-export const registerSales: Register = (server, { api }) => {
+export const registerSales: Register = (server, { api, siteUrl, access }) => {
   server.registerTool(
     'dashboard',
     {
@@ -53,6 +72,64 @@ export const registerSales: Register = (server, { api }) => {
           api.get('/admin/analytics/sources', query),
         ]);
         return { sales, products, sources };
+      }),
+  );
+
+  // ───── Payments ─────
+
+  server.registerTool(
+    'payment_link',
+    {
+      title: 'Take a payment',
+      description:
+        'Prices a cart and returns a checkout link to send the buyer. They pay on that page by card, PayPal or a manual method (bKash, bank) and get the product as soon as it is paid. Can apply an existing coupon and fill in their email. Creates nothing until they pay.',
+      inputSchema: {
+        products: z.array(z.string()).min(1).max(10).describe('Product ids, slugs or names'),
+        coupon: z.string().optional().describe('An existing coupon code'),
+        email: z.string().email().optional().describe('The buyer’s email, filled in for them'),
+      },
+      annotations: READ,
+    },
+    ({ products, coupon, email }) =>
+      run(async () => {
+        const found = await Promise.all(products.map((p) => findProduct(api, p)));
+        const hidden = found.filter((p) => p.status !== 'PUBLISHED');
+        if (hidden.length) {
+          throw new Error(
+            `${hidden.map((p) => p.name).join(', ')} isn’t published, so it can’t be bought yet.`,
+          );
+        }
+        const slugs = [...new Set(found.map((p) => p.slug))];
+        const quote = await api.post<Quote>('/checkout/quote', {
+          items: slugs.map((slug) => ({ slug })),
+          ...(coupon ? { couponCode: coupon.trim().toUpperCase() } : {}),
+        });
+        const params = new URLSearchParams({ items: slugs.join(',') });
+        if (quote.coupon) params.set('coupon', quote.coupon.code);
+        if (email) params.set('email', email);
+        const manual = quote.paymentOptions.some((o) => o.manual);
+        return {
+          link: `${siteUrl}/checkout?${params.toString()}`,
+          products: found.map((p) => p.name),
+          subtotal: show(quote.subtotal, quote.currency),
+          discount: quote.discount ? show(quote.discount, quote.currency) : null,
+          total: show(quote.total, quote.currency),
+          coupon: quote.coupon?.code ?? null,
+          couponError: quote.couponError,
+          paymentRequired: quote.paymentRequired,
+          payWith: quote.paymentOptions.map((o) => ({
+            type: o.type,
+            name: o.name,
+            description: o.description,
+          })),
+          note: !quote.paymentRequired
+            ? 'Nothing to pay: the buyer gets it free with this link.'
+            : !quote.paymentOptions.length
+              ? 'No payment method is set up for this currency yet, so the link can’t take money.'
+              : manual
+                ? `Manual payments must be sent within ${quote.paymentWindowHours} hours; they then wait in list_orders (toVerify) to be checked.`
+                : undefined,
+        };
       }),
   );
 
@@ -121,14 +198,12 @@ export const registerSales: Register = (server, { api }) => {
       ].join(' '),
       inputSchema: {
         order: orderRef,
-        action: z.enum([
-          'confirm_payment',
-          'reject_payment',
-          'fulfill',
-          'resend_confirmation',
-          'refund',
-          'cancel',
-        ]),
+        action: z.enum(
+          actionsFor(access, {
+            support: ['resend_confirmation', 'fulfill'],
+            full: ['confirm_payment', 'reject_payment', 'refund', 'cancel'],
+          }),
+        ),
         reason: z.string().min(3).max(300).optional().describe('Required for reject_payment'),
       },
       annotations: DANGER,
@@ -216,7 +291,7 @@ export const registerSales: Register = (server, { api }) => {
         'For a delivery id from get_order: retry a failed one, refresh (re-check GitHub access), or revoke access.',
       inputSchema: {
         delivery: z.string().describe('Delivery id'),
-        action: z.enum(['retry', 'refresh', 'revoke']),
+        action: z.enum(actionsFor(access, { support: ['retry', 'refresh'], full: ['revoke'] })),
       },
       annotations: DANGER,
     },
@@ -261,7 +336,9 @@ export const registerSales: Register = (server, { api }) => {
         'disable: blocks sign-in and downloads. enable: lets them back in. send_password_reset: emails a reset link.',
       inputSchema: {
         customer: z.string().describe('Email or id'),
-        action: z.enum(['disable', 'enable', 'send_password_reset']),
+        action: z.enum(
+          actionsFor(access, { support: ['send_password_reset'], full: ['disable', 'enable'] }),
+        ),
       },
       annotations: DANGER,
     },

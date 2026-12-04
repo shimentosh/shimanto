@@ -1,9 +1,18 @@
 {
   "name": "@shimanto/mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "MCP server for the shimanto.xyz store admin: products, discounts, coupons, orders, customers, support, reviews, leads and sales, from Claude.",
+  "description": "MCP server for the shimanto.xyz store: products, payments, discounts, coupons, orders, customers, support, reviews, leads and sales. Runs locally (stdio) or inside the API over HTTP for any AI bot.",
   "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "bin": {
     "shimanto-mcp": "./dist/index.js"
   },

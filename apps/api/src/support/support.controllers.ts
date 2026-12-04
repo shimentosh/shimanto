@@ -26,7 +26,13 @@ import {
 } from '@shimanto/types';
 import { z } from 'zod';
 import type { AuthUser } from '../auth/auth.types.js';
-import { AdminAuth, CurrentCustomerId, CurrentUser, CustomerAuth } from '../auth/guards.js';
+import {
+  AdminAuth,
+  CurrentCustomerId,
+  CurrentUser,
+  CustomerAuth,
+  SupportKeys,
+} from '../auth/guards.js';
 import { ApiZodResponse, ZodBody, ZodPipe, ZodQuery } from '../common/zod.js';
 import { ATTACHMENT_MAX_BYTES, SupportService } from './support.service.js';
 
@@ -144,6 +150,7 @@ export class AdminSupportController {
   }
 
   @Post(':id/messages')
+  @SupportKeys()
   @UseInterceptors(upload)
   @ApiConsumes('multipart/form-data', 'application/json')
   @docs({ message: { type: 'string' }, status: { type: 'string' } }, ['message'])
@@ -158,6 +165,7 @@ export class AdminSupportController {
   }
 
   @Patch(':id')
+  @SupportKeys()
   @ApiZodResponse(TicketDetailSchema)
   status(
     @Param('id') id: string,
@@ -168,6 +176,7 @@ export class AdminSupportController {
   }
 
   @Post(':id/messages/:messageId/attachment')
+  @SupportKeys()
   @HttpCode(200)
   @ApiZodResponse(SignedUrlSchema)
   attachment(@Param('id') id: string, @Param('messageId') messageId: string) {

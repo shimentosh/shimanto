@@ -2,7 +2,7 @@
   "name": "@shimanto/api",
   "version": "0.0.0",
   "private": true,
-  "description": "shimanto.xyz REST API — auth, CMS, leads, orders, search, media.",
+  "description": "shimanto.xyz REST API \u2014 auth, CMS, leads, orders, search, media.",
   "type": "module",
   "scripts": {
     "build": "prisma generate && nest build",
@@ -25,6 +25,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1138.0",
     "@aws-sdk/s3-request-presigner": "^3.1138.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@nestjs/bullmq": "^12.0.0",
     "@nestjs/common": "^12.1.0",
     "@nestjs/core": "^12.1.0",
@@ -35,6 +36,7 @@
     "@node-rs/argon2": "^2.2.1",
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "7.10.0",
+    "@shimanto/mcp": "workspace:*",
     "@shimanto/types": "workspace:*",
     "bullmq": "^6.3.8",
     "cookie-parser": "^1.4.7",

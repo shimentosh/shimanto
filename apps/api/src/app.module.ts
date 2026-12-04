@@ -19,6 +19,7 @@ import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
 import { JobsModule } from './jobs/jobs.module.js';
 import { LeadsModule } from './leads/leads.module.js';
+import { McpModule } from './mcp/mcp.js';
 import { MediaModule } from './media/media.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { SettingsModule } from './settings/settings.module.js';
@@ -85,6 +86,7 @@ export class AppModule {
         SupportModule,
         ReviewsModule,
         AdminModule,
+        McpModule,
       ],
       controllers: [AdminUsersController, AdminAuditController],
       providers: [

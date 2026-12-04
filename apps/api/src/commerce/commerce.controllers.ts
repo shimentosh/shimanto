@@ -40,7 +40,7 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import type { AuthUser } from '../auth/auth.types.js';
 import { CustomerSessionService } from '../auth/customer-session.service.js';
-import { AdminAuth, CurrentUser } from '../auth/guards.js';
+import { AdminAuth, CurrentUser, SupportKeys } from '../auth/guards.js';
 import { ApiZodResponse, ZodBody, ZodQuery } from '../common/zod.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CheckoutService } from './checkout.service.js';
@@ -314,6 +314,7 @@ export class AdminOrdersController {
   }
 
   @Post(':id/fulfill')
+  @SupportKeys()
   @HttpCode(200)
   @ApiZodResponse(AdminOrderDetailSchema)
   fulfill(@Param('id') id: string, @CurrentUser() user: AuthUser) {
@@ -321,6 +322,7 @@ export class AdminOrdersController {
   }
 
   @Post(':id/resend-confirmation')
+  @SupportKeys()
   @HttpCode(200)
   @ApiZodResponse(OkSchema)
   resend(@Param('id') id: string, @CurrentUser() user: AuthUser) {
@@ -350,6 +352,7 @@ export class AdminDeliveriesController {
   }
 
   @Post(':id/retry')
+  @SupportKeys()
   @HttpCode(200)
   @ApiZodResponse(AdminDeliverySchema)
   async retry(@Param('id') id: string, @CurrentUser() user: AuthUser) {
@@ -367,6 +370,7 @@ export class AdminDeliveriesController {
   }
 
   @Post(':id/refresh')
+  @SupportKeys()
   @HttpCode(200)
   @ApiZodResponse(AdminDeliverySchema)
   async refresh(@Param('id') id: string) {

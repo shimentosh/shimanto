@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { AdminClient } from './client.js';
+import type { Access } from './helpers.js';
 import { createServer } from './server.js';
 
 /**
@@ -17,9 +19,13 @@ if (!apiKey?.startsWith('sxk_')) {
   process.exit(1);
 }
 
-const server = createServer({
-  apiUrl: process.env.SHIMANTO_API_URL ?? 'http://localhost:4000',
-  apiKey,
-  siteUrl: process.env.SHIMANTO_SITE_URL,
-});
+const apiUrl = process.env.SHIMANTO_API_URL ?? 'http://localhost:4000';
+// Offer only the tools this key may use. An older API without the endpoint: assume full access
+// (the API still refuses anything the key can't do).
+const access = await new AdminClient({ apiUrl, apiKey })
+  .get<{ access: Access }>('/admin/api-key')
+  .then((k) => k.access)
+  .catch(() => 'FULL' as const);
+
+const server = createServer({ apiUrl, apiKey, siteUrl: process.env.SHIMANTO_SITE_URL, access });
 await server.connect(new StdioServerTransport());

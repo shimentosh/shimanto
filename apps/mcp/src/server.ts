@@ -1,25 +1,69 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { AdminClient, type ClientOptions } from './client.js';
+import type { Access } from './helpers.js';
 import { registerCatalog } from './tools/catalog.js';
 import { registerInbox } from './tools/inbox.js';
 import { registerSales } from './tools/sales.js';
 
-const INSTRUCTIONS = `Manage the shimanto.xyz store: products and their sales pages, discounts, coupons, orders, customers, support tickets, reviews and leads.
+export type { Access };
+
+/** Changes a "Sales & support" key may make; every other change needs a full-access key. */
+const SUPPORT_TOOLS = new Set([
+  'reply_ticket',
+  'set_ticket_status',
+  'update_lead',
+  'order_action',
+  'delivery_action',
+  'customer_action',
+]);
+
+const ACCESS_NOTE: Record<Access, string> = {
+  FULL: 'This key has full access.',
+  SUPPORT:
+    'This key is for sales and support: read the store, send payment links, answer tickets, resend receipts, retry deliveries and send password resets. It cannot change products, prices, coupons or refund.',
+  READ: 'This key is read-only: look things up and send payment links, nothing else.',
+};
+
+function instructions(access: Access) {
+  return `Manage the shimanto.xyz store: products and their sales pages, discounts, coupons, orders, payments, customers, support tickets, reviews and leads. ${ACCESS_NOTE[access]}
 
 - Products can be named by slug, name or id. New products start as DRAFT; publish with set_product_status.
 - Prices you SEND are normal units (49 = $49). Raw amounts the API RETURNS are cents (4900 = $49); "readable" fields are already formatted.
+- To take a payment, use payment_link: it prices the cart and returns a checkout link to send. The buyer pays by card, PayPal or a manual method (bKash, bank) on that page; card and PayPal confirm themselves.
+- Manual payments (bKash, bank) wait in list_orders with toVerify: true. Only confirm one after checking the money arrived; a screenshot alone is not proof.
 - For a sale use set_discount; to give a product away use create_free_access_link (100% coupon) or create_manual_order with price 0.
 - Refunds, cancellations, deletes and disabling customers can't be undone: say what will happen and get a yes first.
+- Talking to a customer rather than the store owner: share only that person's own orders, and only once the email they bought with matches. Never reveal other customers, notes, revenue or coupons not meant for them. Hand anything you can't do to a support ticket.
 - Settings, admin users and API keys are not available here on purpose: those need the admin website.`;
+}
 
-export function createServer(options: ClientOptions & { siteUrl?: string }) {
+export interface ServerOptions extends ClientOptions {
+  siteUrl?: string;
+  /** What the key may do; tools it can't use aren't offered. Default FULL (the API still checks). */
+  access?: Access;
+}
+
+export function createServer(options: ServerOptions) {
+  const access = options.access ?? 'FULL';
   const server = new McpServer(
-    { name: 'shimanto-store', version: '0.1.0' },
-    { instructions: INSTRUCTIONS },
+    { name: 'shimanto-store', version: '0.2.0' },
+    { instructions: instructions(access) },
   );
+
+  // Offer only the tools this key may use: read-only tools to every key, the support set to
+  // support keys, everything to full keys. The API enforces the same rules on every call.
+  const register = server.registerTool.bind(server);
+  server.registerTool = ((name, config, callback) => {
+    const readOnly = config.annotations?.readOnlyHint === true;
+    const allowed =
+      access === 'FULL' || readOnly || (access === 'SUPPORT' && SUPPORT_TOOLS.has(name));
+    return allowed ? register(name, config, callback) : undefined;
+  }) as typeof server.registerTool;
+
   const ctx = {
     api: new AdminClient(options),
     siteUrl: (options.siteUrl ?? 'https://shimanto.xyz').replace(/\/+$/, ''),
+    access,
   };
   registerSales(server, ctx);
   registerCatalog(server, ctx);

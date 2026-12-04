@@ -40,7 +40,7 @@ import { z } from 'zod';
 import { customerTouch } from '../analytics/attribution.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { AuthUser } from '../auth/auth.types.js';
-import { AdminAuth, Auth, CurrentUser, SessionOnly } from '../auth/guards.js';
+import { AdminAuth, Auth, CurrentUser, SessionOnly, SupportKeys } from '../auth/guards.js';
 import { PaymentConfigService } from '../commerce/payment-config.service.js';
 import { PaymentsGateway } from '../commerce/payments.gateway.js';
 import { PaypalGateway } from '../commerce/paypal.gateway.js';
@@ -273,6 +273,7 @@ export class AdminCustomersController {
   }
 
   @Post(':id/password-reset')
+  @SupportKeys()
   @HttpCode(200)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @ApiZodResponse(OkSchema)

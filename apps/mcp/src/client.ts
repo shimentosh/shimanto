@@ -18,6 +18,13 @@ export interface ClientOptions {
   /** An admin API key (sxk_…), made in Admin → Settings → API keys. */
   apiKey: string;
   fetch?: typeof fetch;
+  /** Extra headers on every request, e.g. the bot's IP when the API calls itself. */
+  headers?: Record<string, string>;
+  /**
+   * Whether uploads may read files from this machine's disk. True for the local (stdio) server;
+   * false when hosted, where only https URLs are fetched, so a bot can't read the server's files.
+   */
+  allowLocalFiles?: boolean;
 }
 
 type Query = Record<string, string | number | boolean | undefined | null>;
@@ -62,7 +69,7 @@ export class AdminClient {
   /** Multipart upload. `source` is a local file path or an http(s) URL. */
   async upload<T = unknown>(path: string, source: string, fields: Record<string, string> = {}) {
     const form = new FormData();
-    form.set('file', await loadFile(source, this.fetch));
+    form.set('file', await loadFile(source, this.fetch, this.options.allowLocalFiles ?? true));
     for (const [k, v] of Object.entries(fields)) form.set(k, v);
     return this.request<T>('POST', path, { form });
   }
@@ -84,6 +91,7 @@ export class AdminClient {
       if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
     }
     const headers: Record<string, string> = {
+      ...this.options.headers,
       Authorization: `Bearer ${this.options.apiKey}`,
       Accept: 'application/json',
     };
@@ -130,7 +138,13 @@ function explain(status: number, message: string): string {
   return message;
 }
 
-async function loadFile(source: string, fetcher: typeof fetch): Promise<File> {
+async function loadFile(source: string, fetcher: typeof fetch, local: boolean): Promise<File> {
+  if (!local && !/^https:\/\//i.test(source)) {
+    throw new ApiError(
+      0,
+      'Give a public https URL to the file. This server can’t read local paths.',
+    );
+  }
   if (/^https?:\/\//i.test(source)) {
     const res = await fetcher(source, { signal: AbortSignal.timeout(60_000) });
     if (!res.ok) throw new ApiError(0, `Couldn't download ${source} (${res.status})`);
