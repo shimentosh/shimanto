@@ -16,6 +16,7 @@ import {
   menuGroups,
   primaryNav,
   socialProfiles,
+  community,
 } from '@/content/navigation';
 import { AnalyticsProvider } from '@/components/analytics/analytics';
 import { VintageField } from '@/components/home/vintage-field';
@@ -133,9 +134,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             columns={footerColumns}
             legal={legalNav}
             email={contactEmail}
-            socials={socialProfiles.flatMap((p) =>
-              p.href ? [{ label: p.label, href: p.href }] : [],
-            )}
+            socials={[
+              ...socialProfiles.flatMap((p) => (p.href ? [{ label: p.label, href: p.href }] : [])),
+              ...community.links.map((l) => ({ label: l.label, href: l.href })),
+            ]}
           />
         </SiteChrome>
         <SiteCommandPalette />

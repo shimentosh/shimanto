@@ -1,6 +1,7 @@
 import { Button, Icon, Squiggle } from '@shimanto/ui';
 import Image from 'next/image';
 import Link from 'next/link';
+import { CommunityJoin } from '@/components/page/community-join';
 import { PageHero } from '@/components/page/page-hero';
 import { Section, SectionTitle } from '@/components/page/section';
 import { SocialIcon } from '@/components/page/social-icon';
@@ -10,7 +11,8 @@ import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
   title: 'Social Universe',
-  description: 'Where to find Shimanto online: YouTube, Instagram, Facebook and TikTok.',
+  description:
+    'Where to find Shimanto online: YouTube, Instagram, Facebook and TikTok, plus the Journey with Shimanto community on WhatsApp, Telegram and Discord.',
   path: '/social',
 });
 
@@ -64,6 +66,7 @@ export default function SocialPage() {
             </li>
           ))}
         </ul>
+        <CommunityJoin className="mt-6" />
       </Section>
 
       <Section divided className="pb-32 md:pb-40" labelledBy="channels-title">

@@ -118,8 +118,8 @@ export function ProductsView() {
                     <div>
                       <p className="text-[15px] font-medium">Community</p>
                       <p className="text-ink-soft text-sm">
-                        Ask questions, get help and meet other buyers. For customers only, so please
-                        keep these invites to yourself.
+                        Ask questions, get help and meet everyone else building with it. Invite
+                        friends too.
                       </p>
                     </div>
                     <CommunityLinks links={p.communityLinks} />

@@ -882,14 +882,15 @@ export const en: ContentOsCopy = {
       { text: 'Every future update, for life', icon: 'repeat' },
       { text: 'Optional team sync server you can host yourself', icon: 'cloud' },
       {
-        text: "Help after you buy: the buyers' WhatsApp group",
+        text: 'Help after you buy: the WhatsApp group, Discord and Telegram',
         icon: 'chat',
       },
     ],
     community: {
       title: 'You are not on your own',
-      body: 'Buyers join a private community. Ask anything there, from setup onwards, and get help.',
-      channels: ['WhatsApp group'],
+      body: 'Join the community group. Ask anything there, from setup onwards, and get help.',
+      channels: ['WhatsApp group', 'Discord', 'Telegram'],
+      openNow: 'Everyone is welcome. Join now, even before you buy:',
     },
     buy: 'Order Content OS',
     comingSoon: 'Coming soon',
@@ -988,7 +989,7 @@ export const en: ContentOsCopy = {
       },
       {
         q: 'Do I get help after I buy?',
-        a: "Yes. After you buy, we add you to the buyers' WhatsApp group, where you can ask for help with anything, starting with setup.",
+        a: 'Yes. After you buy, we add you to the WhatsApp group, where you can ask for help with anything, starting with setup. There is a Discord and a Telegram channel too.',
       },
       {
         q: 'Does it work in Bangla?',
@@ -1001,7 +1002,7 @@ export const en: ContentOsCopy = {
     title: 'A year from now,',
     rest: 'you’ll be glad you started today.',
     buy: 'Order Content OS · {price}',
-    note: 'One-time payment · One-prompt install · Lifetime updates · Help on WhatsApp',
+    note: 'One-time payment · One-prompt install · Lifetime updates · Help on WhatsApp, Discord and Telegram',
   },
 
   footer: {

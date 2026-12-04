@@ -62,10 +62,7 @@ function communityBlock(links?: CommunityLink[]): Pick<EmailContent, 'links'> {
   return {
     links: {
       heading: 'Join the community',
-      text:
-        links.length === 1
-          ? 'Ask questions, get help and meet other buyers. This invite is for customers only, so please don’t share it.'
-          : 'Ask questions, get help and meet other buyers. These invites are for customers only, so please don’t share them.',
+      text: 'Ask questions, get help and meet everyone else building with it. Invite friends too.',
       items: links.map((l) => ({ label: l.label, url: l.url })),
     },
   };

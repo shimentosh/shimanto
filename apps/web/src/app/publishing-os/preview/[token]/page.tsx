@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { PostListItem } from '@/components/blog/post-card';
 import { CaseStudyLayout } from '@/components/case-study/report-layout';
 import { ArticleLayout } from '@/components/page/article';
+import { CommunityJoin } from '@/components/page/community-join';
 import { FollowAlong } from '@/components/page/social-reach';
 import type { Entry } from '@/content/catalog';
 import type { CaseStudyReport } from '@/content/case-study-report';
@@ -148,7 +149,12 @@ export default async function PublishingOsPreview({ params }: Props) {
         kicker="Draft"
         tone={worldFor(entry)}
         url={absoluteUrl(`/blog/${entry.slug}`)}
-        after={<FollowAlong />}
+        after={
+          <>
+            <FollowAlong />
+            <CommunityJoin className="mt-6" />
+          </>
+        }
         crumbs={[
           { label: 'Blog', href: '/blog' },
           { label: entry.title, href: `/blog/${entry.slug}` },

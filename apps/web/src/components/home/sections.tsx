@@ -1,4 +1,5 @@
 import { Button, Container, Marquee, Squiggle } from '@shimanto/ui';
+import { CommunityJoin } from '@/components/page/community-join';
 import Link from 'next/link';
 import { PostCard } from '@/components/blog/post-card';
 import { DisplayTitle, Section, SectionTitle } from '@/components/page/section';
@@ -801,6 +802,7 @@ export function SocialSection() {
         action={<More href={social.cta.href}>{social.cta.label}</More>}
       />
       <SocialReach className="mt-10" />
+      <CommunityJoin className="mt-6" />
     </Section>
   );
 }

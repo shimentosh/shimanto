@@ -8,6 +8,7 @@ import { SocialIcon } from '@/components/page/social-icon';
 import { FaqSection } from '@/components/page/toolbox';
 import { CONTENT_OS_MARKETS, type ContentOsCopy, type ContentOsLocale } from '@/content/content-os';
 import { MADE } from '@/content/content-os/made';
+import { community } from '@/content/navigation';
 import {
   beyondDemos,
   bnCarouselDemos,
@@ -724,6 +725,24 @@ export function ContentOsLanding({
                       className="rounded-pill bg-white/[0.06] px-3 py-1 text-[13px] ring-1 ring-white/10"
                     >
                       {channel}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-ink-soft mt-4 text-[14px] leading-relaxed">
+                  {c.pricing.community.openNow}
+                </p>
+                <ul className="mt-2.5 flex flex-wrap gap-2">
+                  {community.links.map((link) => (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener"
+                        className="rounded-pill inline-flex items-center gap-2 bg-white/[0.08] py-1 pr-3.5 pl-1 text-[14px] font-medium ring-1 ring-white/15 transition-colors hover:bg-white/[0.14]"
+                      >
+                        <SocialIcon platform={link.label} className="size-7 rounded-full" />
+                        {link.label} ↗<span className="sr-only">(opens in a new tab)</span>
+                      </a>
                     </li>
                   ))}
                 </ul>

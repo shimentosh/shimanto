@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { PostListItem } from '@/components/blog/post-card';
 import { ArticleLayout } from '@/components/page/article';
 import { JsonLd } from '@/components/page/json-ld';
+import { CommunityJoin } from '@/components/page/community-join';
 import { FollowAlong } from '@/components/page/social-reach';
 import { posts } from '@/content/catalog';
 import { publishingOsCovers } from '@/content/publishing-os';
@@ -77,7 +78,12 @@ export default async function BlogPostPage({ params }: Props) {
           { label: 'Blog', href: '/blog' },
           { label: post.title, href: `/blog/${post.slug}` },
         ]}
-        after={<FollowAlong />}
+        after={
+          <>
+            <FollowAlong />
+            <CommunityJoin className="mt-6" />
+          </>
+        }
         prev={older && { href: `/blog/${older.slug}`, title: older.title }}
         next={newer && { href: `/blog/${newer.slug}`, title: newer.title }}
         related={

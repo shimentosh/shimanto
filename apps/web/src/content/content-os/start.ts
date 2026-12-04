@@ -362,7 +362,7 @@ export const startEn: StartCopy = {
   },
   help: {
     title: 'Stuck?',
-    body: 'Ask your AI in plain words: it knows the whole project. Still stuck? Ask in the buyers’ WhatsApp group: the link is in your purchase email and your account.',
+    body: 'Ask your AI in plain words: it knows the whole project. Still stuck? Ask in the WhatsApp group, Discord or Telegram: the links are in your purchase email, your account and the site footer.',
     guides: 'All guides',
   },
 };

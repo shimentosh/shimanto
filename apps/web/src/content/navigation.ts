@@ -136,6 +136,36 @@ export const socialProfiles: Array<{
 ];
 
 /**
+ * The community, Journey with Shimanto: anyone can join, and buyers get their support there. The
+ * footer, the home page, /social, the end of every post and the Content OS page read this list.
+ * Keep it in step with each product's community links in the store.
+ */
+export const community = {
+  name: 'Journey with Shimanto',
+  tagline: 'Learn. Build. Earn online. Together.',
+  links: [
+    {
+      label: 'WhatsApp',
+      handle: 'Journey with Shimanto',
+      href: 'https://chat.whatsapp.com/It9G67XPzvf9PV29tQCJ24',
+      kind: 'Group',
+    },
+    {
+      label: 'Telegram',
+      handle: '@journeywithshimanto',
+      href: 'https://t.me/journeywithshimanto',
+      kind: 'Channel',
+    },
+    {
+      label: 'Discord',
+      handle: 'Journey with Shimanto',
+      href: 'https://discord.gg/vaMHvVdtF7',
+      kind: 'Server',
+    },
+  ],
+} as const;
+
+/**
  * "36,256" → "36.2K". Rounds down, so a shown number is never more than the real one.
  */
 export function formatAudience(n: number): string {

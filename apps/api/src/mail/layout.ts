@@ -15,6 +15,42 @@ export const BRAND = {
   spark: '#F4E311',
 } as const;
 
+/** Community platforms an invite link can be on, with the icon and colour its email card uses. */
+const PLATFORMS = [
+  {
+    key: 'whatsapp',
+    name: 'WhatsApp',
+    hook: 'Ask anything, get help fast',
+    color: '#25D366',
+    hosts: ['chat.whatsapp.com', 'wa.me', 'whatsapp.com'],
+  },
+  {
+    key: 'telegram',
+    name: 'Telegram',
+    hook: 'Updates and new drops first',
+    color: '#26A5E4',
+    hosts: ['t.me', 'telegram.me'],
+  },
+  {
+    key: 'discord',
+    name: 'Discord',
+    hook: 'Share your work, meet builders',
+    color: '#5865F2',
+    hosts: ['discord.gg', 'discord.com'],
+  },
+] as const;
+
+/** The platform an invite link is on, from its host; undefined for anything else. */
+export function platformOf(url: string): (typeof PLATFORMS)[number] | undefined {
+  let host: string;
+  try {
+    host = new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return undefined;
+  }
+  return PLATFORMS.find((p) => p.hosts.some((h) => host === h || host.endsWith(`.${h}`)));
+}
+
 export const escapeHtml = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -116,7 +152,24 @@ ${g.items
 </td></tr></table>`
       : '';
   const guide = group(content.guide);
-  const links = group(content.links);
+
+  // The community box: a card per invite with the platform's logo, why to join and a Join pill.
+  const asset = (file: string) => `${ctx.siteUrl.replace(/\/$/, '')}/brand/email/${file}`;
+  const invite = (link: { label: string; url: string }) => {
+    const p = platformOf(link.url);
+    const color = p?.color ?? BRAND.ink;
+    const icon = p
+      ? `<td width="40" style="padding:0 12px 0 0;vertical-align:middle"><img src="${asset(`${p.key}.png`)}" width="40" height="40" alt="${p.name}" style="display:block;border:0;border-radius:10px"></td>`
+      : '';
+    return `<a href="${escapeHtml(link.url)}" style="display:block;text-decoration:none;color:${BRAND.ink}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px;background:${BRAND.paper};border:1px solid ${BRAND.line};border-radius:14px"><tr><td style="padding:12px 14px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${icon}<td style="vertical-align:middle"><p style="margin:0;font-size:15px;font-weight:600;color:${BRAND.ink}">${escapeHtml(p?.name ?? link.label)}</p><p style="margin:2px 0 0;font-size:13px;color:${BRAND.inkSoft}">${escapeHtml(p?.hook ?? link.label)}</p></td><td align="right" style="vertical-align:middle;white-space:nowrap"><span style="display:inline-block;padding:8px 16px;border-radius:999px;background:${color};color:#FFFFFF;font-size:14px;font-weight:600">Join &rarr;</span></td></tr></table></td></tr></table></a>`;
+  };
+  const links = content.links?.items.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;background:${BRAND.canvas};border-radius:12px"><tr><td style="padding:20px 20px 10px">
+<p style="margin:0 0 6px;font-size:16px;font-weight:600;color:${BRAND.ink}">${escapeHtml(content.links.heading)}</p>
+${content.links.text ? `<p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:${BRAND.inkSoft}">${escapeHtml(content.links.text)}</p>` : ''}
+${content.links.items.map(invite).join('\n')}
+</td></tr></table>`
+    : '';
 
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(content.heading)}</title></head>
@@ -124,7 +177,7 @@ ${g.items
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(content.preview)}&#8199;&#65279;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.canvas}"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
-<tr><td style="padding:0 4px 16px;font-size:18px;font-weight:600;letter-spacing:-0.02em;color:${BRAND.ink}">${escapeHtml(ctx.storeName)}</td></tr>
+<tr><td style="padding:0 4px 16px"><a href="${escapeHtml(ctx.siteUrl)}" style="text-decoration:none"><img src="${asset('shimanto-logo.png')}" width="158" height="32" alt="${escapeHtml(ctx.storeName)}" style="display:block;border:0;height:32px;width:auto;max-width:158px;font-size:18px;font-weight:600;color:${BRAND.ink}"></a></td></tr>
 <tr><td style="background:${BRAND.paper};border-radius:20px;overflow:hidden">
 <div style="height:6px;background:${accent}"></div>
 <div style="padding:32px">

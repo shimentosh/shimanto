@@ -406,8 +406,14 @@ export interface ContentOsCopy {
     /** Heading over the list of what's included. */
     includedTitle: string;
     included: Point[];
-    /** Where buyers get help after they buy: the private community channels. */
-    community: { title: string; body: string; channels: string[] };
+    /** Where people get help: the community group and channels, open to everyone. */
+    community: {
+      title: string;
+      body: string;
+      channels: string[];
+      /** The community is open to anyone: a line inviting them in before they buy. */
+      openNow: string;
+    };
     buy: string;
     comingSoon: string;
     refund: { before: string; link: string; after: string };
