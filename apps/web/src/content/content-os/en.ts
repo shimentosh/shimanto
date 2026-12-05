@@ -44,6 +44,7 @@ export const en: ContentOsCopy = {
   offer: {
     badge: 'Early-bird',
     text: 'First {limit} buyers pay {price}',
+    then: 'First {limit} buyers · then {regular}',
     sale: '{price} for a limited time',
     left: '{remaining} of {limit} left',
     note: 'Applied at checkout, no code to type. After that it’s {regular}.',

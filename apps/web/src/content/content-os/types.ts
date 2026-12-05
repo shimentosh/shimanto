@@ -53,6 +53,8 @@ export interface ContentOsCopy {
     badge: string;
     /** With a usage limit ("First 100 buyers pay $39"). */
     text: string;
+    /** Under the offer's price, with a usage limit ("First 100 buyers · then $19"). */
+    then: string;
     /** Without one ("$39 for a limited time"). */
     sale: string;
     left: string;

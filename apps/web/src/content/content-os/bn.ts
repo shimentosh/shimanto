@@ -45,6 +45,7 @@ export const bn: ContentOsCopy = {
   offer: {
     badge: 'লঞ্চ অফার',
     text: 'প্রথম {limit} জনের জন্য মাত্র {price}',
+    then: 'প্রথম {limit} জনের জন্য, এরপর {regular}',
     sale: 'কিছুদিনের জন্য মাত্র {price}',
     left: '{limit}টার মধ্যে আর {remaining}টা বাকি',
     note: 'কোনো কোড লাগবে না, checkout-এ দাম নিজে থেকেই কমে যাবে, অফার শেষে {regular}',

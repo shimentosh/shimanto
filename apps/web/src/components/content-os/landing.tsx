@@ -97,6 +97,15 @@ export function ContentOsLanding({
   const offerText =
     deal && (deal.limit === null ? dealText(copy.offer.sale) : dealText(copy.offer.text));
   const offerBadge = deal ? (deal.label ?? copy.offer.badge) : '';
+  // The big price is what checkout charges now: the offer's price while it runs, against the
+  // full price struck through. The pill under it then says how long, and the price after.
+  const shownPrice = deal?.priceLabel ?? price;
+  const shownSaving =
+    deal && fullPrice && market.fullPrice
+      ? Math.round((1 - deal.amount / market.fullPrice) * 100)
+      : saving;
+  const offerUntil =
+    deal && (deal.limit === null ? dealText(copy.offer.sale) : dealText(copy.offer.then));
   // The Bangla page shows Shimanto's Bangla carousels and posts.
   const carouselDemos = lang === 'bn' ? bnCarouselDemos : englishCarousels;
   const graphicDemos = lang === 'bn' ? bnGraphicDemos : englishGraphics;
@@ -259,12 +268,12 @@ export function ContentOsLanding({
             {/* The offer: price, the full price struck through, and one-time */}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
               <span className="text-[36px] leading-[1.1] font-medium tracking-[-0.03em] md:text-[44px]">
-                {price}
+                {shownPrice}
               </span>
               {fullPrice && <s className="text-ink-soft text-lg">{fullPrice}</s>}
-              {saving !== undefined && (
+              {shownSaving !== undefined && (
                 <span className="bg-spark rounded-pill px-2.5 py-0.5 text-sm leading-normal font-semibold text-[#0E0F0C]">
-                  −{saving}%
+                  −{shownSaving}%
                 </span>
               )}
             </div>
@@ -276,7 +285,7 @@ export function ContentOsLanding({
                 <span className="bg-spark rounded-pill px-2 py-0.5 text-xs font-semibold tracking-wide text-[#0E0F0C] uppercase">
                   {offerBadge}
                 </span>
-                <span className="font-medium">{offerText}</span>
+                <span className="font-medium">{offerUntil}</span>
                 {fewLeft && <span className="text-ink-soft">· {dealText(c.offer.left)}</span>}
               </p>
             )}
@@ -642,14 +651,14 @@ export function ContentOsLanding({
                 <p className="text-lg font-medium">{c.pricing.plan}</p>
               </div>
               <p className="mt-8 text-[clamp(60px,7vw,92px)] leading-[1.05] font-medium tracking-[-0.05em]">
-                {price}
+                {shownPrice}
               </p>
               {fullPrice && (
                 <p className="mt-3 flex flex-wrap items-center gap-2.5">
                   <s className="text-ink-soft text-lg">{fullPrice}</s>
-                  {saving !== undefined && (
+                  {shownSaving !== undefined && (
                     <span className="rounded-pill bg-white/10 px-2.5 py-0.5 text-sm leading-normal font-semibold">
-                      −{saving}%
+                      −{shownSaving}%
                     </span>
                   )}
                   {c.pricing.offer && (
