@@ -285,9 +285,14 @@ export const guidesBn: GuidesCopy = {
         {
           kind: 'steps',
           items: [
-            'আপনার account-এর Downloads থেকে নতুন zip টা নামান, ফাইলের পাশে ভার্সন লেখা থাকে',
-            'আপনার AI-কে বলুন: "এই নতুন zip দিয়ে Content OS আপডেট করো, আমার .env.local আর content folder যেন না বদলায়"',
+            'Studio তে উপরের Update এ ক্লিক করুন, নতুন ভার্সন এলে বাটনটা জ্বলে ওঠে',
+            'প্রথমবার শুধু একবার Connect চাপুন, আপনার account খুলবে, সেখানে Connect চাপলেই আবার Studio তে ফিরে আসবেন',
+            'Update now চাপুন, Studio নতুন ভার্সন নামিয়ে নেবে, আপনার key আর content যেমন আছে তেমনই থাকবে, তারপর নিজে থেকেই রিস্টার্ট হবে',
           ],
+        },
+        {
+          kind: 'tip',
+          text: 'Update বাটন নেই? তাহলে আপনার ভার্সনটা পুরনো, Downloads থেকে নতুন zip নামিয়ে আপনার AI-কে বলুন "এই নতুন zip দিয়ে Content OS আপডেট করো, আমার .env.local আর content folder যেন না বদলায়", এরপর থেকে আপডেট এক ক্লিকেই',
         },
       ],
     },

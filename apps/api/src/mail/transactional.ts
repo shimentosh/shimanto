@@ -490,8 +490,8 @@ export const templates = {
         guide: {
           heading: bn ? 'কীভাবে আপডেট করবেন' : 'How to update',
           text: bn
-            ? 'Downloads থেকে নতুন zip টা নামান, তারপর আপনার AI-কে বলুন: "এই নতুন zip দিয়ে Content OS আপডেট করো, আমার .env.local আর content folder যেন না বদলায়"'
-            : 'Download the new zip, then tell your AI: "Update Content OS from this new zip, and keep my .env.local and content folder as they are."',
+            ? 'Studio তে উপরের Update বাটনে ক্লিক করুন, প্রথমবার শুধু একবার Connect চাপতে হবে, আপনার key আর content যেমন আছে তেমনই থাকবে, আর পুরনো ভার্সনে Update বাটন না থাকলে Downloads থেকে নতুন zip নামিয়ে আপনার AI-কে বলুন: "এই নতুন zip দিয়ে Content OS আপডেট করো, আমার .env.local আর content folder যেন না বদলায়"'
+            : 'In Studio, click Update in the top bar (the first time, press Connect once). Your keys and content stay as they are. On an older version without the Update button, download the new zip and tell your AI: "Update Content OS from this new zip, and keep my .env.local and content folder as they are."',
           items: d.guideUrl
             ? [{ label: bn ? 'আপডেট গাইড খুলুন' : 'Open the update guide', url: d.guideUrl }]
             : [],

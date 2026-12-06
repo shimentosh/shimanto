@@ -320,9 +320,14 @@ export const guidesEn: GuidesCopy = {
         {
           kind: 'steps',
           items: [
-            'Download the new zip from Downloads in your account. Its version is shown next to the file.',
-            'Tell your AI: "Update Content OS from this new zip, and keep my .env.local and content folder as they are."',
+            'In Studio, click Update in the top bar. When a new version is out, the button lights up.',
+            'The first time only, press Connect: your account opens, you press Connect there, and you’re back in Studio.',
+            'Press Update now. Studio downloads the new version, keeps your keys and content, and restarts by itself.',
           ],
+        },
+        {
+          kind: 'tip',
+          text: 'No Update button yet? Your version is older: download the new zip from Downloads and tell your AI "Update Content OS from this new zip, and keep my .env.local and content folder as they are." After that, updates are one click.',
         },
       ],
     },
