@@ -1,7 +1,12 @@
 {
   "name": "shimanto-xyz",
   "private": true,
-  "description": "shimanto.xyz — Personal Brand HQ / Owned Knowledge Hub",
+  "description": "The open-source code behind shimanto.xyz: website, store, admin panel, customer portal and an MCP server.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/shimentosh/shimanto.git"
+  },
   "packageManager": "pnpm@11.5.3",
   "engines": {
     "node": ">=22.12"
