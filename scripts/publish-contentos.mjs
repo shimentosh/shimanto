@@ -14,7 +14,14 @@
 //   3. on every Content OS product, swaps the file labelled LABEL for the new one, and makes sure the
 //      product is delivered as a download (not a GitHub invitation)
 //   4. removes the previous zip from storage once no product uses it
+//   5. if this push changed .github/update.json (a release note), emails every buyer about it: once
+//      per buyer per note id, in Bangla for content-os-bd and English for content-os
 // Buyers always download the current zip from their portal, so publishing is all an update needs.
+// Pushes without a new release note update the zip quietly, so a busy day is not a dozen emails.
+//
+//   --no-announce   publish, but email nobody
+//   --force         publish even when this commit is already live
+//   --test-to <email>  send the release note to that one address only (still publishes)
 //
 // Needs SHIMANTO_API_KEY (an admin API key, sxk_…). Read from the environment, else from
 // ~/.config/api-keys/keys.env. Never printed.
@@ -30,9 +37,17 @@ const PRODUCTS = (process.env.CONTENTOS_PRODUCTS ?? 'content-os,content-os-bd').
 const LABEL = 'Content OS';
 const API = `${(process.env.SHIMANTO_API_URL ?? 'https://api.shimanto.xyz').replace(/\/+$/, '')}/v1`;
 const DRY = process.argv.includes('--dry-run');
-const REF_ARG = process.argv.includes('--ref')
-  ? process.argv[process.argv.indexOf('--ref') + 1]
-  : null;
+const arg = (name) =>
+  process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : null;
+const REF_ARG = arg('--ref');
+const TEST_TO = arg('--test-to');
+const ANNOUNCE = !process.argv.includes('--no-announce');
+const NOTE = '.github/update.json';
+const LANG = { 'content-os': 'en', 'content-os-bd': 'bn' };
+const GUIDE = {
+  en: 'https://shimanto.xyz/content-os/guides#updates',
+  bn: 'https://shimanto.xyz/content-os/bn/guides#updates',
+};
 
 function apiKey() {
   if (process.env.SHIMANTO_API_KEY) return process.env.SHIMANTO_API_KEY;
@@ -67,6 +82,30 @@ async function call(method, path, body) {
 }
 
 const git = (...args) => execFileSync('git', ['-C', REPO, ...args], { encoding: 'utf8' }).trim();
+const tryGit = (...args) => {
+  try {
+    return git(...args);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * The release note to email, if this publish brings a new one: .github/update.json at `ref`, when it
+ * changed since `previous` (the commit buyers had), or in this commit when that one is unknown.
+ */
+function releaseNote(ref, previous) {
+  const known = previous && tryGit('cat-file', '-e', `${previous}^{commit}`) !== null;
+  const changed = known
+    ? tryGit('diff', '--name-only', previous, ref, '--', NOTE)
+    : tryGit('diff', '--name-only', `${ref}^`, ref, '--', NOTE);
+  if (!changed) return null;
+  const raw = tryGit('show', `${ref}:${NOTE}`);
+  if (!raw) return null;
+  const note = JSON.parse(raw);
+  if (!note.id || !note.en) throw new Error(`${NOTE} needs at least "id" and "en"`);
+  return note;
+}
 
 const KEY = DRY ? null : apiKey();
 
@@ -89,6 +128,23 @@ try {
     process.exit(0);
   }
 
+  // Already live (the push hook and the GitHub workflow both publish the same commit): nothing to do
+  const all = await call('GET', '/admin/products');
+  const live = await Promise.all(
+    PRODUCTS.map((slug) => {
+      const row = all.find((p) => p.slug === slug);
+      return row ? call('GET', `/admin/products/${row.id}`) : null;
+    }),
+  );
+  if (
+    !process.argv.includes('--force') &&
+    live.every((p) => p?.files.some((f) => f.label === LABEL && f.version === version))
+  ) {
+    console.log(`${version} is already what buyers download. Nothing to do (--force to redo).`);
+    rmSync(dir, { recursive: true, force: true });
+    process.exit(0);
+  }
+
   // 2. Upload once
   const form = new FormData();
   form.append('file', new Blob([readFileSync(zip)], { type: 'application/zip' }), basename(zip));
@@ -98,15 +154,18 @@ try {
   console.log(`Uploaded ${media.id}`);
 
   // 3. Point every product at it
-  const all = await call('GET', '/admin/products');
   const replaced = new Set();
+  let previous = null;
   for (const slug of PRODUCTS) {
     const row = all.find((p) => p.slug === slug);
     if (!row) throw new Error(`No product with the slug "${slug}"`);
     const product = await call('GET', `/admin/products/${row.id}`);
     const kept = product.files.filter((f) => f.label !== LABEL);
     for (const f of product.files)
-      if (f.label === LABEL && f.mediaId !== media.id) replaced.add(f.mediaId);
+      if (f.label === LABEL && f.mediaId !== media.id) {
+        replaced.add(f.mediaId);
+        previous ??= f.version?.split('·')[1]?.trim() || null;
+      }
     await call('PATCH', `/admin/products/${row.id}`, {
       files: [
         { mediaId: media.id, label: LABEL, version },
@@ -132,6 +191,45 @@ try {
     );
   }
   console.log('Done. Buyers get this version from their portal downloads.');
+
+  // 5. Tell the buyers, when this push brings a release note
+  if (ANNOUNCE) {
+    const note = releaseNote(ref, previous);
+    if (!note) console.log(`No new ${NOTE}, so no update email this time.`);
+    for (const slug of note ? PRODUCTS : []) {
+      const row = all.find((p) => p.slug === slug);
+      const lang = LANG[slug] ?? 'en';
+      const text = note[lang] ?? note.en;
+      try {
+        const result = await call('POST', `/admin/products/${row.id}/announce-update`, {
+          key: note.id,
+          lang: note[lang] ? lang : 'en',
+          subject: text.subject,
+          heading: text.heading,
+          intro: text.intro,
+          highlights: text.highlights ?? [],
+          version,
+          ...(note.video
+            ? {
+                video: {
+                  url: note.video.url,
+                  imageUrl: note.video.imageUrl,
+                  ...(text.caption ? { caption: text.caption } : {}),
+                },
+              }
+            : {}),
+          guideUrl: GUIDE[lang],
+          ...(TEST_TO ? { testTo: TEST_TO } : {}),
+        });
+        console.log(
+          `${slug}: update "${note.id}" emailed to ${result.sent} of ${result.recipients} buyers` +
+            (result.skipped ? ` (${result.skipped} already had it)` : ''),
+        );
+      } catch (e) {
+        console.warn(`${slug}: the update email did not go out: ${e.message}`);
+      }
+    }
+  }
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

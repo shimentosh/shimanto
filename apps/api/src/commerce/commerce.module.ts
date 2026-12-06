@@ -18,6 +18,7 @@ import { OrdersService } from './orders.service.js';
 import { PaymentConfigService } from './payment-config.service.js';
 import { PaymentsGateway, StripeGateway } from './payments.gateway.js';
 import { PaymentsService } from './payments.service.js';
+import { AdminProductUpdatesController, ProductUpdatesService } from './product-updates.js';
 import { HttpPaypalGateway, PaypalGateway } from './paypal.gateway.js';
 import { AdminProductsController, ProductsService, PublicProductsController } from './products.js';
 import { UnpaidLeadsService } from './unpaid-leads.service.js';
@@ -33,6 +34,7 @@ import { UnpaidLeadsService } from './unpaid-leads.service.js';
   controllers: [
     PublicProductsController,
     AdminProductsController,
+    AdminProductUpdatesController,
     AdminCouponsController,
     CheckoutController,
     AdminOrdersController,
@@ -42,6 +44,7 @@ import { UnpaidLeadsService } from './unpaid-leads.service.js';
   ],
   providers: [
     ProductsService,
+    ProductUpdatesService,
     CouponsService,
     OrdersService,
     CheckoutService,

@@ -443,6 +443,67 @@ export const templates = {
     },
   })) satisfies Template<never>,
 
+  /**
+   * A product the customer owns has a new version (sent once per update to every buyer). The
+   * words come from the release note, in the product's language; the fixed lines follow `lang`.
+   */
+  productUpdated: ((d: {
+    name: string | null;
+    productName: string;
+    lang: 'en' | 'bn';
+    /** Shown small above the heading, e.g. "2026-12-07 · 5241a37". */
+    version?: string;
+    subject: string;
+    heading: string;
+    intro: string;
+    /** What's new, one line each. */
+    highlights: string[];
+    /** A video of the update: its thumbnail links to it. */
+    video?: { url: string; imageUrl: string; caption?: string };
+    /** The portal's downloads page. */
+    url: string;
+    /** How to install an update, step by step. */
+    guideUrl?: string;
+  }) => {
+    const bn = d.lang === 'bn';
+    return {
+      subject: d.subject,
+      content: {
+        lang: d.lang,
+        preview: d.intro,
+        eyebrow: [bn ? 'নতুন আপডেট' : 'New update', d.version].filter(Boolean).join(' · '),
+        heading: d.heading,
+        greeting: bn ? (d.name ? `হ্যালো ${d.name},` : 'হ্যালো,') : hello(d.name),
+        paragraphs: [d.intro],
+        bullets: d.highlights,
+        ...(d.video
+          ? {
+              media: {
+                imageUrl: d.video.imageUrl,
+                url: d.video.url,
+                alt: bn ? 'ভিডিওটা দেখুন' : 'Watch the video',
+                caption: d.video.caption,
+              },
+            }
+          : {}),
+        cta: { label: bn ? 'নতুন ভার্সন ডাউনলোড করুন' : 'Download the new version', url: d.url },
+        guide: {
+          heading: bn ? 'কীভাবে আপডেট করবেন' : 'How to update',
+          text: bn
+            ? 'Downloads থেকে নতুন zip টা নামান, তারপর আপনার AI-কে বলুন: "এই নতুন zip দিয়ে Content OS আপডেট করো, আমার .env.local আর content folder যেন না বদলায়"'
+            : 'Download the new zip, then tell your AI: "Update Content OS from this new zip, and keep my .env.local and content folder as they are."',
+          items: d.guideUrl
+            ? [{ label: bn ? 'আপডেট গাইড খুলুন' : 'Open the update guide', url: d.guideUrl }]
+            : [],
+        },
+        note: bn
+          ? `আপনি ${d.productName} কিনেছেন বলে এই মেইল পাচ্ছেন, সব আপডেট আজীবন ফ্রি`
+          : `You’re getting this because you own ${d.productName}. Every update is free, for life.`,
+        tone: 'spark',
+      },
+    };
+  }) satisfies Template<never>,
+
   githubAccessRequired: ((d: { name: string | null; productName: string; connectUrl: string }) => ({
     subject: `Connect GitHub to get ${d.productName}`,
     content: {

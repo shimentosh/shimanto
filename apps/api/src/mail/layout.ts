@@ -65,6 +65,8 @@ export interface LinkGroup {
 }
 
 export interface EmailContent {
+  /** The language of the email (`<html lang>`), e.g. 'bn' for Bangla. Defaults to 'en'. */
+  lang?: string;
   /** Hidden preview line shown by inbox list views. */
   preview: string;
   /** Small label above the heading ("Order #1042"). */
@@ -73,6 +75,13 @@ export interface EmailContent {
   greeting?: string;
   /** Plain-text paragraphs (escaped); blank lines are not needed. */
   paragraphs: string[];
+  /** A short list under the paragraphs, one dot per line ("what's new"). */
+  bullets?: string[];
+  /**
+   * A picture that links somewhere, above the CTA: a video's thumbnail that opens the video.
+   * Emails can't play video, so the picture carries the play button.
+   */
+  media?: { imageUrl: string; url: string; alt: string; caption?: string };
   cta?: { label: string; url: string };
   /** A one-time code shown large, above the CTA (e.g. a 6-digit sign-in code). */
   code?: { label: string; value: string };
@@ -127,6 +136,19 @@ export function renderEmail(content: EmailContent, ctx: LayoutContext): Rendered
         .join('')}</table>`
     : '';
 
+  const bullets = content.bullets?.length
+    ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 20px">${content.bullets
+        .map(
+          (b) =>
+            `<tr><td width="22" style="padding:3px 0 9px;vertical-align:top"><div style="width:8px;height:8px;margin-top:8px;border-radius:999px;background:${accent}"></div></td><td style="padding:0 0 9px;font-size:16px;line-height:1.6;color:${BRAND.ink}">${escapeHtml(b)}</td></tr>`,
+        )
+        .join('')}</table>`
+    : '';
+
+  const media = content.media
+    ? `<a href="${escapeHtml(content.media.url)}" style="display:block;margin:4px 0 ${content.media.caption ? '8px' : '24px'};text-decoration:none"><img src="${escapeHtml(content.media.imageUrl)}" width="496" alt="${escapeHtml(content.media.alt)}" style="display:block;width:100%;max-width:496px;height:auto;border:0;border-radius:14px"></a>${content.media.caption ? `<p style="margin:0 0 24px;font-size:13px;line-height:1.5;color:${BRAND.inkSoft}">${escapeHtml(content.media.caption)}</p>` : ''}`
+    : '';
+
   const code = content.code
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;background:${BRAND.canvas};border-radius:12px"><tr><td align="center" style="padding:20px 16px">
 <p style="margin:0 0 8px;font-size:13px;color:${BRAND.inkSoft}">${escapeHtml(content.code.label)}</p>
@@ -172,8 +194,8 @@ ${content.links.items.map(invite).join('\n')}
     : '';
 
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(content.heading)}</title></head>
-<body style="margin:0;padding:0;background:${BRAND.canvas};font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:${BRAND.ink}">
+<html lang="${escapeHtml(content.lang ?? 'en')}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(content.heading)}</title></head>
+<body style="margin:0;padding:0;background:${BRAND.canvas};font-family:'Inter Tight',system-ui,-apple-system,'Segoe UI',Roboto,'Hind Siliguri','Noto Sans Bengali',sans-serif;color:${BRAND.ink}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(content.preview)}&#8199;&#65279;&#847;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${BRAND.canvas}"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
@@ -185,7 +207,7 @@ ${content.eyebrow ? `<p style="margin:0 0 8px;font-size:13px;color:${BRAND.inkSo
 <h1 style="margin:0 0 20px;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-0.03em;color:${BRAND.ink}">${escapeHtml(content.heading)}</h1>
 ${content.greeting ? p(content.greeting) : ''}
 ${content.paragraphs.map(p).join('\n')}
-${items}${details}${code}${cta}${guide}${links}
+${bullets}${items}${details}${code}${media}${cta}${guide}${links}
 ${content.note ? `<p style="margin:0;font-size:13px;line-height:1.6;color:${BRAND.inkSoft}">${escapeHtml(content.note)}</p>` : ''}
 </div></td></tr>
 <tr><td style="padding:20px 4px 0;font-size:12px;line-height:1.6;color:${BRAND.inkSoft}">
@@ -200,9 +222,13 @@ You're receiving this email because of activity on your ${escapeHtml(ctx.storeNa
     '',
     content.greeting,
     ...content.paragraphs,
+    ...(content.bullets?.map((b) => `- ${b}`) ?? []),
     ...(content.items?.map((i) => `- ${i.name}: ${i.amount}`) ?? []),
     ...(content.details?.map(([k, v]) => `${k}: ${v}`) ?? []),
     content.code ? `\n${content.code.label}: ${content.code.value}` : undefined,
+    content.media
+      ? `\n${content.media.caption ?? content.media.alt}: ${content.media.url}`
+      : undefined,
     content.cta ? `\n${content.cta.label}: ${content.cta.url}` : undefined,
     ...[content.guide, content.links].flatMap((g) =>
       g?.items.length
