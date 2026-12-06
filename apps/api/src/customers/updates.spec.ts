@@ -36,10 +36,19 @@ describe('update keys', () => {
     expect(JSON.stringify(where[0])).toContain('"customerId":"cust1"');
   });
 
+  it('accepts keys whose signature holds "_" or "-"', async () => {
+    const { updates } = service();
+    const ids = Array.from({ length: 200 }, (_, i) => `cust${i}`);
+    const tricky = ids.map((id) => updates.keyFor(id).key).filter((k) => /[_-]/.test(k.slice(-32)));
+    expect(tricky.length).toBeGreaterThan(0);
+    for (const key of tricky)
+      await expect(updates.latest(`Bearer ${key}`, 'Content OS')).resolves.toBeTruthy();
+  });
+
   it('refuses a missing, forged or re-pointed key', async () => {
     const { updates } = service();
     const { key } = updates.keyFor('cust1');
-    const mac = key.split('_')[2];
+    const mac = key.slice('cosu_cust1_'.length);
     for (const bad of [undefined, 'Bearer nope', `Bearer cosu_cust2_${mac}`, `Bearer ${key}x`])
       await expect(updates.latest(bad, 'Content OS')).rejects.toThrow(/not valid/);
   });

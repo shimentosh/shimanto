@@ -63,7 +63,10 @@ export class UpdatesService {
 
   private customerFor(authorization: string | undefined): string {
     const key = authorization?.replace(/^Bearer\s+/i, '').trim() ?? '';
-    const [customerId, mac] = key.startsWith(PREFIX) ? key.slice(PREFIX.length).split('_') : [];
+    // the customer id (a cuid) never holds "_"; the signature (base64url) can
+    const body = key.startsWith(PREFIX) ? key.slice(PREFIX.length) : '';
+    const cut = body.indexOf('_');
+    const [customerId, mac] = cut > 0 ? [body.slice(0, cut), body.slice(cut + 1)] : [];
     if (customerId && mac) {
       const want = Buffer.from(this.sign(customerId));
       const got = Buffer.from(mac);
