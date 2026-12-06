@@ -1,6 +1,7 @@
 import type { Accent, IconName } from '@shimanto/ui';
 
-export type ToolKind = 'Chrome extension' | 'Desktop app' | 'Web app' | 'Script' | 'Template';
+export type ToolKind =
+  'Chrome extension' | 'Desktop app' | 'Web app' | 'Script' | 'Template' | 'Source code';
 
 export interface ToolImage {
   src: string;
@@ -81,6 +82,148 @@ export const priceLabel = (tool: Tool) => tool.price ?? 'Free';
 
 /** Newest first. */
 export const tools: Tool[] = [
+  {
+    slug: 'brand-hq',
+    name: 'Brand HQ',
+    kind: 'Source code',
+    tagline:
+      'The open-source code behind shimanto.xyz: your own website, a store with no platform fees, an admin panel, a customer portal and an AI that can run the shop.',
+    intro:
+      'Social platforms are rented. Your site, your store and your customer list are owned. This is everything I use to run mine: the site you’re reading, the store people buy from, the portal where they download what they bought and the admin where I run it all. It isn’t a template or a demo, it’s the real production code. Fork it, put your name on it and build your own. MIT licensed.',
+    href: 'https://github.com/shimentosh/shimanto/fork',
+    cta: 'Fork it on GitHub',
+    source: 'https://github.com/shimentosh/shimanto',
+    os: 'Linux, macOS, Windows (Node.js 24 and Docker)',
+    logo: {
+      src: '/tools/brand-hq/icon.png',
+      alt: 'Brand HQ logo',
+      width: 256,
+      height: 256,
+    },
+    screenshots: [
+      {
+        src: '/tools/brand-hq/home.jpg',
+        alt: 'The home page of shimanto.xyz, built with Brand HQ',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/tools/brand-hq/contentos.jpg',
+        alt: 'A full product sales page with the price, an early-bird offer and the order button',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/tools/brand-hq/products.jpg',
+        alt: 'The store, with live prices and offers for each product',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/tools/brand-hq/checkout.jpg',
+        alt: 'Checkout with an automatic early-bird coupon applied and card payment',
+        width: 1440,
+        height: 900,
+      },
+      {
+        src: '/tools/brand-hq/architecture.jpg',
+        alt: 'How it fits together: four apps on one API, with Postgres, Redis, R2, Stripe, PayPal, bKash, Resend and a GitHub App',
+        width: 1440,
+        height: 765,
+      },
+    ],
+    tone: 'build',
+    tags: ['Open source', 'Creators', 'AI', 'Automation'],
+    capabilities: [
+      {
+        title: 'A website that’s yours',
+        body: 'Home, work, blog, playbooks, tools and long sales pages. Pages live in code, so there’s no CMS to host or pay for.',
+        icon: 'globe',
+      },
+      {
+        title: 'A store with no fees',
+        body: 'Sell software, ebooks, templates, courses and source code, with coupons, sale prices and offers like “first 100 buyers”.',
+        icon: 'cart',
+      },
+      {
+        title: 'Get paid your way',
+        body: 'Stripe for cards, PayPal, and manual methods like bKash or bank transfer that you confirm in the admin.',
+        icon: 'receipt',
+      },
+      {
+        title: 'Delivery on autopilot',
+        body: 'Private files through short-lived download links, and access to private GitHub repos sent by a GitHub App.',
+        icon: 'download',
+      },
+      {
+        title: 'A customer portal',
+        body: 'Buyers see their orders and downloads, connect GitHub and open support tickets, all in one place.',
+        icon: 'user',
+      },
+      {
+        title: 'An admin for everything',
+        body: 'Orders, products, customers, coupons, reviews, leads, analytics and sales reports, with roles and an audit log.',
+        icon: 'grid',
+      },
+      {
+        title: 'An AI can run the shop',
+        body: 'A built-in MCP server lets Claude, ChatGPT or n8n make products, payment links and reports, within the key’s access level.',
+        icon: 'cpu',
+      },
+      {
+        title: 'Ready to ship',
+        body: 'Docker images, a one-VPS deploy guide, strict TypeScript, tests and CI. Run it yourself, keep every sale.',
+        icon: 'rocket',
+      },
+    ],
+    features: [
+      'Next.js 16 site, admin and portal on one NestJS API',
+      'Postgres with Prisma, Redis job queue, S3 or Cloudflare R2 storage',
+      'Payments marked paid only by verified webhooks or an admin',
+      'Refunds take the access back, files and GitHub repos alike',
+      '20+ branded emails through Resend, each logged and sent once',
+      'GA4, GTM and Meta Pixel plus Conversions API, behind cookie consent',
+      'Prices in more than one currency, like USD and BDT',
+      'Reviews held for your approval before they go live',
+      'Typed API client generated from the OpenAPI spec',
+      'MIT licensed: use it, change it, sell what you build',
+    ],
+    audience: [
+      'Creators and founders who sell digital products and want to own the customer',
+      'Developers and agencies who need a site, store and admin to start from',
+      'Anyone tired of paying a platform a cut of every sale',
+      'People learning how a real production TypeScript app fits together',
+    ],
+    disclaimer:
+      'The code is yours to use. My name, logo, photos and writing aren’t, so swap in your own before you publish.',
+    facts: [
+      { term: 'Built with', value: 'Next.js, NestJS, Postgres' },
+      { term: 'Runs on', value: 'Any VPS with Docker' },
+      { term: 'Licence', value: 'MIT, open source' },
+    ],
+    faq: [
+      {
+        q: 'Is it really free?',
+        a: 'Yes. The code is MIT licensed, so you can use it, change it and even sell what you build with it. You only pay for your own hosting and the services you turn on, like Stripe or Resend.',
+      },
+      {
+        q: 'Do I need to know how to code?',
+        a: 'To run it, a little: you clone the repo, fill in a few settings and start it with Docker. Products, prices, coupons and payment methods are then managed in the admin, with no code.',
+      },
+      {
+        q: 'Can I take payments in Bangladesh?',
+        a: 'Yes. Next to Stripe and PayPal it has manual methods such as bKash and bank transfer: the buyer pays, and you confirm the payment in the admin.',
+      },
+      {
+        q: 'How do I make it mine?',
+        a: 'Change the words in a few content files, your colours and fonts in one tokens file, and your logo and photos in the public folder. The README on GitHub lists where everything lives.',
+      },
+      {
+        q: 'Where do I deploy it?',
+        a: 'Any VPS that runs Docker. The repo has Dockerfiles and a step-by-step guide for a single server with Dokploy.',
+      },
+    ],
+  },
   {
     slug: 'scalekit',
     name: 'ScaleKit',

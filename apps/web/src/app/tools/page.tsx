@@ -25,7 +25,7 @@ export default function ToolsPage() {
             Tools I built. <Squiggle world="create">Free</Squiggle> to use.
           </>
         }
-        intro="Extensions, apps and scripts I made for my own work, shared so you can use them too."
+        intro="Extensions, apps, scripts and open-source code I made for my own work, shared so you can use them too."
       >
         <ul aria-label="Kinds of tools" className="flex flex-wrap gap-2">
           {[...new Set(tools.map((t) => t.kind))].map((kind) => (

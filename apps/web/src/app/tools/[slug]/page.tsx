@@ -105,7 +105,11 @@ export default async function ToolPage({ params }: Props) {
           description: tool.tagline,
           url: absoluteUrl(`/tools/${tool.slug}`),
           applicationCategory:
-            tool.kind === 'Chrome extension' ? 'BrowserApplication' : 'MultimediaApplication',
+            tool.kind === 'Chrome extension'
+              ? 'BrowserApplication'
+              : tool.kind === 'Source code'
+                ? 'DeveloperApplication'
+                : 'MultimediaApplication',
           operatingSystem: tool.os ?? 'Chrome',
           ...(tool.source && { codeRepository: tool.source }),
           image: absoluteUrl(tool.logo.src),
