@@ -118,7 +118,17 @@ const date = git('log', '-1', '--format=%cs', ref);
 const version = `${date} · ${sha}`;
 const dir = mkdtempSync(join(tmpdir(), 'contentos-'));
 const zip = join(dir, `content-os-${date}-${sha}.zip`);
-git('archive', '--format=zip', '--prefix=content-os/', '-o', zip, ref);
+// .content-os-version tells the app which version it is, so its Update button knows when to update
+const stamp = JSON.stringify({ version, sha });
+git(
+  'archive',
+  '--format=zip',
+  '--prefix=content-os/',
+  `--add-virtual-file=content-os/.content-os-version:${stamp}`,
+  '-o',
+  zip,
+  ref,
+);
 const size = statSync(zip).size;
 console.log(`Built ${basename(zip)} (${(size / 1048576).toFixed(1)} MB) from ${ref} ${sha}`);
 

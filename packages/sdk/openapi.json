@@ -20944,6 +20944,109 @@
         ]
       }
     },
+    "/v1/account/update-key": {
+      "post": {
+        "operationId": "AccountUpdateKey_key",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in as a customer"
+          }
+        },
+        "security": [
+          {
+            "sx_cs": []
+          }
+        ],
+        "tags": [
+          "customer · portal"
+        ]
+      }
+    },
+    "/v1/updates/latest": {
+      "get": {
+        "operationId": "Updates_latest",
+        "parameters": [
+          {
+            "name": "file",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "sha": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "filename": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "version",
+                    "sha",
+                    "filename",
+                    "size",
+                    "url"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "updates"
+        ]
+      }
+    },
     "/v1/account/github/connect": {
       "get": {
         "operationId": "GitHub_connect",

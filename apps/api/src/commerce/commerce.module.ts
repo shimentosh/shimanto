@@ -2,6 +2,11 @@ import { Global, Module } from '@nestjs/common';
 import { AccountController } from '../customers/account.controller.js';
 import { AccountService } from '../customers/account.service.js';
 import { CustomersModule } from '../customers/customers.module.js';
+import {
+  AccountUpdateKeyController,
+  UpdatesController,
+  UpdatesService,
+} from '../customers/updates.js';
 import { GitHubClient, HttpGitHubClient } from '../github/github.client.js';
 import { GitHubController } from '../github/github.controller.js';
 import { MediaModule } from '../media/media.module.js';
@@ -40,6 +45,8 @@ import { UnpaidLeadsService } from './unpaid-leads.service.js';
     AdminOrdersController,
     AdminDeliveriesController,
     AccountController,
+    AccountUpdateKeyController,
+    UpdatesController,
     GitHubController,
   ],
   providers: [
@@ -54,6 +61,7 @@ import { UnpaidLeadsService } from './unpaid-leads.service.js';
     FulfillmentService,
     UnpaidLeadsService,
     AccountService,
+    UpdatesService,
     { provide: PaymentsGateway, useClass: StripeGateway },
     { provide: PaypalGateway, useClass: HttpPaypalGateway },
     { provide: GitHubClient, useClass: HttpGitHubClient },
