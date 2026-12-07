@@ -17,7 +17,7 @@ import { createServer } from '@shimanto/mcp';
 import { API_KEY_PREFIX } from '@shimanto/types';
 import type { Response } from 'express';
 import type { AuthedRequest } from '../auth/auth.types.js';
-import { AdminAuth } from '../auth/guards.js';
+import { AdminAuth, AnyKeyAccess } from '../auth/guards.js';
 import { ENV } from '../config/config.module.js';
 import type { Env } from '../config/env.js';
 
@@ -32,6 +32,7 @@ import type { Env } from '../config/env.js';
  */
 @ApiExcludeController()
 @AdminAuth()
+@AnyKeyAccess()
 @Controller({ path: 'mcp', version: VERSION_NEUTRAL })
 export class McpController {
   constructor(@Inject(ENV) private readonly env: Env) {}

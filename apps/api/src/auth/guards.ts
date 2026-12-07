@@ -26,6 +26,7 @@ import { sha256 } from './crypto.js';
 const ROLES_KEY = 'roles';
 const SESSION_ONLY_KEY = 'sessionOnly';
 const SUPPORT_KEYS_KEY = 'supportKeys';
+const ANY_KEY_ACCESS_KEY = 'anyKeyAccess';
 
 /**
  * Marks endpoints an admin API key may not call, only a signed-in admin: making keys, managing
@@ -40,6 +41,13 @@ export const SessionOnly = () => SetMetadata(SESSION_ONLY_KEY, true);
  * a full-access key. Read-only keys may only read (GET).
  */
 export const SupportKeys = () => SetMetadata(SUPPORT_KEYS_KEY, true);
+
+/**
+ * Lets a key of any access level POST here. Only for the MCP endpoint: every MCP message is a
+ * POST, even a read, and the MCP server limits the tools to the key's level and calls the API back
+ * with the same key, so each change still meets this guard.
+ */
+export const AnyKeyAccess = () => SetMetadata(ANY_KEY_ACCESS_KEY, true);
 
 function bearer(req: AuthedRequest): string | undefined {
   const header = req.headers.authorization;
@@ -103,7 +111,11 @@ export class AuthGuard implements CanActivate {
     if (sessionOnly) {
       throw new ForbiddenException('API keys can’t do this. Sign in to the admin instead.');
     }
-    if (key.access !== 'FULL' && !['GET', 'HEAD'].includes(req.method)) {
+    const anyAccess = this.reflector.getAllAndOverride<boolean | undefined>(ANY_KEY_ACCESS_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (key.access !== 'FULL' && !anyAccess && !['GET', 'HEAD'].includes(req.method)) {
       const support = this.reflector.getAllAndOverride<boolean | undefined>(SUPPORT_KEYS_KEY, [
         context.getHandler(),
         context.getClass(),
