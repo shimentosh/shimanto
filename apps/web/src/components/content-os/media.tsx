@@ -3,7 +3,8 @@
 import { Icon, cn, useFinePointer, useInView, usePrefersReducedMotion } from '@shimanto/ui';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
-const PLAY_FILM = 'cos-play-film';
+/** The window event that starts the page's film (sent by PlayFilmButton). */
+export const PLAY_FILM = 'cos-play-film';
 
 /** A button that starts the page's film (StoryVideo) and brings it into view. */
 export function PlayFilmButton({

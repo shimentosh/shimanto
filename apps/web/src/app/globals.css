@@ -640,3 +640,93 @@ body:has(main[data-standalone]) {
     animation: none;
   }
 }
+
+/* ClientOS v2: the strip of apps it replaces slides by; on the planet's rim the dawn glow
+   breathes, waves of light rise off the horizon and the flare at its centre pulses. */
+@keyframes clos-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes clos-breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.97);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes clos-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.14);
+  }
+}
+@keyframes clos-drift {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(var(--drift));
+  }
+}
+@keyframes clos-glow {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes clos-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes clos-ring {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes clos-flare {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleX(1.25);
+  }
+}
+
+/* ClientOS v2 is near-black with cool greys, not the warm Content OS dark. */
+body:has(main.clos-v2) {
+  background: #050505;
+}
+.cos-dark.clos-v2 {
+  --canvas: #050505;
+  --canvas-2: #0f0f10;
+  --ink: #fafafa;
+  --ink-soft: #a1a1aa;
+  --paper: #0f0f10;
+}

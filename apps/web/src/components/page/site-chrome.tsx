@@ -3,8 +3,8 @@
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
-/** Landing pages that bring their own header and footer (ads land here). */
-const STANDALONE = ['/content-os'];
+/** Landing pages that bring their own header and footer (ads land here): Content OS, ClientOS. */
+const STANDALONE = ['/content-os', '/clientos'];
 
 export function isStandalone(pathname: string | null): boolean {
   return (

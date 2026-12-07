@@ -5,9 +5,14 @@ import { type NextRequest, NextResponse } from 'next/server';
  * the dollar product. The English (/content-os) and Bangla (/content-os/bn) pages are separate and
  * open to everyone; nothing here moves visitors between them. This only keeps the taka product
  * from being checked out outside Bangladesh, using the country Cloudflare sends (CF-IPCountry).
+ *
+ * ClientOS has a taka product for Bangladesh too (`/clientos/bd`). Its worldwide packages are sold
+ * in Vibemonk's store, so outside Bangladesh its checkout goes there instead.
  */
 const EN_PRODUCT = 'content-os';
 const BD_PRODUCT = 'content-os-bd';
+const CLIENTOS_BD_PRODUCT = 'clientos-bd';
+const CLIENTOS_WORLD_URL = 'https://app.vibemonk.com/services/clientos?package=standard';
 
 /** The visitor's country, or null when unknown (local dev without Cloudflare, Tor, unknown IPs). */
 function countryOf(request: NextRequest): string | null {
@@ -25,6 +30,9 @@ export function proxy(request: NextRequest) {
   if (!country || country === 'BD') return NextResponse.next();
 
   const items = request.nextUrl.searchParams.get('items');
+  if (items?.split(',').includes(CLIENTOS_BD_PRODUCT)) {
+    return outsideBangladesh(NextResponse.redirect(CLIENTOS_WORLD_URL, 307));
+  }
   if (!items?.split(',').includes(BD_PRODUCT)) return NextResponse.next();
 
   const url = request.nextUrl.clone();
@@ -35,8 +43,11 @@ export function proxy(request: NextRequest) {
       .map((slug) => (slug === BD_PRODUCT ? EN_PRODUCT : slug))
       .join(','),
   );
-  const response = NextResponse.redirect(url, 307);
-  // Depends on where the visitor is: never cache it.
+  return outsideBangladesh(NextResponse.redirect(url, 307));
+}
+
+/** A redirect that depends on where the visitor is: never cache it. */
+function outsideBangladesh(response: NextResponse) {
   response.headers.set('Cache-Control', 'private, no-store');
   response.headers.set('Vary', 'CF-IPCountry');
   return response;
