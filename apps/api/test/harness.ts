@@ -260,6 +260,24 @@ export class FakeLicenseServer extends LicenseServer {
     Object.assign(license, { status: 'active', revokedAt: null, revokedReason: null });
     return license;
   }
+  async installer(ref: string) {
+    this.fail(`installer ${ref}`);
+    const license = this.known(ref);
+    if (license.status !== 'active') {
+      throw new LicenseServerError(
+        'The license server answered 409: This license key was revoked.',
+        409,
+      );
+    }
+    const slug = license.product.slug;
+    return {
+      version: '1.4.0',
+      filename: `${slug}-kit-1.4.0.tar.gz`,
+      sha256: '3'.repeat(64),
+      size: 2048,
+      url: `https://bucket.test/releases/${slug}/1.4.0/kit.tar.gz?sig=get`,
+    };
+  }
 }
 
 /**

@@ -563,12 +563,27 @@ export const LicenseViewSchema = z.object({
     .nullable(),
   /** Domain changes spent of those the key may make in its life. */
   domainChanges: z.object({ used: z.number().int(), allowed: z.number().int() }).nullable(),
+  /** The license server's product slug (e.g. "clientos"): names the installer kit's file. */
+  productSlug: z.string().nullable().default(null),
   /** The one-line install command for a server, with the key in it. */
   installCommand: z.string().nullable(),
+  /** True when the product has an installer kit to download (POST …/deliveries/:id/installer). */
+  installer: z.boolean().default(false),
   /** False when the license server couldn't be reached: only the key is shown. */
   live: z.boolean(),
 });
 export type LicenseView = z.infer<typeof LicenseViewSchema>;
+
+/** The installer kit for a license key: a signed link that lives 30 minutes, and what it holds. */
+export const LicenseInstallerSchema = z.object({
+  url: z.string(),
+  /** e.g. clientos-kit-1.4.0.tar.gz */
+  filename: z.string(),
+  version: z.string(),
+  size: z.number().int(),
+  sha256: z.string(),
+});
+export type LicenseInstaller = z.infer<typeof LicenseInstallerSchema>;
 
 /** A delivery as a customer sees it: friendly status, no internal errors or credentials. */
 export const DeliveryViewSchema = z.object({

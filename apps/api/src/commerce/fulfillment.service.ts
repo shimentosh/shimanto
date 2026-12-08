@@ -1,4 +1,4 @@
-import type { LicenseView } from '@shimanto/types';
+import type { LicenseInstaller, LicenseView } from '@shimanto/types';
 import {
   Inject,
   Injectable,
@@ -83,7 +83,10 @@ export function licenseViewOf(key: string, live: PartnerLicense | null): License
     updatesUntil: live ? live.updatesUntil : null,
     activation: live?.activation ?? null,
     domainChanges: live?.domainChanges ?? null,
+    productSlug: live?.product.slug ?? null,
     installCommand: live?.install?.command ?? null,
+    // The kit downloads wherever the one-line install does: the product has an installer.
+    installer: Boolean(live?.install && live.status === 'active'),
     live: Boolean(live),
   };
 }
@@ -314,6 +317,41 @@ export class FulfillmentService implements OnModuleInit {
    * issued key of an entitled order of theirs; the license server's refusal is passed on.
    */
   async releaseLicense(customerId: string, deliveryId: string): Promise<void> {
+    const delivery = await this.buyersLicense(customerId, deliveryId);
+    try {
+      await this.licenses.release(delivery.licenseRef);
+    } catch (error) {
+      this.refusedForBuyer(error);
+    }
+    await this.audit.record(SYSTEM, 'delivery.license.release', 'Delivery', delivery.id, {
+      orderId: delivery.orderId,
+      by: 'customer',
+      customerId,
+    });
+  }
+
+  /**
+   * The installer kit for the buyer's key, as a link that lives 30 minutes: the newest release
+   * its updates include. Asked fresh every time, so a revoked key or an ended order gets nothing.
+   */
+  async licenseInstaller(customerId: string, deliveryId: string): Promise<LicenseInstaller> {
+    const delivery = await this.buyersLicense(customerId, deliveryId);
+    try {
+      const kit = await this.licenses.installer(delivery.licenseRef);
+      return {
+        url: kit.url,
+        filename: kit.filename,
+        version: kit.version,
+        size: kit.size,
+        sha256: kit.sha256,
+      };
+    } catch (error) {
+      this.refusedForBuyer(error);
+    }
+  }
+
+  /** An issued key of an entitled order of the buyer's, or a 422. */
+  private async buyersLicense(customerId: string, deliveryId: string) {
     const delivery = await this.prisma.delivery.findFirst({
       where: {
         id: deliveryId,
@@ -325,22 +363,20 @@ export class FulfillmentService implements OnModuleInit {
       select: { id: true, orderId: true, licenseRef: true },
     });
     if (!delivery?.licenseRef) unprocessable('This license isn’t available');
-    try {
-      await this.licenses.release(delivery.licenseRef);
-    } catch (error) {
-      const status = error instanceof LicenseServerError ? error.status : undefined;
-      // The server's own sentence when it refused (e.g. "This key is not active anywhere.").
-      unprocessable(
-        status && status >= 400 && status < 500 && status !== 404
-          ? (error as Error).message.replace(/^The license server answered \d+: /, '')
-          : 'The license server couldn’t be reached. Try again in a minute.',
-      );
-    }
-    await this.audit.record(SYSTEM, 'delivery.license.release', 'Delivery', delivery.id, {
-      orderId: delivery.orderId,
-      by: 'customer',
-      customerId,
-    });
+    return { ...delivery, licenseRef: delivery.licenseRef };
+  }
+
+  /**
+   * A license server failure as its buyer reads it: the server's own sentence when it refused
+   * (e.g. "This key is not active anywhere."), else that it couldn't be reached.
+   */
+  private refusedForBuyer(error: unknown): never {
+    const status = error instanceof LicenseServerError ? error.status : undefined;
+    unprocessable(
+      status && status >= 400 && status < 500 && status !== 404
+        ? (error as Error).message.replace(/^The license server answered \d+: /, '')
+        : 'The license server couldn’t be reached. Try again in a minute.',
+    );
   }
 
   /**

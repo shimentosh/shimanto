@@ -19188,9 +19188,18 @@
                                       ],
                                       "additionalProperties": false
                                     },
+                                    "productSlug": {
+                                      "default": null,
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
                                     "installCommand": {
                                       "nullable": true,
                                       "type": "string"
+                                    },
+                                    "installer": {
+                                      "default": false,
+                                      "type": "boolean"
                                     },
                                     "live": {
                                       "type": "boolean"
@@ -19202,7 +19211,9 @@
                                     "updatesUntil",
                                     "activation",
                                     "domainChanges",
+                                    "productSlug",
                                     "installCommand",
+                                    "installer",
                                     "live"
                                   ],
                                   "additionalProperties": false
@@ -19855,9 +19866,18 @@
                                 ],
                                 "additionalProperties": false
                               },
+                              "productSlug": {
+                                "default": null,
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "installCommand": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "installer": {
+                                "default": false,
+                                "type": "boolean"
                               },
                               "live": {
                                 "type": "boolean"
@@ -19869,7 +19889,9 @@
                               "updatesUntil",
                               "activation",
                               "domainChanges",
+                              "productSlug",
                               "installCommand",
+                              "installer",
                               "live"
                             ],
                             "additionalProperties": false
@@ -20513,9 +20535,18 @@
                                 ],
                                 "additionalProperties": false
                               },
+                              "productSlug": {
+                                "default": null,
+                                "nullable": true,
+                                "type": "string"
+                              },
                               "installCommand": {
                                 "nullable": true,
                                 "type": "string"
+                              },
+                              "installer": {
+                                "default": false,
+                                "type": "boolean"
                               },
                               "live": {
                                 "type": "boolean"
@@ -20527,7 +20558,9 @@
                               "updatesUntil",
                               "activation",
                               "domainChanges",
+                              "productSlug",
                               "installCommand",
+                              "installer",
                               "live"
                             ],
                             "additionalProperties": false
@@ -21003,9 +21036,18 @@
                                   ],
                                   "additionalProperties": false
                                 },
+                                "productSlug": {
+                                  "default": null,
+                                  "nullable": true,
+                                  "type": "string"
+                                },
                                 "installCommand": {
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "installer": {
+                                  "default": false,
+                                  "type": "boolean"
                                 },
                                 "live": {
                                   "type": "boolean"
@@ -21017,7 +21059,9 @@
                                 "updatesUntil",
                                 "activation",
                                 "domainChanges",
+                                "productSlug",
                                 "installCommand",
+                                "installer",
                                 "live"
                               ],
                               "additionalProperties": false
@@ -21481,9 +21525,18 @@
                           ],
                           "additionalProperties": false
                         },
+                        "productSlug": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "installCommand": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "installer": {
+                          "default": false,
+                          "type": "boolean"
                         },
                         "live": {
                           "type": "boolean"
@@ -21495,7 +21548,9 @@
                         "updatesUntil",
                         "activation",
                         "domainChanges",
+                        "productSlug",
                         "installCommand",
+                        "installer",
                         "live"
                       ],
                       "additionalProperties": false
@@ -21727,9 +21782,18 @@
                           ],
                           "additionalProperties": false
                         },
+                        "productSlug": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "installCommand": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "installer": {
+                          "default": false,
+                          "type": "boolean"
                         },
                         "live": {
                           "type": "boolean"
@@ -21741,7 +21805,9 @@
                         "updatesUntil",
                         "activation",
                         "domainChanges",
+                        "productSlug",
                         "installCommand",
+                        "installer",
                         "live"
                       ],
                       "additionalProperties": false
@@ -21758,6 +21824,71 @@
                     "github",
                     "note",
                     "license"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in as a customer"
+          }
+        },
+        "security": [
+          {
+            "sx_cs": []
+          }
+        ],
+        "tags": [
+          "customer · portal"
+        ]
+      }
+    },
+    "/v1/account/deliveries/{id}/installer": {
+      "post": {
+        "operationId": "Account_installer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "filename": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "string"
+                    },
+                    "size": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "sha256": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "filename",
+                    "version",
+                    "size",
+                    "sha256"
                   ],
                   "additionalProperties": false
                 }
@@ -21973,9 +22104,18 @@
                           ],
                           "additionalProperties": false
                         },
+                        "productSlug": {
+                          "default": null,
+                          "nullable": true,
+                          "type": "string"
+                        },
                         "installCommand": {
                           "nullable": true,
                           "type": "string"
+                        },
+                        "installer": {
+                          "default": false,
+                          "type": "boolean"
                         },
                         "live": {
                           "type": "boolean"
@@ -21987,7 +22127,9 @@
                         "updatesUntil",
                         "activation",
                         "domainChanges",
+                        "productSlug",
                         "installCommand",
+                        "installer",
                         "live"
                       ],
                       "additionalProperties": false

@@ -132,6 +132,31 @@ describe('License keys from the license server (e2e)', () => {
       live: true,
     });
     expect(before.body.deliveries[0].license.installCommand).toContain('--license-key CLOS-');
+    expect(before.body.deliveries[0].license).toMatchObject({
+      productSlug: 'clientos',
+      installer: true,
+    });
+
+    // The installer kit: a fresh short link from the license server, for the buyer only.
+    const kit = await h.http
+      .post(`/v1/account/deliveries/${delivery.id}/installer`)
+      .set('Cookie', buyer)
+      .expect(200);
+    expect(kit.body).toEqual({
+      url: 'https://bucket.test/releases/clientos/1.4.0/kit.tar.gz?sig=get',
+      filename: 'clientos-kit-1.4.0.tar.gz',
+      version: '1.4.0',
+      size: 2048,
+      sha256: '3'.repeat(64),
+    });
+    h.licenses.failNext = 'The license server could not be reached: timeout';
+    const down = await h.http
+      .post(`/v1/account/deliveries/${delivery.id}/installer`)
+      .set('Cookie', buyer)
+      .expect(422);
+    expect(down.body.message).toBe(
+      'The license server couldn’t be reached. Try again in a minute.',
+    );
 
     const notActive = await h.http
       .post(`/v1/account/deliveries/${delivery.id}/release`)
@@ -152,6 +177,10 @@ describe('License keys from the license server (e2e)', () => {
       .set('Cookie', other)
       .expect(422);
     await h.http.get(`/v1/account/orders/${order.number}`).set('Cookie', other).expect(404);
+    await h.http
+      .post(`/v1/account/deliveries/${delivery.id}/installer`)
+      .set('Cookie', other)
+      .expect(422);
 
     const released = await h.http
       .post(`/v1/account/deliveries/${delivery.id}/release`)

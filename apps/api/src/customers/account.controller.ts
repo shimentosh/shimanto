@@ -21,6 +21,7 @@ import {
   CustomerMeSchema,
   DeliveryViewSchema,
   DownloadItemSchema,
+  LicenseInstallerSchema,
   OrderDetailSchema,
   OrderSummarySchema,
   type ManualPaymentSubmit,
@@ -174,6 +175,18 @@ export class AccountController {
   @ApiZodResponse(DeliveryViewSchema)
   release(@CurrentCustomerId() customerId: string, @Param('id') id: string) {
     return this.account.releaseLicense(customerId, id);
+  }
+
+  /**
+   * The installer kit for a license key: a fresh 30-minute link to the newest release the key's
+   * updates include, asked of the license server every time.
+   */
+  @Post('deliveries/:id/installer')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 20, ttl: 60_000 } })
+  @ApiZodResponse(LicenseInstallerSchema)
+  installer(@CurrentCustomerId() customerId: string, @Param('id') id: string) {
+    return this.account.licenseInstaller(customerId, id);
   }
 
   /** Check GitHub for the invitation state now (e.g. right after accepting it). */

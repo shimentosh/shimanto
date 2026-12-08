@@ -86,6 +86,29 @@ describe('HttpLicenseServer (Vibemonk partner API)', () => {
     );
   });
 
+  it('asks for the installer kit by ref, and passes on why there is none', async () => {
+    const kit = {
+      version: '1.4.0',
+      filename: 'clientos-kit-1.4.0.tar.gz',
+      sha256: '3'.repeat(64),
+      size: 2048,
+      url: 'https://bucket.test/kit?sig=get',
+    };
+    fetchMock.mockResolvedValueOnce(Response.json(kit));
+    const server = new HttpLicenseServer(env());
+    expect(await server.installer('shimanto-1042-1')).toEqual(kit);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe('https://app.vibemonk.com/v1/partner/licenses/shimanto-1042-1/installer');
+    expect(init?.method).toBe('POST');
+    fetchMock.mockResolvedValueOnce(
+      problem(422, 'No ClientOS release is available to this key yet.'),
+    );
+    await expect(server.installer('shimanto-1042-1')).rejects.toMatchObject({
+      status: 422,
+      message: 'The license server answered 422: No ClientOS release is available to this key yet.',
+    });
+  });
+
   it('is not configured without a key, and never calls out', async () => {
     const server = new HttpLicenseServer(env({ VIBEMONK_PARTNER_KEY: '' }));
     expect(server.configured).toBe(false);

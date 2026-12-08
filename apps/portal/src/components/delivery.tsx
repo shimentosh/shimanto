@@ -1,7 +1,7 @@
 'use client';
 
 import { errorMessage } from '@shimanto/sdk';
-import type { DeliveryView } from '@shimanto/types';
+import type { DeliveryView, LicenseInstaller, LicenseView } from '@shimanto/types';
 import {
   ActionButton,
   CopyButton,
@@ -10,6 +10,7 @@ import {
   Notice,
   StatusBadge,
   formatBytes,
+  formatRelative,
 } from '@shimanto/ui';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
@@ -57,6 +58,94 @@ const githubCopy: Record<DeliveryView['status'], string> = {
     'We couldn’t send the invitation yet. Check your connected GitHub account and try again, or contact support.',
   REVOKED: 'Access to this repository was removed.',
 };
+
+/** A command to copy, in a dark block: the install line, or the steps after a download. */
+function CommandBlock({ code, label }: { code: string; label: string }) {
+  return (
+    <div className="bg-ink text-canvas flex items-start justify-between gap-3 rounded-[14px] px-4 py-3">
+      <code
+        className="font-mono text-[13px] leading-relaxed break-all whitespace-pre-wrap"
+        aria-label={label}
+      >
+        {code}
+      </code>
+      <span className="[&_button]:text-canvas/70 [&_button:hover]:text-canvas shrink-0">
+        <CopyButton value={code} label={`Copy ${label.toLowerCase()}`} />
+      </span>
+    </div>
+  );
+}
+
+/**
+ * The two ways to install a licensed product, as Vibemonk's own portal shows them: one command
+ * that fetches the kit and runs it, or the kit downloaded here and run by hand. Both install the
+ * newest release the key's updates include.
+ */
+function LicenseInstall({ deliveryId, license }: { deliveryId: string; license: LicenseView }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const slug = license.productSlug ?? 'clientos';
+
+  const download = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      // A signed link that lives 30 minutes: the browser saves the file.
+      const kit = await api.post<LicenseInstaller>(
+        `/v1/account/deliveries/${deliveryId}/installer`,
+      );
+      window.location.assign(kit.url);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="border-ink/[0.07] grid gap-4 border-t pt-4">
+      {license.installCommand && (
+        <div className="grid gap-2">
+          <div>
+            <p className="text-sm font-medium">Install with one command</p>
+            <p className="text-ink-soft text-xs">On a fresh Ubuntu or Debian server, as root:</p>
+          </div>
+          <CommandBlock code={license.installCommand} label="Install command" />
+        </div>
+      )}
+      {license.installer && (
+        <div className="grid gap-2">
+          <div>
+            <p className="text-sm font-medium">
+              {license.installCommand ? 'Or download the installer' : 'Download the installer'}
+            </p>
+            <p className="text-ink-soft text-xs">
+              Upload it to the server, then unpack it and run the installer with your key:
+            </p>
+          </div>
+          <CommandBlock
+            code={`tar xzf ${slug}-kit-*.tar.gz
+cd ${slug}
+sudo ./install.sh --license-key ${license.key}`}
+            label="Install from the download"
+          />
+          <div>
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              icon="download"
+              loading={busy}
+              onClick={() => void download()}
+            >
+              {busy ? 'Preparing…' : 'Download installer'}
+            </ActionButton>
+          </div>
+          {error && <Notice tone="danger">{error}</Notice>}
+        </div>
+      )}
+    </div>
+  );
+}
 
 /** A delivery's title line: what it is on the left, where it stands on the right. */
 function DeliveryHead({ icon, title, badge }: { icon: IconName; title: string; badge: ReactNode }) {
@@ -215,6 +304,14 @@ export function DeliveryBlock({
                           : 'For life'}
                     </dd>
                   </div>
+                  {where && (
+                    <div>
+                      <dt className="inline">Last check-in: </dt>
+                      <dd className="text-ink inline">
+                        {where.lastCheckAt ? formatRelative(where.lastCheckAt) : '—'}
+                      </dd>
+                    </div>
+                  )}
                   {where?.version && (
                     <div>
                       <dt className="inline">Version: </dt>
@@ -231,20 +328,8 @@ export function DeliveryBlock({
                     </div>
                   )}
                 </dl>
-                {license.installCommand && !where && (
-                  <div>
-                    <p className="mb-2 text-sm font-medium">
-                      Install on your server with one command
-                    </p>
-                    <div className="bg-ink text-canvas flex items-start justify-between gap-3 rounded-[14px] px-4 py-3">
-                      <code className="font-mono text-[13px] leading-relaxed break-all">
-                        {license.installCommand}
-                      </code>
-                      <span className="[&_button]:text-canvas/70 [&_button:hover]:text-canvas shrink-0">
-                        <CopyButton value={license.installCommand} />
-                      </span>
-                    </div>
-                  </div>
+                {(license.installCommand || license.installer) && (
+                  <LicenseInstall deliveryId={delivery.id} license={license} />
                 )}
                 {!license.live && (
                   <p className="text-ink-soft text-sm">

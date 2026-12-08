@@ -30,6 +30,16 @@ export interface PartnerLicense {
   install: { command: string } | null;
 }
 
+/** The installer kit a key may have, as the license server hands it out: a link that lives 30 minutes. */
+export interface PartnerInstaller {
+  version: string;
+  /** e.g. clientos-kit-1.4.0.tar.gz */
+  filename: string;
+  sha256: string;
+  size: number;
+  url: string;
+}
+
 export interface IssueLicense {
   /** The license server's product slug, e.g. "clientos". */
   product: string;
@@ -64,13 +74,15 @@ export abstract class LicenseServer {
   abstract release(ref: string): Promise<PartnerLicense>;
   abstract revoke(ref: string, reason: string): Promise<PartnerLicense>;
   abstract reinstate(ref: string): Promise<PartnerLicense>;
+  /** The installer kit the key may have (newest release its updates include), as a short link. */
+  abstract installer(ref: string): Promise<PartnerInstaller>;
 }
 
 const TIMEOUT_MS = 10_000;
 /** The license server's 404 for a reference it has no key under (any other 404 is our key refused). */
 const NO_LICENSE = 'No license with that reference.';
 
-type Answer = { status: number; license: PartnerLicense | null; message: string | null };
+type Answer<T = PartnerLicense> = { status: number; license: T | null; message: string | null };
 
 @Injectable()
 export class HttpLicenseServer extends LicenseServer {
@@ -85,11 +97,11 @@ export class HttpLicenseServer extends LicenseServer {
     this.configured = Boolean(this.key);
   }
 
-  private async call(
+  private async call<T = PartnerLicense>(
     method: 'GET' | 'PUT' | 'POST',
     path: string,
     body?: unknown,
-  ): Promise<Answer> {
+  ): Promise<Answer<T>> {
     if (!this.key) {
       throw new LicenseServerError(
         'License delivery is not configured on the server (no VIBEMONK_PARTNER_KEY)',
@@ -119,7 +131,7 @@ export class HttpLicenseServer extends LicenseServer {
     } catch {
       data = null;
     }
-    if (res.ok) return { status: res.status, license: data as PartnerLicense, message: null };
+    if (res.ok) return { status: res.status, license: data as T, message: null };
     // Problem details: `detail` is the sentence (`message` repeats it for older callers).
     const problem = (data && typeof data === 'object' ? data : {}) as {
       detail?: unknown;
@@ -131,7 +143,7 @@ export class HttpLicenseServer extends LicenseServer {
   }
 
   /** Any 404 but "no license" is the server refusing our key (every key refusal looks the same). */
-  private failure(answer: Answer): LicenseServerError {
+  private failure(answer: Answer<unknown>): LicenseServerError {
     return new LicenseServerError(
       answer.status === 404 && answer.message !== NO_LICENSE
         ? 'The license server refused the partner key (revoked, or the wrong server)'
@@ -140,12 +152,12 @@ export class HttpLicenseServer extends LicenseServer {
     );
   }
 
-  private async must(
+  private async must<T = PartnerLicense>(
     method: 'GET' | 'PUT' | 'POST',
     path: string,
     body?: unknown,
-  ): Promise<PartnerLicense> {
-    const answer = await this.call(method, path, body);
+  ): Promise<T> {
+    const answer = await this.call<T>(method, path, body);
     if (answer.license) return answer.license;
     throw this.failure(answer);
   }
@@ -175,5 +187,9 @@ export class HttpLicenseServer extends LicenseServer {
 
   reinstate(ref: string) {
     return this.must('POST', this.path(ref, '/reinstate'));
+  }
+
+  installer(ref: string) {
+    return this.must<PartnerInstaller>('POST', this.path(ref, '/installer'));
   }
 }

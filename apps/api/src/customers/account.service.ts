@@ -248,6 +248,11 @@ export class AccountService {
     return this.deliveryView(customerId, deliveryId);
   }
 
+  /** The installer kit for the buyer's license key, as a link that lives 30 minutes. */
+  licenseInstaller(customerId: string, deliveryId: string) {
+    return this.fulfillment.licenseInstaller(customerId, deliveryId);
+  }
+
   private async deliveryView(customerId: string, deliveryId: string) {
     const d = await this.prisma.delivery.findFirstOrThrow({
       where: { id: deliveryId, customerId },
