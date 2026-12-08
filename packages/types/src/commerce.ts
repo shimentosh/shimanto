@@ -186,6 +186,14 @@ export const ProductFileInputSchema = z.object({
   version: z.string().trim().max(40).optional(),
 });
 
+/** A product slug at the license server (Vibemonk's), e.g. "clientos". */
+export const LicenseProductSlugSchema = z
+  .string()
+  .trim()
+  .regex(/^[a-z0-9][a-z0-9-]{1,39}$/, 'A license product is a slug like clientos');
+/** Months of updates a license key includes (null = for life). */
+export const LicenseUpdateMonthsSchema = z.number().int().min(1).max(600);
+
 export const ProductInputSchema = z
   .object({
     slug: SlugSchema,
@@ -211,6 +219,12 @@ export const ProductInputSchema = z
     deliverManual: z.boolean().default(false),
     /** What a manual delivery is and when it arrives, shown to buyers. */
     manualNote: z.string().trim().max(300).nullish(),
+    /** A license key from the license server, issued automatically once the order is paid. */
+    deliverLicense: z.boolean().default(false),
+    /** The license server's product slug, e.g. "clientos". */
+    licenseProduct: LicenseProductSlugSchema.nullish(),
+    /** Months of updates each key includes; null = updates for life. */
+    licenseUpdateMonths: LicenseUpdateMonthsSchema.nullish(),
     githubOwner: GitHubOwnerSchema.nullish(),
     githubRepo: GitHubRepoSchema.nullish(),
     files: z.array(ProductFileInputSchema).max(50).default([]),
@@ -237,6 +251,13 @@ export const ProductInputSchema = z
         code: 'custom',
         path: ['githubRepo'],
         message: 'Set the repository owner and name for GitHub delivery',
+      });
+    }
+    if (p.deliverLicense && !p.licenseProduct) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['licenseProduct'],
+        message: 'Name the license server’s product (e.g. clientos) for license delivery',
       });
     }
     if (p.compareAtPrice != null && p.compareAtPrice <= p.price) {
@@ -268,6 +289,9 @@ export const ProductUpdateSchema = z.object({
   deliverGithub: z.boolean().optional(),
   deliverManual: z.boolean().optional(),
   manualNote: z.string().trim().max(300).nullish(),
+  deliverLicense: z.boolean().optional(),
+  licenseProduct: LicenseProductSlugSchema.nullish(),
+  licenseUpdateMonths: LicenseUpdateMonthsSchema.nullish(),
   githubOwner: GitHubOwnerSchema.nullish(),
   githubRepo: GitHubRepoSchema.nullish(),
   files: z.array(ProductFileInputSchema).max(50).optional(),
@@ -319,6 +343,10 @@ export const AdminProductSchema = z.object({
   deliverGithub: z.boolean(),
   deliverManual: z.boolean(),
   manualNote: z.string().nullable(),
+  deliverLicense: z.boolean(),
+  licenseProduct: z.string().nullable(),
+  /** Null = updates for life. */
+  licenseUpdateMonths: z.number().int().nullable(),
   githubOwner: z.string().nullable(),
   githubRepo: z.string().nullable(),
   /** Community invites for buyers only. */
@@ -515,6 +543,33 @@ export const DeliveryFileSchema = z.object({
 });
 export type DeliveryFile = z.infer<typeof DeliveryFileSchema>;
 
+/**
+ * A license key as its buyer sees it. `key` is theirs to copy; the rest comes live from the
+ * license server and is null when it couldn't be reached (`live: false`).
+ */
+export const LicenseViewSchema = z.object({
+  key: z.string(),
+  status: z.enum(['active', 'revoked']),
+  /** Null = updates for life. */
+  updatesUntil: z.string().nullable(),
+  /** Where the key runs now; null = not activated anywhere. */
+  activation: z
+    .object({
+      domain: z.string().nullable(),
+      activatedAt: z.string(),
+      lastCheckAt: z.string().nullable(),
+      version: z.string().nullable(),
+    })
+    .nullable(),
+  /** Domain changes spent of those the key may make in its life. */
+  domainChanges: z.object({ used: z.number().int(), allowed: z.number().int() }).nullable(),
+  /** The one-line install command for a server, with the key in it. */
+  installCommand: z.string().nullable(),
+  /** False when the license server couldn't be reached: only the key is shown. */
+  live: z.boolean(),
+});
+export type LicenseView = z.infer<typeof LicenseViewSchema>;
+
 /** A delivery as a customer sees it: friendly status, no internal errors or credentials. */
 export const DeliveryViewSchema = z.object({
   id: z.string(),
@@ -536,6 +591,8 @@ export const DeliveryViewSchema = z.object({
     .nullable(),
   /** MANUAL deliveries: what is sent by hand and when (from the product). */
   note: z.string().nullable().default(null),
+  /** LICENSE deliveries, once the key is issued: the key and where it stands. */
+  license: LicenseViewSchema.nullable().default(null),
 });
 export type DeliveryView = z.infer<typeof DeliveryViewSchema>;
 

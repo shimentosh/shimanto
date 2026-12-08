@@ -8,6 +8,7 @@ import {
   UpdatesService,
 } from '../customers/updates.js';
 import { GitHubClient, HttpGitHubClient } from '../github/github.client.js';
+import { HttpLicenseServer, LicenseServer } from '../licenses/license-server.js';
 import { GitHubController } from '../github/github.controller.js';
 import { MediaModule } from '../media/media.module.js';
 import { CheckoutService } from './checkout.service.js';
@@ -65,7 +66,15 @@ import { UnpaidLeadsService } from './unpaid-leads.service.js';
     { provide: PaymentsGateway, useClass: StripeGateway },
     { provide: PaypalGateway, useClass: HttpPaypalGateway },
     { provide: GitHubClient, useClass: HttpGitHubClient },
+    { provide: LicenseServer, useClass: HttpLicenseServer },
   ],
-  exports: [PaymentsGateway, PaypalGateway, PaymentConfigService, GitHubClient, FulfillmentService],
+  exports: [
+    PaymentsGateway,
+    PaypalGateway,
+    PaymentConfigService,
+    GitHubClient,
+    LicenseServer,
+    FulfillmentService,
+  ],
 })
 export class CommerceModule {}

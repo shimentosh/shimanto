@@ -140,6 +140,17 @@ export const EnvSchema = z
     /** Secret of the App's webhook (member / repository invitation events). */
     GITHUB_WEBHOOK_SECRET: z.string().min(16).optional(),
     GITHUB_TOKEN: z.string().optional(),
+
+    /**
+     * License delivery: Vibemonk's partner API issues the license keys the store sells (ClientOS),
+     * so buyers never need a Vibemonk account. The key is minted in admin.vibemonk.com → Settings →
+     * Integrations → Partners. Unset = license deliveries fail with a note until it is set.
+     */
+    VIBEMONK_PARTNER_URL: z.url().default('https://app.vibemonk.com/v1/partner'),
+    VIBEMONK_PARTNER_KEY: z
+      .string()
+      .regex(/^cdk_prt_[A-Za-z0-9_-]{43}$/, 'a Vibemonk partner key (cdk_prt_…)')
+      .optional(),
   })
   .superRefine((env, ctx) => {
     if (env.NODE_ENV !== 'production') return;

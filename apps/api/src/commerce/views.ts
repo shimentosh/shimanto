@@ -123,6 +123,8 @@ export function toDeliveryView(
           }
         : null,
     note: d.type === 'MANUAL' ? d.product.manualNote : null,
+    // Filled in by LicenseViews (the key is opened and the license server asked), never here.
+    license: null,
   };
 }
 
@@ -226,6 +228,8 @@ export function toAdminDelivery(
     githubRepo: d.githubRepo,
     githubLogin: d.githubLogin,
     githubInvitationId: d.githubInvitationId,
+    licenseRef: d.licenseRef,
+    licenseLast4: d.licenseLast4,
     attempts: d.attempts,
     lastError: d.lastError,
     lastSyncedAt: iso(d.lastSyncedAt),

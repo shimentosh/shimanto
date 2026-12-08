@@ -83,8 +83,11 @@ export interface EmailContent {
    */
   media?: { imageUrl: string; url: string; alt: string; caption?: string };
   cta?: { label: string; url: string };
-  /** A one-time code shown large, above the CTA (e.g. a 6-digit sign-in code). */
-  code?: { label: string; value: string };
+  /**
+   * A code shown large, above the CTA (e.g. a 6-digit sign-in code). `long` sets a longer value
+   * (a license key) smaller, so it fits a phone and breaks rather than overflows.
+   */
+  code?: { label: string; value: string; long?: boolean };
   /** Key/value rows (order totals, account details…). */
   details?: Array<[string, string]>;
   /** Line items: name + amount. */
@@ -152,7 +155,7 @@ export function renderEmail(content: EmailContent, ctx: LayoutContext): Rendered
   const code = content.code
     ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 24px;background:${BRAND.canvas};border-radius:12px"><tr><td align="center" style="padding:20px 16px">
 <p style="margin:0 0 8px;font-size:13px;color:${BRAND.inkSoft}">${escapeHtml(content.code.label)}</p>
-<p style="margin:0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:34px;line-height:1.1;font-weight:700;letter-spacing:0.18em;color:${BRAND.ink}">${escapeHtml(content.code.value)}</p>
+<p style="margin:0;font-family:'SFMono-Regular',Menlo,Consolas,monospace;${content.code.long ? 'font-size:19px;line-height:1.4;letter-spacing:0.04em;word-break:break-all' : 'font-size:34px;line-height:1.1;letter-spacing:0.18em'};font-weight:700;color:${BRAND.ink}">${escapeHtml(content.code.value)}</p>
 </td></tr></table>`
     : '';
 

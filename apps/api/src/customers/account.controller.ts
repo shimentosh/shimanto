@@ -133,7 +133,7 @@ export class AccountController {
   @Get('products')
   @ApiZodResponse(z.array(OwnedProductSchema))
   products(@CurrentCustomerId() customerId: string) {
-    return this.account.products(customerId);
+    return this.account.products(customerId, { live: true });
   }
 
   @Get('downloads')
@@ -162,6 +162,18 @@ export class AccountController {
   @ApiZodResponse(DeliveryViewSchema)
   retry(@CurrentCustomerId() customerId: string, @Param('id') id: string) {
     return this.account.retryDelivery(customerId, id);
+  }
+
+  /**
+   * Free a license key from the domain it is active on, to activate it on another server. The
+   * license server counts the move when the key activates elsewhere.
+   */
+  @Post('deliveries/:id/release')
+  @HttpCode(200)
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @ApiZodResponse(DeliveryViewSchema)
+  release(@CurrentCustomerId() customerId: string, @Param('id') id: string) {
+    return this.account.releaseLicense(customerId, id);
   }
 
   /** Check GitHub for the invitation state now (e.g. right after accepting it). */

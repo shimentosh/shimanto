@@ -60,7 +60,7 @@ const product = {
       'ClientOS puts your whole client operation in one portal on your own domain: your services for sale, orders that move from brief to delivery, messages next to the work, invoices, subscriptions and a help desk.',
       'Your clients see your name, logo and colours everywhere, in the portal, the emails and the invoices. There is no limit on clients or team members, and no monthly fee.',
       'It runs on your own server. One command installs it, then you finish the setup in your browser, with a video tutorial for every step.',
-      'This is the Bangladesh price of the Standard package, paid once in taka by bKash or Nagad. Your license key and install guide are sent once payment is confirmed.',
+      'This is the Bangladesh price, paid once in taka by bKash or Nagad, with updates for life. Your license key arrives by email and in your account as soon as your payment is confirmed.',
     ].join('\n\n'),
     highlights: [
       'One-time payment, no monthly fee',
@@ -72,7 +72,7 @@ const product = {
       'The whole portal, with every feature',
       'Unlimited clients and team members',
       'Your name, logo, colours and domain throughout',
-      '12 months of updates',
+      'Lifetime updates',
       'Priority support',
       'Step-by-step guide, video tutorials and a one-command installer',
       'License for one business',
@@ -103,7 +103,7 @@ const product = {
     faq: [
       {
         q: 'How do I get it after paying?',
-        a: 'Once your bKash or Nagad payment is confirmed, we send your license key and the install guide to your email.',
+        a: 'As soon as your bKash or Nagad payment is confirmed, your license key arrives by email and in your account at my.shimanto.xyz, with the install guide. No other account is needed.',
       },
       {
         q: 'Who installs it?',
@@ -114,14 +114,15 @@ const product = {
         a: 'No. You pay once. Your only running cost is your own server, paid to your hosting company.',
       },
       {
-        q: 'What happens when the 12 months of updates end?',
-        a: 'Nothing stops. ClientOS keeps running on the version you have, and support carries on.',
+        q: 'Do I get future updates?',
+        a: 'Yes, for life. Every new version of ClientOS is yours at no extra cost.',
       },
     ],
     demoUrl: 'https://getclientos.com/demo',
-    deliverManual: true,
-    manualNote:
-      'Your ClientOS license key and install guide, sent to your email once your payment is confirmed.',
+    // The key comes from Vibemonk's license server the moment the order is paid (updates for life).
+    deliverLicense: true,
+    licenseProduct: 'clientos',
+    licenseUpdateMonths: null,
     setupGuideUrl: 'https://getclientos.com/docs/installation',
   },
 } as const;

@@ -82,7 +82,7 @@ export const clientOsBdV2 = {
     },
     ticks: [
       { icon: 'bolt', text: 'License after payment' },
-      { icon: 'repeat', text: '12 months of updates' },
+      { icon: 'repeat', text: 'Lifetime updates' },
       { icon: 'lock', text: 'Pay by bKash or Nagad' },
     ] satisfies Array<{ icon: IconName; text: string }>,
     window: 'portal.youragency.com / dashboard',
@@ -342,7 +342,7 @@ export const clientOsBdV2 = {
     points: [
       { icon: 'users', text: 'Unlimited clients and team members' },
       { icon: 'palette', text: 'Your name, logo and domain' },
-      { icon: 'repeat', text: '12 months of updates' },
+      { icon: 'repeat', text: 'Lifetime updates' },
     ] satisfies Array<{ icon: IconName; text: string }>,
     buy: 'Own it for {price}',
   },
@@ -368,7 +368,7 @@ export const clientOsBdV2 = {
     },
     promises: [
       { icon: 'tag', title: 'Pay once', body: 'No subscription, ever' },
-      { icon: 'repeat', title: '12 months of updates', body: 'Then it keeps running' },
+      { icon: 'repeat', title: 'Lifetime updates', body: 'Every new version, free' },
       { icon: 'cloud', title: 'Your own server', body: 'Your data stays with you' },
       { icon: 'users', title: 'No seat fees', body: 'Unlimited team members' },
     ] satisfies Array<{ icon: IconName; title: string; body: string }>,

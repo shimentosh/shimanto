@@ -1,3 +1,4 @@
+import type { LicenseView } from '@shimanto/types';
 import {
   Inject,
   Injectable,
@@ -18,6 +19,12 @@ import type {
   Order,
 } from '../generated/prisma/client.js';
 import { GitHubClient } from '../github/github.client.js';
+import { type SecretBox, settingsBox } from '../common/secret-box.js';
+import {
+  LicenseServer,
+  LicenseServerError,
+  type PartnerLicense,
+} from '../licenses/license-server.js';
 import { JobsService } from '../jobs/jobs.types.js';
 import { EmailService } from '../mail/email.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -38,25 +45,65 @@ const SYNC_INTERVAL_MS = 2 * 60_000;
 type DeliveryWithContext = Delivery & {
   order: Order;
   customer: Customer;
-  product: { name: string; githubOwner: string | null; githubRepo: string | null };
+  product: {
+    name: string;
+    githubOwner: string | null;
+    githubRepo: string | null;
+    licenseProduct: string | null;
+    licenseUpdateMonths: number | null;
+    setupGuideUrl: string | null;
+  };
 };
 
 const withContext = {
   order: true,
   customer: true,
-  product: { select: { name: true, githubOwner: true, githubRepo: true } },
+  product: {
+    select: {
+      name: true,
+      githubOwner: true,
+      githubRepo: true,
+      licenseProduct: true,
+      licenseUpdateMonths: true,
+      setupGuideUrl: true,
+    },
+  },
 } as const;
 
 /**
+ * Where an order item's key is filed at the license server: the store, the order number and the
+ * item's place in the order, e.g. "shimanto-1042-1". Readable in Vibemonk's Partner sales, and
+ * fixed once the order exists, so issuing again answers the same key.
+ */
+/** A key as its buyer sees it: the key always; where it runs only from a live answer. */
+export function licenseViewOf(key: string, live: PartnerLicense | null): LicenseView {
+  return {
+    key,
+    status: live?.status ?? 'active',
+    updatesUntil: live ? live.updatesUntil : null,
+    activation: live?.activation ?? null,
+    domainChanges: live?.domainChanges ?? null,
+    installCommand: live?.install?.command ?? null,
+    live: Boolean(live),
+  };
+}
+
+export function licenseRefFor(orderNumber: number, position: number): string {
+  return `shimanto-${orderNumber}-${position}`;
+}
+
+/**
  * Turns an entitled order into deliveries, one per order item and delivery method:
- * private R2 files (READY at once), GitHub repository access (invitation via the App) and
- * manual deliveries (PENDING until an admin sends it by hand and marks it delivered).
+ * private R2 files (READY at once), GitHub repository access (invitation via the App), license
+ * keys from the license server (READY once issued) and manual deliveries (PENDING until an admin
+ * sends it by hand and marks it delivered).
  * Every step is idempotent: deliveries are unique per item + type, work on a delivery is claimed
  * with an optimistic lock, and emails carry idempotency keys, so retries never duplicate.
  */
 @Injectable()
 export class FulfillmentService implements OnModuleInit {
   private readonly logger = new Logger('Fulfillment');
+  private readonly box: SecretBox;
 
   constructor(
     private readonly prisma: PrismaService,
@@ -66,8 +113,11 @@ export class FulfillmentService implements OnModuleInit {
     private readonly audit: AuditService,
     private readonly analytics: AnalyticsService,
     private readonly unpaidLeads: UnpaidLeadsService,
+    private readonly licenses: LicenseServer,
     @Inject(ENV) private readonly env: Env,
-  ) {}
+  ) {
+    this.box = settingsBox(env);
+  }
 
   onModuleInit() {
     this.jobs.register('fulfillment.run', ({ orderId }) => this.run(orderId));
@@ -81,7 +131,9 @@ export class FulfillmentService implements OnModuleInit {
   async run(orderId: string): Promise<void> {
     const order = await this.prisma.order.findUnique({
       where: { id: orderId },
-      include: { items: { include: { product: true } } },
+      include: {
+        items: { include: { product: true }, orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+      },
     });
     if (!order || !ENTITLED_ORDER.includes(order.status)) return;
     // They paid: a follow-up lead from an earlier unpaid order is won, never in the way.
@@ -89,11 +141,12 @@ export class FulfillmentService implements OnModuleInit {
       .markWon(orderId)
       .catch((error: Error) => this.logger.warn(`Lead not marked won: ${error.message}`));
 
-    for (const item of order.items) {
+    for (const [index, item] of order.items.entries()) {
       const types: DeliveryType[] = [
         ...(item.product.deliverFiles ? (['R2'] as const) : []),
         ...(item.product.deliverGithub ? (['GITHUB'] as const) : []),
         ...(item.product.deliverManual ? (['MANUAL'] as const) : []),
+        ...(item.product.deliverLicense ? (['LICENSE'] as const) : []),
       ];
       for (const type of types) {
         await this.prisma.delivery.upsert({
@@ -108,6 +161,7 @@ export class FulfillmentService implements OnModuleInit {
             ...(type === 'GITHUB'
               ? { githubOwner: item.product.githubOwner, githubRepo: item.product.githubRepo }
               : {}),
+            ...(type === 'LICENSE' ? { licenseRef: licenseRefFor(order.number, index + 1) } : {}),
           },
           update: {},
         });
@@ -145,7 +199,9 @@ export class FulfillmentService implements OnModuleInit {
     for (const delivery of pending) {
       // Sent by hand: it waits, PENDING, until an admin marks it delivered.
       if (delivery.type === 'MANUAL') continue;
-      if (delivery.type === 'R2') {
+      if (delivery.type === 'LICENSE') {
+        await this.deliverLicense(delivery);
+      } else if (delivery.type === 'R2') {
         const count = await this.deliverFiles(delivery);
         if (count > 0) {
           readyFiles.push(delivery.product.name);
@@ -211,6 +267,142 @@ export class FulfillmentService implements OnModuleInit {
       data: { status: 'READY', lastError: null, deliveredAt: new Date(), revokedAt: null },
     });
     return files;
+  }
+
+  // ───────────── License keys ─────────────
+
+  /**
+   * The license keys behind these deliveries, as their buyer sees them: only issued keys (READY)
+   * of entitled orders, each opened from its seal. With `live`, the license server is asked where
+   * each key runs; when it can't be reached the key still shows, with `live: false`.
+   */
+  async licenseViews(
+    deliveryIds: string[],
+    opts: { live: boolean },
+  ): Promise<Map<string, LicenseView>> {
+    const views = new Map<string, LicenseView>();
+    if (!deliveryIds.length) return views;
+    const rows = await this.prisma.delivery.findMany({
+      where: {
+        id: { in: deliveryIds },
+        type: 'LICENSE',
+        status: 'READY',
+        licenseKeySealed: { not: null },
+        order: { status: { in: ENTITLED_ORDER } },
+      },
+      select: { id: true, licenseRef: true, licenseKeySealed: true },
+    });
+    await Promise.all(
+      rows.map(async (row) => {
+        const key = row.licenseKeySealed ? this.box.open(row.licenseKeySealed) : null;
+        if (!key) return;
+        const live =
+          opts.live && row.licenseRef && this.licenses.configured
+            ? await this.licenses.get(row.licenseRef).catch((error: Error) => {
+                this.logger.warn(`License ${row.licenseRef} not read: ${error.message}`);
+                return null;
+              })
+            : null;
+        views.set(row.id, licenseViewOf(key, live));
+      }),
+    );
+    return views;
+  }
+
+  /**
+   * The buyer frees their key from the domain it runs on, to move it to another server. Only an
+   * issued key of an entitled order of theirs; the license server's refusal is passed on.
+   */
+  async releaseLicense(customerId: string, deliveryId: string): Promise<void> {
+    const delivery = await this.prisma.delivery.findFirst({
+      where: {
+        id: deliveryId,
+        customerId,
+        type: 'LICENSE',
+        status: 'READY',
+        order: { status: { in: ENTITLED_ORDER } },
+      },
+      select: { id: true, orderId: true, licenseRef: true },
+    });
+    if (!delivery?.licenseRef) unprocessable('This license isn’t available');
+    try {
+      await this.licenses.release(delivery.licenseRef);
+    } catch (error) {
+      const status = error instanceof LicenseServerError ? error.status : undefined;
+      // The server's own sentence when it refused (e.g. "This key is not active anywhere.").
+      unprocessable(
+        status && status >= 400 && status < 500 && status !== 404
+          ? (error as Error).message.replace(/^The license server answered \d+: /, '')
+          : 'The license server couldn’t be reached. Try again in a minute.',
+      );
+    }
+    await this.audit.record(SYSTEM, 'delivery.license.release', 'Delivery', delivery.id, {
+      orderId: delivery.orderId,
+      by: 'customer',
+      customerId,
+    });
+  }
+
+  /**
+   * Asks the license server for the item's key (idempotent by its ref, so a retry gets the same
+   * key), keeps it sealed, and emails the buyer that it is ready. A failure is FAILED with the
+   * reason, for an admin or the buyer to retry.
+   */
+  private async deliverLicense(delivery: DeliveryWithContext): Promise<void> {
+    if (!(await this.claim(delivery))) return;
+    const { customer, product } = delivery;
+    const ref = delivery.licenseRef;
+    const fail = (lastError: string) =>
+      this.prisma.delivery.update({
+        where: { id: delivery.id },
+        data: { status: 'FAILED', lastError: lastError.slice(0, 500), lastSyncedAt: new Date() },
+      });
+    if (!ref) return void (await fail('The delivery has no license reference'));
+    if (!product.licenseProduct) {
+      return void (await fail('The product names no license product (e.g. clientos)'));
+    }
+    try {
+      let license = await this.licenses.issue(ref, {
+        product: product.licenseProduct,
+        buyer: { email: customer.email, name: customer.name },
+        updateMonths: product.licenseUpdateMonths,
+        note: `${product.name}, order #${delivery.order.number}`,
+      });
+      // Issued before, then revoked (an order that was cancelled and is paid again): back on.
+      if (license.status === 'revoked') license = await this.licenses.reinstate(ref);
+      await this.prisma.delivery.update({
+        where: { id: delivery.id },
+        data: {
+          status: 'READY',
+          licenseKeySealed: this.box.seal(license.key),
+          licenseLast4: license.keyLast4,
+          lastError: null,
+          lastSyncedAt: new Date(),
+          deliveredAt: new Date(),
+          revokedAt: null,
+        },
+      });
+      await this.email.send('licenseReady', {
+        to: customer.email,
+        customerId: customer.id,
+        orderId: delivery.orderId,
+        idempotencyKey: `delivery:${delivery.id}:license`,
+        data: {
+          name: customer.name,
+          productName: product.name,
+          orderNumber: delivery.order.number,
+          licenseKey: license.key,
+          installCommand: license.install?.command ?? null,
+          updatesUntil: license.updatesUntil,
+          url: this.portal(`/orders/${delivery.order.number}`),
+          guideUrl: product.setupGuideUrl,
+        },
+      });
+    } catch (error) {
+      const message = (error as Error).message;
+      this.logger.warn(`License delivery ${delivery.id} failed: ${message}`);
+      await fail(message);
+    }
   }
 
   // ───────────── GitHub repository access ─────────────
@@ -395,6 +587,7 @@ export class FulfillmentService implements OnModuleInit {
       include: withContext,
     });
     if (reset.type === 'R2') await this.deliverFiles(reset);
+    else if (reset.type === 'LICENSE') await this.deliverLicense(reset);
     else await this.deliverGithub(reset);
     await this.recompute(delivery.orderId);
     await this.audit.record(actor, 'delivery.retry', 'Delivery', deliveryId, {
@@ -529,6 +722,19 @@ export class FulfillmentService implements OnModuleInit {
     const owner = delivery.githubOwner;
     const repo = delivery.githubRepo;
 
+    // A key that was issued is revoked at the license server, so it stops working on the install.
+    if (delivery.type === 'LICENSE' && delivery.licenseRef && delivery.licenseKeySealed) {
+      try {
+        await this.licenses.revoke(delivery.licenseRef, reason);
+      } catch (error) {
+        const message = `Revoke failed: ${(error as Error).message}`.slice(0, 500);
+        await this.prisma.delivery.update({
+          where: { id: delivery.id },
+          data: { lastError: message },
+        });
+        throw new UnprocessableEntityException(message);
+      }
+    }
     if (delivery.type === 'GITHUB' && owner && repo && this.github.mode) {
       const stillGranted = await this.prisma.delivery.count({
         where: {

@@ -444,6 +444,52 @@ export const templates = {
   })) satisfies Template<never>,
 
   /**
+   * A license key was issued for a paid order (LICENSE delivery). The key is in the email, as the
+   * sales page promises, and in the portal with the install command and where it is active.
+   */
+  licenseReady: ((d: {
+    name: string | null;
+    productName: string;
+    orderNumber: number;
+    licenseKey: string;
+    /** The one-line install command, when the product has an installer. */
+    installCommand?: string | null;
+    /** Null = updates for life. */
+    updatesUntil?: string | null;
+    /** The order's page in the portal: the key, the install command, the domain it runs on. */
+    url: string;
+    /** How to install it, step by step. */
+    guideUrl?: string | null;
+  }) => ({
+    subject: `Your ${d.productName} license key`,
+    content: {
+      preview: `Your ${d.productName} license key is ready.`,
+      eyebrow: `Order #${d.orderNumber}`,
+      heading: 'Your license key is ready',
+      greeting: hello(d.name),
+      paragraphs: [
+        `Here is your ${d.productName} license key. Keep it safe: it activates ${d.productName} on your own domain.`,
+        d.installCommand
+          ? 'To install, follow the setup guide below. Your portal has the one-line install command with your key already in it, and shows which domain the key is active on.'
+          : 'Your portal shows the key any time, and which domain it is active on.',
+      ],
+      code: { label: 'License key', value: d.licenseKey, long: true },
+      details: [
+        [
+          'Updates',
+          d.updatesUntil
+            ? `Until ${new Date(d.updatesUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`
+            : 'For life',
+        ],
+      ],
+      cta: { label: 'Open your license', url: d.url },
+      ...guideBlock(d.guideUrl ? [{ product: d.productName, url: d.guideUrl }] : []),
+      note: 'Moving to another server or domain? Release the key in your portal first, then activate it on the new one.',
+      tone: 'build',
+    },
+  })) satisfies Template<never>,
+
+  /**
    * A product the customer owns has a new version (sent once per update to every buyer). The
    * words come from the release note, in the product's language; the fixed lines follow `lang`.
    */

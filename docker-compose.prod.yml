@@ -87,6 +87,8 @@ services:
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
       GITHUB_WEBHOOK_SECRET: ${GITHUB_WEBHOOK_SECRET:-}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      VIBEMONK_PARTNER_KEY: ${VIBEMONK_PARTNER_KEY:-}
+      VIBEMONK_PARTNER_URL: ${VIBEMONK_PARTNER_URL:-https://app.vibemonk.com/v1/partner}
 
       # First super admin, created on start when it doesn't exist yet (never overwritten).
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}

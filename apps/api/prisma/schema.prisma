@@ -95,6 +95,9 @@ enum DeliveryType {
   GITHUB
   /// Sent by hand (a license key, an install): PENDING until an admin marks it delivered (READY).
   MANUAL
+  /// A license key issued by the license server (Vibemonk's partner API) the moment the order is
+  /// paid: READY once the key exists, revoked there when the order is refunded or cancelled.
+  LICENSE
 }
 
 enum DeliveryStatus {
@@ -249,64 +252,70 @@ model Media {
 // ─────────────────────────────── Products ───────────────────────────────
 
 model Product {
-  id             String            @id @default(cuid())
+  id                  String            @id @default(cuid())
   /// URL slug. The sales page is built in the web app at /products/<slug>.
-  slug           String            @unique
-  name           String
+  slug                String            @unique
+  name                String
   /// Short description: checkout, receipts, portal.
-  summary        String?
+  summary             String?
   /// Full description (plain text / light markdown).
-  description    String?
-  type           ProductType       @default(DIGITAL_PRODUCT)
-  status         ProductStatus     @default(DRAFT)
-  visibility     ProductVisibility @default(LISTED)
+  description         String?
+  type                ProductType       @default(DIGITAL_PRODUCT)
+  status              ProductStatus     @default(DRAFT)
+  visibility          ProductVisibility @default(LISTED)
   /// Shown first in the store, with a "Featured" mark.
-  featured       Boolean           @default(false)
+  featured            Boolean           @default(false)
   /// Shown in the store as "coming soon": early access instead of a buy button, and checkout
   /// refuses it. For announcing a product before it's on sale.
-  comingSoon     Boolean           @default(false)
+  comingSoon          Boolean           @default(false)
   /// Headline under the name on the sales page.
-  tagline        String?
+  tagline             String?
   /// Short label on the card and page, e.g. "New" or "Bestseller".
-  badge          String?
+  badge               String?
   /// Up to four short points beside the price in the hero.
-  highlights     String[]          @default([])
+  highlights          String[]          @default([])
   /// Feature blocks: [{ title, body }].
-  benefits       Json              @default("[]")
+  benefits            Json              @default("[]")
   /// Product-specific questions: [{ q, a }], shown before the store-wide ones.
-  faq            Json              @default("[]")
-  demoUrl        String?
+  faq                 Json              @default("[]")
+  demoUrl             String?
   /// YouTube link, played over the first gallery image.
-  videoUrl       String?
+  videoUrl            String?
   /// Minor units (cents). 0 = free: still a normal order, with payment NOT_REQUIRED.
-  price          Int
+  price               Int
   /// Optional "was" price shown struck through.
-  compareAtPrice Int?
-  currency       String            @default("USD")
-  coverId        String?
-  features       String[]          @default([])
-  requirements   String[]          @default([])
+  compareAtPrice      Int?
+  currency            String            @default("USD")
+  coverId             String?
+  features            String[]          @default([])
+  requirements        String[]          @default([])
   /// Payment methods buyers can use, by checkout option id ("stripe", "paypal", "manual:bkash").
   /// Empty = every method set up for the product's currency.
-  paymentMethods String[]          @default([])
-  version        String?
+  paymentMethods      String[]          @default([])
+  version             String?
   /// Delivery configuration: private R2 files, a GitHub repository, sent by hand, or a mix.
-  deliverFiles   Boolean           @default(false)
-  deliverGithub  Boolean           @default(false)
-  deliverManual  Boolean           @default(false)
+  deliverFiles        Boolean           @default(false)
+  deliverGithub       Boolean           @default(false)
+  deliverManual       Boolean           @default(false)
   /// Manual delivery: what the buyer gets and when, e.g. "License key by email within a day".
-  manualNote     String?
+  manualNote          String?
+  /// License delivery: a key from the license server, issued automatically once paid.
+  deliverLicense      Boolean           @default(false)
+  /// The license server's product slug, e.g. "clientos". Set by an admin only.
+  licenseProduct      String?
+  /// Months of updates each key includes. Null = updates for life.
+  licenseUpdateMonths Int?
   /// Community invite links for buyers only: [{ label, url }] (WhatsApp, Discord, Telegram…).
   /// Never sent in public responses; shown in the portal and paid/confirmation emails.
-  communityLinks Json              @default("[]")
+  communityLinks      Json              @default("[]")
   /// Step-by-step setup guide (an https page), sent to buyers with their delivery.
-  setupGuideUrl  String?
+  setupGuideUrl       String?
   /// Trusted repository, set by an admin only. Never taken from customer input.
-  githubOwner    String?
-  githubRepo     String?
-  publishedAt    DateTime?
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  githubOwner         String?
+  githubRepo          String?
+  publishedAt         DateTime?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 
   cover      Media?          @relation(fields: [coverId], references: [id], onDelete: SetNull)
   files      ProductFile[]
@@ -580,6 +589,11 @@ model Delivery {
   githubUserId       String?
   githubLogin        String?
   githubInvitationId String?
+  /// LICENSE: the reference the key is filed under at the license server (unique per order item),
+  /// the key itself sealed with the settings box (shown to its buyer only), and its last four.
+  licenseRef         String?        @unique
+  licenseKeySealed   String?
+  licenseLast4       String?
   attempts           Int            @default(0)
   /// Internal only; customers see a friendly status.
   lastError          String?

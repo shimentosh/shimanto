@@ -103,10 +103,11 @@ export const OrderSourceSchema = z.enum(['CHECKOUT', 'ADMIN']);
 export type OrderSource = z.infer<typeof OrderSourceSchema>;
 
 /**
- * How a product reaches the buyer: private R2 files, GitHub repository access, or sent by hand
- * (MANUAL: a license key or an install, pending until an admin marks it delivered).
+ * How a product reaches the buyer: private R2 files, GitHub repository access, sent by hand
+ * (MANUAL: a license key or an install, pending until an admin marks it delivered), or a license
+ * key issued automatically by the license server once paid (LICENSE).
  */
-export const DeliveryTypeSchema = z.enum(['R2', 'GITHUB', 'MANUAL']);
+export const DeliveryTypeSchema = z.enum(['R2', 'GITHUB', 'MANUAL', 'LICENSE']);
 export type DeliveryType = z.infer<typeof DeliveryTypeSchema>;
 
 export const DeliveryStatusSchema = z.enum([

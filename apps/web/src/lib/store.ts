@@ -128,6 +128,7 @@ function specsFor(api: PublicProduct): ProductContent['specs'] {
         : 'Download'),
     api.requiresGithub && 'Private GitHub repository',
     api.deliveryMethods.includes('MANUAL') && (api.manualNote ?? 'Sent to you by hand'),
+    api.deliveryMethods.includes('LICENSE') && 'License key, by email the moment you pay',
   ].filter(Boolean);
   return [
     ...(api.version ? [{ label: 'Version', value: api.version }] : []),

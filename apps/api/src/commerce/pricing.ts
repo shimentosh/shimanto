@@ -16,6 +16,7 @@ export interface PricedProduct {
   deliverGithub: boolean;
   /** Sent by hand after payment. Optional so older callers and fixtures stay valid. */
   deliverManual?: boolean;
+  deliverLicense?: boolean;
 }
 
 export interface CartLine {
@@ -48,7 +49,7 @@ export interface PricedLine {
   quantity: number;
   discount: number;
   total: number;
-  deliveryMethods: Array<'R2' | 'GITHUB' | 'MANUAL'>;
+  deliveryMethods: Array<'R2' | 'GITHUB' | 'MANUAL' | 'LICENSE'>;
 }
 
 export interface PricedCart {
@@ -120,6 +121,7 @@ export function priceCart(
         ...(product.deliverFiles ? (['R2'] as const) : []),
         ...(product.deliverGithub ? (['GITHUB'] as const) : []),
         ...(product.deliverManual ? (['MANUAL'] as const) : []),
+        ...(product.deliverLicense ? (['LICENSE'] as const) : []),
       ],
     };
   });

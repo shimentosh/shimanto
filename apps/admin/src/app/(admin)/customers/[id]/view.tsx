@@ -176,7 +176,9 @@ export function CustomerView() {
                   ? 'Files'
                   : d.type === 'MANUAL'
                     ? 'Sent by hand'
-                    : `GitHub ${d.githubOwner}/${d.githubRepo}`,
+                    : d.type === 'LICENSE'
+                      ? `License key${d.licenseLast4 ? ` ····-${d.licenseLast4}` : ''}`
+                      : `GitHub ${d.githubOwner}/${d.githubRepo}`,
             },
             { key: 'status', header: 'Status', cell: (d) => <StatusBadge status={d.status} /> },
             {

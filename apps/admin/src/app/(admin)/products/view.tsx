@@ -128,7 +128,16 @@ function Delivery({ product }: { product: AdminProduct }) {
           <Icon name="send" className="size-3.5" /> By hand
         </span>
       )}
-      {!product.deliverFiles && !product.deliverGithub && !product.deliverManual && '—'}
+      {product.deliverLicense && (
+        <span className="inline-flex items-center gap-1">
+          <Icon name="key" className="size-3.5" /> {product.licenseProduct ?? 'License'}
+        </span>
+      )}
+      {!product.deliverFiles &&
+        !product.deliverGithub &&
+        !product.deliverManual &&
+        !product.deliverLicense &&
+        '—'}
     </span>
   );
 }

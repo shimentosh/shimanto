@@ -122,6 +122,11 @@ export function ProductForm({
     deliverGithub: product?.deliverGithub ?? false,
     deliverManual: product?.deliverManual ?? false,
     manualNote: product?.manualNote ?? '',
+    deliverLicense: product?.deliverLicense ?? false,
+    licenseProduct: product?.licenseProduct ?? '',
+    /** "" = updates for life. */
+    licenseUpdateMonths:
+      product?.licenseUpdateMonths == null ? '' : String(product.licenseUpdateMonths),
     githubOwner: product?.githubOwner ?? '',
     githubRepo: product?.githubRepo ?? '',
     paymentMethods: product?.paymentMethods ?? [],
@@ -268,6 +273,9 @@ export function ProductForm({
       deliverGithub: form.deliverGithub,
       deliverManual: form.deliverManual,
       manualNote: form.manualNote.trim() || null,
+      deliverLicense: form.deliverLicense,
+      licenseProduct: form.licenseProduct.trim() || null,
+      licenseUpdateMonths: form.licenseUpdateMonths ? Number(form.licenseUpdateMonths) : null,
       githubOwner: form.githubOwner.trim() || null,
       githubRepo: form.githubRepo.trim() || null,
       paymentMethods: form.paymentMethods,
@@ -970,6 +978,63 @@ export function ProductForm({
                 <p className="text-ink-soft text-sm">
                   Customers never choose the repository; only this setting is used.
                 </p>
+              </div>
+            )}
+          </div>
+          <div>
+            <Checkbox
+              label="License key (Vibemonk)"
+              description="A license key is issued by Vibemonk's license server the moment the order is paid, emailed to the buyer and shown in their portal. Buyers need no Vibemonk account. Refunds and cancellations revoke it."
+              checked={form.deliverLicense}
+              onChange={(e) => set('deliverLicense')(e.target.checked)}
+            />
+            {form.deliverLicense && (
+              <div className="border-ink/10 mt-4 ml-7 grid gap-4 border-l pl-5 sm:grid-cols-2">
+                <Field
+                  label="License product"
+                  error={f.licenseProduct}
+                  hint="The product's slug at the license server."
+                >
+                  {(p) => (
+                    <Input
+                      {...p}
+                      value={form.licenseProduct}
+                      onChange={(e) => set('licenseProduct')(e.target.value.toLowerCase())}
+                      placeholder="clientos"
+                    />
+                  )}
+                </Field>
+                <Field
+                  label="Updates"
+                  error={f.licenseUpdateMonths}
+                  hint="How long each key gets new versions."
+                >
+                  {(p) => (
+                    <Select
+                      {...p}
+                      value={form.licenseUpdateMonths}
+                      onChange={(e) => set('licenseUpdateMonths')(e.target.value)}
+                    >
+                      <option value="">For life</option>
+                      {[
+                        ...new Set([
+                          3,
+                          6,
+                          12,
+                          24,
+                          36,
+                          ...(form.licenseUpdateMonths ? [Number(form.licenseUpdateMonths)] : []),
+                        ]),
+                      ]
+                        .sort((a, b) => a - b)
+                        .map((m) => (
+                          <option key={m} value={String(m)}>
+                            {m} months
+                          </option>
+                        ))}
+                    </Select>
+                  )}
+                </Field>
               </div>
             )}
           </div>

@@ -45,6 +45,11 @@ function Delivery({ line }: { line: Line }) {
           <Icon name="send" className="size-3.5" /> Sent by hand
         </span>
       )}
+      {line.deliveryMethods.includes('LICENSE') && (
+        <span className="inline-flex items-center gap-1">
+          <Icon name="key" className="size-3.5" /> License key
+        </span>
+      )}
     </span>
   );
 }

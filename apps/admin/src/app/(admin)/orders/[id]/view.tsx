@@ -78,6 +78,7 @@ function DeliveryRow({
   const [revoking, setRevoking] = useState(false);
   const [reason, setReason] = useState('');
   const manual = d.type === 'MANUAL';
+  const license = d.type === 'LICENSE';
   // Sent by hand: no retry, just "mark delivered" once it went out.
   const retryable =
     !manual && ['PENDING', 'ACTION_REQUIRED', 'FAILED', 'EXPIRED', 'REVOKED'].includes(d.status);
@@ -100,12 +101,18 @@ function DeliveryRow({
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-2 font-medium">
             <Icon
-              name={d.type === 'R2' ? 'download' : manual ? 'send' : 'github'}
+              name={d.type === 'R2' ? 'download' : manual ? 'send' : license ? 'key' : 'github'}
               className="text-ink-soft size-4"
             />
             {d.productName}
             <span className="text-ink-soft text-sm font-normal">
-              {d.type === 'R2' ? 'Files' : manual ? 'Sent by hand' : 'GitHub repository'}
+              {d.type === 'R2'
+                ? 'Files'
+                : manual
+                  ? 'Sent by hand'
+                  : license
+                    ? 'License key (Vibemonk)'
+                    : 'GitHub repository'}
             </span>
             <StatusBadge status={d.status} />
           </p>
@@ -133,6 +140,20 @@ function DeliveryRow({
                 <div>
                   <dt className="inline">Last synced: </dt>
                   <dd className="inline">{formatDateTime(d.lastSyncedAt)}</dd>
+                </div>
+              </>
+            )}
+            {license && (
+              <>
+                <div>
+                  <dt className="inline">Key: </dt>
+                  <dd className="text-ink inline font-mono">
+                    {d.licenseLast4 ? `····-${d.licenseLast4}` : 'not issued yet'}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="inline">Vibemonk reference: </dt>
+                  <dd className="text-ink inline font-mono">{d.licenseRef ?? '—'}</dd>
                 </div>
               </>
             )}
@@ -200,7 +221,9 @@ function DeliveryRow({
             ? 'The customer can no longer download these files.'
             : manual
               ? 'It is marked revoked here. Anything you sent by hand, like a license key, you deactivate yourself.'
-              : 'The pending invitation is cancelled, or the collaborator removed (unless another active order grants the same repository).'
+              : license
+                ? 'The key is revoked at Vibemonk’s license server: ClientOS stops accepting it at its next check-in. Re-grant brings the same key back.'
+                : 'The pending invitation is cancelled, or the collaborator removed (unless another active order grants the same repository).'
         }
         confirmLabel="Revoke access"
         tone="danger"

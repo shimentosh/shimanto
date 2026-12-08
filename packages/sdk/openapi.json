@@ -4312,7 +4312,8 @@
                           "enum": [
                             "R2",
                             "GITHUB",
-                            "MANUAL"
+                            "MANUAL",
+                            "LICENSE"
                           ]
                         }
                       },
@@ -4708,7 +4709,8 @@
                         "enum": [
                           "R2",
                           "GITHUB",
-                          "MANUAL"
+                          "MANUAL",
+                          "LICENSE"
                         ]
                       }
                     },
@@ -5264,6 +5266,19 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "deliverLicense": {
+                        "type": "boolean"
+                      },
+                      "licenseProduct": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "licenseUpdateMonths": {
+                        "nullable": true,
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
                       "githubOwner": {
                         "nullable": true,
                         "type": "string"
@@ -5387,6 +5402,9 @@
                       "deliverGithub",
                       "deliverManual",
                       "manualNote",
+                      "deliverLicense",
+                      "licenseProduct",
+                      "licenseUpdateMonths",
                       "githubOwner",
                       "githubRepo",
                       "communityLinks",
@@ -5536,6 +5554,21 @@
                     "nullable": true,
                     "type": "string",
                     "maxLength": 300
+                  },
+                  "deliverLicense": {
+                    "default": false,
+                    "type": "boolean"
+                  },
+                  "licenseProduct": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,39}$"
+                  },
+                  "licenseUpdateMonths": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 600
                   },
                   "githubOwner": {
                     "nullable": true,
@@ -6024,6 +6057,19 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "deliverLicense": {
+                      "type": "boolean"
+                    },
+                    "licenseProduct": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseUpdateMonths": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -6147,6 +6193,9 @@
                     "deliverGithub",
                     "deliverManual",
                     "manualNote",
+                    "deliverLicense",
+                    "licenseProduct",
+                    "licenseUpdateMonths",
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
@@ -6501,6 +6550,19 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "deliverLicense": {
+                      "type": "boolean"
+                    },
+                    "licenseProduct": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseUpdateMonths": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -6624,6 +6686,9 @@
                     "deliverGithub",
                     "deliverManual",
                     "manualNote",
+                    "deliverLicense",
+                    "licenseProduct",
+                    "licenseUpdateMonths",
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
@@ -6773,6 +6838,20 @@
                     "nullable": true,
                     "type": "string",
                     "maxLength": 300
+                  },
+                  "deliverLicense": {
+                    "type": "boolean"
+                  },
+                  "licenseProduct": {
+                    "nullable": true,
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,39}$"
+                  },
+                  "licenseUpdateMonths": {
+                    "nullable": true,
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 600
                   },
                   "githubOwner": {
                     "nullable": true,
@@ -7247,6 +7326,19 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "deliverLicense": {
+                      "type": "boolean"
+                    },
+                    "licenseProduct": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseUpdateMonths": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -7370,6 +7462,9 @@
                     "deliverGithub",
                     "deliverManual",
                     "manualNote",
+                    "deliverLicense",
+                    "licenseProduct",
+                    "licenseUpdateMonths",
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
@@ -7759,6 +7854,19 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "deliverLicense": {
+                      "type": "boolean"
+                    },
+                    "licenseProduct": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseUpdateMonths": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -7882,6 +7990,9 @@
                     "deliverGithub",
                     "deliverManual",
                     "manualNote",
+                    "deliverLicense",
+                    "licenseProduct",
+                    "licenseUpdateMonths",
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
@@ -8236,6 +8347,19 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "deliverLicense": {
+                      "type": "boolean"
+                    },
+                    "licenseProduct": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseUpdateMonths": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -8359,6 +8483,9 @@
                     "deliverGithub",
                     "deliverManual",
                     "manualNote",
+                    "deliverLicense",
+                    "licenseProduct",
+                    "licenseUpdateMonths",
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
@@ -8713,6 +8840,19 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "deliverLicense": {
+                      "type": "boolean"
+                    },
+                    "licenseProduct": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseUpdateMonths": {
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
                     "githubOwner": {
                       "nullable": true,
                       "type": "string"
@@ -8836,6 +8976,9 @@
                     "deliverGithub",
                     "deliverManual",
                     "manualNote",
+                    "deliverLicense",
+                    "licenseProduct",
+                    "licenseUpdateMonths",
                     "githubOwner",
                     "githubRepo",
                     "communityLinks",
@@ -9688,7 +9831,8 @@
                               "enum": [
                                 "R2",
                                 "GITHUB",
-                                "MANUAL"
+                                "MANUAL",
+                                "LICENSE"
                               ]
                             }
                           },
@@ -11429,7 +11573,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -11464,6 +11609,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -11502,6 +11657,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -12488,7 +12645,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -12523,6 +12681,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -12561,6 +12729,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -13303,7 +13473,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -13338,6 +13509,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -13376,6 +13557,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -14100,7 +14283,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -14135,6 +14319,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -14173,6 +14367,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -14897,7 +15093,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -14932,6 +15129,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -14970,6 +15177,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -15714,7 +15923,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -15749,6 +15959,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -15787,6 +16007,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -16572,7 +16794,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -16607,6 +16830,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -16645,6 +16878,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -17369,7 +17604,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -17404,6 +17640,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -17442,6 +17688,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -17668,7 +17916,8 @@
                       "enum": [
                         "R2",
                         "GITHUB",
-                        "MANUAL"
+                        "MANUAL",
+                        "LICENSE"
                       ]
                     },
                     "status": {
@@ -17703,6 +17952,16 @@
                       "type": "string"
                     },
                     "githubInvitationId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseRef": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseLast4": {
+                      "default": null,
                       "nullable": true,
                       "type": "string"
                     },
@@ -17741,6 +18000,8 @@
                     "githubRepo",
                     "githubLogin",
                     "githubInvitationId",
+                    "licenseRef",
+                    "licenseLast4",
                     "attempts",
                     "lastError",
                     "lastSyncedAt",
@@ -17802,7 +18063,8 @@
                       "enum": [
                         "R2",
                         "GITHUB",
-                        "MANUAL"
+                        "MANUAL",
+                        "LICENSE"
                       ]
                     },
                     "status": {
@@ -17837,6 +18099,16 @@
                       "type": "string"
                     },
                     "githubInvitationId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseRef": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseLast4": {
+                      "default": null,
                       "nullable": true,
                       "type": "string"
                     },
@@ -17875,6 +18147,8 @@
                     "githubRepo",
                     "githubLogin",
                     "githubInvitationId",
+                    "licenseRef",
+                    "licenseLast4",
                     "attempts",
                     "lastError",
                     "lastSyncedAt",
@@ -17936,7 +18210,8 @@
                       "enum": [
                         "R2",
                         "GITHUB",
-                        "MANUAL"
+                        "MANUAL",
+                        "LICENSE"
                       ]
                     },
                     "status": {
@@ -17971,6 +18246,16 @@
                       "type": "string"
                     },
                     "githubInvitationId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseRef": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseLast4": {
+                      "default": null,
                       "nullable": true,
                       "type": "string"
                     },
@@ -18009,6 +18294,8 @@
                     "githubRepo",
                     "githubLogin",
                     "githubInvitationId",
+                    "licenseRef",
+                    "licenseLast4",
                     "attempts",
                     "lastError",
                     "lastSyncedAt",
@@ -18087,7 +18374,8 @@
                       "enum": [
                         "R2",
                         "GITHUB",
-                        "MANUAL"
+                        "MANUAL",
+                        "LICENSE"
                       ]
                     },
                     "status": {
@@ -18122,6 +18410,16 @@
                       "type": "string"
                     },
                     "githubInvitationId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseRef": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "licenseLast4": {
+                      "default": null,
                       "nullable": true,
                       "type": "string"
                     },
@@ -18160,6 +18458,8 @@
                     "githubRepo",
                     "githubLogin",
                     "githubInvitationId",
+                    "licenseRef",
+                    "licenseLast4",
                     "attempts",
                     "lastError",
                     "lastSyncedAt",
@@ -18722,7 +19022,8 @@
                                   "enum": [
                                     "R2",
                                     "GITHUB",
-                                    "MANUAL"
+                                    "MANUAL",
+                                    "LICENSE"
                                   ]
                                 },
                                 "status": {
@@ -18818,6 +19119,93 @@
                                   "default": null,
                                   "nullable": true,
                                   "type": "string"
+                                },
+                                "license": {
+                                  "default": null,
+                                  "nullable": true,
+                                  "type": "object",
+                                  "properties": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "active",
+                                        "revoked"
+                                      ]
+                                    },
+                                    "updatesUntil": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "activation": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "domain": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
+                                        "activatedAt": {
+                                          "type": "string"
+                                        },
+                                        "lastCheckAt": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        },
+                                        "version": {
+                                          "nullable": true,
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "domain",
+                                        "activatedAt",
+                                        "lastCheckAt",
+                                        "version"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "domainChanges": {
+                                      "nullable": true,
+                                      "type": "object",
+                                      "properties": {
+                                        "used": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        },
+                                        "allowed": {
+                                          "type": "integer",
+                                          "minimum": -9007199254740991,
+                                          "maximum": 9007199254740991
+                                        }
+                                      },
+                                      "required": [
+                                        "used",
+                                        "allowed"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "installCommand": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "live": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "key",
+                                    "status",
+                                    "updatesUntil",
+                                    "activation",
+                                    "domainChanges",
+                                    "installCommand",
+                                    "live"
+                                  ],
+                                  "additionalProperties": false
                                 }
                               },
                               "required": [
@@ -18829,7 +19217,8 @@
                                 "deliveredAt",
                                 "files",
                                 "github",
-                                "note"
+                                "note",
+                                "license"
                               ],
                               "additionalProperties": false
                             }
@@ -19300,7 +19689,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -19396,6 +19786,93 @@
                             "default": null,
                             "nullable": true,
                             "type": "string"
+                          },
+                          "license": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "active",
+                                  "revoked"
+                                ]
+                              },
+                              "updatesUntil": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "activation": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "domain": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "activatedAt": {
+                                    "type": "string"
+                                  },
+                                  "lastCheckAt": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "domain",
+                                  "activatedAt",
+                                  "lastCheckAt",
+                                  "version"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "domainChanges": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "used": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "allowed": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "used",
+                                  "allowed"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "installCommand": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "live": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "status",
+                              "updatesUntil",
+                              "activation",
+                              "domainChanges",
+                              "installCommand",
+                              "live"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -19407,7 +19884,8 @@
                           "deliveredAt",
                           "files",
                           "github",
-                          "note"
+                          "note",
+                          "license"
                         ],
                         "additionalProperties": false
                       }
@@ -19869,7 +20347,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -19965,6 +20444,93 @@
                             "default": null,
                             "nullable": true,
                             "type": "string"
+                          },
+                          "license": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "active",
+                                  "revoked"
+                                ]
+                              },
+                              "updatesUntil": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "activation": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "domain": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "activatedAt": {
+                                    "type": "string"
+                                  },
+                                  "lastCheckAt": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  },
+                                  "version": {
+                                    "nullable": true,
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "domain",
+                                  "activatedAt",
+                                  "lastCheckAt",
+                                  "version"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "domainChanges": {
+                                "nullable": true,
+                                "type": "object",
+                                "properties": {
+                                  "used": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "allowed": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": [
+                                  "used",
+                                  "allowed"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "installCommand": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "live": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "status",
+                              "updatesUntil",
+                              "activation",
+                              "domainChanges",
+                              "installCommand",
+                              "live"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -19976,7 +20542,8 @@
                           "deliveredAt",
                           "files",
                           "github",
-                          "note"
+                          "note",
+                          "license"
                         ],
                         "additionalProperties": false
                       }
@@ -20270,7 +20837,8 @@
                               "enum": [
                                 "R2",
                                 "GITHUB",
-                                "MANUAL"
+                                "MANUAL",
+                                "LICENSE"
                               ]
                             },
                             "status": {
@@ -20366,6 +20934,93 @@
                               "default": null,
                               "nullable": true,
                               "type": "string"
+                            },
+                            "license": {
+                              "default": null,
+                              "nullable": true,
+                              "type": "object",
+                              "properties": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "status": {
+                                  "type": "string",
+                                  "enum": [
+                                    "active",
+                                    "revoked"
+                                  ]
+                                },
+                                "updatesUntil": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "activation": {
+                                  "nullable": true,
+                                  "type": "object",
+                                  "properties": {
+                                    "domain": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "activatedAt": {
+                                      "type": "string"
+                                    },
+                                    "lastCheckAt": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    },
+                                    "version": {
+                                      "nullable": true,
+                                      "type": "string"
+                                    }
+                                  },
+                                  "required": [
+                                    "domain",
+                                    "activatedAt",
+                                    "lastCheckAt",
+                                    "version"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "domainChanges": {
+                                  "nullable": true,
+                                  "type": "object",
+                                  "properties": {
+                                    "used": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    },
+                                    "allowed": {
+                                      "type": "integer",
+                                      "minimum": -9007199254740991,
+                                      "maximum": 9007199254740991
+                                    }
+                                  },
+                                  "required": [
+                                    "used",
+                                    "allowed"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "installCommand": {
+                                  "nullable": true,
+                                  "type": "string"
+                                },
+                                "live": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "key",
+                                "status",
+                                "updatesUntil",
+                                "activation",
+                                "domainChanges",
+                                "installCommand",
+                                "live"
+                              ],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -20377,7 +21032,8 @@
                             "deliveredAt",
                             "files",
                             "github",
-                            "note"
+                            "note",
+                            "license"
                           ],
                           "additionalProperties": false
                         }
@@ -20659,7 +21315,8 @@
                       "enum": [
                         "R2",
                         "GITHUB",
-                        "MANUAL"
+                        "MANUAL",
+                        "LICENSE"
                       ]
                     },
                     "status": {
@@ -20755,6 +21412,93 @@
                       "default": null,
                       "nullable": true,
                       "type": "string"
+                    },
+                    "license": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "revoked"
+                          ]
+                        },
+                        "updatesUntil": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "activation": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "domain": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "activatedAt": {
+                              "type": "string"
+                            },
+                            "lastCheckAt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "version": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "domain",
+                            "activatedAt",
+                            "lastCheckAt",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "domainChanges": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "used": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "allowed": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "allowed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "installCommand": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "live": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "status",
+                        "updatesUntil",
+                        "activation",
+                        "domainChanges",
+                        "installCommand",
+                        "live"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -20766,7 +21510,254 @@
                     "deliveredAt",
                     "files",
                     "github",
-                    "note"
+                    "note",
+                    "license"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in as a customer"
+          }
+        },
+        "security": [
+          {
+            "sx_cs": []
+          }
+        ],
+        "tags": [
+          "customer · portal"
+        ]
+      }
+    },
+    "/v1/account/deliveries/{id}/release": {
+      "post": {
+        "operationId": "Account_release",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "R2",
+                        "GITHUB",
+                        "MANUAL",
+                        "LICENSE"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PENDING",
+                        "ACTION_REQUIRED",
+                        "READY",
+                        "INVITATION_SENT",
+                        "ACCEPTED",
+                        "EXPIRED",
+                        "FAILED",
+                        "REVOKED"
+                      ]
+                    },
+                    "productId": {
+                      "type": "string"
+                    },
+                    "productName": {
+                      "type": "string"
+                    },
+                    "deliveredAt": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "filename": {
+                            "type": "string"
+                          },
+                          "version": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "size": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "filename",
+                          "version",
+                          "size",
+                          "mimeType"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "github": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "login": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "repository": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "url": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "canRetry": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "login",
+                        "repository",
+                        "url",
+                        "canRetry"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "note": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "license": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "revoked"
+                          ]
+                        },
+                        "updatesUntil": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "activation": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "domain": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "activatedAt": {
+                              "type": "string"
+                            },
+                            "lastCheckAt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "version": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "domain",
+                            "activatedAt",
+                            "lastCheckAt",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "domainChanges": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "used": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "allowed": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "allowed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "installCommand": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "live": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "status",
+                        "updatesUntil",
+                        "activation",
+                        "domainChanges",
+                        "installCommand",
+                        "live"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "type",
+                    "status",
+                    "productId",
+                    "productName",
+                    "deliveredAt",
+                    "files",
+                    "github",
+                    "note",
+                    "license"
                   ],
                   "additionalProperties": false
                 }
@@ -20816,7 +21807,8 @@
                       "enum": [
                         "R2",
                         "GITHUB",
-                        "MANUAL"
+                        "MANUAL",
+                        "LICENSE"
                       ]
                     },
                     "status": {
@@ -20912,6 +21904,93 @@
                       "default": null,
                       "nullable": true,
                       "type": "string"
+                    },
+                    "license": {
+                      "default": null,
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "revoked"
+                          ]
+                        },
+                        "updatesUntil": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "activation": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "domain": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "activatedAt": {
+                              "type": "string"
+                            },
+                            "lastCheckAt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "version": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "domain",
+                            "activatedAt",
+                            "lastCheckAt",
+                            "version"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "domainChanges": {
+                          "nullable": true,
+                          "type": "object",
+                          "properties": {
+                            "used": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            "allowed": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "used",
+                            "allowed"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "installCommand": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "live": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "key",
+                        "status",
+                        "updatesUntil",
+                        "activation",
+                        "domainChanges",
+                        "installCommand",
+                        "live"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -20923,7 +22002,8 @@
                     "deliveredAt",
                     "files",
                     "github",
-                    "note"
+                    "note",
+                    "license"
                   ],
                   "additionalProperties": false
                 }
@@ -25757,7 +26837,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -25792,6 +26873,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -25830,6 +26921,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",
@@ -26270,7 +27363,8 @@
                             "enum": [
                               "R2",
                               "GITHUB",
-                              "MANUAL"
+                              "MANUAL",
+                              "LICENSE"
                             ]
                           },
                           "status": {
@@ -26305,6 +27399,16 @@
                             "type": "string"
                           },
                           "githubInvitationId": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseRef": {
+                            "default": null,
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "licenseLast4": {
+                            "default": null,
                             "nullable": true,
                             "type": "string"
                           },
@@ -26343,6 +27447,8 @@
                           "githubRepo",
                           "githubLogin",
                           "githubInvitationId",
+                          "licenseRef",
+                          "licenseLast4",
                           "attempts",
                           "lastError",
                           "lastSyncedAt",

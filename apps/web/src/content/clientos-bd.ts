@@ -3,7 +3,7 @@ import type { IconName } from '@shimanto/ui';
 /**
  * The first ClientOS sales page for Bangladesh (unpublished, in `app/clientos/bd/_v1`): an ad landing in English for
  * agencies, studios and freelancers in Bangladesh, at a local one-time price in taka, paid by
- * bKash or Nagad. One package only: Standard's terms (the whole portal, 12 months of updates,
+ * bKash or Nagad. One package only: Standard's terms with updates for life (the whole portal, lifetime updates,
  * priority support, one business), sold far below the worldwide $297.
  *
  * Every feature claim here matches getclientos.com (`f:\getclientos\src\content\features.ts`),
@@ -259,7 +259,7 @@ export const clientOsBd = {
       'Wayfront Pro is $249 a month on its public pricing page (October 2026), shown in taka at ৳122 to the dollar. The server is paid to your hosting company, not to us.',
     reasons: [
       { icon: 'tag', title: 'One payment', body: 'Not a bill that grows each time you hire.' },
-      { icon: 'shield', title: 'Yours to keep', body: 'It keeps running after your updates end.' },
+      { icon: 'shield', title: 'Yours to keep', body: 'Every new version, free, for life.' },
       {
         icon: 'lock',
         title: 'Your data',
@@ -349,7 +349,7 @@ export const clientOsBd = {
       { icon: 'layers', text: 'The whole portal, with every feature' },
       { icon: 'users', text: 'Unlimited clients and team members' },
       { icon: 'palette', text: 'Your name, logo, colours and domain throughout' },
-      { icon: 'repeat', text: '12 months of updates' },
+      { icon: 'repeat', text: 'Lifetime updates' },
       { icon: 'chat', text: 'Priority support' },
       { icon: 'book', text: 'Step-by-step guide, video tutorials and a one-command installer' },
       { icon: 'key', text: 'License for one business' },
@@ -414,8 +414,8 @@ export const clientOsBd = {
         a: 'No. They see your name, your logo, your colours and your web address, in the portal, the emails and the invoices.',
       },
       {
-        q: 'What happens when my 12 months of updates end?',
-        a: 'Nothing stops and nothing expires. ClientOS keeps running on the version you have, and support carries on.',
+        q: 'Do I get future updates?',
+        a: 'Yes, for life. Every new version of ClientOS is yours at no extra cost, and you update from your server with one command. Nothing expires.',
       },
       {
         q: 'Can I bring my existing clients?',

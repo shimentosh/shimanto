@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type {
   CustomerDashboard,
+  DeliveryView,
   DownloadItem,
   OrderDetail,
   OrderSummary,
@@ -37,6 +38,17 @@ export class AccountService {
     private readonly analytics: AnalyticsService,
   ) {}
 
+  /**
+   * License deliveries get their key (and, with `live`, where it runs, from the license server).
+   * Every other delivery passes through untouched.
+   */
+  private async withLicenses(deliveries: DeliveryView[], live: boolean): Promise<DeliveryView[]> {
+    const ids = deliveries.filter((d) => d.type === 'LICENSE').map((d) => d.id);
+    if (!ids.length) return deliveries;
+    const views = await this.fulfillment.licenseViews(ids, { live });
+    return deliveries.map((d) => (views.has(d.id) ? { ...d, license: views.get(d.id)! } : d));
+  }
+
   private async githubConnected(customerId: string) {
     const c = await this.prisma.customer.findUniqueOrThrow({
       where: { id: customerId },
@@ -63,10 +75,11 @@ export class AccountService {
       include: orderDetailInclude,
     });
     if (!order) throw new NotFoundException('Order not found');
-    return toOrderDetail(order, await this.githubConnected(customerId));
+    const detail = toOrderDetail(order, await this.githubConnected(customerId));
+    return { ...detail, deliveries: await this.withLicenses(detail.deliveries, true) };
   }
 
-  async products(customerId: string): Promise<OwnedProduct[]> {
+  async products(customerId: string, opts: { live?: boolean } = {}): Promise<OwnedProduct[]> {
     const [connected, reviews] = await Promise.all([
       this.githubConnected(customerId),
       this.prisma.productReview.findMany({ where: { customerId } }),
@@ -112,7 +125,13 @@ export class AccountService {
         setupGuideUrl: item.product.setupGuideUrl,
       });
     }
-    return owned;
+    // One read for every product's keys; the license server is asked only when the page shows them.
+    const all = await this.withLicenses(
+      owned.flatMap((p) => p.deliveries),
+      opts.live ?? false,
+    );
+    const byId = new Map(all.map((d) => [d.id, d]));
+    return owned.map((p) => ({ ...p, deliveries: p.deliveries.map((d) => byId.get(d.id)!) }));
   }
 
   async downloads(customerId: string): Promise<DownloadItem[]> {
@@ -223,14 +242,26 @@ export class AccountService {
     return this.deliveryView(customerId, deliveryId);
   }
 
+  /** Frees the buyer's license key from its domain, so it can be activated on another server. */
+  async releaseLicense(customerId: string, deliveryId: string) {
+    await this.fulfillment.releaseLicense(customerId, deliveryId);
+    return this.deliveryView(customerId, deliveryId);
+  }
+
   private async deliveryView(customerId: string, deliveryId: string) {
     const d = await this.prisma.delivery.findFirstOrThrow({
       where: { id: deliveryId, customerId },
       include: { ...deliveryInclude, order: { select: { status: true } } },
     });
-    return toDeliveryView(d, {
-      orderActive: ENTITLED_ORDER.includes(d.order.status),
-      githubConnected: await this.githubConnected(customerId),
-    });
+    const [view] = await this.withLicenses(
+      [
+        toDeliveryView(d, {
+          orderActive: ENTITLED_ORDER.includes(d.order.status),
+          githubConnected: await this.githubConnected(customerId),
+        }),
+      ],
+      true,
+    );
+    return view!;
   }
 }

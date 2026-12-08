@@ -87,6 +87,9 @@ export const AdminDeliverySchema = z.object({
   githubRepo: z.string().nullable(),
   githubLogin: z.string().nullable(),
   githubInvitationId: z.string().nullable(),
+  /** LICENSE: the reference at the license server and the key's last four. */
+  licenseRef: z.string().nullable().default(null),
+  licenseLast4: z.string().nullable().default(null),
   attempts: z.number().int(),
   lastError: z.string().nullable(),
   lastSyncedAt: z.string().nullable(),

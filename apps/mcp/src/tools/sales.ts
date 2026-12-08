@@ -381,7 +381,7 @@ export const registerSales: Register = (server, { api, siteUrl, access }) => {
     {
       title: 'Fix a delivery',
       description:
-        'For a delivery id from get_order: retry a failed one, refresh (re-check GitHub access), delivered (one you sent by hand went out), or revoke access.',
+        'For a delivery id from get_order: retry a failed one (a LICENSE delivery asks the license server for the key again, and a revoked key is reinstated), refresh (re-check GitHub access), delivered (one you sent by hand went out), or revoke access (a LICENSE key is revoked at the license server and stops working).',
       inputSchema: {
         delivery: z.string().describe('Delivery id'),
         action: z.enum(

@@ -160,6 +160,7 @@ export class ProductsService {
         ...(p.deliverFiles ? (['R2'] as const) : []),
         ...(p.deliverGithub ? (['GITHUB'] as const) : []),
         ...(p.deliverManual ? (['MANUAL'] as const) : []),
+        ...(p.deliverLicense ? (['LICENSE'] as const) : []),
       ],
       fileCount: p.deliverFiles ? p._count.files : 0,
       requiresGithub: p.deliverGithub,
@@ -213,6 +214,9 @@ export class ProductsService {
       deliverGithub: p.deliverGithub,
       deliverManual: p.deliverManual,
       manualNote: p.manualNote,
+      deliverLicense: p.deliverLicense,
+      licenseProduct: p.licenseProduct,
+      licenseUpdateMonths: p.licenseUpdateMonths,
       githubOwner: p.githubOwner,
       githubRepo: p.githubRepo,
       communityLinks: communityLinksOf(p.communityLinks),
@@ -275,6 +279,9 @@ export class ProductsService {
           deliverGithub: input.deliverGithub,
           deliverManual: input.deliverManual,
           manualNote: input.manualNote ?? null,
+          deliverLicense: input.deliverLicense,
+          licenseProduct: input.licenseProduct ?? null,
+          licenseUpdateMonths: input.licenseUpdateMonths ?? null,
           githubOwner: input.githubOwner ?? null,
           githubRepo: input.githubRepo ?? null,
           communityLinks: input.communityLinks,
@@ -316,12 +323,21 @@ export class ProductsService {
       deliverGithub: input.deliverGithub ?? before.deliverGithub,
       githubOwner: input.githubOwner === undefined ? before.githubOwner : input.githubOwner,
       githubRepo: input.githubRepo === undefined ? before.githubRepo : input.githubRepo,
+      deliverLicense: input.deliverLicense ?? before.deliverLicense,
+      licenseProduct:
+        input.licenseProduct === undefined ? before.licenseProduct : input.licenseProduct,
     };
     if (next.compareAtPrice != null && next.compareAtPrice <= next.price) {
       unprocessable('The compare-at price must be higher than the price', 'compareAtPrice');
     }
     if (next.deliverGithub && (!next.githubOwner || !next.githubRepo)) {
       unprocessable('Set the repository owner and name for GitHub delivery', 'githubRepo');
+    }
+    if (next.deliverLicense && !next.licenseProduct) {
+      unprocessable(
+        'Name the license server’s product (e.g. clientos) for license delivery',
+        'licenseProduct',
+      );
     }
 
     let product: AdminRow;
@@ -359,6 +375,9 @@ export class ProductsService {
             deliverGithub: input.deliverGithub,
             deliverManual: input.deliverManual,
             manualNote: input.manualNote,
+            deliverLicense: input.deliverLicense,
+            licenseProduct: input.licenseProduct,
+            licenseUpdateMonths: input.licenseUpdateMonths,
             githubOwner: input.githubOwner,
             githubRepo: input.githubRepo,
             communityLinks: input.communityLinks,
@@ -396,11 +415,19 @@ export class ProductsService {
 
   /** A published product must be deliverable: every enabled method fully configured. */
   private assertPublishable(product: AdminRow) {
-    if (!product.deliverFiles && !product.deliverGithub && !product.deliverManual) {
+    if (
+      !product.deliverFiles &&
+      !product.deliverGithub &&
+      !product.deliverManual &&
+      !product.deliverLicense
+    ) {
       unprocessable(
-        'Choose how buyers receive this product: files, a GitHub repository or sent by hand',
+        'Choose how buyers receive this product: files, a GitHub repository, a license key or sent by hand',
         'deliverFiles',
       );
+    }
+    if (product.deliverLicense && !product.licenseProduct) {
+      unprocessable('Name the license server’s product (e.g. clientos)', 'licenseProduct');
     }
     if (product.deliverFiles && product.files.length === 0) {
       unprocessable('Attach at least one file: that is what buyers download', 'files');

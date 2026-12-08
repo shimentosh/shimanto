@@ -32,6 +32,12 @@ import {
   type InviteResult,
 } from '../src/github/github.client.js';
 import { type Env, loadEnv } from '../src/config/env.js';
+import {
+  type IssueLicense,
+  LicenseServer,
+  LicenseServerError,
+  type PartnerLicense,
+} from '../src/licenses/license-server.js';
 import { InlineJobsService } from '../src/jobs/jobs.drivers.js';
 import { JobsService } from '../src/jobs/jobs.types.js';
 import { StorageService } from '../src/media/storage.service.js';
@@ -156,6 +162,107 @@ export class FakePaypal extends PaypalGateway {
 }
 
 /**
+ * License server stand-in (Vibemonk's partner API): keys by ref, idempotent like the real one.
+ * `failNext` makes the next call fail; `activate()` puts a key on a domain.
+ */
+export class FakeLicenseServer extends LicenseServer {
+  configured = true;
+  readonly licenses = new Map<string, PartnerLicense>();
+  readonly calls: string[] = [];
+  readonly issued: Array<{ ref: string; input: IssueLicense }> = [];
+  /** The next call fails with this message (once). */
+  failNext: string | null = null;
+  private next = 1;
+
+  private fail(action: string) {
+    this.calls.push(action);
+    if (!this.configured) {
+      throw new LicenseServerError(
+        'License delivery is not configured on the server (no VIBEMONK_PARTNER_KEY)',
+      );
+    }
+    if (this.failNext) {
+      const message = this.failNext;
+      this.failNext = null;
+      throw new LicenseServerError(message, 503);
+    }
+  }
+  private known(ref: string) {
+    const license = this.licenses.get(ref);
+    if (!license) throw new LicenseServerError('No license with that reference.', 404);
+    return license;
+  }
+  activate(ref: string, domain: string) {
+    const license = this.known(ref);
+    license.activation = {
+      domain,
+      activatedAt: new Date().toISOString(),
+      lastCheckAt: null,
+      version: '1.4.0',
+    };
+  }
+  async issue(ref: string, input: IssueLicense) {
+    this.fail(`issue ${ref}`);
+    const existing = this.licenses.get(ref);
+    if (existing) return existing;
+    this.issued.push({ ref, input });
+    const n = String(this.next++).padStart(4, '0');
+    const key = `CLOS-AAAA-BBBB-CCCC-${n}`;
+    const license: PartnerLicense = {
+      ref,
+      id: `lic_${n}`,
+      key,
+      keyLast4: n,
+      status: 'active',
+      product: { slug: input.product, name: 'ClientOS' },
+      updatesUntil: input.updateMonths ? '2027-12-08T00:00:00.000Z' : null,
+      createdAt: new Date().toISOString(),
+      revokedAt: null,
+      revokedReason: null,
+      activation: null,
+      domainChanges: { used: 0, allowed: 3 },
+      install: {
+        command: `curl -fsSL https://license.example/v1/licensing/install/${input.product} | sudo bash -s -- --license-key ${key}`,
+      },
+    };
+    this.licenses.set(ref, license);
+    return license;
+  }
+  async get(ref: string) {
+    this.fail(`get ${ref}`);
+    return this.licenses.get(ref) ?? null;
+  }
+  async release(ref: string) {
+    this.fail(`release ${ref}`);
+    const license = this.known(ref);
+    if (!license.activation) {
+      throw new LicenseServerError(
+        'The license server answered 422: This key is not active anywhere.',
+        422,
+      );
+    }
+    license.activation = null;
+    return license;
+  }
+  async revoke(ref: string, reason: string) {
+    this.fail(`revoke ${ref}`);
+    const license = this.known(ref);
+    Object.assign(license, {
+      status: 'revoked',
+      revokedAt: new Date().toISOString(),
+      revokedReason: reason,
+    });
+    return license;
+  }
+  async reinstate(ref: string) {
+    this.fail(`reinstate ${ref}`);
+    const license = this.known(ref);
+    Object.assign(license, { status: 'active', revokedAt: null, revokedReason: null });
+    return license;
+  }
+}
+
+/**
  * GitHub stand-in. Repositories are "owner/repo" keys; `collaborators` and `invitations` mirror
  * GitHub's state so tests can accept, expire or fail invitations. OAuth codes map to identities.
  */
@@ -263,6 +370,7 @@ export interface Harness {
   payments: FakePayments;
   paypal: FakePaypal;
   github: FakeGitHub;
+  licenses: FakeLicenseServer;
   analytics: FakeAnalytics;
   env: Env;
   close(): Promise<void>;
@@ -311,6 +419,7 @@ export async function createHarness(
   const payments = new FakePayments();
   const paypal = new FakePaypal();
   const github = new FakeGitHub();
+  const licenses = new FakeLicenseServer();
   const analytics = new FakeAnalytics();
   const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(env)] })
     .overrideProvider(StorageService)
@@ -321,6 +430,8 @@ export async function createHarness(
     .useValue(paypal)
     .overrideProvider(GitHubClient)
     .useValue(github)
+    .overrideProvider(LicenseServer)
+    .useValue(licenses)
     .overrideProvider(ANALYTICS_PROVIDERS)
     .useValue(analytics.providers)
     .compile();
@@ -343,6 +454,7 @@ export async function createHarness(
     payments,
     paypal,
     github,
+    licenses,
     analytics,
     env,
     close: () => app.close(),

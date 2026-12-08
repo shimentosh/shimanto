@@ -92,6 +92,24 @@ const productFields = {
     .describe(
       'What a hand-sent product is and when it arrives, e.g. "License key by email within a day"',
     ),
+  deliverLicense: z
+    .boolean()
+    .optional()
+    .describe(
+      'A license key issued automatically by Vibemonk’s license server once paid (e.g. ClientOS). Needs licenseProduct',
+    ),
+  licenseProduct: z
+    .string()
+    .regex(/^[a-z0-9][a-z0-9-]{1,39}$/)
+    .nullish()
+    .describe('The license server’s product slug, e.g. "clientos"'),
+  licenseUpdateMonths: z
+    .number()
+    .int()
+    .min(1)
+    .max(600)
+    .nullish()
+    .describe('Months of updates each key includes. null = updates for life'),
   githubOwner: z.string().nullish(),
   githubRepo: z.string().nullish(),
   communityLinks: z
@@ -229,9 +247,11 @@ export const registerCatalog: Register = (server, { api, siteUrl }) => {
     },
     (input) =>
       run(async () => {
+        // Files unless another way to deliver it is named.
+        const otherwise = input.deliverLicense || input.deliverManual || input.deliverGithub;
         const body = {
           type: 'DIGITAL_PRODUCT',
-          deliverFiles: true,
+          deliverFiles: !otherwise,
           ...toApiBody(input),
           slug: input.slug ?? slugify(input.name),
         };

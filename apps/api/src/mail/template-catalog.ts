@@ -237,6 +237,23 @@ export const templateCatalog: { [K in TemplateKey]: Entry<K> } = {
       guides: sampleGuides,
     }),
   },
+  licenseReady: {
+    group: 'delivery',
+    name: 'License key ready',
+    trigger: 'A product delivered as a license key is paid: the key is issued and sent.',
+    audience: 'customer',
+    sample: (u) => ({
+      name: 'Ayesha Rahman',
+      productName: 'ClientOS',
+      orderNumber: 1042,
+      licenseKey: 'CLOS-7Q2M-K9XD-4HRT-B6WN',
+      installCommand:
+        'curl -fsSL https://license.vibemonk.com/v1/licensing/install/clientos | sudo bash -s -- --license-key CLOS-7Q2M-K9XD-4HRT-B6WN',
+      updatesUntil: null,
+      url: `${u.portal}/orders/1042`,
+      guideUrl: 'https://getclientos.com/docs/installation',
+    }),
+  },
   productUpdated: {
     group: 'delivery',
     name: 'Product updated',

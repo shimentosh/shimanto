@@ -2,7 +2,15 @@
 
 import { errorMessage } from '@shimanto/sdk';
 import type { DeliveryView } from '@shimanto/types';
-import { ActionButton, Icon, type IconName, Notice, StatusBadge, formatBytes } from '@shimanto/ui';
+import {
+  ActionButton,
+  CopyButton,
+  Icon,
+  type IconName,
+  Notice,
+  StatusBadge,
+  formatBytes,
+} from '@shimanto/ui';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { analytics } from '@/lib/analytics';
@@ -75,7 +83,7 @@ export function DeliveryBlock({
 }) {
   const { me } = useSession();
   const { download, busy, error } = useDownload();
-  const [acting, setActing] = useState<'retry' | 'refresh' | null>(null);
+  const [acting, setActing] = useState<'retry' | 'refresh' | 'release' | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   // Counted once per delivery, the first time the customer sees access granted.
@@ -85,7 +93,7 @@ export function DeliveryBlock({
     }
   }, [delivery.id, delivery.type, delivery.status, delivery.productName]);
 
-  const act = async (kind: 'retry' | 'refresh') => {
+  const act = async (kind: 'retry' | 'refresh' | 'release') => {
     setActing(kind);
     setActionError(null);
     try {
@@ -150,6 +158,135 @@ export function DeliveryBlock({
         {error && (
           <Notice tone="danger" className="mt-3">
             {error}
+          </Notice>
+        )}
+      </div>
+    );
+  }
+
+  if (delivery.type === 'LICENSE') {
+    const license = delivery.license;
+    const active = license?.status === 'active';
+    const where = license?.activation;
+    return (
+      <div>
+        <DeliveryHead
+          icon="key"
+          title="License key"
+          badge={
+            <StatusBadge
+              status={license && !active ? 'REVOKED' : delivery.status}
+              label={
+                delivery.status === 'READY' && active
+                  ? 'Active'
+                  : delivery.status === 'PENDING' || delivery.status === 'FAILED'
+                    ? 'Being issued'
+                    : undefined
+              }
+            />
+          }
+        />
+        {license ? (
+          <div className="mt-4 grid gap-4 md:pl-12">
+            <div className="bg-ink/[0.04] flex flex-wrap items-center justify-between gap-3 rounded-[14px] px-4 py-3">
+              <code className="font-mono text-[15px] font-semibold tracking-wide break-all">
+                {license.key}
+              </code>
+              <CopyButton value={license.key} label="Copy key" />
+            </div>
+            {!active ? (
+              <Notice tone="danger">This key was revoked and no longer activates.</Notice>
+            ) : (
+              <>
+                <dl className="text-ink-soft grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="inline">Active on: </dt>
+                    <dd className="text-ink inline">
+                      {where?.domain ?? (license.live ? 'Not activated yet' : '—')}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="inline">Updates: </dt>
+                    <dd className="text-ink inline">
+                      {!license.live
+                        ? '—'
+                        : license.updatesUntil
+                          ? `Until ${new Date(license.updatesUntil).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+                          : 'For life'}
+                    </dd>
+                  </div>
+                  {where?.version && (
+                    <div>
+                      <dt className="inline">Version: </dt>
+                      <dd className="text-ink inline">{where.version}</dd>
+                    </div>
+                  )}
+                  {license.domainChanges && (
+                    <div>
+                      <dt className="inline">Domain changes left: </dt>
+                      <dd className="text-ink inline">
+                        {Math.max(0, license.domainChanges.allowed - license.domainChanges.used)} of{' '}
+                        {license.domainChanges.allowed}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+                {license.installCommand && !where && (
+                  <div>
+                    <p className="mb-2 text-sm font-medium">
+                      Install on your server with one command
+                    </p>
+                    <div className="bg-ink text-canvas flex items-start justify-between gap-3 rounded-[14px] px-4 py-3">
+                      <code className="font-mono text-[13px] leading-relaxed break-all">
+                        {license.installCommand}
+                      </code>
+                      <span className="[&_button]:text-canvas/70 [&_button:hover]:text-canvas shrink-0">
+                        <CopyButton value={license.installCommand} />
+                      </span>
+                    </div>
+                  </div>
+                )}
+                {!license.live && (
+                  <p className="text-ink-soft text-sm">
+                    We couldn’t check where the key is active right now. Your key works as usual.
+                  </p>
+                )}
+                {where && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <ActionButton
+                      size="sm"
+                      variant="secondary"
+                      icon="repeat"
+                      loading={acting === 'release'}
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            `Release the key from ${where.domain ?? 'this server'}? ClientOS there stops being licensed, and you can activate the key on another domain. Moving to a new domain uses one of your domain changes.`,
+                          )
+                        ) {
+                          void act('release');
+                        }
+                      }}
+                    >
+                      Move to another server
+                    </ActionButton>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        ) : (
+          <p className="text-ink-soft mt-3 text-[15px] md:pl-12">
+            {delivery.status === 'REVOKED'
+              ? 'This license was revoked with the order.'
+              : delivery.status === 'FAILED'
+                ? 'Your key is taking longer than usual. We’ve been told and will send it to your email shortly.'
+                : 'Your license key is being issued. It appears here and in your email in a moment.'}
+          </p>
+        )}
+        {actionError && (
+          <Notice tone="danger" className="mt-3">
+            {actionError}
           </Notice>
         )}
       </div>
