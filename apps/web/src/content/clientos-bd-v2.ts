@@ -395,7 +395,7 @@ export const clientOsBdV2 = {
         links: [
           { href: 'https://getclientos.com/features', label: 'Every feature' },
           { href: 'https://getclientos.com/docs', label: 'Documentation' },
-          { href: 'https://getclientos.com/demo', label: 'Live demo' },
+          { href: 'https://demo.getclientos.com', label: 'Live demo' },
         ],
       },
       {

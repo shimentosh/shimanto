@@ -21,7 +21,7 @@ export const CLIENTOS_BD = {
   worldPrice: '$297',
   /** Outside Bangladesh, the taka checkout sends visitors here (see src/proxy.ts). */
   worldUrl: 'https://app.vibemonk.com/services/clientos?package=standard',
-  demoUrl: 'https://getclientos.com/demo',
+  demoUrl: 'https://demo.getclientos.com',
   docsUrl: 'https://getclientos.com/docs',
   siteUrl: 'https://getclientos.com',
 } as const;
