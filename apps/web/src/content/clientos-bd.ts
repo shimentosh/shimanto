@@ -1,7 +1,7 @@
 import type { IconName } from '@shimanto/ui';
 
 /**
- * The ClientOS sales page for Bangladesh (`/clientos/bd`): an ad landing in English for
+ * The first ClientOS sales page for Bangladesh (unpublished, in `app/clientos/bd/_v1`): an ad landing in English for
  * agencies, studios and freelancers in Bangladesh, at a local one-time price in taka, paid by
  * bKash or Nagad. One package only: Standard's terms (the whole portal, 12 months of updates,
  * priority support, one business), sold far below the worldwide $297.

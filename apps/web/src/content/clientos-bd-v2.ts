@@ -1,7 +1,7 @@
 import type { IconName } from '@shimanto/ui';
 
 /**
- * The second ClientOS sales page for Bangladesh (`/clientos/bd/v2`): the same product and price
+ * The ClientOS sales page for Bangladesh (`/clientos/bd`, formerly `/clientos/bd/v2`): the same product and price
  * as v1, laid out as a "lifetime deal" page: an announcement bar, a floating menu, a sky hero
  * with the product in a window, a strip of what it replaces, numbers, a case, four steps on
  * marbled art, the maths, one price, questions and a closing panel.

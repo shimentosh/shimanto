@@ -1,22 +1,26 @@
 import type { Metadata } from 'next';
+import { ClientOsBdLanding } from '@/components/clientos/landing';
 import { clientOsOffer } from '@/components/clientos/parts';
-import { ClientOsBdLandingV2 } from '@/components/clientos/v2/landing-v2';
 import { CLIENTOS_BD, clientOsBd, showreel } from '@/content/clientos-bd';
-import { clientOsBdV2 } from '@/content/clientos-bd-v2';
 import { pageMetadata } from '@/lib/seo';
 import { getStoreProduct } from '@/lib/store';
 
 /** The price comes from the store; the API's revalidation webhook refreshes it on change. */
 export const revalidate = 3600;
 
-const PATH = `${CLIENTOS_BD.base}/v2`;
-
-/** The second ClientOS ad landing for Bangladesh: paid traffic only, kept out of search. */
+/**
+ * UNPUBLISHED: the first ClientOS landing for Bangladesh, kept for later. A folder starting
+ * with `_` is private in Next.js, so this page has no URL; rename the folder (e.g. to `v1`) to
+ * publish it again. `/clientos/bd` now shows the lifetime-deal design.
+ *
+ * Paid traffic only, at a local price, so it stays out of search and the sitemap (like
+ * getclientos.com/lp/get-clientos).
+ */
 export async function generateMetadata(): Promise<Metadata> {
   const { price } = clientOsOffer(await getStoreProduct(CLIENTOS_BD.slug));
   const title = clientOsBd.meta.title.replaceAll('{price}', price);
   const description = clientOsBd.meta.description.replaceAll('{price}', price);
-  const meta = pageMetadata({ title, description, path: PATH });
+  const meta = pageMetadata({ title, description, path: CLIENTOS_BD.base });
   return {
     ...meta,
     title: { absolute: title },
@@ -31,11 +35,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page() {
-  return (
-    <ClientOsBdLandingV2
-      copy={clientOsBdV2}
-      base={clientOsBd}
-      product={await getStoreProduct(CLIENTOS_BD.slug)}
-    />
-  );
+  return <ClientOsBdLanding copy={clientOsBd} product={await getStoreProduct(CLIENTOS_BD.slug)} />;
 }

@@ -58,11 +58,11 @@ const TONES = {
   },
   brand: {
     night: '#010708',
-    sky: 'rgba(12,110,90,0.4), rgba(6,60,60,0.16) 55%',
+    sky: 'rgba(12,110,90,0.18), rgba(6,60,60,0.06) 55%',
     core: 'rgba(246,255,250,0.95), rgba(210,255,230,0.6) 40%',
-    left: 'rgba(53,245,138,0.5), rgba(25,196,107,0.18) 60%',
-    right: 'rgba(46,155,247,0.55), rgba(30,120,240,0.2) 60%',
-    glow: 'rgb(244,255,249), rgb(186,250,216) 9%, rgb(70,222,160) 22%, rgb(18,150,128) 40%, rgba(8,78,84,0.95) 64%, rgba(4,34,42,0.7) 88%',
+    left: 'rgba(53,245,138,0.32), rgba(25,196,107,0.08) 60%',
+    right: 'rgba(46,155,247,0.36), rgba(30,120,240,0.1) 60%',
+    glow: 'rgb(244,255,249), rgb(186,250,216) 6%, rgb(54,196,142) 13%, rgb(12,104,92) 24%, rgba(5,48,56,0.75) 40%, rgba(2,20,26,0.45) 62%',
     rim: '#0f8a5a 31%, #35f58a 39%, #d4ffe6 45%, #ffffff 50%, #d6f2ff 55%, #5cb8ff 61%, #2E9BF7 69%',
     arc: ['#19c46b', '#35f58a', '#d4ffe6', '#ffffff', '#d6f2ff', '#5cb8ff', '#2E9BF7'],
     rimGlow: '0 0 16px 2px rgba(140,255,200,0.8), 0 0 60px 12px rgba(30,200,150,0.35)',
@@ -209,22 +209,24 @@ export function Horizon({
       ))}
 
       {/* The planet: a huge circle whose top is the rim, one colour on the left, white in the
-          middle, the other on the right; its face bright just under the rim, into night */}
+          middle, the other on the right; its face bright just under the rim, into night. */}
+      {/* Its edge, the bright line, brightening and dimming with the rim's glow (same rhythm) */}
       <div
-        className="absolute top-[var(--rim)] left-1/2 aspect-square w-[270cqw] -translate-x-1/2 rounded-full"
+        className="absolute top-[var(--rim)] left-1/2 aspect-square w-[270cqw] -translate-x-1/2 rounded-full motion-safe:animate-[clos-rim_6s_ease-in-out_infinite]"
         style={{ backgroundImage: `linear-gradient(90deg, ${t.rim})`, boxShadow: t.rimGlow }}
-      >
-        <div
-          className="absolute inset-[2px] rounded-full"
-          style={{
-            backgroundImage: [
-              `radial-gradient(12% 2.4% at 37% 0%, ${t.faceLeft}, transparent)`,
-              `radial-gradient(12% 2.4% at 63% 0%, ${t.faceRight}, transparent)`,
-              `linear-gradient(180deg, ${t.face})`,
-            ].join(', '),
-          }}
-        />
-      </div>
+      />
+      {/* Its face, 2px inside the edge and apart from it, so the face stays dark while the
+          edge dims */}
+      <div
+        className="absolute top-[calc(var(--rim)+2px)] left-1/2 aspect-square w-[calc(270cqw-4px)] -translate-x-1/2 rounded-full"
+        style={{
+          backgroundImage: [
+            `radial-gradient(12% 2.4% at 37% 0%, ${t.faceLeft}, transparent)`,
+            `radial-gradient(12% 2.4% at 63% 0%, ${t.faceRight}, transparent)`,
+            `linear-gradient(180deg, ${t.face})`,
+          ].join(', '),
+        }}
+      />
 
       {/* The rim's own light, drawn as the same curve so it follows the edge exactly: a wide
           soft glow and a bright thin one, both slowly brightening and dimming together. The drawing is 1000 units wide

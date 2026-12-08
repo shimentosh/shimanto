@@ -168,7 +168,7 @@ export function ClientOsBdLandingV2({
   const fill = (text: string) =>
     text.replaceAll('{price}', price).replaceAll('{world}', CLIENTOS_BD.worldPrice);
   const comingSoon = b.pricing.comingSoon;
-  const path = `${CLIENTOS_BD.base}/v2`;
+  const path = CLIENTOS_BD.base;
 
   // What the taka price saves against the worldwide one ($297 at ৳122 to the dollar).
   const world = Number(CLIENTOS_BD.worldPrice.replace(/\D/g, '')) * TAKA_PER_DOLLAR;
@@ -408,17 +408,32 @@ export function ClientOsBdLandingV2({
 
           {/* The portal, playing in a window; a review and a paid invoice float at its corners */}
           <div className="relative mx-auto mt-14 max-w-[1080px] md:mt-20">
-            {/* A bezel of frosted glass: the glow behind shows through it, blurred, with a lit
-                top edge and a soft inner rim, like a pane catching the light */}
-            <div className="overflow-hidden rounded-[22px] bg-[linear-gradient(180deg,rgba(255,255,255,0.16),rgba(255,255,255,0.05)_40%,rgba(255,255,255,0.08))] p-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.45),inset_0_0_0_1px_rgba(255,255,255,0.1),inset_0_-1px_0_rgba(255,255,255,0.12),0_60px_160px_-40px_rgba(0,0,0,0.95)] ring-1 ring-white/20 backdrop-blur-2xl backdrop-saturate-150 md:rounded-[28px] md:p-3">
+            {/* A bezel of frosted glass: the glow behind shows through it, blurred and whitened
+                (a milky frost, a diagonal shine), with a lit top edge and a bright inner rim, like
+                a pane catching the light */}
+            <div
+              className="overflow-hidden rounded-[22px] p-2 ring-1 ring-white/35 backdrop-blur-2xl backdrop-saturate-[1.1] md:rounded-[28px] md:p-3"
+              style={{
+                backgroundImage: [
+                  'linear-gradient(125deg, rgba(255,255,255,0.22), rgba(255,255,255,0) 30%, rgba(255,255,255,0) 62%, rgba(255,255,255,0.14))',
+                  'linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.13) 40%, rgba(255,255,255,0.18))',
+                ].join(', '),
+                boxShadow: [
+                  'inset 0 1px 0 rgba(255,255,255,0.75)',
+                  'inset 0 0 0 1px rgba(255,255,255,0.18)',
+                  'inset 0 -1px 0 rgba(255,255,255,0.25)',
+                  '0 60px 160px -40px rgba(0,0,0,0.95)',
+                ].join(', '),
+              }}
+            >
               <div className="overflow-hidden rounded-[14px] bg-[#0a0a0b] shadow-[0_0_0_1px_rgba(0,0,0,0.6),0_10px_30px_-10px_rgba(0,0,0,0.7)] md:rounded-[17px]">
                 <BrowserBar url={c.hero.window} />
                 <HeroFilm
                   loop={{
-                    small: 'https://media.shimanto.xyz/media/clientos/hero/orders-loop-v2-960.mp4',
-                    large: 'https://media.shimanto.xyz/media/clientos/hero/orders-loop-v2.mp4',
+                    small: 'https://media.shimanto.xyz/media/clientos/hero/orders-loop-v4-960.mp4',
+                    large: 'https://media.shimanto.xyz/media/clientos/hero/orders-loop-v4.mp4',
                   }}
-                  poster="/clientos/hero/orders-loop-v2.webp"
+                  poster="/clientos/hero/orders-loop-v4.webp"
                   full={c.hero.film.src}
                   fullPoster={c.hero.film.poster}
                   title={b.hero.film.label}

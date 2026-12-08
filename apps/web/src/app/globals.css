@@ -690,6 +690,17 @@ body:has(main[data-standalone]) {
     opacity: 1;
   }
 }
+/* The planet's edge line dims with the rim's glow, but not as far, so the edge still reads. */
+@keyframes clos-rim {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 @keyframes clos-orbit {
   from {
     transform: rotate(0deg);

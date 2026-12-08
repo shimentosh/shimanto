@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
       // query (order, session) and show the one checkout.
       { source: '/bn/checkout', destination: '/checkout', permanent: false },
       { source: '/bn/checkout/:path*', destination: '/checkout/:path*', permanent: false },
+      // The ClientOS lifetime-deal page moved from /clientos/bd/v2 to /clientos/bd; ads keep working.
+      { source: '/clientos/bd/v2', destination: '/clientos/bd', permanent: false },
     ];
   },
 };
