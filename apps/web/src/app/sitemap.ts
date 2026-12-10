@@ -21,6 +21,7 @@ const staticRoutes = [
   '/experiments',
   '/creative',
   '/social',
+  '/links',
   '/lab',
   '/skills',
   '/exploring',

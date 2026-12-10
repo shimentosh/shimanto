@@ -741,3 +741,42 @@ body:has(main.clos-v2) {
   --ink-soft: #a1a1aa;
   --paper: #0f0f10;
 }
+
+/* The bio link page (app/links): drifting aurora, a staggered rise, a sheen across the featured link. */
+@media (prefers-reduced-motion: no-preference) {
+  .links-blob {
+    animation: links-drift 18s ease-in-out infinite alternate;
+  }
+  .links-rise {
+    animation: links-rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .links-sheen {
+    animation: links-sheen 3.6s ease-in-out infinite;
+  }
+}
+@keyframes links-drift {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(3rem, 2rem) scale(1.15);
+  }
+  100% {
+    transform: translate(-2rem, 4rem) scale(0.95);
+  }
+}
+@keyframes links-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes links-sheen {
+  0%,
+  55% {
+    left: -50%;
+  }
+  100% {
+    left: 130%;
+  }
+}
