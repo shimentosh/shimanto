@@ -68,12 +68,15 @@ export function OrderButton({
   comingSoon,
   size = 'lg',
   tone = 'blue',
+  arrow = true,
   className,
 }: {
   href: string | null;
   label: string;
   comingSoon: string;
   size?: 'sm' | 'lg';
+  /** The → after the label; off where the button is short (the nav). */
+  arrow?: boolean;
   /** Blue on the page; light on a coloured panel. */
   tone?: 'blue' | 'light';
   className?: string;
@@ -86,12 +89,14 @@ export function OrderButton({
   return href ? (
     <Link href={href} className={cn(base, 'group', tone === 'light' ? pressCream : pressBlue)}>
       {label}
-      <span
-        aria-hidden="true"
-        className="shrink-0 transition-transform group-hover:translate-x-0.5"
-      >
-        →
-      </span>
+      {arrow && (
+        <span
+          aria-hidden="true"
+          className="shrink-0 transition-transform group-hover:translate-x-0.5"
+        >
+          →
+        </span>
+      )}
     </Link>
   ) : (
     <span className={cn(base, 'text-ink-soft ring-1 ring-white/20')}>{comingSoon}</span>

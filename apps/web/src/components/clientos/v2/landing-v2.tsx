@@ -249,10 +249,10 @@ export function ClientOsBdLandingV2({
       <div className="sticky top-3 z-40 px-3 pt-3">
         <nav
           aria-label="ClientOS"
-          className="mx-auto flex h-[62px] max-w-[1150px] items-center gap-4 rounded-[18px] bg-[#0a0a0b]/75 pr-2.5 pl-4 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 backdrop-blur-xl md:pl-5"
+          className="mx-auto flex h-[62px] max-w-[1150px] items-center gap-3 rounded-[18px] bg-[#0a0a0b]/75 pr-2 pl-3.5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)] ring-1 ring-white/10 backdrop-blur-xl max-[359px]:gap-2 max-[359px]:pr-1.5 max-[359px]:pl-3 sm:gap-4 sm:pr-2.5 sm:pl-4 md:pl-5"
         >
           <Link href={path} className="flex shrink-0 items-center gap-2.5">
-            <ClientOsWordmark className="h-[18px] md:h-5" />
+            <ClientOsWordmark className="h-4 sm:h-[18px] md:h-5" />
             <span className="hidden rounded-[6px] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#8FD464] ring-1 ring-[#8FD464]/50 sm:inline">
               {c.nav.tag}
             </span>
@@ -266,7 +266,7 @@ export function ClientOsBdLandingV2({
               </li>
             ))}
           </ul>
-          <div className="ml-auto flex items-center gap-5">
+          <div className="ml-auto flex items-center gap-1.5 sm:gap-3 md:gap-4">
             {rating && (
               <span className="hidden items-center gap-2 text-sm xl:flex">
                 <Stars value={Number(rating.score)} className="[&>span]:size-4" />
@@ -277,8 +277,12 @@ export function ClientOsBdLandingV2({
               href={CLIENTOS_BD.demoUrl}
               target="_blank"
               rel="noopener"
-              className="hidden text-[15px] text-zinc-300 transition hover:text-white md:block"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] bg-white/[0.06] px-2.5 text-[13px] font-medium whitespace-nowrap text-zinc-100 ring-1 ring-white/15 transition hover:bg-white/[0.1] hover:text-white hover:ring-white/30 max-[359px]:px-2 sm:px-3 sm:text-sm md:h-10 md:gap-2 md:rounded-[11px] md:px-3.5 md:text-[14.5px]"
             >
+              <span aria-hidden="true" className="relative hidden size-[7px] sm:flex">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#8FD464] opacity-60 motion-reduce:hidden" />
+                <span className="relative inline-flex size-[7px] rounded-full bg-[#8FD464]" />
+              </span>
               {c.nav.demo}
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
@@ -287,7 +291,8 @@ export function ClientOsBdLandingV2({
               label={fill(c.nav.buy)}
               comingSoon={comingSoon}
               size="sm"
-              className="h-11 rounded-[12px] px-4 font-semibold whitespace-nowrap"
+              arrow={false}
+              className="h-10 rounded-[11px] px-3 text-[13px] font-semibold whitespace-nowrap max-[359px]:px-2.5 sm:px-3.5 sm:text-sm md:h-11 md:rounded-[12px] md:px-4"
             />
           </div>
         </nav>
@@ -374,6 +379,7 @@ export function ClientOsBdLandingV2({
                 href={buy}
                 label={fill(c.hero.buy)}
                 comingSoon={comingSoon}
+                arrow={false}
                 className="w-full rounded-[16px] px-9 py-5 text-lg font-semibold sm:w-auto md:text-xl"
               />
               <PlayFilmButton className="inline-flex items-center justify-center gap-2.5 rounded-[16px] bg-white/[0.12] px-9 py-5 text-lg font-semibold text-white ring-1 ring-white/25 backdrop-blur-md transition hover:bg-white/[0.18] md:text-xl">

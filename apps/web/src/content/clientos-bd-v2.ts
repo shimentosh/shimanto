@@ -53,7 +53,7 @@ export const clientOsBdV2 = {
     ],
     tag: 'BD PRICE',
     demo: 'Live demo',
-    buy: 'Get it · {price}',
+    buy: 'Get ClientOS',
   },
 
   hero: {
@@ -72,7 +72,7 @@ export const clientOsBdV2 = {
       { mark: 'your own domain' },
       '. Pay once, never monthly.',
     ] as Array<string | { mark: string }>,
-    buy: 'Get ClientOS for {price}',
+    buy: 'Get ClientOS',
     demo: 'Try the live demo',
     watch: 'Watch the tour',
     /** The Bangla film "Watch the tour" opens, with sound (90 s, 1440p). */
