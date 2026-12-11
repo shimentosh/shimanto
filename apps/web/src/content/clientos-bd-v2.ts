@@ -386,6 +386,9 @@ export const clientOsBdV2 = {
     note: 'Pay by bKash or Nagad · No monthly fee',
   },
 
+  /** Words for screen readers and section names. */
+  ui: { newTab: '(opens in a new tab)', numbers: 'ClientOS in numbers' },
+
   footer: {
     copyright: '© 2026 ClientOS',
     line: 'A self-hosted client portal for agencies: orders, payments, messages and invoices in one place.',
