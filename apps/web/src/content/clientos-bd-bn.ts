@@ -51,8 +51,8 @@ export const clientOsBn = {
       steps: ['পেমেন্ট করুন', 'আমরা সেটআপ করি', 'আপনার পোর্টাল লাইভ'],
     },
     oneTime: 'একবারই পেমেন্ট',
-    /** The server's cost, said up front: RackNerd's 2 GB VPS at $35.99 a year, at ৳122 a dollar. */
-    server: 'সার্ভারের খরচ আলাদা: বছরে $35.99, মানে মাসে প্রায় ৳370',
+    /** The server's cost, said up front: RackNerd's 2 GB VPS, $35.99 paid once a year, at ৳122 a dollar. */
+    server: 'সার্ভার আলাদা: বছরে একবার $35.99 (প্রায় ৳4,400), মানে মাসে প্রায় ৳370',
     world: 'বাইরের দেশে',
     buy: 'ClientOS নিন',
     demo: 'লাইভ ডেমো দেখুন',
@@ -306,8 +306,8 @@ export const clientOsBn = {
     /** The server's cost, in the open beside the price, not at the end of the questions. */
     server: {
       title: 'সার্ভারের খরচ, আগেই জেনে নিন',
-      value: 'মাসে প্রায় ৳370',
-      body: 'ClientOS চলে আপনার নামে নেওয়া একটা ছোট সার্ভারে, 2 GB RAM-এই চলে, যেমন RackNerd-এর 2 GB VPS এখন বছরে $35.99, টাকাটা যায় সরাসরি হোস্টিং কোম্পানিকে, আমাদের না',
+      value: 'বছরে প্রায় ৳4,400',
+      body: 'ClientOS চলে আপনার নামে নেওয়া একটা ছোট সার্ভারে, 2 GB RAM-এই চলে, যেমন RackNerd-এর 2 GB VPS, এখন বছরে একবার $35.99 দিতে হয়, মানে মাসে প্রায় ৳370, টাকাটা যায় সরাসরি হোস্টিং কোম্পানিকে, আমাদের না',
     },
     /** How to pay by hand; the number itself comes from the store's checkout. */
     pay: {
@@ -437,7 +437,7 @@ export const clientOsBdBn: ClientOsBdCopy = {
       },
       {
         q: 'সার্ভারের খরচ কত?',
-        a: 'ClientOS চলে আপনার নামে নেওয়া একটা ছোট সার্ভারে (VPS), 2 GB RAM-এই চলে, যেমন RackNerd-এর 2 GB VPS এখন বছরে $35.99, মানে মাসে প্রায় ৳370, টাকাটা দেবেন সরাসরি হোস্টিং কোম্পানিকে, আমাদের না',
+        a: 'ClientOS চলে আপনার নামে নেওয়া একটা ছোট সার্ভারে (VPS), 2 GB RAM-এই চলে, যেমন RackNerd-এর 2 GB VPS, এখন বছরে একবার $35.99 (প্রায় ৳4,400), মানে মাসে প্রায় ৳370, টাকাটা দেবেন সরাসরি হোস্টিং কোম্পানিকে, আমাদের না',
       },
       {
         q: 'সত্যিই কোনো মাসিক ফি নেই?',

@@ -796,7 +796,7 @@ export function ClientOsBnLanding({
               </span>
               {c.pricing.server.title}
             </span>
-            <p className="mt-5 text-[34px] leading-none font-semibold text-white">
+            <p className="mt-5 text-[30px] leading-none font-semibold text-white md:text-[34px]">
               {c.pricing.server.value}
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-zinc-400">
