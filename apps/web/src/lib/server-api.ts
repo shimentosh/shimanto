@@ -33,3 +33,31 @@ export async function getApiJson(
   }
   return undefined;
 }
+
+/**
+ * POST to a public API path that only reads (e.g. `/v1/checkout/quote`), cached by Next like
+ * `getApiJson`. Same fallbacks; never throws.
+ */
+export async function postApiJson(
+  path: string,
+  body: unknown,
+  cache: { tags: string[]; revalidate: number },
+): Promise<unknown> {
+  for (const base of apiBases()) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        cache: 'force-cache',
+        next: cache,
+        signal: AbortSignal.timeout(4000),
+      });
+      if (res.ok) return await res.json();
+      if (res.status < 500) return undefined;
+    } catch {
+      // Unreachable or slow: try the next base.
+    }
+  }
+  return undefined;
+}

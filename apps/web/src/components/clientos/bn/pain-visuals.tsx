@@ -190,9 +190,9 @@ const SCENES: Array<{ before: ReactNode; after: ReactNode }> = [
     ),
     after: (
       <span className="grid gap-1.5">
-        <Row icon="file" text="Logo · Acme" end={<Chip tone="blue">Brief</Chip>} />
-        <Row icon="megaphone" text="Ads · Northwind" end={<Chip tone="amber">In progress</Chip>} />
-        <Row icon="code" text="Website · Pixel" end={<Chip tone="green">Delivered</Chip>} />
+        <Row icon="file" text="Logo" end={<Chip tone="blue">Brief</Chip>} />
+        <Row icon="megaphone" text="Ads" end={<Chip tone="amber">Working</Chip>} />
+        <Row icon="code" text="Website" end={<Chip tone="green">Done</Chip>} />
       </span>
     ),
   },

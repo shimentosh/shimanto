@@ -5,6 +5,7 @@ import { ClientOsBnLanding } from '@/components/clientos/bn/landing-bn';
 import { CLIENTOS_BD, showreel } from '@/content/clientos-bd';
 import { clientOsBdBn, clientOsBn } from '@/content/clientos-bd-bn';
 import { pageMetadata } from '@/lib/seo';
+import { getManualWallets } from '@/lib/manual-wallets';
 import { getStoreProduct } from '@/lib/store';
 
 /** The price comes from the store; the API's revalidation webhook refreshes it on change. */
@@ -43,6 +44,7 @@ export default async function Page() {
         copy={clientOsBn}
         base={clientOsBdBn}
         product={await getStoreProduct(CLIENTOS_BD.slug)}
+        wallets={await getManualWallets(CLIENTOS_BD.slug)}
         path={PATH}
       />
     </BanglaFrame>

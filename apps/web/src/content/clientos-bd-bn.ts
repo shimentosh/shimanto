@@ -5,14 +5,16 @@ import type { ExitPopupCopy } from '@/components/clientos/bn/exit-popup';
 
 /**
  * The ClientOS Bangladesh sales page in Bangla (`/clientos/bd`), written for a visitor from a
- * Facebook ad: the everyday mess first, then the film, the four steps, the live demo, proof, the
- * maths, the price and what happens after paying. Same product, price and checkout as
+ * Facebook ad, to earn a cold visitor's trust before a manual bKash/Nagad payment: the promise
+ * and the setup we do for them, the film and the live demo, the everyday mess, three plain
+ * reasons, the maths, the price with the server's cost and how to pay, ad tracking as an extra.
+ * No reviews or ratings until there are real Bangladeshi buyers to quote; "self-hosted" is said
+ * only in the questions. Same product, price and checkout as
  * the English page at `/clientos/bd/en`. Media, logos, links and numbers come from the English copy, so the two pages
  * never disagree; only the words are here.
  *
  * Bangla copy rules: no daari anywhere, short headlines, the English words Bangladeshi agency
- * owners actually use (portal, order, invoice, domain) kept in English. The written reviews stay
- * in the buyers' own words, in English. The pictures show screens the way the agency's clients
+ * owners actually use (portal, order, invoice, domain) kept in English. The pictures show screens the way the agency's clients
  * (mostly abroad) see them: in English, amounts in dollars. Every claim is one the English page or ClientOS's own
  * feature list already makes.
  */
@@ -25,11 +27,11 @@ export const clientOsBn = {
   nav: {
     links: [
       { href: '#film', label: 'ভিডিও' },
-      { href: '#heart', label: 'কেন ClientOS' },
+      { href: '#why', label: 'কেন ClientOS' },
       { href: '#how', label: 'কীভাবে কাজ করে' },
-      { href: '#ads', label: 'অ্যাড ট্র্যাকিং' },
       { href: '#maths', label: 'হিসাব' },
       { href: '#pricing', label: 'দাম' },
+      { href: '#ads', label: 'অ্যাড ট্র্যাকিং' },
       { href: '#faq', label: 'প্রশ্ন' },
     ],
     demo: 'লাইভ ডেমো',
@@ -42,19 +44,23 @@ export const clientOsBn = {
     rest: 'গোছানো এজেন্সি',
     intro:
       'ক্লায়েন্ট আপনার নিজের পোর্টালে অর্ডার দেয়, পে করে আর কাজ বুঝে নেয়, WhatsApp-এর জট ছাড়াই, বড় এজেন্সির মতো',
-    /** The promise under the words: the team helps until the portal is live. */
+    /** The promise under the words: we set it up, and stay until the portal is live. */
     setup: {
-      title: 'সেটআপে আমরা পুরো সাহায্য করব',
+      title: 'আমরা নিজে আপনার জন্য সেটআপ করে দেব',
       body: 'আপনার পোর্টাল লাইভ না হওয়া পর্যন্ত পাশে আছি',
+      steps: ['পেমেন্ট করুন', 'আমরা সেটআপ করি', 'আপনার পোর্টাল লাইভ'],
     },
     oneTime: 'একবারই পেমেন্ট',
+    /** The server's cost, said up front: RackNerd's 2 GB VPS at $35.99 a year, at ৳122 a dollar. */
+    server: 'সার্ভারের খরচ আলাদা: বছরে $35.99, মানে মাসে প্রায় ৳370',
     world: 'বাইরের দেশে',
     buy: 'ClientOS নিন',
     demo: 'লাইভ ডেমো দেখুন',
+    /** The three benefits, and only these, up top. */
     ticks: [
-      { icon: 'bolt', text: 'পেমেন্টের পরেই লাইসেন্স' },
-      { icon: 'repeat', text: 'আজীবন আপডেট' },
-      { icon: 'lock', text: 'bKash বা Nagad-এ পেমেন্ট' },
+      { icon: 'user', text: 'ক্লায়েন্টের নিজের পোর্টাল' },
+      { icon: 'chat', text: 'WhatsApp-এর জট কমে' },
+      { icon: 'layers', text: 'অর্ডার থেকে পেমেন্ট পর্যন্ত এক জায়গায়' },
     ] satisfies Array<{ icon: IconName; text: string }>,
     toast: { title: 'Invoice INV-0142 paid', body: 'Northwind Trading · $1,200' },
   },
@@ -67,6 +73,8 @@ export const clientOsBn = {
     label: 'ClientOS-এর বাংলা ভিডিও, দেড় মিনিট',
     caption: 'বাংলায়, সাউন্ড-সহ, অর্ডার থেকে ইনভয়েস পর্যন্ত',
     watch: 'আগে দেড় মিনিটের ভিডিওটা দেখুন',
+    demo: 'লাইভ ডেমো দেখুন',
+    demoNote: 'ইমেইল দিয়ে ঢুকুন, কার্ড লাগবে না, ৭ দিন খোলা থাকে',
   },
 
   replaces: { label: 'এগুলোর বদলে একটাই পোর্টাল', payLabel: 'ক্লায়েন্ট আপনাকে পে করবে:' },
@@ -157,7 +165,7 @@ export const clientOsBn = {
     stages: [
       { icon: 'megaphone', title: 'অ্যাড', body: 'ফেসবুক অ্যাডে ক্লিক' },
       { icon: 'inbox', title: 'লিড', body: 'ফর্ম পূরণ, সোজা Leads-এ' },
-      { icon: 'funnel', title: 'ডিল', body: 'কথা, প্রপোজাল, Won' },
+      { icon: 'funnel', title: 'ডিল', body: 'কথা আর প্রপোজাল' },
       { icon: 'cart', title: 'অর্ডার', body: 'পেমেন্ট আর ব্রিফ-সহ' },
       { icon: 'check', title: 'ডেলিভারি', body: 'ফাইল আর অ্যাপ্রুভাল' },
       { icon: 'repeat', title: 'আবার বিল', body: 'ইনভয়েস আর রিটেইনার' },
@@ -228,47 +236,26 @@ export const clientOsBn = {
     ] satisfies Array<{ icon: IconName; title: string; body: string }>,
   },
 
-  demo: {
-    eyebrow: 'কেনার আগে চালিয়ে দেখুন',
-    title: 'লাইভ ডেমো',
-    rest: 'নিজের হাতে ঘুরে দেখুন',
-    intro: 'অ্যাডমিন প্যানেল আর ক্লায়েন্ট পোর্টাল, দুটোই, সত্যিকারের মতো নমুনা ডেটা দিয়ে সাজানো',
-    points: [
-      { icon: 'grid', text: 'অর্ডার, ক্লায়েন্ট, ইনভয়েস সব আগে থেকেই সাজানো' },
-      { icon: 'mail', text: 'ইমেইল দিয়ে ঢুকুন, কার্ড লাগবে না' },
-      { icon: 'clock', text: '৭ দিন খোলা থাকে' },
+  /** Three plain reasons in place of reviews: no names, no numbers. */
+  why: {
+    eyebrow: 'কেন ClientOS',
+    title: 'তিনটা কারণ',
+    rest: 'সোজা কথায়',
+    items: [
+      {
+        icon: 'user',
+        text: 'আপনার প্রতিটা ক্লায়েন্ট পায় নিজের একটা পোর্টাল, আপনার নামে, যেখানে অর্ডার, ফাইল আর ইনভয়েস সব এক জায়গায়',
+      },
+      {
+        icon: 'tag',
+        text: 'একবার কিনলেই সফটওয়্যারটা আপনার, ডলারে প্রতি মাসে ভাড়া গুনতে হয় না, আর নতুন আপডেট আসে বাড়তি টাকা ছাড়াই',
+      },
+      {
+        icon: 'rocket',
+        text: 'সেটআপ আমরা নিজে করে দিই, আপনার পোর্টাল লাইভ না হওয়া পর্যন্ত আমরা পাশে থাকি',
+      },
     ] satisfies Array<{ icon: IconName; text: string }>,
-    open: 'লাইভ ডেমো খুলুন',
-    window: 'demo.getclientos.com',
   },
-
-  proof: {
-    eyebrow: 'সত্যিকারের এজেন্সি',
-    title: 'যারা ইতিমধ্যে',
-    rest: 'ClientOS-এ চলছে',
-    case: {
-      tag: 'কেস স্টাডি',
-      what: 'ClientOS-এ চলা এজেন্সি',
-      statLabel: 'মাসিক পোর্টাল বিল, ClientOS-এ আসার পর থেকে',
-      quote:
-        'ClientOS আমাদের পুরো কাজটা নিজেদের সার্ভারে, নিজেদের নামে এনে দিয়েছে, আর মাসিক বিলটাই উধাও',
-      facts: [
-        { value: '100%', label: 'ক্লায়েন্টের পুরনো সব ডেটা এসেছে' },
-        { value: '১ দিন', label: 'ইনস্টল থেকে লাইভ' },
-        { value: 'নিজের', label: 'নাম আর ডোমেইন' },
-      ],
-      link: 'কেস স্টাডিটা পড়ুন',
-    },
-    reviews: 'ClientOS ব্যবহারকারী এজেন্সিরা বলছে',
-    verified: 'ভেরিফায়েড ক্রেতা',
-  },
-
-  stats: [
-    { value: '৭৮', label: 'ফিচার', note: 'স্টোর, ডেলিভারি, বিলিং, সেলস' },
-    { value: '২১', label: 'কারেন্সি', note: 'BDT আর USD-সহ' },
-    { value: '১২২', label: 'পারমিশন', note: '৬টা রেডি রোল, চাইলে নিজেরটাও' },
-    { value: '৭৬', label: 'নোটিফিকেশন', note: 'অ্যাপে আর ইমেইলে' },
-  ],
 
   maths: {
     eyebrow: 'হিসাবটা দেখুন',
@@ -305,16 +292,33 @@ export const clientOsBn = {
     promises: [
       { icon: 'tag', title: 'একবারই পেমেন্ট', body: 'কোনো সাবস্ক্রিপশন নেই' },
       { icon: 'repeat', title: 'আজীবন আপডেট', body: 'প্রতিটা নতুন ভার্সন ফ্রি' },
-      { icon: 'cloud', title: 'নিজের সার্ভার', body: 'ডেটা থাকে আপনার কাছেই' },
+      { icon: 'rocket', title: 'সেটআপ আমাদের', body: 'লাইভ না হওয়া পর্যন্ত পাশে' },
       { icon: 'users', title: 'সিট ফি নেই', body: 'যত খুশি টিম মেম্বার' },
     ] satisfies Array<{ icon: IconName; title: string; body: string }>,
     next: {
       title: 'কেনার পর যা হবে',
       steps: [
-        { icon: 'lock', text: 'bKash বা Nagad-এ পেমেন্ট, এই পেজ থেকেই' },
-        { icon: 'mail', text: 'পেমেন্ট কনফার্ম হলেই লাইসেন্স কী আর ইনস্টল গাইড আপনার ইমেইলে' },
-        { icon: 'rocket', text: 'সেটআপে আমরা পুরো সাহায্য করব, পোর্টাল লাইভ না হওয়া পর্যন্ত' },
+        { icon: 'lock', text: 'পেমেন্ট করুন, bKash বা Nagad-এ' },
+        { icon: 'wrench', text: 'আমরা সেটআপ করি, আপনার সার্ভারে, আপনার ডোমেইনে' },
+        { icon: 'rocket', text: 'আপনার পোর্টাল লাইভ, তখনও আমরা পাশে' },
       ] satisfies Array<{ icon: IconName; text: string }>,
+    },
+    /** The server's cost, in the open beside the price, not at the end of the questions. */
+    server: {
+      title: 'সার্ভারের খরচ, আগেই জেনে নিন',
+      value: 'মাসে প্রায় ৳370',
+      body: 'ClientOS চলে আপনার নামে নেওয়া একটা ছোট সার্ভারে, 2 GB RAM-এই চলে, যেমন RackNerd-এর 2 GB VPS এখন বছরে $35.99, টাকাটা যায় সরাসরি হোস্টিং কোম্পানিকে, আমাদের না',
+    },
+    /** How to pay by hand; the number itself comes from the store's checkout. */
+    pay: {
+      title: 'bKash বা Nagad-এ কীভাবে পে করবেন',
+      steps: [
+        'ClientOS নিন বাটন চাপুন, নাম আর ইমেইল দিয়ে bKash বা Nagad বেছে নিন',
+        'অ্যাপ থেকে নিচের নম্বরে Send Money করুন, ঠিক {price}',
+        'রেফারেন্সে লিখুন আপনার অর্ডার নম্বর',
+        'Transaction ID আর যে নম্বর থেকে পাঠালেন, অর্ডার পেজে দিন',
+        'আমরা টাকা মিলিয়ে দেখে লাইসেন্স কী আর সেটআপের পরের ধাপ ইমেইলে পাঠাব',
+      ],
     },
     secure: 'নিরাপদ পেমেন্ট',
   },
@@ -327,7 +331,7 @@ export const clientOsBn = {
     rest: 'নিজের পোর্টালে চলুন',
     intro: 'ক্লায়েন্টরা দেখবে আপনার নাম, আপনার ডোমেইন, আর একটা গোছানো এজেন্সি',
     points: [
-      { icon: 'rocket', text: 'সেটআপে আমরা পুরো সাহায্য করব, লাইভ না হওয়া পর্যন্ত' },
+      { icon: 'rocket', text: 'আমরা নিজে সেটআপ করে দেব, লাইভ না হওয়া পর্যন্ত পাশে' },
       { icon: 'bolt', text: 'একবারই পেমেন্ট, কোনো মাসিক ফি নেই' },
       { icon: 'repeat', text: 'আজীবন আপডেট, বাড়তি টাকা ছাড়াই' },
     ] satisfies Array<{ icon: IconName; text: string }>,
@@ -336,7 +340,7 @@ export const clientOsBn = {
     note: 'bKash বা Nagad-এ পেমেন্ট',
   },
 
-  sticky: { buy: 'ClientOS নিন', note: 'একবারই পেমেন্ট · আজীবন আপডেট' },
+  sticky: { name: 'ClientOS', buy: 'এখনই কিনুন {price}', note: 'একবারই পেমেন্ট' },
 
   exit: {
     label: 'যাওয়ার আগে একবার দেখুন',
@@ -361,7 +365,7 @@ export const clientOsBn = {
   } satisfies ExitPopupCopy,
 
   footer: {
-    line: 'এজেন্সির জন্য নিজের সার্ভারে চলা ক্লায়েন্ট পোর্টাল: অর্ডার, পেমেন্ট, মেসেজ আর ইনভয়েস এক জায়গায়',
+    line: 'এজেন্সির জন্য নিজের নামের ক্লায়েন্ট পোর্টাল: অর্ডার, পেমেন্ট, মেসেজ আর ইনভয়েস এক জায়গায়',
     columns: [
       {
         title: 'ClientOS',
@@ -408,6 +412,7 @@ export const clientOsBdBn: ClientOsBdCopy = {
     buy: 'ClientOS নিন {price}-এ',
     includedTitle: 'যা যা পাচ্ছেন',
     included: [
+      { icon: 'chat', text: 'আমরা নিজে সেটআপ করে দিই, লাইভ না হওয়া পর্যন্ত' },
       { icon: 'layers', text: 'পুরো পোর্টাল, সব ফিচার-সহ' },
       { icon: 'users', text: 'আনলিমিটেড ক্লায়েন্ট আর টিম মেম্বার' },
       { icon: 'palette', text: 'সবখানে আপনার নাম, লোগো, রং আর ডোমেইন' },
@@ -428,7 +433,11 @@ export const clientOsBdBn: ClientOsBdCopy = {
       },
       {
         q: 'পেমেন্ট করব কীভাবে?',
-        a: 'টাকায়, bKash বা Nagad দিয়ে, এই পেজ থেকেই, পেমেন্ট কনফার্ম হলে লাইসেন্স কী আর ইনস্টল গাইড আপনার ইমেইলে চলে যাবে',
+        a: 'টাকায়, bKash বা Nagad-এ Send Money করে, রেফারেন্সে অর্ডার নম্বর লিখে, তারপর অর্ডার পেজে Transaction ID দিন, আমরা টাকা মিলিয়ে দেখে লাইসেন্স কী আর সেটআপের পরের ধাপ আপনার ইমেইলে পাঠাব',
+      },
+      {
+        q: 'সার্ভারের খরচ কত?',
+        a: 'ClientOS চলে আপনার নামে নেওয়া একটা ছোট সার্ভারে (VPS), 2 GB RAM-এই চলে, যেমন RackNerd-এর 2 GB VPS এখন বছরে $35.99, মানে মাসে প্রায় ৳370, টাকাটা দেবেন সরাসরি হোস্টিং কোম্পানিকে, আমাদের না',
       },
       {
         q: 'সত্যিই কোনো মাসিক ফি নেই?',
@@ -436,7 +445,7 @@ export const clientOsBdBn: ClientOsBdCopy = {
       },
       {
         q: 'ইনস্টল কে করবে?',
-        a: 'সেটআপে আমরা পুরো সাহায্য করব, আপনার পোর্টাল লাইভ না হওয়া পর্যন্ত, ধাপে ধাপে গাইড আর প্রতিটা ধাপের ভিডিও আছে, এক কমান্ডে সার্ভারে সব ইনস্টল হয়ে যায়, কোথাও আটকালেই আমাদের জানাবেন',
+        a: 'আমরা নিজে আপনার জন্য সেটআপ করে দেব, আপনার পোর্টাল লাইভ না হওয়া পর্যন্ত পাশে আছি, নিজে করতে চাইলে ধাপে ধাপে গাইড আর প্রতিটা ধাপের ভিডিও আছে',
       },
       {
         q: 'আমার ক্লায়েন্টরা আমাকে পে করবে কীভাবে?',

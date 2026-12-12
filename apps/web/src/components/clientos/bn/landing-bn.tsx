@@ -12,12 +12,11 @@ import { JsonLd } from '@/components/page/json-ld';
 import { CLIENTOS_BD, type ClientOsBdCopy } from '@/content/clientos-bd';
 import type { ClientOsBnCopy } from '@/content/clientos-bd-bn';
 import { clientOsBdV2 } from '@/content/clientos-bd-v2';
+import type { ManualWallet } from '@/lib/manual-wallets';
 import { absoluteUrl } from '@/lib/site';
 import { type StoreProduct, majorUnits } from '@/lib/store';
-import { BrowserBar } from '../order-mock';
 import { ClientOsMark, ClientOsWordmark, OrderButton, clientOsOffer } from '../parts';
 import { Marble } from '../v2/marble';
-import { RatingPill, ReviewCard, Stars } from '../v2/reviews';
 import { ExitPopup } from './exit-popup';
 import { HeartCompare, Journey } from './heart';
 import { FinalPortal } from './final-portal';
@@ -37,8 +36,6 @@ const TAKA_PER_DOLLAR = 122;
 
 /** The film in the hero: ClientOS in Bangla, with a voice, 90 seconds at 1440p. */
 const FILM = { ...clientOsBdV2.hero.film, width: 2560, height: 1440 };
-/** The orders screen, for the live demo's window. */
-const DEMO_SHOT = '/clientos/hero/orders-loop-v4.webp';
 
 /** A card: near-black, a hairline edge, big corners. */
 const card = 'rounded-[28px] bg-white/[0.025] ring-1 ring-white/[0.09]';
@@ -128,24 +125,28 @@ function DemoButton({
 }
 
 /**
- * The ClientOS Bangladesh page in Bangla, built for a visitor from a Facebook ad, one question
- * per section in the order they come up: is this for me (the hero), show me (the film), does it
- * fix my mess (the everyday problems, each with its fix), how (four steps), can I try it (the
- * live demo), who uses it, what it costs against renting, what I get and
- * what happens after paying, then the questions and one last push. One order bar follows on
- * phones once the hero's buttons scroll away. Laid out like the Bangla Content OS page: an icon
+ * The ClientOS Bangladesh page in Bangla, built for a cold visitor from a Facebook ad who would
+ * pay by hand: is this for me and who sets it up (the hero, with the server's cost), show me (the
+ * film, the live demo right under it), does it fix my mess, how (four steps), why (three plain
+ * reasons, no reviews), what it costs against renting, the price with the server's cost and how
+ * to pay by bKash or Nagad, ad tracking as an extra, the questions and one last push. One order bar
+ * follows on
+phones once the hero's buttons scroll away. Laid out like the Bangla Content OS page: an icon
  * pill over each headline, a bright first line and Shimanto's gradient second line.
  */
 export function ClientOsBnLanding({
   copy: c,
   base: b,
   product,
+  wallets = [],
   path,
 }: {
   copy: ClientOsBnCopy;
   /** The questions, the price list and the leaving popup, in the first page's copy shape. */
   base: ClientOsBdCopy;
   product: StoreProduct | undefined;
+  /** bKash / Nagad as the store's checkout shows them: names, numbers, logos. */
+  wallets?: ManualWallet[];
   /** Where this page lives, for its structured data. */
   path: string;
 }) {
@@ -162,9 +163,6 @@ export function ClientOsBnLanding({
     offerLabel ?? (saving > 0 ? c.pricing.saving.replace('{pct}', String(saving)) : undefined);
   const struck = regular ?? CLIENTOS_BD.worldPrice;
 
-  const reviews = clientOsBdV2.reviews.list;
-  const rating = clientOsBdV2.reviews.rating;
-  const caseStudy = clientOsBdV2.case;
   const replaces = clientOsBdV2.replaces;
   /** The ways clients pay, crypto left out on purpose, with Bangla names where they help. */
   const payWays = replaces.pay.filter((way) => way.logo !== 'bitcoin');
@@ -277,13 +275,6 @@ export function ClientOsBnLanding({
         <Container className="relative pt-10 pb-14 md:pt-16 md:pb-24">
           <div className="relative mx-auto flex max-w-[900px] flex-col items-center text-center">
             <p className="rounded-pill inline-flex max-w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 bg-white/[0.05] py-1.5 pr-4 pl-2.5 text-sm text-zinc-200 ring-1 ring-white/[0.14] backdrop-blur">
-              {rating && (
-                <span className="flex items-center gap-1.5">
-                  <Stars value={Number(rating.score)} className="[&>span]:size-3.5" />
-                  <strong className="font-semibold text-white">{rating.score}</strong>
-                  <span aria-hidden="true" className="h-3.5 w-px bg-white/20" />
-                </span>
-              )}
               {c.hero.badge}
             </p>
             <h1 id="clos-bn-hero" className="cos-display mt-6 text-balance md:mt-7">
@@ -296,23 +287,46 @@ export function ClientOsBnLanding({
               {c.hero.intro}
             </p>
 
-            {/* The setup promise: help until the portal is live */}
-            <p className="mt-6 inline-flex max-w-full items-center gap-3 rounded-[18px] bg-[#35f58a]/[0.07] py-2.5 pr-5 pl-2.5 text-left ring-1 ring-[#35f58a]/30">
-              <span
-                aria-hidden="true"
-                className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#35f58a] text-[#03140c] shadow-[0_0_24px_-4px_rgba(53,245,138,0.7)]"
-              >
-                <Icon name="rocket" className="size-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[16px] leading-snug font-semibold text-white md:text-[17px]">
-                  {c.hero.setup.title}
+            {/* The setup promise: we set it up, then three steps to a live portal */}
+            <div className="mt-6 w-full max-w-[560px] rounded-[20px] bg-[#35f58a]/[0.07] p-3 text-left ring-1 ring-[#35f58a]/30 md:p-4">
+              <p className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-[#35f58a] text-[#03140c] shadow-[0_0_24px_-4px_rgba(53,245,138,0.7)]"
+                >
+                  <Icon name="rocket" className="size-5" />
                 </span>
-                <span className="block text-[14px] leading-snug text-[#9ff7c8] md:text-[15px]">
-                  {c.hero.setup.body}
+                <span className="min-w-0">
+                  <span className="block text-[16px] leading-snug font-semibold text-white md:text-[17px]">
+                    {c.hero.setup.title}
+                  </span>
+                  <span className="block text-[14px] leading-snug text-[#9ff7c8] md:text-[15px]">
+                    {c.hero.setup.body}
+                  </span>
                 </span>
-              </span>
-            </p>
+              </p>
+              <ol className="mt-3 grid grid-cols-3 gap-1.5 md:gap-2">
+                {c.hero.setup.steps.map((step, i) => (
+                  <li
+                    key={step}
+                    className="flex flex-col items-center gap-1 rounded-[12px] bg-black/30 px-1.5 py-2 text-center ring-1 ring-white/[0.08]"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'grid size-6 place-items-center rounded-full text-[13px] font-bold',
+                        i === 2 ? 'bg-[#35f58a] text-[#03140c]' : 'bg-white/10 text-white',
+                      )}
+                    >
+                      {BN_DIGITS[i + 1]}
+                    </span>
+                    <span className="text-[13px] leading-snug font-medium text-zinc-100 md:text-[14px]">
+                      {step}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
 
             {/* The price: the taka price, the price elsewhere struck through, the saving */}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
@@ -330,6 +344,7 @@ export function ClientOsBnLanding({
               )}
             </div>
             <p className="mt-1 text-[15px] text-zinc-400">{c.hero.oneTime}</p>
+            <p className="mt-1 text-[14px] text-zinc-400">{c.hero.server}</p>
 
             <div
               id="hero-buy"
@@ -355,15 +370,19 @@ export function ClientOsBnLanding({
 
           {/* The film, right under the buttons: watch it before you buy */}
           <div id="film" className="relative mx-auto mt-12 max-w-[1040px] scroll-mt-24 md:mt-16">
-            <p className="flex items-center justify-center gap-2 text-center text-[15px] font-medium text-white md:text-base">
-              <span className="grid size-6 place-items-center rounded-full bg-[#2E9BF7]/20 text-[#7cc4ff]">
-                <Icon name="play" className="size-3" />
+            <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[15px] font-medium text-white md:text-base">
+              <span className="flex items-center gap-2 whitespace-nowrap">
+                <span className="grid size-6 place-items-center rounded-full bg-[#2E9BF7]/20 text-[#7cc4ff]">
+                  <Icon name="play" className="size-3" />
+                </span>
+                {c.film.kicker}
               </span>
-              {c.film.kicker}
-              <span aria-hidden="true" className="text-zinc-500">
+              <span aria-hidden="true" className="hidden text-zinc-500 sm:inline">
                 ·
               </span>
-              <span className="text-zinc-300">{c.film.title}</span>
+              <span className="basis-full whitespace-nowrap text-zinc-300 sm:basis-auto">
+                {c.film.title}
+              </span>
             </p>
             {/* A bezel of frosted glass, lit along its top edge */}
             <div
@@ -388,6 +407,15 @@ export function ClientOsBnLanding({
               />
             </div>
             <p className="mt-3 text-center text-sm text-zinc-400">{c.film.caption}</p>
+            {/* The live demo, right under the film, big */}
+            <div className="mt-7 flex flex-col items-center gap-3">
+              <DemoButton
+                label={c.film.demo}
+                newTab={c.ui.newTab}
+                className="min-h-14 w-full px-10 text-lg sm:w-auto"
+              />
+              <p className="text-center text-[15px] text-zinc-300">{c.film.demoNote}</p>
+            </div>
             {/* A paid invoice floating at the film's corner, on wide screens */}
             <div
               aria-hidden="true"
@@ -522,199 +550,38 @@ export function ClientOsBnLanding({
         </div>
       </Block>
 
-      {/* ───── Ads and leads: which ad brought the client, as a wall of small cards ───── */}
-      <Block id="ads" labelledBy="clos-bn-ads">
+      {/* ───── 7. Why ClientOS: three plain reasons, no names, no numbers ───── */}
+      <Block id="why" labelledBy="clos-bn-why">
         <Headline
           compact
-          id="clos-bn-ads"
-          eyebrow={c.ads.eyebrow}
-          icon="target"
-          tone="signal"
-          title={c.ads.title}
-          rest={c.ads.rest}
-          intro={c.ads.intro}
-          className="flex flex-col items-center text-center"
-        />
-        <div className="mt-10 md:mt-14">
-          <TrackingGrid cards={c.ads.cards} />
-        </div>
-      </Block>
-
-      {/* ───── 5. Try it first: the live demo ───── */}
-      <Block id="demo" labelledBy="clos-bn-demo" className="py-6 md:py-10">
-        <div
-          className={cn(
-            'relative isolate grid overflow-hidden lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]',
-            card,
-          )}
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-40 -left-24 -z-10 size-[460px] rounded-full bg-[radial-gradient(circle,rgba(53,245,138,0.2),transparent_65%)]"
-          />
-          <div className="p-6 md:p-10">
-            <Headline
-              compact
-              id="clos-bn-demo"
-              eyebrow={c.demo.eyebrow}
-              icon="eye"
-              tone="build"
-              title={c.demo.title}
-              rest={c.demo.rest}
-              intro={c.demo.intro}
-            />
-            <ul className="mt-6 grid gap-3">
-              {c.demo.points.map((point) => (
-                <li
-                  key={point.text}
-                  className="flex items-center gap-3 text-[15px] leading-snug font-medium"
-                >
-                  <IconSquare icon={point.icon} />
-                  {point.text}
-                </li>
-              ))}
-            </ul>
-            <DemoButton
-              label={c.demo.open}
-              newTab={c.ui.newTab}
-              className="mt-8 w-full sm:w-auto"
-            />
-          </div>
-          <a
-            href={CLIENTOS_BD.demoUrl}
-            target="_blank"
-            rel="noopener"
-            tabIndex={-1}
-            aria-hidden="true"
-            className="group relative isolate grid place-items-center overflow-hidden p-4 sm:p-8"
-          >
-            <Marble tone="green" seed={6} />
-            <span className="relative block w-full overflow-hidden rounded-[14px] bg-[#0a0a0b] shadow-[0_40px_90px_-30px_rgba(0,0,0,0.85)] ring-1 ring-white/20 transition duration-500 group-hover:-translate-y-1">
-              <BrowserBar url={c.demo.window} />
-              <img
-                src={DEMO_SHOT}
-                alt=""
-                width={1600}
-                height={1000}
-                loading="lazy"
-                decoding="async"
-                className="block w-full"
-              />
-            </span>
-          </a>
-        </div>
-      </Block>
-
-      {/* ───── 7. Proof: the numbers, a real agency, the reviews ───── */}
-      <Block id="reviews" labelledBy="clos-bn-proof">
-        <Headline
-          compact
-          id="clos-bn-proof"
-          eyebrow={c.proof.eyebrow}
+          id="clos-bn-why"
+          eyebrow={c.why.eyebrow}
           icon="heart"
           tone="spark"
-          title={c.proof.title}
-          rest={c.proof.rest}
+          title={c.why.title}
+          rest={c.why.rest}
           className="flex flex-col items-center text-center"
         />
-        <dl className={cn('mt-10 grid grid-cols-2 md:mt-12 md:grid-cols-4', card)}>
-          {c.stats.map((stat, i) => (
-            <div
-              key={stat.label}
-              className={cn(
-                'p-5 md:p-6',
-                i % 2 === 1 && 'border-l border-white/[0.08]',
-                i >= 2 && 'border-t border-white/[0.08] md:border-t-0',
-                i === 2 && 'md:border-l',
-              )}
-            >
-              <dt className="text-[15px] font-semibold text-zinc-300">{stat.label}</dt>
-              <dd className="mt-2">
-                <span className="block text-[clamp(34px,3.6vw,44px)] leading-none font-semibold text-white">
-                  {stat.value}
+        <ol className="mx-auto mt-10 grid max-w-[1100px] gap-3 md:mt-14 md:grid-cols-3 md:gap-4">
+          {c.why.items.map((item, i) => (
+            <li key={item.text} className={cn('flex flex-col gap-4 p-6 md:p-7', card)}>
+              <span className="flex items-center justify-between">
+                <span
+                  aria-hidden="true"
+                  className="grid size-12 place-items-center rounded-[14px] bg-gradient-to-br from-[#35f58a]/25 to-[#2E9BF7]/25 text-[#9ff7c8] ring-1 ring-white/10"
+                >
+                  <Icon name={item.icon} className="size-6" />
                 </span>
-                <span className="mt-2 block text-sm leading-snug text-zinc-400">{stat.note}</span>
-              </dd>
-            </div>
+                <span aria-hidden="true" className="text-[28px] font-semibold text-white/15">
+                  {BN_DIGITS[i + 1]}
+                </span>
+              </span>
+              <p className="text-[17px] leading-relaxed font-medium text-zinc-100 md:text-lg">
+                {item.text}
+              </p>
+            </li>
           ))}
-        </dl>
-
-        <figure
-          className={cn(
-            'relative mt-4 grid overflow-hidden md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]',
-            card,
-          )}
-        >
-          <div className="relative isolate grid min-h-[200px] place-items-center overflow-hidden">
-            <Marble tone="blue" seed={4} />
-            <span className="relative grid size-28 place-items-center rounded-[28px] bg-black/45 ring-1 ring-white/20 backdrop-blur-md md:size-32">
-              <img
-                src="/content-os/brands/dotmirror-logo.svg"
-                alt=""
-                width={120}
-                height={28}
-                className="w-[78%]"
-              />
-            </span>
-          </div>
-          <div className="flex flex-col p-6 md:p-9">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span>
-                <span className="block font-semibold text-white">{caseStudy.name}</span>
-                <span className="block text-sm text-zinc-400">{c.proof.case.what}</span>
-              </span>
-              <span className="rounded-[8px] bg-[#35f58a]/10 px-2.5 py-1 text-[13px] font-semibold text-[#8FD464] ring-1 ring-[#35f58a]/30">
-                {c.proof.case.tag}
-              </span>
-            </div>
-            <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="text-[clamp(56px,6vw,80px)] leading-none font-semibold text-white">
-                {caseStudy.stat}
-              </span>
-              <span className="text-zinc-400">{c.proof.case.statLabel}</span>
-            </p>
-            <blockquote className="mt-6 border-l-2 border-[#2E9BF7] pl-4 text-[17px] leading-snug font-semibold text-balance text-white md:text-lg">
-              “{c.proof.case.quote}”
-            </blockquote>
-            <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-white/[0.08] pt-5">
-              {c.proof.case.facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt className="sr-only">{fact.label}</dt>
-                  <dd>
-                    <span className="block text-2xl font-semibold text-white">{fact.value}</span>
-                    <span className="mt-1 block text-xs leading-snug text-zinc-400 md:text-sm">
-                      {fact.label}
-                    </span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-            <a
-              href={b.proof.href}
-              target="_blank"
-              rel="noopener"
-              className="mt-5 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-zinc-300 underline-offset-4 hover:text-white hover:underline"
-            >
-              {c.proof.case.link} ↗<span className="sr-only"> {c.ui.newTab}</span>
-            </a>
-          </div>
-        </figure>
-
-        {reviews.length > 0 && (
-          <>
-            <p className="mt-12 flex flex-wrap items-center justify-center gap-3 text-center text-[15px] font-medium text-zinc-300">
-              {c.proof.reviews}
-              {rating && <RatingPill rating={rating} />}
-            </p>
-            <ul className="mt-6 grid gap-3 md:grid-cols-3 md:gap-4">
-              {reviews.slice(0, 6).map((review, i) => (
-                <li key={`${review.name}-${i}`} className={cn('flex', i >= 3 && 'hidden md:flex')}>
-                  <ReviewCard review={review} verified={c.proof.verified} className="w-full" />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        </ol>
       </Block>
 
       {/* ───── 8. The maths: renting a portal every month against owning one ───── */}
@@ -916,6 +783,117 @@ export function ClientOsBnLanding({
             </li>
           ))}
         </ul>
+
+        {/* The server's cost and how to pay by hand, in the open under the price */}
+        <div className="mx-auto mt-4 grid max-w-5xl gap-4 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+          <div className={cn('flex flex-col p-6 md:p-7', card)}>
+            <span className="flex items-center gap-2.5 text-[15px] font-semibold text-white">
+              <span
+                aria-hidden="true"
+                className="grid size-9 place-items-center rounded-[11px] bg-[#2E9BF7]/15 text-[#7cc4ff]"
+              >
+                <Icon name="cloud" className="size-[18px]" />
+              </span>
+              {c.pricing.server.title}
+            </span>
+            <p className="mt-5 text-[34px] leading-none font-semibold text-white">
+              {c.pricing.server.value}
+            </p>
+            <p className="mt-4 text-[15px] leading-relaxed text-zinc-400">
+              {c.pricing.server.body}
+            </p>
+          </div>
+          <div className={cn('p-6 md:p-7', card)}>
+            <p className="flex items-center gap-2.5 text-[15px] font-semibold text-white">
+              <span
+                aria-hidden="true"
+                className="grid size-9 place-items-center rounded-[11px] bg-[#E2136E]/15 text-[#ff6fb0]"
+              >
+                <Icon name="send" className="size-[18px]" />
+              </span>
+              {c.pricing.pay.title}
+            </p>
+            <ol className="mt-5 grid gap-2.5">
+              {c.pricing.pay.steps
+                .filter((_, i) => wallets.length > 0 || i !== 1)
+                .map((step, i) => (
+                  <li key={step} className="flex items-start gap-3 text-[15px] leading-snug">
+                    <span
+                      aria-hidden="true"
+                      className="grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-[12px] font-semibold text-white"
+                    >
+                      {BN_DIGITS[i + 1]}
+                    </span>
+                    <span className="pt-0.5 text-zinc-200">{fill(step)}</span>
+                  </li>
+                ))}
+            </ol>
+            {wallets.length > 0 && (
+              <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                {wallets.map((wallet) => {
+                  const [number, ...rest] = wallet.fields;
+                  return (
+                    <li
+                      key={wallet.name}
+                      className="flex items-center gap-3 rounded-[16px] bg-white/[0.04] p-3 ring-1 ring-white/10"
+                    >
+                      {wallet.logoUrl ? (
+                        <img
+                          src={wallet.logoUrl}
+                          alt=""
+                          width={40}
+                          height={40}
+                          loading="lazy"
+                          className="size-10 shrink-0 rounded-[10px] bg-white object-contain p-0.5"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-white/10"
+                        >
+                          <Icon name="send" className="size-4" />
+                        </span>
+                      )}
+                      <span className="min-w-0">
+                        <span className="block text-[13px] text-zinc-400">
+                          {number ? number.label : wallet.name}
+                        </span>
+                        {number && (
+                          <span className="block font-mono text-[18px] font-semibold tracking-wide text-white select-all">
+                            {number.value}
+                          </span>
+                        )}
+                        {rest.map((field) => (
+                          <span key={field.label} className="block text-[12px] text-zinc-500">
+                            {field.label}: {field.value}
+                          </span>
+                        ))}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+      </Block>
+
+      {/* ───── An extra, after the price: ads and leads, which ad brought the client, as a wall of small cards ───── */}
+      <Block id="ads" labelledBy="clos-bn-ads">
+        <Headline
+          compact
+          id="clos-bn-ads"
+          eyebrow={c.ads.eyebrow}
+          icon="target"
+          tone="signal"
+          title={c.ads.title}
+          rest={c.ads.rest}
+          intro={c.ads.intro}
+          className="flex flex-col items-center text-center"
+        />
+        <div className="mt-10 md:mt-14">
+          <TrackingGrid cards={c.ads.cards} />
+        </div>
       </Block>
 
       {/* ───── 10. Questions: tap one to open it ───── */}
@@ -1028,17 +1006,12 @@ export function ClientOsBnLanding({
       {/* One order bar on phones, once the hero's buttons have scrolled away */}
       <StickyBuy
         watch="hero-buy"
-        price={
-          <>
-            {price}
-            <s className="ml-2 text-sm font-normal text-zinc-500">{struck}</s>
-          </>
-        }
+        price={<span className="font-semibold">{c.sticky.name}</span>}
         note={c.sticky.note}
       >
         <OrderButton
           href={buy}
-          label={c.sticky.buy}
+          label={fill(c.sticky.buy)}
           comingSoon={comingSoon}
           size="sm"
           arrow={false}
