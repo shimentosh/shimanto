@@ -1,184 +1,279 @@
+import type { IconName } from '@shimanto/ui';
 import { type ClientOsBdCopy, clientOsBd } from './clientos-bd';
-import { type ClientOsBdV2Copy, clientOsBdV2 } from './clientos-bd-v2';
+import { clientOsBdV2 } from './clientos-bd-v2';
+import type { ExitPopupCopy } from '@/components/clientos/bn/exit-popup';
 
 /**
- * The ClientOS Bangladesh sales page in Bangla (`/clientos/bd/bn`): the same page, product and
- * price as `/clientos/bd`, every word in Bangla, with plain white headlines (no gradients, no
- * coloured highlights). Media, links, logos and numbers come from the English copy, so the two
- * pages never disagree; only the words are here.
+ * The ClientOS Bangladesh sales page in Bangla (`/clientos/bd`), written for a visitor from a
+ * Facebook ad: the everyday mess first, then the film, the four steps, the live demo, proof, the
+ * maths, the price and what happens after paying. Same product, price and checkout as
+ * the English page at `/clientos/bd/en`. Media, logos, links and numbers come from the English copy, so the two pages
+ * never disagree; only the words are here.
  *
  * Bangla copy rules: no daari anywhere, short headlines, the English words Bangladeshi agency
  * owners actually use (portal, order, invoice, domain) kept in English. The written reviews stay
- * in the buyers' own words, in English.
+ * in the buyers' own words, in English. The pictures show screens the way the agency's clients
+ * (mostly abroad) see them: in English, amounts in dollars. Every claim is one the English page or ClientOS's own
+ * feature list already makes.
  */
 
 const v2 = clientOsBdV2;
 
-export const clientOsBdV2Bn: ClientOsBdV2Copy = {
-  ...v2,
+export const clientOsBn = {
   bar: 'বাংলাদেশের দাম: ClientOS মাত্র {price}, একবারই পেমেন্ট, কোনো মাসিক ফি নেই',
+
   nav: {
     links: [
+      { href: '#film', label: 'ভিডিও' },
+      { href: '#heart', label: 'কেন ClientOS' },
       { href: '#how', label: 'কীভাবে কাজ করে' },
+      { href: '#ads', label: 'অ্যাড ট্র্যাকিং' },
       { href: '#maths', label: 'হিসাব' },
       { href: '#pricing', label: 'দাম' },
       { href: '#faq', label: 'প্রশ্ন' },
     ],
-    tag: 'BD দাম',
     demo: 'লাইভ ডেমো',
     buy: 'ClientOS নিন',
   },
 
   hero: {
-    ...v2.hero,
-    badges: [
-      { icon: 'layers', strong: '৭৮টা', text: 'ফিচার' },
-      { icon: 'users', strong: 'আনলিমিটেড', text: 'ক্লায়েন্ট আর টিম' },
-      { icon: 'shield', strong: 'নিজের সার্ভারে', text: 'ডেটা থাকে আপনার কাছে' },
-    ],
-    title: 'সব ক্লায়েন্ট, সব অর্ডার',
-    rest: 'এক পোর্টালে, নিজের নামে',
-    intro: [
-      'সার্ভিস বিক্রি, ',
-      { mark: 'পেমেন্ট নেওয়া আর ডেলিভারি' },
-      ' সব এক পোর্টালে, ',
-      { mark: 'আপনার নিজের ডোমেইনে' },
-      ', একবার কিনলেই হলো, মাসে মাসে কিছু না',
-    ],
+    badge: 'বাংলাদেশের এজেন্সি আর ফ্রিল্যান্সারদের জন্য',
+    title: 'এলোমেলো কাজ থেকে',
+    rest: 'গোছানো এজেন্সি',
+    intro:
+      'ক্লায়েন্ট আপনার নিজের পোর্টালে অর্ডার দেয়, পে করে আর কাজ বুঝে নেয়, WhatsApp-এর জট ছাড়াই, বড় এজেন্সির মতো',
+    /** The promise under the words: the team helps until the portal is live. */
+    setup: {
+      title: 'সেটআপে আমরা পুরো সাহায্য করব',
+      body: 'আপনার পোর্টাল লাইভ না হওয়া পর্যন্ত পাশে আছি',
+    },
+    oneTime: 'একবারই পেমেন্ট',
+    world: 'বাইরের দেশে',
     buy: 'ClientOS নিন',
     demo: 'লাইভ ডেমো দেখুন',
-    watch: 'ভিডিওতে দেখুন',
     ticks: [
       { icon: 'bolt', text: 'পেমেন্টের পরেই লাইসেন্স' },
       { icon: 'repeat', text: 'আজীবন আপডেট' },
       { icon: 'lock', text: 'bKash বা Nagad-এ পেমেন্ট' },
-    ],
-    proof: {
-      label: 'Dot Mirror',
-      text: 'মাসিক বিলটাই আর নেই',
-      stat: '৳0',
-      statLabel: 'মাসিক পোর্টাল বিল',
-    },
-    toast: { title: 'Invoice INV-0142 পেইড', body: 'Northwind Trading · $1,200' },
+    ] satisfies Array<{ icon: IconName; text: string }>,
+    toast: { title: 'Invoice INV-0142 paid', body: 'Northwind Trading · $1,200' },
   },
 
-  replaces: {
-    ...v2.replaces,
-    label: 'এগুলোর বদলে একটাই পোর্টাল',
-    apps: [
-      { name: 'WhatsApp গ্রুপ', color: '#25D366', icon: 'chat', logo: 'whatsapp' },
-      { name: 'Messenger', color: '#0866FF', icon: 'send', logo: 'messenger' },
+  film: {
+    kicker: 'কেনার আগে দেখে নিন',
+    title: 'দেড় মিনিটে পুরো ClientOS',
+    cta: 'ভিডিওটা দেখুন',
+    length: '১:৩০',
+    label: 'ClientOS-এর বাংলা ভিডিও, দেড় মিনিট',
+    caption: 'বাংলায়, সাউন্ড-সহ, অর্ডার থেকে ইনভয়েস পর্যন্ত',
+    watch: 'আগে দেড় মিনিটের ভিডিওটা দেখুন',
+  },
+
+  replaces: { label: 'এগুলোর বদলে একটাই পোর্টাল', payLabel: 'ক্লায়েন্ট আপনাকে পে করবে:' },
+
+  pain: {
+    eyebrow: 'চেনা লাগছে?',
+    title: 'এজেন্সির রোজকার ঝামেলা',
+    rest: 'ClientOS-এ এভাবে মেটে',
+    before: 'এখন',
+    after: 'ClientOS-এ',
+    items: [
       {
-        name: 'Google Drive',
-        color: '#ffffff',
-        icon: 'cloud',
-        image: '/clientos/brands/googledrive-color.svg',
+        icon: 'chat',
+        pain: 'ব্রিফ হারিয়ে যায় WhatsApp-এর শত মেসেজে',
+        fix: 'প্রতিটা অর্ডারের ব্রিফ, ফাইল আর চ্যাট এক জায়গায়',
       },
-      { name: 'Google Sheets-এ ইনভয়েস', color: '#34A853', icon: 'grid', logo: 'googlesheets' },
-      { name: 'Gmail থ্রেড', color: '#EA4335', icon: 'mail', logo: 'gmail' },
-      { name: 'Google Forms', color: '#7248B9', icon: 'list', logo: 'googleforms' },
-      { name: 'Trello বোর্ড', color: '#0052CC', icon: 'layers', logo: 'trello' },
-      { name: 'পেমেন্টের স্ক্রিনশট', color: '#6b7280', icon: 'receipt' },
-    ],
-    payLabel: 'ক্লায়েন্ট আপনাকে পে করবে:',
-    pay: [
-      { icon: 'receipt', text: 'কার্ড (Stripe)', logo: 'stripe', color: '#8B85FF' },
-      { icon: 'send', text: 'PayPal', logo: 'paypal', color: '#169BD7' },
-      { icon: 'key', text: 'Crypto', logo: 'bitcoin', color: '#F7931A' },
-      { icon: 'briefcase', text: 'ব্যাংক ট্রান্সফার', logo: 'bank', color: '#7FD9B0' },
-    ],
+      {
+        icon: 'receipt',
+        pain: 'পেমেন্টের স্ক্রিনশট খুঁজে হিসাব মেলাতে হয়',
+        fix: 'প্রতিটা পেমেন্ট ইনভয়েসের সাথে, কে দিল কে দিল না এক নজরে',
+      },
+      {
+        icon: 'list',
+        pain: 'কার কাজ কোথায় আটকে, মনে রাখতে হয় মাথায়',
+        fix: 'প্রতিটা অর্ডারের অবস্থা চোখের সামনে: ব্রিফ, কাজ চলছে, ডেলিভার্ড',
+      },
+      {
+        icon: 'user',
+        pain: 'ক্লায়েন্ট বারবার জিজ্ঞেস করে, কাজ কতদূর',
+        fix: 'ক্লায়েন্ট নিজের পোর্টালে ঢুকে নিজেই দেখে নেয়',
+      },
+      {
+        icon: 'globe',
+        pain: 'বিদেশি পোর্টাল মানে মাসে হাজার হাজার টাকা, ডলারে',
+        fix: 'ClientOS একবারই {price}, কোনো মাসিক বিল নেই',
+      },
+      {
+        icon: 'palette',
+        pain: 'ক্লায়েন্টের সামনে কাজটা গোছানো দেখায় না',
+        fix: 'আপনার নাম, লোগো আর ডোমেইনে নিজের পোর্টাল',
+      },
+    ] satisfies Array<{ icon: IconName; pain: string; fix: string }>,
   },
 
-  stats: [
-    { icon: 'layers', label: 'ফিচার', value: '78', note: 'স্টোর, ডেলিভারি, বিলিং, সেলস' },
-    { icon: 'globe', label: 'কারেন্সি', value: '21', note: 'BDT আর USD-সহ' },
-    { icon: 'key', label: 'পারমিশন', value: '122', note: '৬টা রেডি রোল, চাইলে নিজেরটাও' },
-    { icon: 'inbox', label: 'নোটিফিকেশন', value: '76', note: 'অ্যাপে আর ইমেইলে' },
-  ],
-
-  case: {
-    ...v2.case,
-    tag: 'সত্যিকারের এজেন্সি',
-    photo: 'কেস স্টাডি',
-    what: 'ClientOS-এ চলা এজেন্সি',
-    statLabel: 'মাসিক পোর্টাল বিল, ClientOS-এ আসার পর থেকে',
-    quote:
-      'ClientOS আমাদের পুরো কাজটা নিজেদের সার্ভারে, নিজেদের নামে এনে দিয়েছে, আর মাসিক বিলটাই উধাও',
-    facts: [
-      { value: '100%', label: 'ক্লায়েন্টের পুরনো সব ডেটা এসেছে' },
-      { value: '১ দিন', label: 'ইনস্টল থেকে লাইভ' },
-      { value: 'নিজের', label: 'নাম আর ডোমেইন' },
-    ],
-    link: 'কেস স্টাডিটা পড়ুন',
+  heart: {
+    eyebrow: 'আগে আর পরে',
+    title: 'ClientOS আপনার',
+    rest: 'এজেন্সির হার্ট',
+    intro:
+      'আজ কাজ ছড়িয়ে আছে আটটা আলাদা জায়গায়, কোনোটার সাথে কোনোটা যুক্ত না, ClientOS সবকিছু এক জায়গায় আনে, লিড থেকে পেমেন্ট সব ওখান থেকেই চলে',
+    before: {
+      tag: 'Now',
+      note: '8 separate tools',
+      linked: 'Not linked',
+      stats: [
+        { value: '8', label: 'tools' },
+        { value: '8', label: 'logins' },
+        { value: '0', label: 'linked' },
+      ],
+    },
+    after: {
+      tag: 'With ClientOS',
+      note: 'everything in one portal',
+      core: 'Your agency',
+      stats: [
+        { value: '1', label: 'portal' },
+        { value: '1', label: 'login' },
+        { value: 'All', label: 'linked' },
+      ],
+      modules: [
+        { icon: 'megaphone', text: 'Leads' },
+        { icon: 'cart', text: 'Orders' },
+        { icon: 'receipt', text: 'Invoices' },
+        { icon: 'users', text: 'Clients' },
+        { icon: 'chat', text: 'Chat' },
+        { icon: 'ticket', text: 'Tickets' },
+        { icon: 'repeat', text: 'Retainers' },
+        { icon: 'chart', text: 'Reports' },
+      ] satisfies Array<{ icon: IconName; text: string }>,
+    },
   },
 
-  reviews: {
-    ...v2.reviews,
-    nav: 'রিভিউ',
-    kicker: 'ClientOS ব্যবহারকারী এজেন্সিরা বলছে',
-    title: 'তাদের নিজের কথায়',
-    camera: { kicker: 'ক্যামেরায় এজেন্সিরা', title: 'এজেন্সিদের মুখেই শুনুন' },
-    verified: 'ভেরিফায়েড ক্রেতা',
+  journey: {
+    eyebrow: 'একজন ক্লায়েন্টের পুরো পথ',
+    title: 'অ্যাড থেকে আবার অর্ডার',
+    rest: 'সব এক পোর্টালে',
+    intro: 'ফেসবুক অ্যাডের ক্লিক থেকে প্রতি মাসের বিল পর্যন্ত, কোথাও কপি-পেস্ট করতে হয় না',
+    stages: [
+      { icon: 'megaphone', title: 'অ্যাড', body: 'ফেসবুক অ্যাডে ক্লিক' },
+      { icon: 'inbox', title: 'লিড', body: 'ফর্ম পূরণ, সোজা Leads-এ' },
+      { icon: 'funnel', title: 'ডিল', body: 'কথা, প্রপোজাল, Won' },
+      { icon: 'cart', title: 'অর্ডার', body: 'পেমেন্ট আর ব্রিফ-সহ' },
+      { icon: 'check', title: 'ডেলিভারি', body: 'ফাইল আর অ্যাপ্রুভাল' },
+      { icon: 'repeat', title: 'আবার বিল', body: 'ইনভয়েস আর রিটেইনার' },
+    ] satisfies Array<{ icon: IconName; title: string; body: string }>,
   },
 
   how: {
-    kicker: 'কীভাবে কাজ করে',
-    title: 'WhatsApp-এর জট থেকে এক পোর্টালে',
+    eyebrow: 'কীভাবে কাজ করে',
+    title: 'WhatsApp-এর জট থেকে',
+    rest: 'এক পোর্টালে, চার ধাপে',
     intro: 'বিক্রি, পেমেন্ট, ডেলিভারি, আবার বিল, প্রতিটা ক্লায়েন্টের জন্য একই পথ',
-    steps: (
-      [
-        {
-          title: 'সার্ভিসগুলো বিক্রিতে তুলুন',
-          body: 'আপনার ডোমেইনে আপনার নিজের স্টোর, প্রতিটা সার্ভিসের আলাদা পেজ',
-          points: [
-            'প্যাকেজ, টিয়ার, ঘণ্টা হিসেবে, কোটেশন বা ফ্রি',
-            'অ্যাড-অন আর বেশি নিলে ডিসকাউন্ট',
-            'ড্রাফট, প্রাইভেট বা পাবলিক, লাইভ প্রিভিউ-সহ',
-          ],
-        },
-        {
-          title: 'ক্লায়েন্ট পে করে, তারপর ব্রিফ দেয়',
-          body: 'পেমেন্ট হলেই অর্ডার, ঠিক তারপরেই আপনার প্রশ্নগুলো',
-          points: [
-            'কার্ড, PayPal বা crypto, টাকা সোজা আপনার অ্যাকাউন্টে',
-            'ইমেইল দিয়েই অ্যাকাউন্ট, পাসওয়ার্ড লাগে না',
-            'পে করার পরেই আপনার ব্রিফের প্রশ্নের উত্তর',
-          ],
-        },
-        {
-          title: 'ডেলিভারি দিন, ক্লায়েন্ট সব দেখুক',
-          body: 'ফাইল, চ্যাট আর অ্যাপ্রুভাল সব অর্ডারের ভেতরেই, পাঁচটা অ্যাপে না',
-          points: [
-            'ব্রিফ, কাজ চলছে, ডেলিভার্ড, অ্যাপ্রুভড',
-            'কাজের পাশেই চ্যাট, ফাইল-সহ',
-            'রিভিশন আর অটো-অ্যাপ্রুভ আগে থেকেই আছে',
-          ],
-        },
-        {
-          title: 'বারবার পেমেন্ট পান',
-          body: 'ইনভয়েস, মাসিক রিটেইনার আর পেছনের সব হিসাব',
-          points: [
-            'ধারাবাহিক নম্বরের ইনভয়েস, পে লিংক, ক্রেডিট নোট',
-            'মাসিক রিটেইনার, বিল নিজে থেকেই হয়',
-            'লাভ-ক্ষতি, কোন সার্ভিসে কত মার্জিন',
-          ],
-        },
-      ] as const
-    ).map((words, i) => {
-      const step = v2.how.steps[i]!;
-      return {
-        ...step,
-        title: words.title,
-        body: words.body,
-        points: step.points.map((point, j) => ({ ...point, text: words.points[j]! })),
-      };
-    }) as ClientOsBdV2Copy['how']['steps'],
+    steps: [
+      {
+        title: 'সার্ভিস বিক্রিতে তুলুন',
+        body: 'নিজের ডোমেইনে নিজের স্টোর, প্যাকেজ, মাসিক বা কোটেশন, যেভাবে চান',
+      },
+      {
+        title: 'ক্লায়েন্ট পে করে, ব্রিফ দেয়',
+        body: 'কার্ড বা PayPal, টাকা সোজা আপনার অ্যাকাউন্টে, তারপরেই ব্রিফ',
+      },
+      {
+        title: 'ডেলিভারি দিন এক জায়গায়',
+        body: 'ফাইল, চ্যাট আর অ্যাপ্রুভাল সব অর্ডারের ভেতরেই',
+      },
+      {
+        title: 'প্রতি মাসে বিল নিজে থেকেই',
+        body: 'ইনভয়েস আর মাসিক রিটেইনার, মনে করিয়ে দিতে হয় না',
+      },
+    ],
   },
 
+  ads: {
+    eyebrow: 'অ্যাড আর লিড ট্র্যাকিং',
+    title: 'কোন অ্যাডে ক্লায়েন্ট আসে',
+    rest: 'ClientOS বলে দেয়',
+    intro: 'ফেসবুক বা গুগলে অ্যাড চালালে, কোন অ্যাড থেকে লিড এল আর কে কিনল, সব এক জায়গায়',
+    cards: [
+      {
+        icon: 'send',
+        title: 'বিক্রির খবর ফিরে যায় অ্যাডে',
+        body: 'Meta Conversions API-তে প্রতিটা লিড যায় Lead হয়ে, Won বিক্রি Purchase হয়ে, দাম-সহ, Google Ads-এর জন্য আছে অফলাইন কনভার্সন ফাইল',
+      },
+      {
+        icon: 'target',
+        title: 'কোন অ্যাড থেকে এল, লেখা থাকে',
+        body: 'প্রতিটা লিডের সাথে utm ট্যাগ, ল্যান্ডিং পেজ আর Google ও Meta-র ক্লিক আইডি থেকে যায়',
+      },
+      {
+        icon: 'inbox',
+        title: 'ওয়েবসাইটের ফর্ম সোজা Leads-এ',
+        body: 'নিজের ওয়েবসাইটের কন্টাক্ট ফর্ম জুড়ে দিন, প্রতিটা মেসেজ লিড হয়ে আসে, যে অ্যাড এনেছে সেটা-সহ',
+      },
+      {
+        icon: 'funnel',
+        title: 'লিড থেকে Won, এক বোর্ডে',
+        body: 'New, Contacted, Qualified, Proposal, Won, কোন লিড কোথায় আছে আর কত টাকা আসছে এক নজরে',
+      },
+      {
+        icon: 'external',
+        title: 'ট্র্যাকিং লিংক',
+        body: 'যেকোনো জায়গায় শেয়ার করার লিংক, কত ক্লিক, কত ভিজিট আর কতজন কিনল সব হিসাব',
+      },
+      {
+        icon: 'mail',
+        title: 'লিডকে নিজে থেকেই ফলো-আপ',
+        body: 'ফর্ম আসার সাথে সাথে ধন্যবাদ ইমেইল, কেউ না ধরলে ২, ৫ আর ১০ দিনে ফলো-আপ, চাইলে চালু করবেন',
+      },
+    ] satisfies Array<{ icon: IconName; title: string; body: string }>,
+  },
+
+  demo: {
+    eyebrow: 'কেনার আগে চালিয়ে দেখুন',
+    title: 'লাইভ ডেমো',
+    rest: 'নিজের হাতে ঘুরে দেখুন',
+    intro: 'অ্যাডমিন প্যানেল আর ক্লায়েন্ট পোর্টাল, দুটোই, সত্যিকারের মতো নমুনা ডেটা দিয়ে সাজানো',
+    points: [
+      { icon: 'grid', text: 'অর্ডার, ক্লায়েন্ট, ইনভয়েস সব আগে থেকেই সাজানো' },
+      { icon: 'mail', text: 'ইমেইল দিয়ে ঢুকুন, কার্ড লাগবে না' },
+      { icon: 'clock', text: '৭ দিন খোলা থাকে' },
+    ] satisfies Array<{ icon: IconName; text: string }>,
+    open: 'লাইভ ডেমো খুলুন',
+    window: 'demo.getclientos.com',
+  },
+
+  proof: {
+    eyebrow: 'সত্যিকারের এজেন্সি',
+    title: 'যারা ইতিমধ্যে',
+    rest: 'ClientOS-এ চলছে',
+    case: {
+      tag: 'কেস স্টাডি',
+      what: 'ClientOS-এ চলা এজেন্সি',
+      statLabel: 'মাসিক পোর্টাল বিল, ClientOS-এ আসার পর থেকে',
+      quote:
+        'ClientOS আমাদের পুরো কাজটা নিজেদের সার্ভারে, নিজেদের নামে এনে দিয়েছে, আর মাসিক বিলটাই উধাও',
+      facts: [
+        { value: '100%', label: 'ক্লায়েন্টের পুরনো সব ডেটা এসেছে' },
+        { value: '১ দিন', label: 'ইনস্টল থেকে লাইভ' },
+        { value: 'নিজের', label: 'নাম আর ডোমেইন' },
+      ],
+      link: 'কেস স্টাডিটা পড়ুন',
+    },
+    reviews: 'ClientOS ব্যবহারকারী এজেন্সিরা বলছে',
+    verified: 'ভেরিফায়েড ক্রেতা',
+  },
+
+  stats: [
+    { value: '৭৮', label: 'ফিচার', note: 'স্টোর, ডেলিভারি, বিলিং, সেলস' },
+    { value: '২১', label: 'কারেন্সি', note: 'BDT আর USD-সহ' },
+    { value: '১২২', label: 'পারমিশন', note: '৬টা রেডি রোল, চাইলে নিজেরটাও' },
+    { value: '৭৬', label: 'নোটিফিকেশন', note: 'অ্যাপে আর ইমেইলে' },
+  ],
+
   maths: {
-    ...v2.maths,
-    kicker: 'হিসাবটা দেখুন',
-    title: 'পোর্টাল ভাড়া নেওয়া বন্ধ করুন',
+    eyebrow: 'হিসাবটা দেখুন',
+    title: 'পোর্টাল ভাড়া নেওয়া',
+    rest: 'আজই বন্ধ করুন',
     rentedLabel: 'ভাড়ার পোর্টাল, প্রতি মাসে',
     rented: v2.maths.rented.map((row) => ({
       ...row,
@@ -187,6 +282,7 @@ export const clientOsBdV2Bn: ClientOsBdV2Copy = {
       price: `মাসে ${row.price.replace('from ', '').replace('/mo', '')} থেকে`,
     })),
     yearLabel: '১০ জনের টিমে Wayfront Pro, প্রতি বছর',
+    year: v2.maths.year,
     source:
       'বছরে একবার বিল ধরে শুরুর প্ল্যানের দাম, প্রতিটা টুলের নিজের pricing পেজ থেকে, অক্টোবর ২০২৬, ১ ডলার = ৳১২২ ধরে',
     oursLabel: 'ClientOS · বাংলাদেশ',
@@ -195,49 +291,69 @@ export const clientOsBdV2Bn: ClientOsBdV2Copy = {
       { icon: 'users', text: 'আনলিমিটেড ক্লায়েন্ট আর টিম মেম্বার' },
       { icon: 'palette', text: 'আপনার নাম, লোগো আর ডোমেইন' },
       { icon: 'repeat', text: 'আজীবন আপডেট' },
-    ],
-    buy: '{price}-এ নিজের করে নিন',
+    ] satisfies Array<{ icon: IconName; text: string }>,
   },
 
   pricing: {
-    kicker: 'বাংলাদেশের দাম',
-    title: 'একবার কিনুন, চিরকাল রাখুন',
-    intro: 'একটাই প্যাকেজ, ভেতরে সব আছে, বাইরের দেশে এই একই সফটওয়্যারের দাম {world}',
-    card: {
-      ...v2.pricing.card,
-      tag: 'সবকিছু',
-      chip: 'একটাই প্যাকেজ',
-      panel: {
-        label: 'আপনার পোর্টাল',
-        value: 'আনলিমিটেড',
-        note: 'ক্লায়েন্ট আর টিম',
-        chips: ['আপনার লোগো', 'আপনার ডোমেইন', 'আপনার রং'],
-      },
-      line: 'বাংলাদেশের এজেন্সি, স্টুডিও আর ফ্রিল্যান্সারদের জন্য',
-      saving: 'একবারই পেমেন্ট · সাশ্রয় {pct}%',
-    },
+    eyebrow: 'বাংলাদেশের দাম',
+    title: 'একবার কিনুন',
+    rest: 'চিরকাল রাখুন',
+    plan: 'ClientOS, পুরো প্যাকেজ',
+    line: 'বাংলাদেশের এজেন্সি, স্টুডিও আর ফ্রিল্যান্সারদের জন্য',
+    saving: 'সাশ্রয় {pct}%',
+    once: 'একবারই পেমেন্ট, কোনো মাসিক ফি নেই',
     promises: [
       { icon: 'tag', title: 'একবারই পেমেন্ট', body: 'কোনো সাবস্ক্রিপশন নেই' },
       { icon: 'repeat', title: 'আজীবন আপডেট', body: 'প্রতিটা নতুন ভার্সন ফ্রি' },
       { icon: 'cloud', title: 'নিজের সার্ভার', body: 'ডেটা থাকে আপনার কাছেই' },
       { icon: 'users', title: 'সিট ফি নেই', body: 'যত খুশি টিম মেম্বার' },
-    ],
+    ] satisfies Array<{ icon: IconName; title: string; body: string }>,
+    next: {
+      title: 'কেনার পর যা হবে',
+      steps: [
+        { icon: 'lock', text: 'bKash বা Nagad-এ পেমেন্ট, এই পেজ থেকেই' },
+        { icon: 'mail', text: 'পেমেন্ট কনফার্ম হলেই লাইসেন্স কী আর ইনস্টল গাইড আপনার ইমেইলে' },
+        { icon: 'rocket', text: 'সেটআপে আমরা পুরো সাহায্য করব, পোর্টাল লাইভ না হওয়া পর্যন্ত' },
+      ] satisfies Array<{ icon: IconName; text: string }>,
+    },
     secure: 'নিরাপদ পেমেন্ট',
-    after: 'পেমেন্ট কনফার্ম হলেই লাইসেন্স আর ইনস্টল গাইড',
   },
 
-  faq: { kicker: 'প্রশ্ন', title: 'যা জানতে চান' },
+  faq: { eyebrow: 'প্রশ্ন', title: 'কেনার আগে', rest: 'যা জানতে চান' },
 
   final: {
-    kicker: 'বাংলাদেশের দাম',
-    title: 'আপনার ক্লায়েন্ট পোর্টাল',
-    rest: 'একবারই পেমেন্ট',
+    title: 'আপনার নিজের ক্লায়েন্ট পোর্টাল',
+    rest: 'একবারই পেমেন্টে',
     buy: 'ClientOS নিন {price}-এ',
+    demo: 'আগে লাইভ ডেমো দেখুন',
     note: 'bKash বা Nagad-এ পেমেন্ট · কোনো মাসিক ফি নেই',
   },
 
+  sticky: { buy: 'ClientOS নিন', note: 'একবারই পেমেন্ট · আজীবন আপডেট' },
+
+  exit: {
+    label: 'যাওয়ার আগে একবার দেখুন',
+    title: 'নিজের ক্লায়েন্ট পোর্টাল,',
+    rest: 'একবারই পেমেন্টে',
+    points: [
+      { icon: 'tag', text: 'মাসিক ফি নেই' },
+      { icon: 'users', text: 'আনলিমিটেড ক্লায়েন্ট' },
+      { icon: 'globe', text: 'নিজের ডোমেইন' },
+    ],
+    watch: 'ভিডিও দেখুন',
+    demo: 'লাইভ ডেমো',
+    close: 'বন্ধ করুন',
+    newTab: '(নতুন ট্যাবে খুলবে)',
+    art: {
+      url: 'portal.youragency.com',
+      rows: [
+        { text: 'Invoice INV-0142 · $1,200', chip: 'Paid' },
+        { text: 'Order #1042', chip: 'Delivered' },
+      ],
+    },
+  } satisfies ExitPopupCopy,
+
   footer: {
-    ...v2.footer,
     line: 'এজেন্সির জন্য নিজের সার্ভারে চলা ক্লায়েন্ট পোর্টাল: অর্ডার, পেমেন্ট, মেসেজ আর ইনভয়েস এক জায়গায়',
     columns: [
       {
@@ -246,6 +362,7 @@ export const clientOsBdV2Bn: ClientOsBdV2Copy = {
           { href: 'https://getclientos.com/features', label: 'সব ফিচার' },
           { href: 'https://getclientos.com/docs', label: 'ডকুমেন্টেশন' },
           { href: 'https://demo.getclientos.com', label: 'লাইভ ডেমো' },
+          { href: '/clientos/bd/en', label: 'In English' },
         ],
       },
       {
@@ -259,10 +376,12 @@ export const clientOsBdV2Bn: ClientOsBdV2Copy = {
     ],
   },
 
-  ui: { newTab: '(নতুন ট্যাবে খুলবে)', numbers: 'সংখ্যায় ClientOS' },
+  ui: { newTab: '(নতুন ট্যাবে খুলবে)' },
 };
 
-/** What the page takes from the first page's copy: the questions, the price list, the popup. */
+export type ClientOsBnCopy = typeof clientOsBn;
+
+/** What the page takes from the first page's copy shape: the questions, the price list, the popup. */
 export const clientOsBdBn: ClientOsBdCopy = {
   ...clientOsBd,
   meta: {
@@ -310,11 +429,11 @@ export const clientOsBdBn: ClientOsBdCopy = {
       },
       {
         q: 'ইনস্টল কে করবে?',
-        a: 'আপনি নিজেই, আমাদের ধাপে ধাপে গাইড আর প্রতিটা ধাপের ভিডিও দেখে, এক কমান্ডে সার্ভারে সব ইনস্টল হয়ে যায়, বাকি সেটআপ ব্রাউজারে, কোথাও আটকে গেলে প্রায়োরিটি সাপোর্ট আছে',
+        a: 'সেটআপে আমরা পুরো সাহায্য করব, আপনার পোর্টাল লাইভ না হওয়া পর্যন্ত, ধাপে ধাপে গাইড আর প্রতিটা ধাপের ভিডিও আছে, এক কমান্ডে সার্ভারে সব ইনস্টল হয়ে যায়, কোথাও আটকালেই আমাদের জানাবেন',
       },
       {
         q: 'আমার ক্লায়েন্টরা আমাকে পে করবে কীভাবে?',
-        a: 'আপনি যে গেটওয়ে চালু করবেন তা দিয়ে: কার্ড (Stripe), PayPal বা crypto, টাকা সোজা আপনার অ্যাকাউন্টে, bKash, ব্যাংক ট্রান্সফার বা ক্যাশের পেমেন্ট আপনি নিজে ইনভয়েসে লিখে রাখবেন, বিল করা যায় BDT, USD বা আরও ১৯টা কারেন্সিতে',
+        a: 'আপনি যে গেটওয়ে চালু করবেন তা দিয়ে: কার্ড (Stripe) বা PayPal, টাকা সোজা আপনার অ্যাকাউন্টে, bKash, ব্যাংক ট্রান্সফার বা ক্যাশের পেমেন্ট আপনি নিজে ইনভয়েসে লিখে রাখবেন, বিল করা যায় BDT, USD বা আরও ১৯টা কারেন্সিতে',
       },
       {
         q: 'ক্লায়েন্টরা কি ClientOS নামটা দেখবে?',

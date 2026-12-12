@@ -472,6 +472,17 @@ body:has(main[data-standalone]) {
   font-family: var(--font-galada), var(--font-noto-bengali), sans-serif;
   font-weight: 400;
 }
+/*
+ * A Bangla page inside an English frame (/clientos/bd sits under the `.cos-en` ClientOS
+ * layout): the Latin display face and its italic accent line would win on specificity, so the
+ * Bangla headline type is restated here.
+ */
+.cos-en .cos-bn .cos-display {
+  font-family: var(--font-anek-bangla), var(--font-noto-bengali), sans-serif;
+}
+.cos-en .cos-bn .cos-display > .bg-clip-text {
+  font-style: normal;
+}
 .cos-bn :is(code, pre, .font-mono) {
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
@@ -594,6 +605,44 @@ body:has(main[data-standalone]) {
   line-height: inherit;
   margin-top: 0;
   filter: drop-shadow(0 0 28px rgba(53, 245, 138, 0.35));
+}
+
+/*
+ * The Bangla ClientOS page's heart picture: the core beats twice and rests (lub-dub), rings
+ * spread from it, and dashes flow along each line into the core. Used through `motion-safe:`.
+ */
+@keyframes clos-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.07);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.04);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+@keyframes clos-ring {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes clos-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
 }
 
 /* The dot on a wire in the "bring your own bot" picture: across on desktop, down on phones. */

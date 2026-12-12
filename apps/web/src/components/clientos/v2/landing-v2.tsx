@@ -62,20 +62,11 @@ function BrandMark({
 }
 
 /** A small all-caps label in a pill, over a section title. */
-function Kicker({
-  children,
-  className,
-  bn,
-}: {
-  children: ReactNode;
-  className?: string;
-  bn?: boolean;
-}) {
+function Kicker({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <p
       className={cn(
-        'inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-4 py-2 font-medium text-zinc-300 ring-1 ring-white/[0.14]',
-        bn ? 'text-sm' : 'font-mono text-xs tracking-[0.18em] uppercase',
+        'inline-flex items-center gap-2 rounded-full bg-white/[0.04] px-4 py-2 font-mono text-xs font-medium tracking-[0.18em] text-zinc-300 uppercase ring-1 ring-white/[0.14]',
         className,
       )}
     >
@@ -91,24 +82,20 @@ function Head({
   kicker,
   title,
   intro,
-  bn,
 }: {
   id: string;
   kicker: string;
   title: string;
   intro?: string;
-  bn?: boolean;
 }) {
   return (
     <div className="mx-auto max-w-[820px] text-center">
-      <Kicker bn={bn}>{kicker}</Kicker>
+      <Kicker>{kicker}</Kicker>
       <h2
         id={id}
         className={cn(
-          'mt-5 text-balance',
-          bn
-            ? 'text-[clamp(28px,4vw,46px)] font-semibold'
-            : cn('text-[clamp(36px,4.6vw,58px)] leading-[1] font-extrabold', display),
+          'mt-5 text-[clamp(36px,4.6vw,58px)] leading-[1] font-extrabold text-balance',
+          display,
         )}
       >
         {title}
@@ -172,17 +159,11 @@ export function ClientOsBdLandingV2({
   copy: c,
   base: b,
   product,
-  lang = 'en',
   path = CLIENTOS_BD.base,
 }: {
   copy: ClientOsBdV2Copy;
   base: ClientOsBdCopy;
   product: StoreProduct | undefined;
-  /**
-   * `bn`: the Bangla page. Plain white headlines in Anek Bangla (no gradients, no coloured
-   * highlights) and no all-caps mono labels, which Bangla has no use for. Wrap it in `.cos-bn`.
-   */
-  lang?: 'en' | 'bn';
   /** Where this page lives, for its links and structured data. */
   path?: string;
 }) {
@@ -190,9 +171,6 @@ export function ClientOsBdLandingV2({
   const fill = (text: string) =>
     text.replaceAll('{price}', price).replaceAll('{world}', CLIENTOS_BD.worldPrice);
   const comingSoon = b.pricing.comingSoon;
-  const bn = lang === 'bn';
-  /** Small all-caps mono labels in English; plain small text in Bangla. */
-  const caps = (latin: string) => (bn ? 'text-[13px]' : latin);
 
   // What the taka price saves against the worldwide one ($297 at ৳122 to the dollar).
   const world = Number(CLIENTOS_BD.worldPrice.replace(/\D/g, '')) * TAKA_PER_DOLLAR;
@@ -217,7 +195,7 @@ export function ClientOsBdLandingV2({
     : c.nav.links;
 
   return (
-    <main id="main" lang={lang} data-standalone="" className="cos-dark clos-v2 min-h-dvh">
+    <main id="main" lang="en" data-standalone="" className="cos-dark clos-v2 min-h-dvh">
       {purchasable && (
         <TrackViewItem
           item={{
@@ -277,12 +255,7 @@ export function ClientOsBdLandingV2({
         >
           <Link href={path} className="flex shrink-0 items-center gap-2.5">
             <ClientOsWordmark className="h-4 sm:h-[18px] md:h-5" />
-            <span
-              className={cn(
-                'hidden rounded-[6px] px-1.5 py-0.5 font-semibold text-[#8FD464] ring-1 ring-[#8FD464]/50 sm:inline',
-                bn ? 'text-xs' : 'font-mono text-[10px] tracking-[0.12em]',
-              )}
-            >
+            <span className="hidden rounded-[6px] px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.12em] text-[#8FD464] ring-1 ring-[#8FD464]/50 sm:inline">
               {c.nav.tag}
             </span>
           </Link>
@@ -313,7 +286,7 @@ export function ClientOsBdLandingV2({
                 <span className="relative inline-flex size-[7px] rounded-full bg-[#8FD464]" />
               </span>
               {c.nav.demo}
-              <span className="sr-only"> {c.ui.newTab}</span>
+              <span className="sr-only"> (opens in a new tab)</span>
             </a>
             <OrderButton
               href={buy}
@@ -362,33 +335,23 @@ export function ClientOsBdLandingV2({
                 </li>
               ))}
             </ul>
-            {bn ? (
-              <h1
-                id="clos2-hero"
-                className="mt-8 text-[clamp(34px,6.4vw,72px)] font-semibold text-balance text-white"
-              >
-                <span className="block">{c.hero.title}</span>
-                <span className="block">{c.hero.rest}</span>
-              </h1>
-            ) : (
-              <h1
-                id="clos2-hero"
-                className={cn(
-                  // Two lines from tablets up: the type shrinks with the screen so the longer line
-                  // (about 10.8em wide) always fits on one line. Phones wrap as they must.
-                  'mt-8 text-[clamp(46px,7.2vw,104px)] leading-[0.94] font-black tracking-[-0.055em] text-balance sm:text-[min(100px,calc((100vw-80px)/11.2))] sm:[&>span]:whitespace-nowrap',
-                  display,
-                )}
-              >
-                <span className="-mb-[0.18em] block bg-gradient-to-b from-white to-[#dfe3ea] bg-clip-text pb-[0.22em] text-transparent">
-                  {c.hero.title}
-                </span>
-                {/* Bright white into a pale mint, lifted off the green glow by a soft shadow */}
-                <span className="-mb-[0.16em] block bg-gradient-to-b from-white via-[#e6fff1] to-[#9ff7c8] bg-clip-text pb-[0.22em] text-transparent [filter:drop-shadow(0_4px_24px_rgba(0,24,16,0.55))]">
-                  {c.hero.rest}
-                </span>
-              </h1>
-            )}
+            <h1
+              id="clos2-hero"
+              className={cn(
+                // Two lines from tablets up: the type shrinks with the screen so the longer line
+                // (about 10.8em wide) always fits on one line. Phones wrap as they must.
+                'mt-8 text-[clamp(46px,7.2vw,104px)] leading-[0.94] font-black tracking-[-0.055em] text-balance sm:text-[min(100px,calc((100vw-80px)/11.2))] sm:[&>span]:whitespace-nowrap',
+                display,
+              )}
+            >
+              <span className="-mb-[0.18em] block bg-gradient-to-b from-white to-[#dfe3ea] bg-clip-text pb-[0.22em] text-transparent">
+                {c.hero.title}
+              </span>
+              {/* Bright white into a pale mint, lifted off the green glow by a soft shadow */}
+              <span className="-mb-[0.16em] block bg-gradient-to-b from-white via-[#e6fff1] to-[#9ff7c8] bg-clip-text pb-[0.22em] text-transparent [filter:drop-shadow(0_4px_24px_rgba(0,24,16,0.55))]">
+                {c.hero.rest}
+              </span>
+            </h1>
             <p className="mt-7 max-w-[46ch] text-lg leading-relaxed text-balance text-white [text-shadow:0_1px_10px_rgba(5,15,40,0.9)] sm:max-w-[600px] md:max-w-[700px] md:text-[21px]">
               {c.hero.intro.map((part, i) =>
                 typeof part === 'string' ? (
@@ -397,15 +360,11 @@ export function ClientOsBdLandingV2({
                   <mark
                     key={i}
                     className={cn(
-                      bn
-                        ? 'bg-transparent font-semibold text-white'
-                        : 'rounded-[7px] [box-decoration-break:clone] px-2 py-0.5 font-semibold sm:whitespace-nowrap',
-                      bn
-                        ? undefined
-                        : // Dark-tinted chips so they read over the green glow
-                          i === firstMark
-                          ? 'bg-[#03140c]/55 text-[#86f7bd] ring-1 ring-[#35f58a]/35'
-                          : 'bg-[#03101c]/55 text-[#a6d5ff] ring-1 ring-[#2E9BF7]/40',
+                      'rounded-[7px] [box-decoration-break:clone] px-2 py-0.5 font-semibold sm:whitespace-nowrap',
+                      // Dark-tinted chips so they read over the green glow
+                      i === firstMark
+                        ? 'bg-[#03140c]/55 text-[#86f7bd] ring-1 ring-[#35f58a]/35'
+                        : 'bg-[#03101c]/55 text-[#a6d5ff] ring-1 ring-[#2E9BF7]/40',
                     )}
                   >
                     {part.mark}
@@ -534,12 +493,7 @@ export function ClientOsBdLandingV2({
 
       {/* ───── 2. What it replaces, sliding by; how clients pay ───── */}
       <section aria-label={c.replaces.label} className="pt-4 pb-16 md:pb-20">
-        <p
-          className={cn(
-            'text-center text-zinc-500',
-            caps('font-mono text-xs tracking-[0.2em] uppercase'),
-          )}
-        >
+        <p className="text-center font-mono text-xs tracking-[0.2em] text-zinc-500 uppercase">
           {c.replaces.label}
         </p>
         <div className="relative mt-6 overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_10%,black_90%,transparent)]">
@@ -602,7 +556,7 @@ export function ClientOsBdLandingV2({
       {/* ───── 3. The numbers, and the first reviews in the same panel ───── */}
       <section
         id="reviews"
-        aria-label={reviews.length ? c.reviews.title : c.ui.numbers}
+        aria-label={reviews.length ? c.reviews.title : 'ClientOS in numbers'}
         className="scroll-mt-28 pb-6"
       >
         <Container className="max-w-[1220px]">
@@ -702,12 +656,7 @@ export function ClientOsBdLandingV2({
                     <span className="block text-sm text-zinc-400">{c.case.what}</span>
                   </span>
                 </div>
-                <span
-                  className={cn(
-                    'rounded-[8px] bg-[#35f58a]/10 px-2.5 py-1 font-semibold text-[#8FD464] ring-1 ring-[#35f58a]/30',
-                    caps('font-mono text-[11px] tracking-[0.12em]'),
-                  )}
-                >
+                <span className="rounded-[8px] bg-[#35f58a]/10 px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.12em] text-[#8FD464] ring-1 ring-[#35f58a]/30">
                   {c.case.tag}
                 </span>
               </div>
@@ -744,7 +693,7 @@ export function ClientOsBdLandingV2({
                 rel="noopener"
                 className="mt-6 inline-flex items-center gap-1.5 self-start text-sm font-semibold text-zinc-300 underline-offset-4 hover:text-white hover:underline"
               >
-                {c.case.link} ↗<span className="sr-only">{c.ui.newTab}</span>
+                {c.case.link} ↗<span className="sr-only">(opens in a new tab)</span>
               </a>
             </div>
           </figure>
@@ -754,13 +703,7 @@ export function ClientOsBdLandingV2({
       {/* ───── 5. How it works: four steps, each in a card with marbled art ───── */}
       <section id="how" aria-labelledby="clos2-how" className="scroll-mt-28 py-16 md:py-24">
         <Container className="max-w-[1220px]">
-          <Head
-            bn={bn}
-            id="clos2-how"
-            kicker={c.how.kicker}
-            title={c.how.title}
-            intro={c.how.intro}
-          />
+          <Head id="clos2-how" kicker={c.how.kicker} title={c.how.title} intro={c.how.intro} />
           <ol className="mt-14 grid gap-12 md:mt-20 md:gap-[46px]">
             {c.how.steps.map((step, i) => {
               const media = tutorial(step.video);
@@ -784,14 +727,12 @@ export function ClientOsBdLandingV2({
                         display,
                       )}
                     >
-                      {bn ? `০${'১২৩৪৫৬৭৮৯'[i]}` : `0${i + 1}`}
+                      0{i + 1}
                     </span>
                     <h3
                       className={cn(
-                        'mt-5 text-balance',
-                        bn
-                          ? 'text-[clamp(24px,2.6vw,32px)] font-semibold'
-                          : cn('text-[clamp(30px,3vw,40px)] leading-[1] font-extrabold', display),
+                        'mt-5 text-[clamp(30px,3vw,40px)] leading-[1] font-extrabold text-balance',
+                        display,
                       )}
                     >
                       {step.title}
@@ -844,7 +785,6 @@ export function ClientOsBdLandingV2({
         <section aria-labelledby="clos2-camera" className="py-16 md:py-24">
           <Container className="max-w-[1220px]">
             <Head
-              bn={bn}
               id="clos2-camera"
               kicker={filmed.length ? c.reviews.camera.kicker : c.reviews.kicker}
               title={filmed.length ? c.reviews.camera.title : c.reviews.title}
@@ -880,11 +820,11 @@ export function ClientOsBdLandingV2({
       {/* ───── 7. The maths ───── */}
       <section id="maths" aria-labelledby="clos2-maths" className="scroll-mt-28 py-16 md:py-24">
         <Container className="max-w-[1220px]">
-          <Head bn={bn} id="clos2-maths" kicker={c.maths.kicker} title={c.maths.title} />
+          <Head id="clos2-maths" kicker={c.maths.kicker} title={c.maths.title} />
           <div className="relative mt-12 grid gap-4 md:mt-14 lg:grid-cols-2">
             <Corners />
             <div className={cn('flex min-w-0 flex-col p-6 md:p-9', card)}>
-              <p className={cn('text-zinc-500', caps('font-mono text-xs tracking-[0.18em]'))}>
+              <p className="font-mono text-xs tracking-[0.18em] text-zinc-500">
                 {c.maths.rentedLabel}
               </p>
               <ul className="mt-5 divide-y divide-white/[0.08]">
@@ -931,12 +871,7 @@ export function ClientOsBdLandingV2({
             <div className="relative isolate flex min-w-0 flex-col overflow-hidden rounded-[32px] p-6 ring-1 ring-white/15 md:p-9">
               <Marble tone="green" seed={9} />
               <div className="absolute inset-0 bg-gradient-to-br from-black/55 via-black/25 to-black/55" />
-              <p
-                className={cn(
-                  'relative text-white/85',
-                  caps('font-mono text-xs tracking-[0.18em]'),
-                )}
-              >
+              <p className="relative font-mono text-xs tracking-[0.18em] text-white/85">
                 {c.maths.oursLabel}
               </p>
               <p className="relative mt-5 flex flex-wrap items-baseline gap-x-3">
@@ -980,7 +915,6 @@ export function ClientOsBdLandingV2({
       <section id="pricing" aria-labelledby="clos2-pricing" className="scroll-mt-28 py-16 md:py-24">
         <Container className="max-w-[1220px]">
           <Head
-            bn={bn}
             id="clos2-pricing"
             kicker={c.pricing.kicker}
             title={c.pricing.title}
@@ -1030,12 +964,7 @@ export function ClientOsBdLandingV2({
                     <ClientOsMark className="size-8 rounded-[9px]" />
                     {c.pricing.card.name}
                   </p>
-                  <span
-                    className={cn(
-                      'rounded-full bg-white px-2.5 py-1 font-bold text-[#0a0a0b]',
-                      caps('font-mono text-[11px] tracking-[0.1em]'),
-                    )}
-                  >
+                  <span className="rounded-full bg-white px-2.5 py-1 font-mono text-[11px] font-bold tracking-[0.1em] text-[#0a0a0b]">
                     {c.pricing.card.chip}
                   </span>
                 </div>
@@ -1071,12 +1000,7 @@ export function ClientOsBdLandingV2({
               </div>
             </div>
             <div className="rounded-[22px] bg-white/[0.02] p-5 md:p-8">
-              <p
-                className={cn(
-                  'text-zinc-500',
-                  caps('font-mono text-xs tracking-[0.16em] uppercase'),
-                )}
-              >
+              <p className="font-mono text-xs tracking-[0.16em] text-zinc-500 uppercase">
                 {b.pricing.includedTitle}
               </p>
               <ul className="mt-5 grid gap-4">
@@ -1130,7 +1054,7 @@ export function ClientOsBdLandingV2({
       {/* ───── 9. Questions, with the answers open ───── */}
       <section id="faq" aria-labelledby="clos2-faq" className="scroll-mt-28 py-16 md:py-24">
         <Container className="max-w-[1220px]">
-          <Head bn={bn} id="clos2-faq" kicker={c.faq.kicker} title={c.faq.title} />
+          <Head id="clos2-faq" kicker={c.faq.kicker} title={c.faq.title} />
           <dl className="mt-12 grid gap-3 md:mt-14 md:grid-cols-2">
             {b.faq.list.map((item) => (
               <div
@@ -1157,19 +1081,12 @@ export function ClientOsBdLandingV2({
             tone="brand"
             className="inset-y-0 left-1/2 -z-10 w-[1100px] -translate-x-1/2 [--rim:calc(100%-72px)] md:w-[1600px] md:[--rim:calc(100%-104px)]"
           />
-          <Kicker bn={bn} className="bg-black/30 backdrop-blur">
-            {c.final.kicker}
-          </Kicker>
+          <Kicker className="bg-black/30 backdrop-blur">{c.final.kicker}</Kicker>
           <h2
             id="clos2-final"
             className={cn(
-              'mx-auto mt-6 max-w-[16ch] text-balance text-white',
-              bn
-                ? 'text-[clamp(32px,5vw,60px)] font-semibold'
-                : cn(
-                    'text-[clamp(40px,5.8vw,84px)] leading-[0.94] font-black tracking-[-0.055em]',
-                    display,
-                  ),
+              'mx-auto mt-6 max-w-[16ch] text-[clamp(40px,5.8vw,84px)] leading-[0.94] font-black tracking-[-0.055em] text-balance text-white',
+              display,
             )}
           >
             <span className="block">{c.final.title}</span>
@@ -1235,7 +1152,7 @@ export function ClientOsBdLandingV2({
                         className="hover:text-white"
                       >
                         {link.label}
-                        <span className="sr-only"> {c.ui.newTab}</span>
+                        <span className="sr-only"> (opens in a new tab)</span>
                       </a>
                     </li>
                   ) : (

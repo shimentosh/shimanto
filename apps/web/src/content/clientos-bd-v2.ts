@@ -1,7 +1,7 @@
 import type { IconName } from '@shimanto/ui';
 
 /**
- * The ClientOS sales page for Bangladesh (`/clientos/bd`, formerly `/clientos/bd/v2`): the same product and price
+ * The ClientOS sales page for Bangladesh in English (`/clientos/bd/en`; `/clientos/bd` is the Bangla page): the same product and price
  * as v1, laid out as a "lifetime deal" page: an announcement bar, a floating menu, a sky hero
  * with the product in a window, a strip of what it replaces, numbers, a case, four steps on
  * marbled art, the maths, one price, questions and a closing panel.
@@ -386,9 +386,6 @@ export const clientOsBdV2 = {
     note: 'Pay by bKash or Nagad · No monthly fee',
   },
 
-  /** Words for screen readers and section names. */
-  ui: { newTab: '(opens in a new tab)', numbers: 'ClientOS in numbers' },
-
   footer: {
     copyright: '© 2026 ClientOS',
     line: 'A self-hosted client portal for agencies: orders, payments, messages and invoices in one place.',
@@ -399,6 +396,7 @@ export const clientOsBdV2 = {
           { href: 'https://getclientos.com/features', label: 'Every feature' },
           { href: 'https://getclientos.com/docs', label: 'Documentation' },
           { href: 'https://demo.getclientos.com', label: 'Live demo' },
+          { href: '/clientos/bd', label: 'বাংলায় দেখুন' },
         ],
       },
       {

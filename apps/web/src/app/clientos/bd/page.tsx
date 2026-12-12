@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { clientOsOffer } from '@/components/clientos/parts';
-import { ClientOsBdLandingV2 } from '@/components/clientos/v2/landing-v2';
-import { CLIENTOS_BD, clientOsBd, showreel } from '@/content/clientos-bd';
-import { clientOsBdV2 } from '@/content/clientos-bd-v2';
+import { BanglaFrame } from '@/components/clientos/bn/bangla-frame';
+import { ClientOsBnLanding } from '@/components/clientos/bn/landing-bn';
+import { CLIENTOS_BD, showreel } from '@/content/clientos-bd';
+import { clientOsBdBn, clientOsBn } from '@/content/clientos-bd-bn';
 import { pageMetadata } from '@/lib/seo';
 import { getStoreProduct } from '@/lib/store';
 
@@ -12,13 +13,14 @@ export const revalidate = 3600;
 const PATH = CLIENTOS_BD.base;
 
 /**
- * The ClientOS ad landing for Bangladesh (the lifetime-deal design, formerly /clientos/bd/v2):
- * paid traffic only, kept out of search. The first design is unpublished, in `_v1/`.
+ * The ClientOS Bangladesh page, in Bangla, written for visitors from Facebook ads. The English
+ * page, same product, price and checkout, is at `/clientos/bd/en`. Paid traffic only, kept out
+ * of search.
  */
 export async function generateMetadata(): Promise<Metadata> {
   const { price } = clientOsOffer(await getStoreProduct(CLIENTOS_BD.slug));
-  const title = clientOsBd.meta.title.replaceAll('{price}', price);
-  const description = clientOsBd.meta.description.replaceAll('{price}', price);
+  const title = clientOsBdBn.meta.title.replaceAll('{price}', price);
+  const description = clientOsBdBn.meta.description.replaceAll('{price}', price);
   const meta = pageMetadata({ title, description, path: PATH });
   return {
     ...meta,
@@ -28,6 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       ...meta.openGraph,
       title,
+      locale: 'bn_BD',
       images: [{ url: showreel.poster, width: 1280, height: 720, alt: 'ClientOS' }],
     },
   };
@@ -35,10 +38,13 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   return (
-    <ClientOsBdLandingV2
-      copy={clientOsBdV2}
-      base={clientOsBd}
-      product={await getStoreProduct(CLIENTOS_BD.slug)}
-    />
+    <BanglaFrame>
+      <ClientOsBnLanding
+        copy={clientOsBn}
+        base={clientOsBdBn}
+        product={await getStoreProduct(CLIENTOS_BD.slug)}
+        path={PATH}
+      />
+    </BanglaFrame>
   );
 }
