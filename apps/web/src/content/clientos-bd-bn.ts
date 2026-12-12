@@ -261,24 +261,29 @@ export const clientOsBn = {
     eyebrow: 'হিসাবটা দেখুন',
     title: 'পোর্টাল ভাড়া নেওয়া',
     rest: 'আজই বন্ধ করুন',
-    rentedLabel: 'ভাড়ার পোর্টাল, প্রতি মাসে',
+    /** The top rented portals, each starting plan's monthly taka read off the English copy. */
     rented: v2.maths.rented.map((row) => ({
-      ...row,
-      note: 'শুরুর প্ল্যান',
-      // "from ৳12,078/mo" → "মাসে ৳12,078 থেকে"
-      price: `মাসে ${row.price.replace('from ', '').replace('/mo', '')} থেকে`,
+      name: row.name,
+      logo: row.logo,
+      logoBg: 'logoBg' in row ? row.logoBg : undefined,
+      // "from ৳12,078/mo" → 12078
+      monthly: Number(row.price.replace(/[^\d]/g, '')),
     })),
-    yearLabel: '১০ জনের টিমে Wayfront Pro, প্রতি বছর',
-    year: v2.maths.year,
+    /** A year of server, in taka: RackNerd's 2 GB VPS, $35.99 a year at ৳122. */
+    serverYear: 4400,
+    labels: {
+      title: 'এক বছরে কত যায়',
+      perMonth: 'শুরুর প্ল্যান, মাসে {price} থেকে',
+      perYear: 'বছরে',
+      oursName: 'ClientOS',
+      oursNote: 'প্রথম বছর, সার্ভার-সহ',
+      oursAfter: 'পরের বছর থেকে শুধু সার্ভার, বছরে প্রায় ৳4,400',
+      team: '১০ জনের টিমে Wayfront Pro, প্রতি বছর',
+      teamYear: v2.maths.year,
+      teamOurs: 'ClientOS-এ সিট ফি নেই, যত খুশি টিম মেম্বার',
+    },
     source:
       'বছরে একবার বিল ধরে শুরুর প্ল্যানের দাম, প্রতিটা টুলের নিজের pricing পেজ থেকে, অক্টোবর ২০২৬, ১ ডলার = ৳১২২ ধরে',
-    oursLabel: 'ClientOS · বাংলাদেশ',
-    once: 'একবারই',
-    points: [
-      { icon: 'users', text: 'আনলিমিটেড ক্লায়েন্ট আর টিম মেম্বার' },
-      { icon: 'palette', text: 'আপনার নাম, লোগো আর ডোমেইন' },
-      { icon: 'repeat', text: 'আজীবন আপডেট' },
-    ] satisfies Array<{ icon: IconName; text: string }>,
   },
 
   pricing: {

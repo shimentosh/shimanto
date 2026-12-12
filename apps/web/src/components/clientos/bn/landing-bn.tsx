@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element -- pre-sized logos and posters */
-import { Container, Icon, type IconName, cn } from '@shimanto/ui';
+import { Container, Icon, cn } from '@shimanto/ui';
 import Link from 'next/link';
 import type { CSSProperties, ReactNode } from 'react';
 import { TrackViewItem } from '@/components/analytics/analytics';
@@ -16,9 +16,9 @@ import type { ManualWallet } from '@/lib/manual-wallets';
 import { absoluteUrl } from '@/lib/site';
 import { type StoreProduct, majorUnits } from '@/lib/store';
 import { ClientOsMark, ClientOsWordmark, OrderButton, clientOsOffer } from '../parts';
-import { Marble } from '../v2/marble';
 import { ExitPopup } from './exit-popup';
 import { HeartCompare, Journey } from './heart';
+import { CostBars } from './cost-bars';
 import { FinalPortal } from './final-portal';
 import { HeroGlow } from './hero-glow';
 import { TrackingGrid } from './tracking';
@@ -51,21 +51,6 @@ function BrandMark({ name, className }: { name: string; className?: string }) {
       className={cn('inline-block shrink-0 bg-current', className)}
       style={{ mask, WebkitMask: mask } as CSSProperties}
     />
-  );
-}
-
-/** An icon in a small dark square, beside a line of text. */
-function IconSquare({ icon, className }: { icon: IconName; className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn(
-        'grid size-8 shrink-0 place-items-center rounded-[9px] bg-white/[0.05] text-zinc-300 ring-1 ring-white/10',
-        className,
-      )}
-    >
-      <Icon name={icon} className="size-4" />
-    </span>
   );
 }
 
@@ -596,78 +581,22 @@ export function ClientOsBnLanding({
           rest={c.maths.rest}
           className="flex flex-col items-center text-center"
         />
-        <div className="mt-10 grid gap-4 md:mt-14 lg:grid-cols-2">
-          <div className={cn('flex min-w-0 flex-col p-6 md:p-9', card)}>
-            <p className="text-sm text-zinc-400">{c.maths.rentedLabel}</p>
-            <ul className="mt-4 divide-y divide-white/[0.08]">
-              {c.maths.rented.map((row) => (
-                <li key={row.name} className="flex items-center gap-3.5 py-4">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'grid size-10 shrink-0 place-items-center overflow-hidden rounded-[10px] ring-1 ring-white/10',
-                      row.logoBg && 'p-1.5',
-                    )}
-                    style={{ background: row.logoBg }}
-                  >
-                    <img
-                      src={row.logo}
-                      alt=""
-                      width={40}
-                      height={40}
-                      className="size-full object-contain"
-                    />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{row.name}</span>
-                    <span className="block text-[13px] text-zinc-500">{row.note}</span>
-                  </span>
-                  <s className="text-sm font-semibold whitespace-nowrap text-[#f87171] decoration-[#f87171]/80 sm:text-base">
-                    {row.price}
-                  </s>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-auto flex flex-wrap items-end justify-between gap-3 border-t border-white/[0.08] pt-6">
-              <p className="max-w-[22ch] text-[15px] text-zinc-400">{c.maths.yearLabel}</p>
-              <s className="text-[clamp(34px,4vw,48px)] leading-none font-semibold text-[#f87171] decoration-[#f87171] decoration-[3px]">
-                {c.maths.year}
-              </s>
-            </div>
-          </div>
-          <div className="relative isolate flex min-w-0 flex-col overflow-hidden rounded-[28px] p-6 ring-1 ring-white/15 md:p-9">
-            <Marble tone="green" seed={9} />
-            <div className="absolute inset-0 bg-gradient-to-br from-black/55 via-black/25 to-black/55" />
-            <p className="relative text-sm text-white/85">{c.maths.oursLabel}</p>
-            <p className="relative mt-4 flex flex-wrap items-baseline gap-x-3">
-              <span className="text-[clamp(60px,8vw,104px)] leading-none font-semibold text-white">
-                {price}
-              </span>
-              <span className="text-xl font-semibold text-white/85">{c.maths.once}</span>
-            </p>
-            <ul className="relative mt-7 grid gap-3">
-              {c.maths.points.map((point) => (
-                <li key={point.text} className="flex items-center gap-3 font-medium text-white">
-                  <IconSquare
-                    icon={point.icon}
-                    className="bg-black/30 text-white ring-white/20 backdrop-blur"
-                  />
-                  {point.text}
-                </li>
-              ))}
-            </ul>
-            <div className="relative mt-auto pt-8">
+        <div className="mx-auto mt-10 max-w-5xl md:mt-14">
+          <CostBars
+            rented={c.maths.rented}
+            ours={majorUnits(amount, currency) + c.maths.serverYear}
+            labels={c.maths.labels}
+            cta={
               <OrderButton
                 href={buy}
                 label={fill(b.hero.buy)}
                 comingSoon={comingSoon}
-                tone="light"
-                className="w-full py-5 font-semibold"
+                className="w-full px-8 font-semibold whitespace-nowrap md:w-auto"
               />
-            </div>
-          </div>
+            }
+          />
         </div>
-        <p className="mt-4 text-center text-xs text-zinc-500">{c.maths.source}</p>
+        <p className="mx-auto mt-4 max-w-5xl text-center text-xs text-zinc-500">{c.maths.source}</p>
       </Block>
 
       {/* ───── 9. The price, what's in it, and what happens after paying ───── */}
