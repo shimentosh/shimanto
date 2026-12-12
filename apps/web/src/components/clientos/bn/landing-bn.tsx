@@ -20,6 +20,7 @@ import { Marble } from '../v2/marble';
 import { RatingPill, ReviewCard, Stars } from '../v2/reviews';
 import { ExitPopup } from './exit-popup';
 import { HeartCompare, Journey } from './heart';
+import { FinalPortal } from './final-portal';
 import { HeroGlow } from './hero-glow';
 import { TrackingGrid } from './tracking';
 import { StepCards } from './steps';
@@ -951,33 +952,76 @@ export function ClientOsBnLanding({
         </div>
       </Block>
 
-      {/* ───── 11. The closing panel, at the same planet's rim as the hero ───── */}
+      {/* ───── 11. The closing panel: the after picture, the promise, the buttons ───── */}
       <section aria-labelledby="clos-bn-final" className="px-3 pb-24 md:px-6 md:pb-20">
-        <div className="relative isolate mx-auto max-w-[1400px] overflow-hidden rounded-[32px] bg-[#010708] px-5 pt-14 pb-24 text-center ring-1 ring-white/10 md:rounded-[40px] md:pt-20 md:pb-32">
+        <div className="relative isolate mx-auto max-w-[1280px] overflow-hidden rounded-[32px] bg-[#040706] ring-1 ring-white/10 md:rounded-[40px]">
           <HeroGlow className="inset-0" />
-          <ClientOsMark className="mx-auto size-14 rounded-[16px]" />
-          <h2 id="clos-bn-final" className="cos-display mx-auto mt-6 max-w-[18ch] text-balance">
-            <span className="block text-white">{c.final.title}</span>
-            <span className="block bg-gradient-to-r from-[#35f58a] via-[#5ee3c0] to-[#2E9BF7] bg-clip-text text-transparent">
-              {c.final.rest}
-            </span>
-          </h2>
-          <div className="mx-auto mt-9 grid max-w-md gap-3 sm:flex sm:max-w-none sm:justify-center">
-            <OrderButton
-              href={buy}
-              label={fill(c.final.buy)}
-              comingSoon={comingSoon}
-              className="w-full px-9 font-semibold sm:w-auto"
-            />
-            <DemoButton label={c.final.demo} newTab={c.ui.newTab} className="w-full sm:w-auto" />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-[10%] top-0 h-px bg-gradient-to-r from-transparent via-[#35f58a]/70 to-transparent"
+          />
+          <div className="grid items-center gap-12 px-5 py-14 md:px-12 md:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:py-20">
+            <div className="text-center lg:text-left">
+              <span className="rounded-pill inline-flex items-center gap-2 bg-white/[0.05] py-1 pr-3.5 pl-1 text-sm font-medium text-zinc-200 ring-1 ring-white/[0.12]">
+                <ClientOsMark className="size-6 rounded-full" />
+                {c.final.eyebrow}
+              </span>
+              <h2 id="clos-bn-final" className="cos-display mt-5 text-balance">
+                <span className="block text-white">{c.final.title}</span>
+                <span className="block bg-gradient-to-r from-[#35f58a] via-[#5ee3c0] to-[#2E9BF7] bg-clip-text text-transparent">
+                  {c.final.rest}
+                </span>
+              </h2>
+              <p className="mx-auto mt-4 max-w-[40ch] text-[17px] text-zinc-300 md:text-lg lg:mx-0">
+                {c.final.intro}
+              </p>
+              <ul className="mx-auto mt-6 grid max-w-md gap-2.5 text-left lg:mx-0">
+                {c.final.points.map((point, i) => (
+                  <li
+                    key={point.text}
+                    className={cn(
+                      'flex items-center gap-3 rounded-[14px] px-3 py-2.5 text-[15px] leading-snug font-medium ring-1',
+                      i === 0
+                        ? 'bg-[#35f58a]/[0.08] text-white ring-[#35f58a]/30'
+                        : 'bg-white/[0.03] text-zinc-200 ring-white/[0.08]',
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'grid size-8 shrink-0 place-items-center rounded-[10px]',
+                        i === 0 ? 'bg-[#35f58a] text-[#03140c]' : 'bg-white/[0.07] text-[#6ff0b0]',
+                      )}
+                    >
+                      <Icon name={point.icon} className="size-4" />
+                    </span>
+                    {point.text}
+                  </li>
+                ))}
+              </ul>
+              <div className="mx-auto mt-8 grid max-w-md gap-3 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center lg:justify-start">
+                <OrderButton
+                  href={buy}
+                  label={fill(c.final.buy)}
+                  comingSoon={comingSoon}
+                  className="w-full px-8 font-semibold sm:w-auto"
+                />
+                <DemoButton
+                  label={c.final.demo}
+                  newTab={c.ui.newTab}
+                  className="w-full sm:w-auto"
+                />
+              </div>
+              <p className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-zinc-400 lg:justify-start">
+                <span>{c.final.note}</span>
+                <PlayFilmButton className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
+                  <Icon name="play" className="size-3.5" />
+                  {c.film.watch}
+                </PlayFilmButton>
+              </p>
+            </div>
+            <FinalPortal />
           </div>
-          <p className="mt-5 text-[15px] font-medium text-white/90 [text-shadow:0_1px_10px_rgba(5,15,40,0.9)]">
-            {c.final.note}
-          </p>
-          <PlayFilmButton className="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-white/80 underline-offset-4 hover:text-white hover:underline">
-            <Icon name="play" className="size-3.5" />
-            {c.film.watch}
-          </PlayFilmButton>
         </div>
       </section>
 

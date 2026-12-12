@@ -322,11 +322,18 @@ export const clientOsBn = {
   faq: { eyebrow: 'প্রশ্ন', title: 'কেনার আগে', rest: 'যা জানতে চান' },
 
   final: {
-    title: 'আপনার নিজের ক্লায়েন্ট পোর্টাল',
-    rest: 'একবারই পেমেন্টে',
+    eyebrow: 'এবার আপনার পালা',
+    title: 'এলোমেলো কাজ ছেড়ে',
+    rest: 'নিজের পোর্টালে চলুন',
+    intro: 'ক্লায়েন্টরা দেখবে আপনার নাম, আপনার ডোমেইন, আর একটা গোছানো এজেন্সি',
+    points: [
+      { icon: 'rocket', text: 'সেটআপে আমরা পুরো সাহায্য করব, লাইভ না হওয়া পর্যন্ত' },
+      { icon: 'bolt', text: 'একবারই পেমেন্ট, কোনো মাসিক ফি নেই' },
+      { icon: 'repeat', text: 'আজীবন আপডেট, বাড়তি টাকা ছাড়াই' },
+    ] satisfies Array<{ icon: IconName; text: string }>,
     buy: 'ClientOS নিন {price}-এ',
     demo: 'আগে লাইভ ডেমো দেখুন',
-    note: 'bKash বা Nagad-এ পেমেন্ট · কোনো মাসিক ফি নেই',
+    note: 'bKash বা Nagad-এ পেমেন্ট',
   },
 
   sticky: { buy: 'ClientOS নিন', note: 'একবারই পেমেন্ট · আজীবন আপডেট' },
