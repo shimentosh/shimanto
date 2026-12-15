@@ -384,6 +384,10 @@ body:has(main[data-standalone]) {
   background: #0e0f0c;
   padding-bottom: 0;
 }
+/* The Bangla ClientOS niche pages: a deeper black, past the edges too. */
+body:has(main[data-standalone][data-niche]) {
+  background: #09090b;
+}
 .cos-dark {
   --canvas: #0e0f0c;
   --canvas-2: #1a1c17;
@@ -485,6 +489,160 @@ body:has(main[data-standalone]) {
 }
 .cos-bn :is(code, pre, .font-mono) {
   font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+/*
+ * The ClientOS niche pages' type roles: big figures in the Bangla headline face with even
+ * digits, and the drawn UI's English words and money in Inter Tight, like the app.
+ */
+@layer components {
+  .niche-display {
+    font-family: var(--font-inter-tight), sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+  }
+  .niche-latin {
+    font-family: var(--font-inter-tight), var(--font-hind-siliguri), sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* The hero's tools row: a dot running down the line into ClientOS, and the caption easing in. */
+@keyframes strip-run {
+  from {
+    left: 0;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  to {
+    left: calc(100% - 8px);
+    opacity: 0;
+  }
+}
+/* The niche pages' call card: rises into place, and its phone gives a small ring now and then */
+/* The niche pages' demo call: the presenter's voice bars */
+@keyframes call-talk {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes stay-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes stay-ring {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  65%,
+  75%,
+  85% {
+    transform: rotate(-14deg);
+  }
+  70%,
+  80%,
+  90% {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes strip-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The feature tour: the open item's bar filling down its edge. */
+@keyframes progress-fill {
+  from {
+    height: 0;
+  }
+  to {
+    height: 100%;
+  }
+}
+.tour-progress {
+  height: 0;
+  animation: progress-fill 7s linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-progress {
+    animation: none;
+    height: 100%;
+  }
+}
+
+/* The hero's backdrop: a light running down each line into the middle. */
+@keyframes stream {
+  from {
+    stroke-dashoffset: 1070;
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.cos-stream {
+  stroke-dashoffset: 1070;
+  animation: stream 6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cos-stream {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+/* The pain cards' logos: grey, then slowly their own colours, then grey again, one after another. */
+@keyframes live-logo {
+  0%,
+  30%,
+  100% {
+    filter: brightness(0) invert(1);
+    opacity: 0.7;
+  }
+  45%,
+  80% {
+    filter: none;
+    opacity: 1;
+  }
+}
+.cos-live-logo {
+  animation: live-logo 7s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cos-live-logo {
+    animation: none;
+  }
 }
 
 /* App-like on phones: no grey tap flash; swipe rows keep their scroll and hide the bar. */

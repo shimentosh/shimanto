@@ -28,6 +28,10 @@ export function clientOsOffer(product: StoreProduct | undefined) {
     /** The list price, struck through while an offer runs. */
     regular: deal ? price : undefined,
     offerLabel: deal?.label,
+    /** When the offer ends (ISO), for a countdown; null or undefined when it doesn't. */
+    endsAt: deal?.endsAt,
+    /** The store's own compare-at price, struck through when no offer runs. */
+    wasLabel: deal ? undefined : product?.wasLabel,
     purchasable,
     buy: purchasable ? `/checkout?items=${slug}` : null,
   };

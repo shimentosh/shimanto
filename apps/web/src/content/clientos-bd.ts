@@ -15,13 +15,17 @@ import type { IconName } from '@shimanto/ui';
 export const CLIENTOS_BD = {
   base: '/clientos/bd',
   slug: 'clientos-bd',
-  /** ৳2,590, shown until the store answers (minor units). Set the same price in the admin. */
-  fallback: { amount: 259000, currency: 'BDT' },
+  /** ৳3,500 with full set-up, shown until the store answers (minor units). Set the same price in the admin. */
+  fallback: { amount: 350000, currency: 'BDT' },
   /** The worldwide Standard package, for comparison. */
   worldPrice: '$297',
   /** Outside Bangladesh, the taka checkout sends visitors here (see src/proxy.ts). */
   worldUrl: 'https://app.vibemonk.com/services/clientos?package=standard',
   demoUrl: 'https://demo.getclientos.com',
+  /** Sales and support line, for anyone who'd rather ask before they pay. */
+  phone: { display: '01820-553547', tel: '+8801820553547' },
+  /** The same number on WhatsApp, where the live demo is booked (international form, no plus). */
+  whatsapp: '8801820553547',
   docsUrl: 'https://getclientos.com/docs',
   siteUrl: 'https://getclientos.com',
 } as const;

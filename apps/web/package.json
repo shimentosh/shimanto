@@ -19,7 +19,8 @@
     "@shimanto/ui": "workspace:*",
     "next": "^16.3.6",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@shimanto/config": "workspace:*",
@@ -27,6 +28,7 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
     "eslint": "^9.39.5",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
