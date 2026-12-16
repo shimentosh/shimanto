@@ -23,9 +23,9 @@ export const CLIENTOS_BD = {
   worldUrl: 'https://app.vibemonk.com/services/clientos?package=standard',
   demoUrl: 'https://demo.getclientos.com',
   /** Sales and support line, for anyone who'd rather ask before they pay. */
-  phone: { display: '01820-553547', tel: '+8801820553547' },
+  phone: { display: '01636-503035', tel: '+8801636503035' },
   /** The same number on WhatsApp, where the live demo is booked (international form, no plus). */
-  whatsapp: '8801820553547',
+  whatsapp: '8801636503035',
   docsUrl: 'https://getclientos.com/docs',
   siteUrl: 'https://getclientos.com',
 } as const;
