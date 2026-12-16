@@ -13,7 +13,8 @@ import { ClientOsNicheLanding } from './niche-landing';
  * Keep each slug in `src/proxy.ts` too, so it's sold in Bangladesh only.
  */
 const OWN_PRODUCT: Partial<Record<NicheSlug, string>> = {
-  agencies: 'clientosagencies',
+  // Paused: agencies sells the main product for now. Put this back for its own price (৳999).
+  // agencies: 'clientosagencies',
 };
 
 /** The product a niche page sells: its own when published, else the main taka product. */
