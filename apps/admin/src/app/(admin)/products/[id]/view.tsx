@@ -23,7 +23,9 @@ import { useApi } from '@/lib/use-api';
 
 export function ProductView() {
   const { id } = useParams<{ id: string }>();
-  const created = useSearchParams().get('created') === '1';
+  const params = useSearchParams();
+  const created = params.get('created') === '1';
+  const duplicated = params.get('duplicated') === '1';
   const router = useRouter();
   const {
     data: product,
@@ -54,6 +56,14 @@ export function ProductView() {
       },
     );
     if (res) setData(res);
+  };
+
+  const duplicate = async () => {
+    const copy = await action.run(
+      () => api.post<AdminProduct>(`/v1/admin/products/${product.id}/duplicate`),
+      { key: 'duplicate' },
+    );
+    if (copy) router.push(`/products/${copy.id}?duplicated=1`);
   };
 
   return (
@@ -103,6 +113,15 @@ export function ProductView() {
                 Unpublish
               </ActionButton>
             )}
+            <ActionButton
+              size="sm"
+              variant="secondary"
+              icon="copy"
+              loading={action.isBusy('duplicate')}
+              onClick={() => void duplicate()}
+            >
+              Duplicate
+            </ActionButton>
             {product.status !== 'ARCHIVED' && (
               <ActionButton
                 size="sm"
@@ -131,6 +150,11 @@ export function ProductView() {
         {created && !action.success && !action.error && (
           <Notice tone="success">
             Product created as a draft. Add its files or repository, then publish.
+          </Notice>
+        )}
+        {duplicated && !action.success && !action.error && (
+          <Notice tone="success">
+            A copy, saved as a draft. Change its URL slug and price, then publish.
           </Notice>
         )}
         {action.error && <Notice tone="danger">{action.error}</Notice>}

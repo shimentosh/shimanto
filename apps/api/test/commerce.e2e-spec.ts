@@ -239,6 +239,31 @@ describe('Store: files, products, checkout, orders (e2e)', () => {
       await h.http.get('/v1/products/empty').expect(404);
     });
 
+    it('duplicates a product as a draft with a free slug, files and all', async () => {
+      const dup = () =>
+        h.http.post(`/v1/admin/products/${contentOsId}/duplicate`).set('Cookie', admin);
+      const first = await dup().expect(201);
+      expect(first.body).toMatchObject({
+        slug: 'content-os-copy',
+        name: 'Content OS (copy)',
+        status: 'DRAFT',
+        price: 4900,
+        compareAtPrice: 6900,
+        version: '1.4.0',
+        deliverFiles: true,
+        sales: 0,
+      });
+      expect(first.body.files).toMatchObject([{ label: 'Content OS guide' }]);
+      const second = await dup().expect(201);
+      expect(second.body.slug).toBe('content-os-copy-2');
+      // A draft: not in the store until it's published.
+      await h.http.get('/v1/products/content-os-copy').expect(404);
+      for (const copy of [first, second]) {
+        await h.http.delete(`/v1/admin/products/${copy.body.id}`).set('Cookie', admin).expect(204);
+      }
+      await h.http.post('/v1/admin/products/missing/duplicate').set('Cookie', admin).expect(404);
+    });
+
     it('keeps attached files from being deleted', async () => {
       await h.http.delete(`/v1/admin/files/${guideFileId}`).set('Cookie', admin).expect(422);
     });

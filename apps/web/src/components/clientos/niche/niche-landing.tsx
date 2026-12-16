@@ -22,7 +22,7 @@ import {
 } from '@/content/clientos-bd-niches';
 import type { ManualWallet } from '@/lib/manual-wallets';
 import { absoluteUrl } from '@/lib/site';
-import { type StoreProduct, majorUnits } from '@/lib/store';
+import { type StoreProduct, formatPrice, majorUnits } from '@/lib/store';
 import { clientOsOffer } from '../parts';
 import { CallMock } from './call-mock';
 import { FeatureSlider } from './feature-slider';
@@ -488,8 +488,18 @@ export function ClientOsNicheLanding({
   wallets?: ManualWallet[];
   path: string;
 }) {
-  const { amount, currency, price, regular, offerLabel, endsAt, wasLabel, purchasable, buy } =
-    clientOsOffer(product);
+  const {
+    amount,
+    currency,
+    price,
+    regular,
+    offerLabel,
+    endsAt,
+    wasLabel,
+    wasSaving,
+    purchasable,
+    buy,
+  } = clientOsOffer(product);
   const fill = (text: string) => text.replaceAll('{price}', price);
   const book = bookHref(c.slug);
   // Every tool logo the pain section names, once each, for the 3D mess.
@@ -514,13 +524,16 @@ export function ClientOsNicheLanding({
   const comingSoon = s.comingSoon;
   const l = s.labels;
 
-  // What the taka price saves against the worldwide one, at ৳122 to the dollar.
+  // The struck price, always in taka: the offer's list price, else the store's compare-at price,
+  // else the worldwide price at ৳122 to the dollar. The saving is against whichever is struck.
   const world = Number(s.worldPrice.replace(/\D/g, '')) * TAKA_PER_DOLLAR;
-  const saving =
+  const worldSaving =
     currency === 'BDT' ? Math.round((1 - majorUnits(amount, currency) / world) * 100) : 0;
+  const saving = regular ? 0 : (wasSaving ?? worldSaving);
   const savingChip =
     offerLabel ?? (saving > 0 ? s.pricing.saving.replace('{pct}', String(saving)) : undefined);
-  const struck = regular ?? s.worldPrice;
+  const struck =
+    regular ?? wasLabel ?? (currency === 'BDT' ? formatPrice(world * 100, 'BDT') : s.worldPrice);
   const hasUi = 'ui' in c.hero.visual;
   // Every "Buy now" leads to the price card first; its own button is the one that checks out.
   const toPricing = buy ? '#pricing' : null;
@@ -536,7 +549,7 @@ export function ClientOsNicheLanding({
       {purchasable && (
         <TrackViewItem
           item={{
-            item_id: CLIENTOS_BD.slug,
+            item_id: product?.slug ?? CLIENTOS_BD.slug,
             item_name: 'ClientOS',
             price: amount,
             quantity: 1,

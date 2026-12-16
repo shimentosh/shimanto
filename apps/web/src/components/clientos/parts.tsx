@@ -32,8 +32,11 @@ export function clientOsOffer(product: StoreProduct | undefined) {
     endsAt: deal?.endsAt,
     /** The store's own compare-at price, struck through when no offer runs. */
     wasLabel: deal ? undefined : product?.wasLabel,
+    /** Whole percent off against `wasLabel`. */
+    wasSaving: deal ? undefined : product?.saving,
     purchasable,
-    buy: purchasable ? `/checkout?items=${slug}` : null,
+    /** Checkout for this product: the main taka one, or a landing page's own copy of it. */
+    buy: purchasable ? `/checkout?items=${product?.slug ?? slug}` : null,
   };
 }
 

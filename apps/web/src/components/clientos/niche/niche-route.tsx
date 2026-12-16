@@ -7,6 +7,20 @@ import { getStoreProduct } from '@/lib/store';
 import { clientOsOffer } from '../parts';
 import { ClientOsNicheLanding } from './niche-landing';
 
+/**
+ * Pages sold at their own price: each checks out its own copy of the taka product, made with
+ * Duplicate in the admin. Until that product is published, the page sells the main one.
+ */
+const OWN_PRODUCT: Partial<Record<NicheSlug, string>> = {
+  agencies: 'clientos-bd-agencies',
+};
+
+/** The product a niche page sells: its own when published, else the main taka product. */
+async function nicheProduct(slug: NicheSlug) {
+  const own = OWN_PRODUCT[slug];
+  return (own && (await getStoreProduct(own))) || getStoreProduct(CLIENTOS_BD.slug);
+}
+
 /** A niche page's address: `/clientos/bd/<slug>`. */
 export const nichePath = (slug: NicheSlug) => `${CLIENTOS_BD.base}/${slug}`;
 
@@ -16,7 +30,7 @@ export const nichePath = (slug: NicheSlug) => `${CLIENTOS_BD.base}/${slug}`;
  */
 export async function nicheMetadata(slug: NicheSlug): Promise<Metadata> {
   const copy = CLIENTOS_NICHES[slug];
-  const { price } = clientOsOffer(await getStoreProduct(CLIENTOS_BD.slug));
+  const { price } = clientOsOffer(await nicheProduct(slug));
   const title = copy.meta.title.replaceAll('{price}', price);
   const description = copy.meta.description.replaceAll('{price}', price);
   const meta = pageMetadata({ title, description, path: nichePath(slug) });
@@ -38,11 +52,12 @@ export async function nicheMetadata(slug: NicheSlug): Promise<Metadata> {
 
 /** A niche page, in English: the store's price and bKash / Nagad numbers. */
 export async function NichePage({ slug }: { slug: NicheSlug }) {
+  const product = await nicheProduct(slug);
   return (
     <ClientOsNicheLanding
       copy={CLIENTOS_NICHES[slug]}
-      product={await getStoreProduct(CLIENTOS_BD.slug)}
-      wallets={await getManualWallets(CLIENTOS_BD.slug)}
+      product={product}
+      wallets={await getManualWallets(product?.slug ?? CLIENTOS_BD.slug)}
       path={nichePath(slug)}
     />
   );

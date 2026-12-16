@@ -12,6 +12,9 @@ import { type NextRequest, NextResponse } from 'next/server';
 const EN_PRODUCT = 'content-os';
 const BD_PRODUCT = 'content-os-bd';
 const CLIENTOS_BD_PRODUCT = 'clientos-bd';
+/** The taka product, or a landing page's own copy of it (`clientos-bd-agencies`). */
+const isClientOsBd = (slug: string) =>
+  slug === CLIENTOS_BD_PRODUCT || slug.startsWith(`${CLIENTOS_BD_PRODUCT}-`);
 const CLIENTOS_WORLD_URL = 'https://app.vibemonk.com/services/clientos?package=standard';
 
 /** The visitor's country, or null when unknown (local dev without Cloudflare, Tor, unknown IPs). */
@@ -30,7 +33,7 @@ export function proxy(request: NextRequest) {
   if (!country || country === 'BD') return NextResponse.next();
 
   const items = request.nextUrl.searchParams.get('items');
-  if (items?.split(',').includes(CLIENTOS_BD_PRODUCT)) {
+  if (items?.split(',').some(isClientOsBd)) {
     return outsideBangladesh(NextResponse.redirect(CLIENTOS_WORLD_URL, 307));
   }
   if (!items?.split(',').includes(BD_PRODUCT)) return NextResponse.next();

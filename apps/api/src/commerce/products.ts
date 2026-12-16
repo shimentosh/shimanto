@@ -453,6 +453,74 @@ export class ProductsService {
     return this.toAdmin(updated);
   }
 
+  /**
+   * A copy of a product to change and publish on its own, e.g. the same item at another price for
+   * one landing page. Everything is copied (sales page, delivery, files, gallery, payment methods)
+   * except its sales: it starts as a draft named "… (copy)" with a free `-copy` slug.
+   */
+  async duplicate(id: string, actor: Actor): Promise<AdminProduct> {
+    const source = await this.row(id);
+    const base = `${source.slug.slice(0, 110)}-copy`;
+    const taken = new Set(
+      (
+        await this.prisma.product.findMany({
+          where: { slug: { startsWith: base } },
+          select: { slug: true },
+        })
+      ).map((p) => p.slug),
+    );
+    let slug = base;
+    for (let n = 2; taken.has(slug); n += 1) slug = `${base}-${n}`;
+
+    const {
+      id: _id,
+      slug: _slug,
+      name,
+      status: _status,
+      publishedAt: _publishedAt,
+      createdAt: _createdAt,
+      updatedAt: _updatedAt,
+      cover: _cover,
+      images,
+      files,
+      _count,
+      benefits,
+      faq,
+      communityLinks,
+      ...fields
+    } = source;
+    try {
+      const product = await this.prisma.product.create({
+        data: {
+          ...fields,
+          slug,
+          name: `${name} (copy)`.slice(0, 200),
+          status: 'DRAFT',
+          benefits: benefits ?? [],
+          faq: faq ?? [],
+          communityLinks: communityLinks ?? [],
+          images: { create: images.map(({ mediaId, order }) => ({ mediaId, order })) },
+          files: {
+            create: files.map(({ mediaId, label, version, order }) => ({
+              mediaId,
+              label,
+              version,
+              order,
+            })),
+          },
+        },
+        include: adminInclude,
+      });
+      await this.audit.record(actor, 'product.duplicate', 'Product', product.id, {
+        slug: product.slug,
+        from: source.slug,
+      });
+      return this.toAdmin(product);
+    } catch (error) {
+      throw this.slugConflict(error);
+    }
+  }
+
   async remove(id: string, actor: Actor) {
     const product = await this.row(id);
     const orders = await this.prisma.orderItem.count({ where: { productId: id } });
@@ -598,6 +666,12 @@ export class AdminProductsController {
   @ApiZodResponse(AdminProductSchema)
   archive(@Param('id') id: string, @CurrentUser() user: AuthUser) {
     return this.products.setStatus(id, 'ARCHIVED', actor(user));
+  }
+
+  @Post(':id/duplicate')
+  @ApiZodResponse(AdminProductSchema, 201)
+  duplicate(@Param('id') id: string, @CurrentUser() user: AuthUser) {
+    return this.products.duplicate(id, actor(user));
   }
 
   @Delete(':id')
