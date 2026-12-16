@@ -151,6 +151,11 @@ export type NicheCopy = {
     toolsCaption?: string;
     intro: string;
     buy: string;
+    /**
+     * `buy` leads with Buy now (orange) and opens the live demo itself beside it, instead of
+     * booking a demo on WhatsApp. For pages with a price low enough to buy on sight.
+     */
+    lead?: 'buy';
     /** A real screenshot, or a drawn screen where none shows the niche's work. */
     visual:
       | { ui: UiKey; phone: UiKey; url: string }
@@ -456,6 +461,7 @@ const agencies: NicheCopy = {
   buy: 'Get started',
   hero: {
     badge: 'For agency owners in Bangladesh',
+    lead: 'buy',
     title: 'Run your whole agency',
     rest: 'from one portal',
     toolsCaption: 'Six tools, one portal',
@@ -1722,6 +1728,8 @@ export const nicheShared = {
     cta: 'Book a free live demo',
     short: 'Book a demo',
     buyNow: 'Buy now',
+    /** Beside Buy now on pages that lead with it: the demo itself, no booking. */
+    tryDemo: 'Try the live demo',
     fullSetup: 'Full set-up included',
     priceNote: 'one-time, full set-up included',
     note: 'Free video call, no payment needed',

@@ -481,9 +481,12 @@ export function ClientOsNicheLanding({
   product,
   wallets = [],
   path,
+  checkout,
 }: {
   copy: NicheCopy;
   product: StoreProduct | undefined;
+  /** Where the price card's Buy goes, when not the plain checkout link (e.g. with ad tags). */
+  checkout?: string;
   /** bKash / Nagad as the store's checkout shows them: names, numbers, logos. */
   wallets?: ManualWallet[];
   path: string;
@@ -498,8 +501,9 @@ export function ClientOsNicheLanding({
     wasLabel,
     wasSaving,
     purchasable,
-    buy,
+    buy: plainBuy,
   } = clientOsOffer(product);
+  const buy = plainBuy && (checkout ?? plainBuy);
   const fill = (text: string) => text.replaceAll('{price}', price);
   const book = bookHref(c.slug);
   // Every tool logo the pain section names, once each, for the 3D mess.
@@ -675,8 +679,26 @@ export function ClientOsNicheLanding({
             id="hero-buy"
             className="mx-auto mt-9 grid max-w-sm gap-3 sm:flex sm:max-w-none sm:justify-center"
           >
-            <Book href={book} label={s.book.cta} />
-            <Buy href={toPricing} label={s.book.buyNow} comingSoon={comingSoon} ghost />
+            {c.hero.lead === 'buy' ? (
+              <>
+                <Buy href={toPricing} label={s.book.buyNow} comingSoon={comingSoon} />
+                <a
+                  href={CLIENTOS_BD.demoUrl}
+                  target="_blank"
+                  rel="noopener"
+                  className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-white/[0.04] px-7 text-[17px] font-medium whitespace-nowrap text-white ring-1 ring-white/15 backdrop-blur transition hover:bg-white/[0.08] active:scale-[0.98]"
+                >
+                  <Icon name="eye" className="size-[18px] text-[#74d39c]" />
+                  {s.book.tryDemo}
+                  <span className="sr-only"> {s.newTab}</span>
+                </a>
+              </>
+            ) : (
+              <>
+                <Book href={book} label={s.book.cta} />
+                <Buy href={toPricing} label={s.book.buyNow} comingSoon={comingSoon} ghost />
+              </>
+            )}
           </div>
           <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] md:text-[14px]">
             <span className="text-white/60">

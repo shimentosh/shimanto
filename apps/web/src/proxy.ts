@@ -12,9 +12,13 @@ import { type NextRequest, NextResponse } from 'next/server';
 const EN_PRODUCT = 'content-os';
 const BD_PRODUCT = 'content-os-bd';
 const CLIENTOS_BD_PRODUCT = 'clientos-bd';
-/** The taka product, or a landing page's own copy of it (`clientos-bd-agencies`). */
+/** Landing pages' own copies of it, at their own price (see `niche-route.tsx`). */
+const CLIENTOS_BD_COPIES = new Set(['clientosagencies']);
+/** The taka product, or a landing page's own copy of it. */
 const isClientOsBd = (slug: string) =>
-  slug === CLIENTOS_BD_PRODUCT || slug.startsWith(`${CLIENTOS_BD_PRODUCT}-`);
+  slug === CLIENTOS_BD_PRODUCT ||
+  slug.startsWith(`${CLIENTOS_BD_PRODUCT}-`) ||
+  CLIENTOS_BD_COPIES.has(slug);
 const CLIENTOS_WORLD_URL = 'https://app.vibemonk.com/services/clientos?package=standard';
 
 /** The visitor's country, or null when unknown (local dev without Cloudflare, Tor, unknown IPs). */

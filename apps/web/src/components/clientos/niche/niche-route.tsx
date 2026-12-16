@@ -10,15 +10,24 @@ import { ClientOsNicheLanding } from './niche-landing';
 /**
  * Pages sold at their own price: each checks out its own copy of the taka product, made with
  * Duplicate in the admin. Until that product is published, the page sells the main one.
+ * Keep each slug in `src/proxy.ts` too, so it's sold in Bangladesh only.
  */
 const OWN_PRODUCT: Partial<Record<NicheSlug, string>> = {
-  agencies: 'clientos-bd-agencies',
+  agencies: 'clientosagencies',
 };
 
 /** The product a niche page sells: its own when published, else the main taka product. */
 async function nicheProduct(slug: NicheSlug) {
   const own = OWN_PRODUCT[slug];
   return (own && (await getStoreProduct(own))) || getStoreProduct(CLIENTOS_BD.slug);
+}
+
+/**
+ * A page's own product checks out with the Facebook ad tags the admin gives it, so Analytics
+ * credits its sales to that campaign.
+ */
+function ownCheckout(slug: string) {
+  return `/checkout?items=${slug}&utm_source=facebook&utm_medium=paid_social&utm_campaign=${slug}`;
 }
 
 /** A niche page's address: `/clientos/bd/<slug>`. */
@@ -57,6 +66,9 @@ export async function NichePage({ slug }: { slug: NicheSlug }) {
     <ClientOsNicheLanding
       copy={CLIENTOS_NICHES[slug]}
       product={product}
+      checkout={
+        product && product.slug === OWN_PRODUCT[slug] ? ownCheckout(product.slug) : undefined
+      }
       wallets={await getManualWallets(product?.slug ?? CLIENTOS_BD.slug)}
       path={nichePath(slug)}
     />
