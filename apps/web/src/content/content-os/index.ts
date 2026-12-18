@@ -29,9 +29,9 @@ export const CONTENT_OS_MARKETS: Record<ContentOsLocale, ContentOsMarket> = {
     lang: 'en',
     base: '/content-os',
     slug: 'content-os',
-    // $49 launch price; $99 is the regular value, shown struck through.
-    fallback: { amount: 4900, currency: 'USD' },
-    fullPrice: 9900,
+    // $19 launch price; $50 is the regular value, shown struck through. Same as the store's.
+    fallback: { amount: 1900, currency: 'USD' },
+    fullPrice: 5000,
     // Offers (e.g. the first 100 buyers at $39) are automatic coupons, set in the admin.
   },
   bn: {
