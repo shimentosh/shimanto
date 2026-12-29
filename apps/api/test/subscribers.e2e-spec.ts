@@ -197,4 +197,41 @@ describe('Skills library and email subscribers (e2e)', () => {
     await h.http.get('/v1/admin/subscribers').expect(401);
     await h.http.post('/v1/admin/skills').send({}).expect(401);
   });
+
+  it('emails a free tool, named from the site’s own tool list', async () => {
+    const realFetch = globalThis.fetch;
+    const spy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) =>
+      String(url).endsWith('/tools.json')
+        ? Response.json({
+            tools: [
+              { slug: 'shotmate', name: 'ShotMate', free: true },
+              { slug: 'paid-app', name: 'Paid app', free: false },
+            ],
+          })
+        : realFetch(url, init),
+    );
+    try {
+      await subscribe({
+        email: 'maker@example.com',
+        tool: 'shotmate',
+        source: 'tool:shotmate',
+      }).expect(201);
+      const mail = lastMailTo(h, 'maker@example.com');
+      expect(mail?.subject).toBe('Your free download: ShotMate');
+      expect(mail?.text).toContain('/tools/access?token=');
+      expect(mail?.text).toContain('tool=shotmate');
+
+      // A paid or unknown tool isn't handed out: the email opens the library instead.
+      await subscribe({ email: 'other@example.com', tool: 'paid-app' }).expect(201);
+      expect(lastMailTo(h, 'other@example.com')?.subject).toBe('Your free skills library');
+
+      const list = await h.http
+        .get('/v1/admin/subscribers?q=maker')
+        .set('Cookie', admin)
+        .expect(200);
+      expect(list.body.items[0]).toMatchObject({ firstSkill: 'tool:shotmate' });
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

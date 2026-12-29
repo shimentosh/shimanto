@@ -17,6 +17,9 @@ import { PrismaService } from '../prisma/prisma.service.js';
 /** Emails one address can be sent in an hour, however often the form is sent. */
 const EMAILS_PER_HOUR = 4;
 
+/** How long the site's list of free tools is kept before it is read again. */
+const TOOLS_TTL_MS = 10 * 60_000;
+
 export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 const csvCell = (value: unknown) => {
@@ -40,6 +43,37 @@ export class SubscribersService {
     @Inject(ENV) private readonly env: Env,
   ) {}
 
+  private tools: { at: number; names: Map<string, string> } | null = null;
+
+  /**
+   * The free tools on the site (slug → name), read from its public /tools.json feed. The tools
+   * live in the site's code, not here; names come from there so an email never carries text a
+   * visitor typed. Unreachable site: an empty list, and the email links to the library instead.
+   */
+  private async freeTools(): Promise<Map<string, string>> {
+    if (this.tools && Date.now() - this.tools.at < TOOLS_TTL_MS) return this.tools.names;
+    const names = new Map<string, string>();
+    try {
+      const res = await fetch(`${this.env.SITE_URL.replace(/\/+$/, '')}/tools.json`, {
+        signal: AbortSignal.timeout(3000),
+      });
+      if (res.ok) {
+        const body = (await res.json()) as {
+          tools?: Array<{ slug?: unknown; name?: unknown; free?: unknown }>;
+        };
+        for (const t of body.tools ?? []) {
+          if (t.free === true && typeof t.slug === 'string' && typeof t.name === 'string') {
+            names.set(t.slug, t.name.slice(0, 80));
+          }
+        }
+      }
+    } catch {
+      // Keep the empty list; try again next time.
+    }
+    if (names.size > 0) this.tools = { at: Date.now(), names };
+    return names;
+  }
+
   /** Public: join the list and get the asked-for skill by email. Always answers the same way. */
   async subscribe(input: SubscribeInput): Promise<{ ok: true }> {
     // Bots that fill the hidden field get a normal-looking success and nothing is stored.
@@ -52,6 +86,8 @@ export class SubscribersService {
           select: { slug: true, name: true },
         })
       : null;
+    const toolName = !skill && input.tool ? (await this.freeTools()).get(input.tool) : undefined;
+    const tool = input.tool && toolName ? { slug: input.tool, name: toolName } : null;
 
     const existing = await this.prisma.subscriber.findUnique({ where: { email } });
     const subscriber = existing
@@ -62,7 +98,7 @@ export class SubscribersService {
             data: { status: 'PENDING', unsubscribedAt: null },
           })
         : existing
-      : await this.create(email, input, skill?.slug ?? null);
+      : await this.create(email, input, skill?.slug ?? (tool ? `tool:${tool.slug}` : null));
 
     const recent = await this.prisma.subscriberToken.count({
       where: { subscriberId: subscriber.id, createdAt: { gte: new Date(Date.now() - 3600_000) } },
@@ -74,14 +110,16 @@ export class SubscribersService {
       data: { subscriberId: subscriber.id, tokenHash: hashToken(token) },
     });
     const site = this.env.SITE_URL.replace(/\/+$/, '');
-    const access = new URL(`${site}/skills/access`);
+    const access = new URL(tool ? `${site}/tools/access` : `${site}/skills/access`);
     access.searchParams.set('token', token);
     if (skill) access.searchParams.set('skill', skill.slug);
+    if (tool) access.searchParams.set('tool', tool.slug);
     await this.email.send('skillAccess', {
       to: email,
       idempotencyKey: `subscriber:${subscriber.id}:access:${row.id}`,
       data: {
         skill: skill?.name ?? null,
+        tool: tool?.name ?? null,
         url: access.toString(),
         libraryUrl: `${site}/skills`,
         unsubscribeUrl: `${site}/skills/unsubscribe?token=${encodeURIComponent(token)}`,

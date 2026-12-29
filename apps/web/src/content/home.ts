@@ -7,8 +7,8 @@ export const home = {
     /** The online journey began in 2012, at 13 (from Shimanto). */
     journey: { since: 2012, startedAtAge: 13 },
     eyebrow: 'Hi, I’m Shimanto',
-    primaryCta: { label: 'Explore my work', href: '/work' },
-    secondaryCta: { label: "Let's build together", href: '/collaborate' },
+    primaryCta: { label: 'Free tools & AI skills', href: '#free' },
+    secondaryCta: { label: 'Explore my work', href: '/work' },
     marquee: [
       'Business',
       'Marketing',

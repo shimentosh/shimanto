@@ -20,6 +20,7 @@ type State =
  */
 export function SubscribeForm({
   skill,
+  tool,
   source,
   cta = 'Email me the skill',
   tone = 'light',
@@ -28,6 +29,8 @@ export function SubscribeForm({
 }: {
   /** The skill they came for; without one the email links to the whole library. */
   skill?: string;
+  /** Or the free tool they came for (a /tools page): the email links to its download. */
+  tool?: string;
   /** Where on the site the form sits, e.g. "skills-page". Shows in Admin → Subscribers. */
   source: string;
   cta?: string;
@@ -51,6 +54,7 @@ export function SubscribeForm({
       await api.post('/v1/subscribers', {
         email,
         skill,
+        tool,
         source,
         locale: 'en',
         utm: Object.keys(utm).length ? utm : undefined,
@@ -85,8 +89,8 @@ export function SubscribeForm({
             className={cn('mt-1 text-sm leading-relaxed', dark ? 'text-cream/75' : 'text-ink-soft')}
           >
             The link is on its way to <strong className="font-medium">{state.email}</strong>. Open
-            it to {skill ? 'download the skill' : 'unlock the library'}. Not there in a minute? Look
-            in Promotions or Spam.
+            it to {skill || tool ? 'get your download' : 'unlock the library'}. Not there in a
+            minute? Look in Promotions or Spam.
           </p>
           <button
             type="button"
@@ -152,7 +156,7 @@ export function SubscribeForm({
         id={`${id}-note`}
         className={cn('mt-3 text-sm leading-relaxed', dark ? 'text-cream/65' : 'text-ink-soft')}
       >
-        Free. You’ll also get new skills by email now and then. Unsubscribe any time.
+        Free. You’ll also get new tools and skills by email now and then. Unsubscribe any time.
       </p>
     </form>
   );

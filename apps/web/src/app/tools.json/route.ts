@@ -23,7 +23,8 @@ export function GET() {
       price: priceLabel(t),
       free: t.price === undefined,
       url: absoluteUrl(`/tools/${t.slug}`),
-      href: t.href,
+      // Free tools are handed out by email from their page, so the feed links there.
+      href: t.price ? t.href : absoluteUrl(`/tools/${t.slug}`),
       cta: t.cta,
       logo: absoluteUrl(t.logo.src),
       image: t.screenshots[0] ? absoluteUrl(t.screenshots[0].src) : null,

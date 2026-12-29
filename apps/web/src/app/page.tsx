@@ -10,9 +10,9 @@ import {
   WorkSection,
   WritingSection,
 } from '@/components/home/sections';
-import { ContentOsSpotlight } from '@/components/home/content-os-spotlight';
+import { FreeResourcesSection } from '@/components/home/free-resources';
 
-/** The products section reads the store: re-rendered every 5 minutes (the Docker build has no API). */
+/** The products and free-resources sections read the API: re-rendered every 5 minutes (the Docker build has no API). */
 export const revalidate = 300;
 
 /**
@@ -24,7 +24,7 @@ export default function HomePage() {
   return (
     <main id="main">
       <HeroSection />
-      <ContentOsSpotlight />
+      <FreeResourcesSection />
       <ManifestoSection />
       <PeopleSection />
       <WorkSection />

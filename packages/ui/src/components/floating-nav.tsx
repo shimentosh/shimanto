@@ -220,7 +220,7 @@ export function FloatingNav({
           </Link>
 
           <nav aria-label="Primary" className="hidden md:block">
-            <ul className="flex items-center gap-7">
+            <ul className="flex items-center gap-4 lg:gap-7">
               {links.map((link) => {
                 const active = isActivePath(pathname, link.href);
                 return (

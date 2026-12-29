@@ -4,13 +4,14 @@ import { PORTAL_URL } from '@/lib/public-env';
 /** Customer portal: orders, downloads, support. */
 export const accountNav: NavLink = { href: `${PORTAL_URL}/login`, label: 'My account' };
 
-/** Primary nav (brief §3, with Writing renamed to Blog): Work · Products · Blog · Playbooks · Tools. */
+/** Primary nav: the free things first (tools, AI skills, reading), then what's for sale and the work. */
 export const primaryNav: NavLink[] = [
-  { href: '/work', label: 'Work' },
-  { href: '/products', label: 'Products' },
+  { href: '/tools', label: 'Tools' },
+  { href: '/skills', label: 'Skills' },
   { href: '/blog', label: 'Blog' },
   { href: '/playbooks', label: 'Playbooks' },
-  { href: '/tools', label: 'Tools' },
+  { href: '/products', label: 'Products' },
+  { href: '/work', label: 'Work' },
 ];
 
 export const ctaNav = { href: '/collaborate', label: "Let's build" };
@@ -23,7 +24,6 @@ export const menuGroups: NavGroup[] = [
       { href: '/experiments', label: 'Experiments' },
       { href: '/resources', label: 'Resources' },
       { href: '/lab', label: 'Marketing Lab' },
-      { href: '/skills', label: 'Free AI skills' },
       { href: '/exploring', label: 'Currently exploring' },
     ],
   },
@@ -50,21 +50,22 @@ export const menuGroups: NavGroup[] = [
 
 export const footerColumns: NavGroup[] = [
   {
+    title: 'Free',
+    links: [
+      { href: '/tools', label: 'Free tools' },
+      { href: '/skills', label: 'AI skills' },
+      { href: '/playbooks', label: 'Playbooks' },
+      { href: '/blog', label: 'Blog' },
+      { href: '/resources', label: 'Resources' },
+    ],
+  },
+  {
     title: 'Build',
     links: [
       { href: '/work', label: 'Work' },
       { href: '/products', label: 'Products' },
-      { href: '/tools', label: 'Tools' },
       { href: '/experiments', label: 'Experiments' },
       { href: '/lab', label: 'Marketing Lab' },
-    ],
-  },
-  {
-    title: 'Read',
-    links: [
-      { href: '/blog', label: 'Blog' },
-      { href: '/playbooks', label: 'Playbooks' },
-      { href: '/resources', label: 'Resources' },
     ],
   },
   {

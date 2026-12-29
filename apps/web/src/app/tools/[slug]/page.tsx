@@ -8,8 +8,10 @@ import { Section, SectionTitle } from '@/components/page/section';
 import { ScreenshotSlider } from '@/components/page/screenshot-slider';
 import { ToolCard } from '@/components/page/tool-card';
 import { EnginesSection, FaqSection, ToolboxSection } from '@/components/page/toolbox';
+import { GatedDownload } from '@/components/skills/gated-download';
 import { priceLabel, tools } from '@/content/tools';
 import { pageMetadata } from '@/lib/seo';
+import { toolDownloadHref } from '@/lib/skill-access';
 import { absoluteUrl, site } from '@/lib/site';
 
 export const dynamicParams = false;
@@ -94,6 +96,8 @@ export default async function ToolPage({ params }: Props) {
   const tool = tools.find((t) => t.slug === slug);
   if (!tool) notFound();
   const others = tools.filter((t) => t.slug !== tool.slug);
+  // Free tools are handed out by email (it grows the list); paid ones link to the store.
+  const free = !tool.price;
 
   return (
     <main id="main">
@@ -111,7 +115,7 @@ export default async function ToolPage({ params }: Props) {
                 ? 'DeveloperApplication'
                 : 'MultimediaApplication',
           operatingSystem: tool.os ?? 'Chrome',
-          ...(tool.source && { codeRepository: tool.source }),
+          ...(tool.source && !free && { codeRepository: tool.source }),
           image: absoluteUrl(tool.logo.src),
           author: { '@type': 'Person', name: site.name },
           offers: { '@type': 'Offer', price: tool.price ? tool.price.replace(/[^\d.]/g, '') : '0' },
@@ -151,16 +155,27 @@ export default async function ToolPage({ params }: Props) {
               <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-relaxed text-pretty md:text-xl md:leading-relaxed">
                 {tool.tagline}
               </p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <GetIt href={tool.href}>{tool.cta}</GetIt>
-                {tool.source ? (
-                  <SourceLink href={tool.source} />
-                ) : (
-                  <Button href="/tools" variant="secondary">
-                    All tools
-                  </Button>
-                )}
-              </div>
+              {free ? (
+                <GatedDownload
+                  tool={tool.slug}
+                  source={`tool:${tool.slug}`}
+                  href={toolDownloadHref(tool.slug)}
+                  label={tool.cta}
+                  cta="Email me the download"
+                  className="mt-8 max-w-lg"
+                />
+              ) : (
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <GetIt href={tool.href}>{tool.cta}</GetIt>
+                  {tool.source ? (
+                    <SourceLink href={tool.source} />
+                  ) : (
+                    <Button href="/tools" variant="secondary">
+                      All tools
+                    </Button>
+                  )}
+                </div>
+              )}
               {/* A spec sheet: the price is already beside the logo. */}
               <dl className="border-ink/10 mt-10 border-t">
                 {tool.facts.map((fact) => (
@@ -299,23 +314,41 @@ export default async function ToolPage({ params }: Props) {
 
       {tool.faq && <FaqSection faq={tool.faq} />}
 
-      <Section className={cn(others.length === 0 && 'pb-32 md:pb-40')}>
-        <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-3xl font-medium tracking-[-0.03em] md:text-5xl">
-              {tool.price ? 'Ready when you are.' : 'Free. Go grab it.'}
-            </h2>
-            <p className="text-ink-soft mt-3 text-lg">
-              {tool.price
-                ? `${tool.price}, straight from the store.`
-                : tool.source
-                  ? 'Open source, no signup and no catch. Install it and start in a minute.'
-                  : 'No signup and no catch. Install it and start in a minute.'}
-            </p>
+      {free ? (
+        <Section id="get" className={cn('scroll-mt-24', others.length === 0 && 'pb-32 md:pb-40')}>
+          <div className="bg-ink/4 rounded-card grid gap-8 p-8 md:grid-cols-[1fr_1.1fr] md:items-center md:p-12">
+            <div>
+              <h2 className="text-3xl font-medium tracking-[-0.03em] md:text-5xl">
+                Free. Go grab it.
+              </h2>
+              <p className="text-ink-soft mt-3 text-lg leading-relaxed">
+                Enter your email and the download link comes straight to you. The same email unlocks
+                every other free tool and AI skill on the site.
+              </p>
+            </div>
+            <GatedDownload
+              tool={tool.slug}
+              source={`tool:${tool.slug}`}
+              href={toolDownloadHref(tool.slug)}
+              label={tool.cta}
+              cta="Email me the download"
+              autoStart
+            />
           </div>
-          <GetIt href={tool.href}>{tool.cta}</GetIt>
-        </div>
-      </Section>
+        </Section>
+      ) : (
+        <Section className={cn(others.length === 0 && 'pb-32 md:pb-40')}>
+          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h2 className="text-3xl font-medium tracking-[-0.03em] md:text-5xl">
+                Ready when you are.
+              </h2>
+              <p className="text-ink-soft mt-3 text-lg">{tool.price}, straight from the store.</p>
+            </div>
+            <GetIt href={tool.href}>{tool.cta}</GetIt>
+          </div>
+        </Section>
+      )}
 
       {others.length > 0 && (
         <Section divided labelledBy="more-title" className="pb-32 md:pb-40">

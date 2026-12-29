@@ -381,8 +381,8 @@ export const templateCatalog: { [K in TemplateKey]: Entry<K> } = {
   // ───────────── Skills library ─────────────
   skillAccess: {
     group: 'delivery',
-    name: 'Free skill',
-    trigger: 'Someone enters their email at /skills to get a free skill.',
+    name: 'Free skill or tool',
+    trigger: 'Someone enters their email on /skills or a free tool’s page to get it.',
     audience: 'customer',
     sample: () => ({
       skill: 'Carousel writer',

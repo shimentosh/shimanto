@@ -466,7 +466,7 @@ export function ToolsSection() {
     { value: String(tools.length), label: tools.length === 1 ? 'tool' : 'tools' },
     { value: String(tools.filter((t) => !t.price).length), label: 'free forever' },
     { value: String(tools.filter((t) => t.source).length), label: 'open source' },
-    { value: '0', label: 'signups needed' },
+    { value: '1', label: 'email unlocks them all' },
   ];
   return (
     <Section divided labelledBy="tools-title">

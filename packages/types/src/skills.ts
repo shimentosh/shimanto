@@ -131,6 +131,8 @@ export const SubscribeInputSchema = z.object({
   email: z.email().max(254),
   /** The skill they asked for: it is delivered in the email. */
   skill: SlugSchema.optional(),
+  /** Or the free tool they asked for (a /tools page): the email links to its download. */
+  tool: SlugSchema.optional(),
   locale: LocaleSchema.default('en'),
   /** Page path the form was submitted from. */
   source: z.string().max(300).optional(),

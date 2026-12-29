@@ -115,8 +115,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             showLocaleSwitch={false}
             tabs={[
               { href: '/', label: 'Home', icon: 'home' },
-              { href: '/work', label: 'Work', icon: 'briefcase' },
               { href: '/tools', label: 'Tools', icon: 'wrench' },
+              { href: '/skills', label: 'Skills', icon: 'spark' },
               { href: '/blog', label: 'Blog', icon: 'pen' },
             ]}
           />

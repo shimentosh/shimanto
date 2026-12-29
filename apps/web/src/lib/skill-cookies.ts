@@ -14,9 +14,12 @@ export function redirectTo(path: string) {
   });
 }
 
-/** Remembers a subscriber on this browser for a year: the token for downloads, a flag for the page. */
+/**
+ * Remembers a subscriber on this browser for a year: the token for downloads, a flag for the page.
+ * Site-wide, so one email unlocks every free skill and tool.
+ */
 export function unlock(response: NextResponse, token: string) {
-  const base = { path: '/skills', sameSite: 'lax' as const, secure, maxAge: SKILL_COOKIE_MAX_AGE };
+  const base = { path: '/', sameSite: 'lax' as const, secure, maxAge: SKILL_COOKIE_MAX_AGE };
   response.cookies.set(SKILL_TOKEN_COOKIE, token, { ...base, httpOnly: true });
   response.cookies.set(SKILL_UNLOCKED_COOKIE, '1', base);
   return response;
@@ -24,7 +27,7 @@ export function unlock(response: NextResponse, token: string) {
 
 /** Forgets the subscriber (a revoked token, or they unsubscribed). */
 export function lock(response: NextResponse) {
-  response.cookies.set(SKILL_TOKEN_COOKIE, '', { path: '/skills', maxAge: 0 });
-  response.cookies.set(SKILL_UNLOCKED_COOKIE, '', { path: '/skills', maxAge: 0 });
+  response.cookies.set(SKILL_TOKEN_COOKIE, '', { path: '/', maxAge: 0 });
+  response.cookies.set(SKILL_UNLOCKED_COOKIE, '', { path: '/', maxAge: 0 });
   return response;
 }

@@ -31009,6 +31009,12 @@
                     "maxLength": 120,
                     "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
                   },
+                  "tool": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120,
+                    "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+                  },
                   "locale": {
                     "default": "en",
                     "type": "string",

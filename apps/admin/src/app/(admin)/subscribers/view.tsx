@@ -33,10 +33,16 @@ const STATUSES: Array<{ value: SubscriberStatus; label: string; tone: StatusTone
 const statusOf = (s: SubscriberStatus) => STATUSES.find((x) => x.value === s)!;
 const count = (n: number) => n.toLocaleString('en-US');
 
+/** What they came for: a skill's slug, or `tool:slug` for a free tool. */
+const wantLabel = (item: string | null) =>
+  !item ? 'The library' : item.startsWith('tool:') ? `Tool: ${item.slice(5)}` : `Skill: ${item}`;
+
 /** Where a subscriber came from, in words: the skill page, the library band, or a raw source. */
 function sourceLabel(source: string | null) {
   if (!source) return 'Unknown';
   if (source.startsWith('skill:')) return `Skill page: ${source.slice(6)}`;
+  if (source.startsWith('tool:')) return `Tool page: ${source.slice(5)}`;
+  if (source === 'home') return 'Home page';
   if (source === 'skills-library') return 'Skills library (bottom form)';
   if (source === 'skills-soon') return 'Skills library (opening soon)';
   return source;
@@ -87,7 +93,7 @@ export function SubscribersView() {
     <>
       <PageHeader
         title="Subscribers"
-        description="Everyone who gave their email for a free skill. They confirm by opening the link in the email."
+        description="Everyone who gave their email for a free skill or tool. They confirm by opening the link in the email."
         actions={
           <ActionButton
             variant="secondary"
@@ -132,8 +138,8 @@ export function SubscribersView() {
           {(s.topSkills.length > 0 || s.topSources.length > 0) && (
             <div className="mb-8 grid gap-4 md:grid-cols-2">
               <TopList
-                title="Skills that bring signups"
-                rows={s.topSkills.map((t) => [t.skill, t.count])}
+                title="What brings signups"
+                rows={s.topSkills.map((t) => [wantLabel(t.skill), t.count])}
               />
               <TopList
                 title="Where they signed up"
@@ -191,7 +197,7 @@ export function SubscribersView() {
                 description={
                   status || query
                     ? 'Try a different filter or search.'
-                    : 'People who enter their email on /skills show up here.'
+                    : 'People who enter their email for a free skill or tool show up here.'
                 }
               />
             }
@@ -223,7 +229,7 @@ export function SubscribersView() {
                 hideOnMobile: true,
                 cell: (r) => (
                   <div className="max-w-[18rem] min-w-0">
-                    <p className="truncate">{r.firstSkill ?? 'The library'}</p>
+                    <p className="truncate">{wantLabel(r.firstSkill)}</p>
                     <p className="text-ink-soft truncate text-sm">
                       {r.utm?.utm_source
                         ? `${r.utm.utm_source}${r.utm.utm_campaign ? ` · ${r.utm.utm_campaign}` : ''}`
