@@ -1,54 +1,136 @@
+import { SKILL_CATEGORIES } from '@shimanto/types';
 import { Squiggle } from '@shimanto/ui';
-import Link from 'next/link';
 import { PageHero } from '@/components/page/page-hero';
 import { Section, SectionTitle } from '@/components/page/section';
-import { SkillsGalaxy } from '@/components/page/skills-galaxy';
-import { skills } from '@/content/catalog';
+import { SkillLibrary } from '@/components/skills/skill-library';
+import { SubscribeForm } from '@/components/skills/subscribe-form';
 import { pageMetadata } from '@/lib/seo';
+import { getSkills } from '@/lib/skills';
+
+/** New skills come in through the admin or the MCP; publishing one refreshes this page. */
+export const revalidate = 3600;
 
 export const metadata = pageMetadata({
-  title: 'Skills Galaxy',
+  title: 'Free AI skills',
   description:
-    'The nine skills Shimanto builds with: business, marketing, product, technology, AI, automation, content, design and music.',
+    'Ready-made AI skills for Claude Code, Codex and other agents: content, marketing, SEO, video, design and more. Free, sent to your inbox.',
   path: '/skills',
 });
 
-export default function SkillsPage() {
+const STEPS = [
+  { title: 'Pick a skill', body: 'Browse by category or search for the job you want done.' },
+  {
+    title: 'Get the link by email',
+    body: 'Enter your email once. The link unlocks every skill here.',
+  },
+  {
+    title: 'Drop it into your AI',
+    body: 'Add the skill to Claude Code or your agent and ask for the job.',
+  },
+];
+
+const FAQ = [
+  {
+    q: 'What is an AI skill?',
+    a: 'A folder with a SKILL.md file (and sometimes scripts or templates) that teaches an AI agent one job, step by step, so it does that job the same good way every time.',
+  },
+  {
+    q: 'Which AI tools do they work with?',
+    a: 'Every skill is made for Claude Code, and each page lists the other tools it runs in, such as the Claude app, Codex or Cursor.',
+  },
+  {
+    q: 'Is it really free?',
+    a: 'Yes. You give an email, the link arrives, and the skill is yours. Now and then you’ll get an email when a new skill is added.',
+  },
+  {
+    q: 'What happens to my email?',
+    a: 'It’s used only to send you skills and the occasional update from Shimanto. It’s never sold or shared, and you can unsubscribe from any email.',
+  },
+];
+
+export default async function SkillsPage() {
+  const skills = await getSkills();
+  const shelves = new Set(skills.map((s) => s.category)).size;
+
   return (
     <main id="main">
       <PageHero
-        art="orbit"
-        eyebrow="Skills galaxy"
-        stickers={['9 skills', '1 system']}
+        art="toolbox"
+        eyebrow="Free AI skills"
         world="build"
-        crumbs={[{ label: 'Skills Galaxy', href: '/skills' }]}
+        index={
+          skills.length > 0
+            ? `${skills.length} skill${skills.length === 1 ? '' : 's'} · ${shelves} categor${shelves === 1 ? 'y' : 'ies'}`
+            : undefined
+        }
+        crumbs={[{ label: 'Skills', href: '/skills' }]}
         title={
           <>
-            Nine skills, one <Squiggle world="build">system</Squiggle>.
+            AI skills that do the work, <Squiggle world="build">free</Squiggle>.
           </>
         }
-        intro="Pick a planet to see what it means to me and where it shows up in the work."
-      />
-      <Section>
-        <SkillsGalaxy skills={skills} />
+        intro="Ready-made skills for Claude Code and other AI agents, sorted by the job they do. Pick one, enter your email, and it lands in your inbox."
+      >
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="border-ink/10 rounded-card border p-4">
+              <p className="text-ink-soft text-sm font-medium">Step {i + 1}</p>
+              <p className="mt-1 font-medium">{step.title}</p>
+              <p className="text-ink-soft mt-1 text-sm leading-relaxed">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </PageHero>
+
+      <Section labelledBy="library-title">
+        <h2 id="library-title" className="sr-only">
+          The library
+        </h2>
+        {skills.length > 0 ? (
+          <SkillLibrary skills={skills} />
+        ) : (
+          <div className="border-ink/15 rounded-card border border-dashed p-8 md:p-12">
+            <p className="text-ink-soft text-sm font-medium">Opening soon</p>
+            <p className="mt-3 max-w-[30ch] text-2xl leading-tight font-medium tracking-[-0.03em]">
+              The first skills are being packed.
+            </p>
+            <p className="text-ink-soft mt-3 max-w-[52ch]">
+              Leave your email and the link comes to you the day they’re up, across{' '}
+              {SKILL_CATEGORIES.slice(0, 5)
+                .map((c) => c.label.toLowerCase())
+                .join(', ')}{' '}
+              and more.
+            </p>
+            <SubscribeForm source="skills-soon" cta="Tell me when" className="mt-6 max-w-xl" />
+          </div>
+        )}
       </Section>
-      <Section className="pb-32 md:pb-40" labelledBy="all-skills-title">
-        <SectionTitle id="all-skills-title" eyebrow="All skills" title="The full list." />
-        <dl className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-3">
-          {skills.map((skill) => (
-            <div key={skill.id}>
-              <dt className="text-xl font-medium">{skill.name}</dt>
-              <dd className="text-ink-soft mt-1">
-                {skill.summary}{' '}
-                {skill.links[0] && (
-                  <Link
-                    href={skill.links[0].href}
-                    className="text-ink font-medium underline underline-offset-4"
-                  >
-                    {skill.links[0].label}
-                  </Link>
-                )}
-              </dd>
+
+      {skills.length > 0 && (
+        <Section>
+          <div className="bg-night text-cream rounded-card grid gap-8 p-8 md:grid-cols-[1fr_1.1fr] md:items-center md:p-12">
+            <div>
+              <p className="text-cream/70 text-sm font-medium">New skills, first</p>
+              <h2 className="font-display mt-3 text-[clamp(28px,3.4vw,42px)] leading-[1.05] font-semibold tracking-[-0.03em]">
+                Get every new skill in your inbox.
+              </h2>
+              <p className="text-cream/75 mt-3 leading-relaxed">
+                One email unlocks the whole library on your browser, and you hear first when a new
+                skill goes up.
+              </p>
+            </div>
+            <SubscribeForm source="skills-library" cta="Unlock the library" tone="dark" />
+          </div>
+        </Section>
+      )}
+
+      <Section className="pb-32 md:pb-40" labelledBy="skills-faq-title" divided>
+        <SectionTitle id="skills-faq-title" eyebrow="Questions" title="Good to know." />
+        <dl className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
+          {FAQ.map((item) => (
+            <div key={item.q}>
+              <dt className="text-xl font-medium">{item.q}</dt>
+              <dd className="text-ink-soft mt-2 leading-relaxed">{item.a}</dd>
             </div>
           ))}
         </dl>

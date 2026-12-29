@@ -1,0 +1,241 @@
+import { SKILL_PREVIEW_LINES } from '@shimanto/types';
+import { Card, Container, Icon, accentBg, cn } from '@shimanto/ui';
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { Breadcrumbs } from '@/components/page/breadcrumbs';
+import { InlineText } from '@/components/page/inline-text';
+import { Section, SectionTitle } from '@/components/page/section';
+import { CATEGORY_LOOK, agentLabel, categoryOf, downloadsLabel } from '@/components/skills/meta';
+import { SkillCard } from '@/components/skills/skill-card';
+import { SkillGet } from '@/components/skills/skill-get';
+import { pageMetadata } from '@/lib/seo';
+import { getSkill, getSkills } from '@/lib/skills';
+
+/** Skills added later render on demand, then stay cached until the API refreshes them. */
+export const dynamicParams = true;
+export const revalidate = 3600;
+
+export async function generateStaticParams() {
+  return (await getSkills()).map((s) => ({ slug: s.slug }));
+}
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const skill = await getSkill(slug);
+  if (!skill) return {};
+  return pageMetadata({
+    title: `${skill.name}: free AI skill`,
+    description: skill.summary,
+    path: `/skills/${skill.slug}`,
+  });
+}
+
+/** The description's light markdown: paragraphs, "## " headings and "- " lists, with links. */
+function Description({ text }: { text: string }) {
+  const blocks = text.trim().split(/\n\s*\n/);
+  return (
+    <div className="text-ink-soft space-y-4 text-lg leading-relaxed">
+      {blocks.map((block, i) => {
+        const lines = block.split('\n').map((l) => l.trim());
+        if (lines[0]?.startsWith('## ')) {
+          return (
+            <h2 key={i} className="text-ink pt-4 text-2xl font-medium tracking-[-0.02em]">
+              {lines[0].slice(3)}
+            </h2>
+          );
+        }
+        if (lines.every((l) => /^[-*] /.test(l))) {
+          return (
+            <ul key={i} className="space-y-2">
+              {lines.map((l, j) => (
+                <li key={j} className="flex gap-3">
+                  <Icon name="check" className="text-ink mt-1 size-4" />
+                  <span>
+                    <InlineText text={l.slice(2)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={i}>
+            <InlineText text={lines.join(' ')} />
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+export default async function SkillPage({ params }: Props) {
+  const { slug } = await params;
+  const skill = await getSkill(slug);
+  if (!skill) notFound();
+
+  const category = categoryOf(skill.category);
+  const look = CATEGORY_LOOK[skill.category];
+  const more = skill.lines - SKILL_PREVIEW_LINES;
+  const related = (await getSkills())
+    .filter((s) => s.slug !== skill.slug)
+    .sort((a, b) => Number(b.category === skill.category) - Number(a.category === skill.category))
+    .slice(0, 3);
+  const folder = `~/.claude/skills/${skill.slug}/`;
+
+  return (
+    <main id="main">
+      <section className="pt-28 pb-12 md:pt-36 md:pb-16">
+        <Container>
+          <Breadcrumbs
+            items={[
+              { label: 'Skills', href: '/skills' },
+              { label: skill.name, href: `/skills/${skill.slug}` },
+            ]}
+          />
+          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
+            <div className="min-w-0">
+              <p className="text-ink-soft flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
+                <span className="inline-flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'text-on-world grid size-7 place-items-center rounded-lg',
+                      accentBg[look.tone],
+                    )}
+                  >
+                    <Icon name={look.icon} className="size-4" />
+                  </span>
+                  {category.label} skill
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>{downloadsLabel(skill.downloads)}</span>
+                {skill.version && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>v{skill.version}</span>
+                  </>
+                )}
+              </p>
+              <h1 className="font-display mt-4 text-[clamp(36px,5vw,62px)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
+                {skill.name}
+              </h1>
+              <p className="text-ink mt-5 max-w-[58ch] text-xl leading-relaxed">{skill.summary}</p>
+              <ul aria-label="Works with" className="mt-6 flex flex-wrap gap-2">
+                {skill.agents.map((agent) => (
+                  <li
+                    key={agent}
+                    className="border-ink/15 rounded-pill border px-3 py-1 text-sm font-medium"
+                  >
+                    {agentLabel(agent)}
+                  </li>
+                ))}
+                {skill.tags.map((tag) => (
+                  <li key={tag} className="text-ink-soft rounded-pill bg-ink/5 px-3 py-1 text-sm">
+                    #{tag}
+                  </li>
+                ))}
+              </ul>
+
+              {skill.description && (
+                <div className="mt-10 max-w-[64ch]">
+                  <Description text={skill.description} />
+                </div>
+              )}
+
+              {skill.preview && (
+                <div className="mt-12">
+                  <h2 className="text-2xl font-medium tracking-[-0.02em]">Inside the skill</h2>
+                  <div className="bg-night text-cream/90 rounded-card relative mt-5 overflow-hidden">
+                    <p className="border-cream/10 text-cream/60 flex items-center gap-2 border-b px-5 py-3 font-mono text-xs">
+                      <Icon name="file" className="size-4" />
+                      {skill.hasFile ? `${skill.slug}/SKILL.md` : 'SKILL.md'}
+                    </p>
+                    <pre className="max-h-[440px] overflow-hidden px-5 py-4 font-mono text-[13px] leading-relaxed whitespace-pre-wrap">
+                      {skill.preview}
+                    </pre>
+                    {more > 0 && (
+                      <div className="from-night via-night/90 absolute inset-x-0 bottom-0 flex h-32 items-end bg-gradient-to-t to-transparent px-5 pb-5">
+                        <p className="text-cream text-sm font-medium">
+                          <Icon name="lock" className="mr-2 inline size-4 align-[-3px]" />
+                          {more} more line{more === 1 ? '' : 's'} in the free download
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-12">
+                <h2 className="text-2xl font-medium tracking-[-0.02em]">How to use it</h2>
+                <ol className="text-ink-soft mt-5 space-y-4 text-lg leading-relaxed">
+                  <li className="flex gap-4">
+                    <span className="bg-ink text-canvas grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">
+                      1
+                    </span>
+                    <span>Get the skill free with your email, then download it.</span>
+                  </li>
+                  <li className="flex gap-4">
+                    <span className="bg-ink text-canvas grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">
+                      2
+                    </span>
+                    <span>
+                      For Claude Code, put {skill.hasFile ? 'the unzipped folder' : 'SKILL.md'} in{' '}
+                      <code className="bg-ink/5 text-ink rounded px-1.5 py-0.5 text-base">
+                        {folder}
+                      </code>{' '}
+                      (or{' '}
+                      <code className="bg-ink/5 text-ink rounded px-1.5 py-0.5 text-base">
+                        .claude/skills/
+                      </code>{' '}
+                      inside one project). Other agents: add it where they keep skills or
+                      instructions.
+                    </span>
+                  </li>
+                  <li className="flex gap-4">
+                    <span className="bg-ink text-canvas grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">
+                      3
+                    </span>
+                    <span>
+                      Ask for the job in plain words. The agent picks the skill up by itself.
+                    </span>
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <aside id="get" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
+              <Card className="border-ink/10 border p-6 md:p-7">
+                <p className="text-ink-soft text-sm font-medium">Free download</p>
+                <h2 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em]">
+                  Get {skill.name}
+                </h2>
+                <p className="text-ink-soft mt-2 leading-relaxed">
+                  Enter your email and the download link comes straight to your inbox. It unlocks
+                  every skill in the library too.
+                </p>
+                <div className="mt-6">
+                  <SkillGet slug={skill.slug} hasFile={skill.hasFile} />
+                </div>
+              </Card>
+            </aside>
+          </div>
+        </Container>
+      </section>
+
+      {related.length > 0 && (
+        <Section className="pb-32 md:pb-40" labelledBy="related-title" divided>
+          <SectionTitle id="related-title" eyebrow="Keep going" title="More free skills." />
+          <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {related.map((s) => (
+              <li key={s.slug}>
+                <SkillCard skill={s} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+    </main>
+  );
+}

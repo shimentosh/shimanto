@@ -63,7 +63,7 @@ const kindIcon: Record<string, IconName> = {
   Tool: 'wrench',
   Venture: 'rocket',
   Experiment: 'flask',
-  Skill: 'spark',
+  'AI skill': 'spark',
   Topic: 'tag',
 };
 

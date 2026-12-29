@@ -122,6 +122,42 @@ export const templates = {
     },
   })) satisfies Template<never>,
 
+  // ───────────── Skills library ─────────────
+  /**
+   * The free skill someone asked for at /skills. The button confirms the email and unlocks the
+   * whole library on that browser, then downloads the skill.
+   */
+  skillAccess: ((d: {
+    /** The skill they asked for, or null when they joined from a general email box. */
+    skill: string | null;
+    url: string;
+    libraryUrl: string;
+    unsubscribeUrl: string;
+  }) => ({
+    subject: d.skill ? `Your free skill: ${d.skill}` : 'Your free skills library',
+    content: {
+      preview: d.skill
+        ? `Tap the button to download ${d.skill}. Every other skill in the library unlocks too.`
+        : 'Tap the button to unlock every skill in the library.',
+      heading: d.skill ? `${d.skill} is ready` : 'Your skills library is open',
+      greeting: hello(),
+      paragraphs: [
+        d.skill
+          ? 'Tap the button to download it. It also unlocks every other skill in the library on that browser, so the next one is one click.'
+          : 'Tap the button to unlock every skill in the library on that browser. Each one is then one click.',
+        'New skills are added often. I will email you when good ones land.',
+      ],
+      cta: { label: d.skill ? 'Download the skill' : 'Open the library', url: d.url },
+      links: {
+        heading: 'The whole library',
+        text: 'Content, video, marketing, SEO, design, code and more, sorted by what you want to get done.',
+        items: [{ label: 'Browse every skill', url: d.libraryUrl }],
+      },
+      note: `You got this because this email was entered at shimanto.xyz to get a free skill. Didn't ask for it? Ignore this email. Unsubscribe any time: ${d.unsubscribeUrl}`,
+      tone: 'spark',
+    },
+  })) satisfies Template<never>,
+
   verifyEmail: ((d: { name: string | null; url: string; resend?: boolean }) => ({
     subject: d.resend ? 'Your new verification link' : 'Verify your email',
     content: {

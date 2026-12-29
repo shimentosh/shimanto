@@ -4,6 +4,7 @@ import type { Access } from './helpers.js';
 import { registerCatalog } from './tools/catalog.js';
 import { registerInbox } from './tools/inbox.js';
 import { registerSales } from './tools/sales.js';
+import { registerSkills } from './tools/skills.js';
 
 export type { Access };
 
@@ -26,7 +27,7 @@ const ACCESS_NOTE: Record<Access, string> = {
 };
 
 function instructions(access: Access) {
-  return `Manage the shimanto.xyz store: products and their sales pages, discounts, coupons, orders, payments, customers, support tickets, reviews and leads. ${ACCESS_NOTE[access]}
+  return `Manage the shimanto.xyz store: products and their sales pages, discounts, coupons, orders, payments, customers, support tickets, reviews, leads, the free skills library at /skills and its email subscribers. ${ACCESS_NOTE[access]}
 
 - Products can be named by slug, name or id. New products start as DRAFT; publish with set_product_status.
 - Money is always in normal units, both ways: you send 599 for ৳599, and every amount you get back is already written out with its currency, e.g. "14,376.00 BDT". Never divide or multiply amounts by 100. Never add amounts in different currencies together.
@@ -69,5 +70,6 @@ export function createServer(options: ServerOptions) {
   registerSales(server, ctx);
   registerCatalog(server, ctx);
   registerInbox(server, ctx);
+  registerSkills(server, ctx);
   return server;
 }

@@ -61,3 +61,29 @@ export async function postApiJson(
   }
   return undefined;
 }
+
+/**
+ * POST to the API from a route handler, uncached, for calls that change something (redeeming a
+ * link, a download). Gives the status and the JSON body; a network failure is status 0.
+ */
+export async function sendApiJson(
+  path: string,
+  body: unknown,
+): Promise<{ status: number; data: unknown }> {
+  for (const base of apiBases()) {
+    try {
+      const res = await fetch(`${base}${path}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (res.status >= 500) continue;
+      return { status: res.status, data: await res.json().catch(() => undefined) };
+    } catch {
+      // Unreachable or slow: try the next base.
+    }
+  }
+  return { status: 0, data: undefined };
+}

@@ -1,15 +1,10 @@
 import type { Accent } from '@shimanto/ui';
-import {
-  experiments,
-  playbooks,
-  posts,
-  skills,
-  ventures,
-  writingCategories,
-} from '@/content/catalog';
+import { experiments, playbooks, posts, ventures, writingCategories } from '@/content/catalog';
 import { footerColumns, legalNav, menuGroups, primaryNav } from '@/content/navigation';
+import { CATEGORY_LOOK, categoryOf } from '@/components/skills/meta';
 import { tools } from '@/content/tools';
 import { worldFor } from './blog';
+import { getSkills } from './skills';
 import { getStoreProducts } from './store';
 
 export interface SearchDoc {
@@ -33,7 +28,7 @@ export interface SearchDoc {
  */
 export async function buildSearchIndex(): Promise<SearchDoc[]> {
   // Same list the store shows, so products added in the admin are findable too.
-  const products = await getStoreProducts();
+  const [products, skills] = await Promise.all([getStoreProducts(), getSkills()]);
   const pages = new Map<string, string>();
   for (const link of [
     ...primaryNav,
@@ -101,12 +96,13 @@ export async function buildSearchIndex(): Promise<SearchDoc[]> {
       tone: worldFor(e),
     })),
     ...skills.map((s) => ({
-      href: '/skills',
+      href: `/skills/${s.slug}`,
       title: s.name,
-      kind: 'Skill',
-      text: `${s.name} ${s.summary}`,
+      kind: 'AI skill',
+      text: `${s.name} ${s.summary} ${s.tags.join(' ')} ${categoryOf(s.category).label}`,
       summary: s.summary,
-      tone: s.tone,
+      hint: categoryOf(s.category).label,
+      tone: CATEGORY_LOOK[s.category].tone,
     })),
     ...writingCategories.map((c) => ({ href: '/blog', title: c, kind: 'Topic', text: c })),
   ];

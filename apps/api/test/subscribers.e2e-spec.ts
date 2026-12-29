@@ -1,0 +1,200 @@
+import {
+  type Harness,
+  cookieHeader,
+  createAdmin,
+  createHarness,
+  lastMailTo,
+  loginCookies,
+  mailsTo,
+  resetDb,
+  tokenFrom,
+} from './harness.js';
+
+const ZIP = Buffer.concat([Buffer.from('PK\x03\x04', 'binary'), Buffer.alloc(64, 1)]);
+const SKILL_MD = '---\nname: carousel-writer\n---\n\n# Carousel writer\n\nWrite carousels.\n';
+
+describe('Skills library and email subscribers (e2e)', () => {
+  let h: Harness;
+  let admin: string;
+
+  const skill = (body: Record<string, unknown>) =>
+    h.http.post('/v1/admin/skills').set('Cookie', admin).send(body);
+  const subscribe = (body: Record<string, unknown>) => h.http.post('/v1/subscribers').send(body);
+
+  beforeAll(async () => {
+    h = await createHarness({}, { distinctClients: true });
+    await resetDb(h.prisma);
+    await createAdmin(h.prisma);
+    admin = cookieHeader(await loginCookies(h));
+  });
+  afterAll(() => h.close());
+
+  it('keeps drafts off the site and publishes with a refresh of the library', async () => {
+    await skill({ slug: 'empty', name: 'Empty', summary: 'Nothing', category: 'content' }).expect(
+      422,
+    );
+    await skill({
+      slug: 'access',
+      name: 'Access',
+      summary: 'x',
+      category: 'content',
+      content: 'x',
+    }).expect(400);
+    await skill({
+      slug: 'bad',
+      name: 'Bad',
+      summary: 'x',
+      category: 'astrology',
+      content: 'x',
+    }).expect(400);
+
+    const created = await skill({
+      slug: 'carousel-writer',
+      name: 'Carousel writer',
+      summary: 'Turns one idea into a ten-slide carousel.',
+      category: 'content',
+      tags: ['instagram', 'linkedin'],
+      agents: ['claude-code', 'codex'],
+      content: SKILL_MD,
+    }).expect(201);
+    expect(created.body).toMatchObject({ status: 'DRAFT', hasFile: false, downloads: 0 });
+
+    await h.http.get('/v1/skills/carousel-writer').expect(404);
+    expect((await h.http.get('/v1/skills').expect(200)).body).toEqual([]);
+
+    await h.http
+      .post(`/v1/admin/skills/${created.body.id}/publish`)
+      .set('Cookie', admin)
+      .expect(200);
+    expect(h.jobs.history).toContainEqual({
+      name: 'web.revalidate',
+      data: { tags: ['skills', 'skills:carousel-writer'] },
+    });
+    const pub = await h.http.get('/v1/skills/carousel-writer').expect(200);
+    expect(pub.body).toMatchObject({
+      name: 'Carousel writer',
+      category: 'content',
+      agents: ['claude-code', 'codex'],
+      preview: SKILL_MD.split('\n').slice(0, 18).join('\n'),
+      lines: SKILL_MD.split('\n').length,
+    });
+    // A partial update changes only what it sends.
+    const patched = await h.http
+      .patch(`/v1/admin/skills/${created.body.id}`)
+      .set('Cookie', admin)
+      .send({ summary: 'Ten slides from one idea.' })
+      .expect(200);
+    expect(patched.body).toMatchObject({
+      summary: 'Ten slides from one idea.',
+      tags: ['instagram', 'linkedin'],
+      agents: ['claude-code', 'codex'],
+    });
+
+    // The whole SKILL.md only comes with the download.
+    expect(pub.body).not.toHaveProperty('content');
+    expect(JSON.stringify(pub.body)).not.toMatch(/"id"|status|private\//);
+  });
+
+  it('emails the skill, confirms on the link and unlocks downloads', async () => {
+    const email = 'reader@example.com';
+    await subscribe({
+      email: 'Reader@Example.com',
+      skill: 'carousel-writer',
+      source: '/skills/carousel-writer',
+      utm: { utm_source: 'facebook' },
+    }).expect(201);
+
+    const mail = lastMailTo(h, email);
+    expect(mail?.subject).toBe('Your free skill: Carousel writer');
+    const token = tokenFrom(mail, '/skills/access');
+    expect(mail?.text).toContain('skill=carousel-writer');
+    expect(mail?.text).toContain('/skills/unsubscribe?token=');
+
+    // Not confirmed yet: no download.
+    await h.http.post('/v1/skills/carousel-writer/download').send({ token }).expect(403);
+
+    const access = await h.http.post('/v1/subscribers/access').send({ token }).expect(200);
+    expect(access.body).toEqual({ email, status: 'CONFIRMED' });
+
+    const download = await h.http
+      .post('/v1/skills/carousel-writer/download')
+      .send({ token })
+      .expect(200);
+    expect(download.body).toEqual({
+      kind: 'markdown',
+      filename: 'carousel-writer.md',
+      content: SKILL_MD,
+    });
+    await h.http
+      .post('/v1/skills/carousel-writer/download')
+      .send({ token: 'x'.repeat(43) })
+      .expect(403);
+
+    const list = await h.http.get('/v1/admin/subscribers').set('Cookie', admin).expect(200);
+    expect(list.body.total).toBe(1);
+    expect(list.body.items[0]).toMatchObject({
+      email,
+      status: 'CONFIRMED',
+      source: '/skills/carousel-writer',
+      firstSkill: 'carousel-writer',
+      downloads: 1,
+      customer: false,
+    });
+    const stats = await h.http.get('/v1/admin/subscribers/stats').set('Cookie', admin).expect(200);
+    expect(stats.body).toMatchObject({
+      total: 1,
+      confirmed: 1,
+      last7Days: 1,
+      topSkills: [{ skill: 'carousel-writer', count: 1 }],
+    });
+    expect((await h.http.get('/v1/skills/carousel-writer').expect(200)).body.downloads).toBe(1);
+  });
+
+  it('sends a zip through a short-lived link when one is attached', async () => {
+    const file = await h.http
+      .post('/v1/admin/files')
+      .set('Cookie', admin)
+      .attach('file', ZIP, 'seo-audit.zip')
+      .expect(201);
+    const created = await skill({
+      slug: 'seo-audit',
+      name: 'SEO audit',
+      summary: 'Audits a page.',
+      category: 'seo',
+      fileId: file.body.id,
+    }).expect(201);
+    await h.http.post(`/v1/admin/skills/${created.body.id}/publish`).set('Cookie', admin);
+
+    const token = tokenFrom(lastMailTo(h, 'reader@example.com'), '/skills/access');
+    const download = await h.http.post('/v1/skills/seo-audit/download').send({ token }).expect(200);
+    expect(download.body.kind).toBe('url');
+    expect(download.body.url).toMatch(/^https?:\/\//);
+  });
+
+  it('caps emails per address, ignores bots and unsubscribes', async () => {
+    const email = 'busy@example.com';
+    for (let i = 0; i < 6; i++) await subscribe({ email });
+    expect(mailsTo(h, email)).toHaveLength(4);
+
+    await subscribe({ email: 'bot@example.com', website: 'spam' }).expect(201);
+    expect(mailsTo(h, 'bot@example.com')).toHaveLength(0);
+
+    const token = tokenFrom(lastMailTo(h, email), '/skills/access');
+    await h.http.post('/v1/subscribers/unsubscribe').send({ token }).expect(200);
+    const access = await h.http.post('/v1/subscribers/access').send({ token }).expect(200);
+    expect(access.body.status).toBe('UNSUBSCRIBED');
+    await h.http.post('/v1/skills/carousel-writer/download').send({ token }).expect(403);
+
+    const csv = await h.http
+      .get('/v1/admin/subscribers/export.csv')
+      .set('Cookie', admin)
+      .expect(200);
+    expect(csv.text.split('\n')[0]).toBe('email,status,source,first_skill,confirmed_at,created_at');
+    expect(csv.text).toContain('busy@example.com,UNSUBSCRIBED');
+  });
+
+  it('needs an admin for the list and the skills', async () => {
+    await h.http.get('/v1/admin/subscribers').expect(401);
+    await h.http.post('/v1/admin/skills').send({}).expect(401);
+  });
+});

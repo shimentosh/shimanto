@@ -3,6 +3,7 @@ import { caseStudyReports } from '@/content/case-study-report';
 import { experiments, playbooks, posts, ventures } from '@/content/catalog';
 import { tools } from '@/content/tools';
 import { absoluteUrl } from '@/lib/site';
+import { getSkills } from '@/lib/skills';
 import { getStoreProducts } from '@/lib/store';
 
 /** Lists store products from the API, which the Docker build can't reach: rebuilt hourly. */
@@ -46,11 +47,13 @@ const staticRoutes = [
 /** English sitemap. Phase 7 splits it per locale and adds hreflang alternates. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = (await getStoreProducts()).filter((p) => p.status !== 'sample');
+  const skills = await getSkills();
   return [
     ...staticRoutes.map((path) => ({ url: absoluteUrl(path) })),
     ...ventures.map((v) => ({ url: absoluteUrl(`/work/${v.slug}`) })),
     ...tools.map((t) => ({ url: absoluteUrl(`/tools/${t.slug}`) })),
     ...products.map((p) => ({ url: absoluteUrl(`/products/${p.slug}`) })),
+    ...skills.map((s) => ({ url: absoluteUrl(`/skills/${s.slug}`), lastModified: s.updatedAt })),
     ...posts.map((p) => ({
       url: absoluteUrl(`/blog/${p.slug}`),
       lastModified: p.updatedAt ?? p.publishedAt,

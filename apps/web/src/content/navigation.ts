@@ -23,7 +23,7 @@ export const menuGroups: NavGroup[] = [
       { href: '/experiments', label: 'Experiments' },
       { href: '/resources', label: 'Resources' },
       { href: '/lab', label: 'Marketing Lab' },
-      { href: '/skills', label: 'Skills Galaxy' },
+      { href: '/skills', label: 'Free AI skills' },
       { href: '/exploring', label: 'Currently exploring' },
     ],
   },

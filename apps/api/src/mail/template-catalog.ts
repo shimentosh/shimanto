@@ -378,6 +378,20 @@ export const templateCatalog: { [K in TemplateKey]: Entry<K> } = {
     }),
   },
 
+  // ───────────── Skills library ─────────────
+  skillAccess: {
+    group: 'delivery',
+    name: 'Free skill',
+    trigger: 'Someone enters their email at /skills to get a free skill.',
+    audience: 'customer',
+    sample: () => ({
+      skill: 'Carousel writer',
+      url: 'https://shimanto.xyz/skills/access?token=sample&skill=carousel-writer',
+      libraryUrl: 'https://shimanto.xyz/skills',
+      unsubscribeUrl: 'https://shimanto.xyz/skills/unsubscribe?token=sample',
+    }),
+  },
+
   // ───────────── System ─────────────
   testEmail: {
     group: 'system',

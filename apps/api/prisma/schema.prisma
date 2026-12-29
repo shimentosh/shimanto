@@ -247,6 +247,7 @@ model Media {
   galleryOf     ProductImage[]
   attachments   SupportMessage[]
   paymentProofs Payment[]
+  skills        Skill[]
 }
 
 // ─────────────────────────────── Products ───────────────────────────────
@@ -874,4 +875,103 @@ model ApiKey {
   createdAt  DateTime     @default(now())
 
   @@index([userId])
+}
+
+// ───────────── Skills library and email subscribers ─────────────
+
+enum SkillStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// An AI skill in the free library at /skills. Visitors get it by email: the download needs a
+/// confirmed subscriber's access token.
+model Skill {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  /// One line on the card.
+  summary     String
+  /// What it does and how to use it (light markdown), on the skill's page.
+  description String?
+  /// A shelf from SKILL_CATEGORIES in @shimanto/types.
+  category    String
+  tags        String[]    @default([])
+  /// The AI tools it runs in: claude-code, claude, codex, gemini, cursor.
+  agents      String[]    @default([])
+  /// The SKILL.md itself: the preview, and the download when no zip is attached.
+  content     String?
+  /// A private zip (SKILL.md with its scripts and files), downloaded through a short-lived link.
+  fileId      String?
+  version     String?
+  featured    Boolean     @default(false)
+  status      SkillStatus @default(DRAFT)
+  downloads   Int         @default(0)
+  publishedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  file           Media?          @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  downloadEvents SkillDownload[]
+
+  @@index([status, category])
+}
+
+enum SubscriberStatus {
+  /// Gave an email, hasn't opened the link yet.
+  PENDING
+  /// Opened the emailed link: a real inbox. Unlocks every skill.
+  CONFIRMED
+  UNSUBSCRIBED
+}
+
+/// Someone on the email list. Joined by asking for a free skill (or any other email box).
+model Subscriber {
+  id             String           @id @default(cuid())
+  email          String           @unique
+  status         SubscriberStatus @default(PENDING)
+  /// Page path of the first signup.
+  source         String?
+  /// The skill they first came for.
+  firstSkill     String?
+  utm            Json?
+  locale         Locale           @default(en)
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  tokens    SubscriberToken[]
+  downloads SkillDownload[]
+
+  @@index([status, createdAt])
+  @@index([confirmedAt])
+}
+
+/// One emailed link (and the site cookie set from it), stored hashed. One per email sent, so every
+/// device stays signed in.
+model SubscriberToken {
+  id           String    @id @default(cuid())
+  subscriberId String
+  tokenHash    String    @unique
+  lastUsedAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  subscriber Subscriber @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+
+  @@index([subscriberId])
+}
+
+model SkillDownload {
+  id           String   @id @default(cuid())
+  skillId      String
+  subscriberId String?
+  createdAt    DateTime @default(now())
+
+  skill      Skill       @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  subscriber Subscriber? @relation(fields: [subscriberId], references: [id], onDelete: SetNull)
+
+  @@index([skillId, createdAt])
+  @@index([subscriberId])
 }

@@ -24,6 +24,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         { label: 'Products', href: '/products', icon: 'box' },
         { label: 'Customers', href: '/customers', icon: 'users' },
         { label: 'Leads', href: '/leads', icon: 'funnel' },
+        { label: 'Subscribers', href: '/subscribers', icon: 'mail' },
         { label: 'Analytics', href: '/analytics', icon: 'chart' },
         { label: 'Support', href: '/tickets', icon: 'chat', badge: data?.openTickets || null },
         { label: 'Reviews', href: '/reviews', icon: 'heart', badge: data?.pendingReviews || null },
@@ -32,6 +33,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     {
       title: 'Store',
       items: [
+        { label: 'Skills', href: '/skills', icon: 'spark' },
         { label: 'Files', href: '/files', icon: 'file' },
         { label: 'Coupons', href: '/coupons', icon: 'tag' },
         { label: 'Emails', href: '/emails', icon: 'mail' },
