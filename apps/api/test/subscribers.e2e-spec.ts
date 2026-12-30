@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import {
   type Harness,
   cookieHeader,
@@ -19,7 +20,22 @@ describe('Skills library and email subscribers (e2e)', () => {
 
   const skill = (body: Record<string, unknown>) =>
     h.http.post('/v1/admin/skills').set('Cookie', admin).send(body);
-  const subscribe = (body: Record<string, unknown>) => h.http.post('/v1/subscribers').send(body);
+  const subscribe = (body: Record<string, unknown>) =>
+    h.http.post('/v1/subscribers').send({ name: 'Reader Rahman', ...body });
+  const image = async (name: string, alt: string) => {
+    const png = await sharp({
+      create: { width: 1200, height: 750, channels: 3, background: '#2C2E2A' },
+    })
+      .png()
+      .toBuffer();
+    const res = await h.http
+      .post('/v1/admin/media')
+      .set('Cookie', admin)
+      .attach('file', png, name)
+      .field('alt', alt)
+      .expect(201);
+    return res.body.id as string;
+  };
 
   beforeAll(async () => {
     h = await createHarness({}, { distinctClients: true });
@@ -106,6 +122,7 @@ describe('Skills library and email subscribers (e2e)', () => {
 
     const mail = lastMailTo(h, email);
     expect(mail?.subject).toBe('Your free skill: Carousel writer');
+    expect(mail?.text).toContain('Hi Reader,');
     const token = tokenFrom(mail, '/skills/access');
     expect(mail?.text).toContain('skill=carousel-writer');
     expect(mail?.text).toContain('/skills/unsubscribe?token=');
@@ -189,8 +206,10 @@ describe('Skills library and email subscribers (e2e)', () => {
       .get('/v1/admin/subscribers/export.csv')
       .set('Cookie', admin)
       .expect(200);
-    expect(csv.text.split('\n')[0]).toBe('email,status,source,first_skill,confirmed_at,created_at');
-    expect(csv.text).toContain('busy@example.com,UNSUBSCRIBED');
+    expect(csv.text.split('\n')[0]).toBe(
+      'email,name,status,source,first_skill,confirmed_at,created_at',
+    );
+    expect(csv.text).toContain('busy@example.com,Reader Rahman,UNSUBSCRIBED');
   });
 
   it('needs an admin for the list and the skills', async () => {
@@ -233,5 +252,70 @@ describe('Skills library and email subscribers (e2e)', () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it('always asks for a name, and keeps the first one given', async () => {
+    await h.http.post('/v1/subscribers').send({ email: 'nameless@example.com' }).expect(400);
+    await subscribe({ email: 'named@example.com', name: 'Nadia' }).expect(201);
+    // Someone else typing the same email can't rename them.
+    await subscribe({ email: 'named@example.com', name: 'Somebody else' }).expect(201);
+    const list = await h.http.get('/v1/admin/subscribers?q=nadia').set('Cookie', admin).expect(200);
+    expect(list.body.items).toHaveLength(1);
+    expect(list.body.items[0]).toMatchObject({ email: 'named@example.com', name: 'Nadia' });
+  });
+
+  it('shows a cover, screenshots, a demo and worked examples', async () => {
+    const cover = await image('cover.png', 'The carousel it made');
+    const shots = [await image('one.png', 'Step one'), await image('two.png', 'Step two')];
+    const created = await skill({
+      slug: 'thread-writer',
+      name: 'Thread writer',
+      summary: 'Turns a post into a thread.',
+      category: 'writing',
+      content: SKILL_MD,
+      coverId: cover,
+      galleryIds: shots,
+      videoUrl: 'https://youtu.be/dQw4w9WgXcQ',
+      demoUrl: 'https://example.com/thread',
+      examples: [{ title: 'From a blog post', prompt: 'Make a thread of this', result: '1/ ...' }],
+      requirements: ['Claude Code'],
+    }).expect(201);
+    await h.http.post(`/v1/admin/skills/${created.body.id}/publish`).set('Cookie', admin);
+
+    const pub = (await h.http.get('/v1/skills/thread-writer').expect(200)).body;
+    expect(pub.cover).toMatchObject({ id: cover, alt: 'The carousel it made' });
+    expect(pub.gallery.map((g: { id: string }) => g.id)).toEqual(shots);
+    expect(pub).toMatchObject({
+      videoUrl: 'https://youtu.be/dQw4w9WgXcQ',
+      demoUrl: 'https://example.com/thread',
+      examples: [{ title: 'From a blog post', prompt: 'Make a thread of this', result: '1/ ...' }],
+      requirements: ['Claude Code'],
+    });
+
+    // Reordering replaces the set; other fields stay.
+    const patched = await h.http
+      .patch(`/v1/admin/skills/${created.body.id}`)
+      .set('Cookie', admin)
+      .send({ galleryIds: [shots[1], shots[0]] })
+      .expect(200);
+    expect(patched.body.gallery.map((g: { id: string }) => g.id)).toEqual([shots[1], shots[0]]);
+    expect(patched.body.cover.id).toBe(cover);
+
+    // Only public images, and a YouTube link for the video.
+    const zip = await h.http
+      .post('/v1/admin/files')
+      .set('Cookie', admin)
+      .attach('file', ZIP, 'private.zip')
+      .expect(201);
+    await h.http
+      .patch(`/v1/admin/skills/${created.body.id}`)
+      .set('Cookie', admin)
+      .send({ coverId: zip.body.id })
+      .expect(422);
+    await h.http
+      .patch(`/v1/admin/skills/${created.body.id}`)
+      .set('Cookie', admin)
+      .send({ videoUrl: 'https://example.com/video' })
+      .expect(400);
   });
 });

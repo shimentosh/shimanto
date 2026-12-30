@@ -153,7 +153,7 @@ export function SubscribersView() {
       <div className="mb-6 grid gap-4">
         <SearchInput
           className="w-full sm:w-80"
-          placeholder="Search email, skill or source"
+          placeholder="Search name, email, skill or source"
           aria-label="Search subscribers"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -204,11 +204,16 @@ export function SubscribersView() {
             columns={[
               {
                 key: 'email',
-                header: 'Email',
+                header: 'Subscriber',
                 cell: (r) => (
                   <div className="min-w-0">
-                    <p className="truncate">{r.email}</p>
-                    {r.customer && <p className="text-ink-soft text-sm">Also a customer</p>}
+                    <p className="truncate">
+                      {r.name ?? <span className="text-ink-soft">No name</span>}
+                    </p>
+                    <p className="text-ink-soft truncate text-sm">
+                      {r.email}
+                      {r.customer && ' · also a customer'}
+                    </p>
                   </div>
                 ),
               },
@@ -276,7 +281,7 @@ export function SubscribersView() {
       <ConfirmDialog
         open={Boolean(removing)}
         onOpenChange={(open) => !open && setRemoving(null)}
-        title={`Delete ${removing?.email ?? 'this subscriber'}?`}
+        title={`Delete ${removing?.name ?? removing?.email ?? 'this subscriber'}?`}
         description="Removes them and their download history for good. To stop emailing someone but keep the record, they can unsubscribe from any email instead."
         confirmLabel="Delete subscriber"
         tone="danger"

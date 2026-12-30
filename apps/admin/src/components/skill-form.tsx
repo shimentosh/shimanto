@@ -24,6 +24,7 @@ import { type FormEvent, useState } from 'react';
 import { api } from '@/lib/api';
 import { SITE_URL } from '@/lib/config';
 import { useAction } from '@/lib/use-action';
+import { type SkillImage, SkillMedia } from './skill-media';
 
 const slugify = (value: string) =>
   value
@@ -69,7 +70,25 @@ export function SkillForm({
     content: skill?.content ?? (editing ? '' : STARTER),
     version: skill?.version ?? '',
     featured: skill?.featured ?? false,
+    videoUrl: skill?.videoUrl ?? '',
+    demoUrl: skill?.demoUrl ?? '',
+    requirements: skill?.requirements.join('\n') ?? '',
   });
+  const [cover, setCover] = useState<SkillImage | null>(
+    skill?.cover ? { id: skill.cover.id, url: skill.cover.url, alt: skill.cover.alt } : null,
+  );
+  const [gallery, setGallery] = useState<SkillImage[]>(
+    skill?.gallery.map((g) => ({ id: g.id, url: g.url, alt: g.alt })) ?? [],
+  );
+  const [examples, setExamples] = useState(
+    (skill?.examples ?? []).map((e) => ({
+      title: e.title ?? '',
+      prompt: e.prompt,
+      result: e.result,
+    })),
+  );
+  const setExample = (i: number, key: 'title' | 'prompt' | 'result', value: string) =>
+    setExamples((prev) => prev.map((e, j) => (j === i ? { ...e, [key]: value } : e)));
   const [file, setFile] = useState(skill?.file ?? null);
   const [picked, setPicked] = useState<File | null>(null);
   const set =
@@ -108,6 +127,22 @@ export function SkillForm({
       version: form.version.trim() || null,
       featured: form.featured,
       fileId: file?.id ?? null,
+      coverId: cover?.id ?? null,
+      galleryIds: gallery.map((g) => g.id),
+      videoUrl: form.videoUrl.trim() || null,
+      demoUrl: form.demoUrl.trim() || null,
+      requirements: form.requirements
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean),
+      // Rows left blank are dropped; a half-filled one is sent, so the API can say what's missing.
+      examples: examples
+        .filter((e) => e.prompt.trim() || e.result.trim())
+        .map((e) => ({
+          title: e.title.trim() || null,
+          prompt: e.prompt.trim(),
+          result: e.result.trim(),
+        })),
     };
     const saved = await action.run(
       () =>
@@ -251,6 +286,148 @@ export function SkillForm({
                 onChange={(e) => set('featured')(e.target.checked)}
               />
             </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section
+        title="Pictures"
+        description="A cover for the card and screenshots of what it makes. Pages with pictures get far more downloads."
+      >
+        <SkillMedia
+          cover={cover}
+          onCover={setCover}
+          gallery={gallery}
+          onGallery={setGallery}
+          run={action.run}
+          busy={action.isBusy}
+          fallbackAlt={form.name}
+        />
+        {(f.coverId || f.galleryIds) && (
+          <p className="text-create mt-3 text-sm font-medium">{f.coverId ?? f.galleryIds}</p>
+        )}
+      </Section>
+
+      <Section
+        title="Demo"
+        description="Show it working: a video, a live example, and what you ask → what you get."
+      >
+        <div className="grid gap-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field
+              label="Demo video"
+              optional
+              error={f.videoUrl}
+              hint="A YouTube link. Plays first in the slider."
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  type="url"
+                  placeholder="https://youtu.be/…"
+                  value={form.videoUrl}
+                  onChange={(e) => set('videoUrl')(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field
+              label="Live example link"
+              optional
+              error={f.demoUrl}
+              hint="Something the skill made, e.g. a post or a page."
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  type="url"
+                  placeholder="https://…"
+                  value={form.demoUrl}
+                  onChange={(e) => set('demoUrl')(e.target.value)}
+                />
+              )}
+            </Field>
+          </div>
+          <Field
+            label="What you need"
+            optional
+            error={f.requirements}
+            hint="One per line, e.g. Claude Code, a Canva account. Shown beside the download."
+          >
+            {(p) => (
+              <Textarea
+                {...p}
+                rows={3}
+                value={form.requirements}
+                onChange={(e) => set('requirements')(e.target.value)}
+              />
+            )}
+          </Field>
+
+          <div className="grid gap-3">
+            <p className="text-[15px] font-medium">
+              Worked examples <span className="text-ink-soft font-normal">(optional, up to 6)</span>
+            </p>
+            {examples.map((example, i) => (
+              <div key={i} className="ring-ink/10 grid gap-3 rounded-2xl p-4 ring-1">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-medium">Example {i + 1}</p>
+                  <ActionButton
+                    size="sm"
+                    variant="ghost"
+                    icon="x"
+                    onClick={() => setExamples((prev) => prev.filter((_, j) => j !== i))}
+                  >
+                    Remove
+                  </ActionButton>
+                </div>
+                <Field label="Title" optional>
+                  {(p) => (
+                    <Input
+                      {...p}
+                      placeholder="e.g. A LinkedIn carousel"
+                      value={example.title}
+                      onChange={(e) => setExample(i, 'title', e.target.value)}
+                    />
+                  )}
+                </Field>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="You ask" error={f[`examples.${i}.prompt`]}>
+                    {(p) => (
+                      <Textarea
+                        {...p}
+                        rows={5}
+                        value={example.prompt}
+                        onChange={(e) => setExample(i, 'prompt', e.target.value)}
+                      />
+                    )}
+                  </Field>
+                  <Field label="You get" error={f[`examples.${i}.result`]}>
+                    {(p) => (
+                      <Textarea
+                        {...p}
+                        rows={5}
+                        value={example.result}
+                        onChange={(e) => setExample(i, 'result', e.target.value)}
+                      />
+                    )}
+                  </Field>
+                </div>
+              </div>
+            ))}
+            {examples.length < 6 && (
+              <div>
+                <ActionButton
+                  size="sm"
+                  variant="secondary"
+                  icon="plus"
+                  onClick={() =>
+                    setExamples((prev) => [...prev, { title: '', prompt: '', result: '' }])
+                  }
+                >
+                  Add an example
+                </ActionButton>
+              </div>
+            )}
           </div>
         </div>
       </Section>

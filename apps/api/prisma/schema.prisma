@@ -247,7 +247,9 @@ model Media {
   galleryOf     ProductImage[]
   attachments   SupportMessage[]
   paymentProofs Payment[]
-  skills        Skill[]
+  skills        Skill[]          @relation("SkillFile")
+  skillCovers   Skill[]          @relation("SkillCover")
+  skillImages   SkillImage[]
 }
 
 // ─────────────────────────────── Products ───────────────────────────────
@@ -888,31 +890,43 @@ enum SkillStatus {
 /// An AI skill in the free library at /skills. Visitors get it by email: the download needs a
 /// confirmed subscriber's access token.
 model Skill {
-  id          String      @id @default(cuid())
-  slug        String      @unique
-  name        String
+  id           String      @id @default(cuid())
+  slug         String      @unique
+  name         String
   /// One line on the card.
-  summary     String
+  summary      String
   /// What it does and how to use it (light markdown), on the skill's page.
-  description String?
+  description  String?
   /// A shelf from SKILL_CATEGORIES in @shimanto/types.
-  category    String
-  tags        String[]    @default([])
+  category     String
+  tags         String[]    @default([])
   /// The AI tools it runs in: claude-code, claude, codex, gemini, cursor.
-  agents      String[]    @default([])
+  agents       String[]    @default([])
   /// The SKILL.md itself: the preview, and the download when no zip is attached.
-  content     String?
+  content      String?
   /// A private zip (SKILL.md with its scripts and files), downloaded through a short-lived link.
-  fileId      String?
-  version     String?
-  featured    Boolean     @default(false)
-  status      SkillStatus @default(DRAFT)
-  downloads   Int         @default(0)
-  publishedAt DateTime?
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
+  fileId       String?
+  version      String?
+  /// Public image on the card and at the top of the skill's page.
+  coverId      String?
+  /// YouTube link to a demo video, played on the skill's page.
+  videoUrl     String?
+  /// A link to a live example of what the skill makes.
+  demoUrl      String?
+  /// Worked examples: [{ prompt, result }], shown as "you ask" → "you get".
+  examples     Json        @default("[]")
+  /// What you need to use it, one line each (e.g. "Claude Code", "A Canva account").
+  requirements String[]    @default([])
+  featured     Boolean     @default(false)
+  status       SkillStatus @default(DRAFT)
+  downloads    Int         @default(0)
+  publishedAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
-  file           Media?          @relation(fields: [fileId], references: [id], onDelete: SetNull)
+  file           Media?          @relation("SkillFile", fields: [fileId], references: [id], onDelete: SetNull)
+  cover          Media?          @relation("SkillCover", fields: [coverId], references: [id], onDelete: SetNull)
+  images         SkillImage[]
   downloadEvents SkillDownload[]
 
   @@index([status, category])
@@ -927,9 +941,24 @@ enum SubscriberStatus {
 }
 
 /// Someone on the email list. Joined by asking for a free skill (or any other email box).
+/// Screenshots on a skill's page, in order. Each is a public image Media.
+model SkillImage {
+  id      String @id @default(cuid())
+  skillId String
+  mediaId String
+  order   Int    @default(0)
+
+  skill Skill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  media Media @relation(fields: [mediaId], references: [id], onDelete: Restrict)
+
+  @@unique([skillId, mediaId])
+}
+
 model Subscriber {
   id             String           @id @default(cuid())
   email          String           @unique
+  /// What they asked to be called (the site's form asks for it).
+  name           String?
   status         SubscriberStatus @default(PENDING)
   /// Page path of the first signup.
   source         String?

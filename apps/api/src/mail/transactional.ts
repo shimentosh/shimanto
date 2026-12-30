@@ -128,6 +128,8 @@ export const templates = {
    * whole library on that browser, then downloads the skill.
    */
   skillAccess: ((d: {
+    /** What they asked to be called (null for older signups). */
+    name?: string | null;
     /** The skill they asked for, or null when they joined from a general email box. */
     skill: string | null;
     /** Or the free tool they asked for (its download is behind the button). */
@@ -154,7 +156,7 @@ export const templates = {
           : d.skill
             ? `${d.skill} is ready`
             : 'Your skills library is open',
-        greeting: hello(),
+        greeting: hello(d.name ?? null),
         paragraphs: [
           tool
             ? 'Tap the button to get it. It also unlocks every other free tool and AI skill on the site on that browser, so the next one is one click.'

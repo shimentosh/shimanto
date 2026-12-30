@@ -90,12 +90,17 @@ export class SubscribersService {
     const tool = input.tool && toolName ? { slug: input.tool, name: toolName } : null;
 
     const existing = await this.prisma.subscriber.findUnique({ where: { email } });
+    // Anyone can type any email here, so a name already on file is never overwritten; asking
+    // again after unsubscribing is opting back in (the emailed link confirms it).
+    const reopen = existing?.status === 'UNSUBSCRIBED';
     const subscriber = existing
-      ? existing.status === 'UNSUBSCRIBED'
-        ? // Asking again is opting back in; the emailed link confirms it.
-          await this.prisma.subscriber.update({
+      ? reopen || !existing.name
+        ? await this.prisma.subscriber.update({
             where: { id: existing.id },
-            data: { status: 'PENDING', unsubscribedAt: null },
+            data: {
+              ...(!existing.name && { name: input.name }),
+              ...(reopen && { status: 'PENDING' as const, unsubscribedAt: null }),
+            },
           })
         : existing
       : await this.create(email, input, skill?.slug ?? (tool ? `tool:${tool.slug}` : null));
@@ -118,6 +123,7 @@ export class SubscribersService {
       to: email,
       idempotencyKey: `subscriber:${subscriber.id}:access:${row.id}`,
       data: {
+        name: subscriber.name,
         skill: skill?.name ?? null,
         tool: tool?.name ?? null,
         url: access.toString(),
@@ -133,6 +139,7 @@ export class SubscribersService {
       return await this.prisma.subscriber.create({
         data: {
           email,
+          name: input.name,
           source: input.source ?? null,
           firstSkill,
           utm: input.utm ?? Prisma.JsonNull,
@@ -206,6 +213,7 @@ export class SubscribersService {
         ? {
             OR: [
               { email: { contains: query.q, mode: 'insensitive' } },
+              { name: { contains: query.q, mode: 'insensitive' } },
               { source: { contains: query.q, mode: 'insensitive' } },
               { firstSkill: { contains: query.q, mode: 'insensitive' } },
             ],
@@ -251,6 +259,7 @@ export class SubscribersService {
     return {
       id: s.id,
       email: s.email,
+      name: s.name,
       status: s.status,
       source: s.source,
       firstSkill: s.firstSkill,
@@ -313,10 +322,19 @@ export class SubscribersService {
       where: this.where(query),
       orderBy: { createdAt: 'desc' },
     });
-    const header = ['email', 'status', 'source', 'first_skill', 'confirmed_at', 'created_at'];
+    const header = [
+      'email',
+      'name',
+      'status',
+      'source',
+      'first_skill',
+      'confirmed_at',
+      'created_at',
+    ];
     const lines = rows.map((s) =>
       [
         s.email,
+        s.name,
         s.status,
         s.source,
         s.firstSkill,

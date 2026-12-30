@@ -30997,6 +30997,11 @@
               "schema": {
                 "type": "object",
                 "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                  },
                   "email": {
                     "type": "string",
                     "maxLength": 254,
@@ -31040,6 +31045,7 @@
                   }
                 },
                 "required": [
+                  "name",
                   "email"
                 ]
               }
@@ -31265,6 +31271,180 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "cover": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "gallery": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "mimeType": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "height": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "alt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "blurDataUrl": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "variants": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "mimeType",
+                            "width",
+                            "height",
+                            "alt",
+                            "blurDataUrl",
+                            "variants"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "videoUrl": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "demoUrl": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "examples": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "nullable": true,
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            "prompt": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4000
+                            },
+                            "result": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 12000
+                            }
+                          },
+                          "required": [
+                            "prompt",
+                            "result"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "requirements": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "featured": {
                         "type": "boolean"
                       },
@@ -31293,6 +31473,12 @@
                       "lines",
                       "hasFile",
                       "version",
+                      "cover",
+                      "gallery",
+                      "videoUrl",
+                      "demoUrl",
+                      "examples",
+                      "requirements",
                       "featured",
                       "downloads",
                       "publishedAt",
@@ -31395,6 +31581,180 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "cover": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "height": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "alt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "blurDataUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "mimeType",
+                        "width",
+                        "height",
+                        "alt",
+                        "blurDataUrl",
+                        "variants"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gallery": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "videoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "demoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4000
+                          },
+                          "result": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12000
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "featured": {
                       "type": "boolean"
                     },
@@ -31423,6 +31783,12 @@
                     "lines",
                     "hasFile",
                     "version",
+                    "cover",
+                    "gallery",
+                    "videoUrl",
+                    "demoUrl",
+                    "examples",
+                    "requirements",
                     "featured",
                     "downloads",
                     "publishedAt",
@@ -31597,6 +31963,10 @@
                           "email": {
                             "type": "string"
                           },
+                          "name": {
+                            "nullable": true,
+                            "type": "string"
+                          },
                           "status": {
                             "type": "string",
                             "enum": [
@@ -31650,6 +32020,7 @@
                         "required": [
                           "id",
                           "email",
+                          "name",
                           "status",
                           "source",
                           "firstSkill",
@@ -32034,6 +32405,180 @@
                         "nullable": true,
                         "type": "string"
                       },
+                      "cover": {
+                        "nullable": true,
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "gallery": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "mimeType": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "height": {
+                              "nullable": true,
+                              "type": "number"
+                            },
+                            "alt": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "blurDataUrl": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "variants": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "url",
+                                  "width",
+                                  "height"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "url",
+                            "mimeType",
+                            "width",
+                            "height",
+                            "alt",
+                            "blurDataUrl",
+                            "variants"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "videoUrl": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "demoUrl": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "examples": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "nullable": true,
+                              "type": "string",
+                              "maxLength": 120
+                            },
+                            "prompt": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 4000
+                            },
+                            "result": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 12000
+                            }
+                          },
+                          "required": [
+                            "prompt",
+                            "result"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "requirements": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
                       "featured": {
                         "type": "boolean"
                       },
@@ -32103,6 +32648,12 @@
                       "lines",
                       "hasFile",
                       "version",
+                      "cover",
+                      "gallery",
+                      "videoUrl",
+                      "demoUrl",
+                      "examples",
+                      "requirements",
                       "featured",
                       "downloads",
                       "publishedAt",
@@ -32226,6 +32777,69 @@
                     "type": "string",
                     "maxLength": 40
                   },
+                  "coverId": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "galleryIds": {
+                    "default": [],
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "videoUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300,
+                    "format": "uri"
+                  },
+                  "demoUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300,
+                    "format": "uri"
+                  },
+                  "examples": {
+                    "default": [],
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "prompt": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "result": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 12000
+                        }
+                      },
+                      "required": [
+                        "prompt",
+                        "result"
+                      ]
+                    }
+                  },
+                  "requirements": {
+                    "default": [],
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  },
                   "featured": {
                     "default": false,
                     "type": "boolean"
@@ -32313,6 +32927,180 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "cover": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "height": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "alt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "blurDataUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "mimeType",
+                        "width",
+                        "height",
+                        "alt",
+                        "blurDataUrl",
+                        "variants"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gallery": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "videoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "demoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4000
+                          },
+                          "result": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12000
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "featured": {
                       "type": "boolean"
                     },
@@ -32382,6 +33170,12 @@
                     "lines",
                     "hasFile",
                     "version",
+                    "cover",
+                    "gallery",
+                    "videoUrl",
+                    "demoUrl",
+                    "examples",
+                    "requirements",
                     "featured",
                     "downloads",
                     "publishedAt",
@@ -32502,6 +33296,180 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "cover": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "height": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "alt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "blurDataUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "mimeType",
+                        "width",
+                        "height",
+                        "alt",
+                        "blurDataUrl",
+                        "variants"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gallery": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "videoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "demoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4000
+                          },
+                          "result": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12000
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "featured": {
                       "type": "boolean"
                     },
@@ -32571,6 +33539,12 @@
                     "lines",
                     "hasFile",
                     "version",
+                    "cover",
+                    "gallery",
+                    "videoUrl",
+                    "demoUrl",
+                    "examples",
+                    "requirements",
                     "featured",
                     "downloads",
                     "publishedAt",
@@ -32698,6 +33672,66 @@
                     "type": "string",
                     "maxLength": 40
                   },
+                  "coverId": {
+                    "nullable": true,
+                    "type": "string"
+                  },
+                  "galleryIds": {
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "videoUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300,
+                    "format": "uri"
+                  },
+                  "demoUrl": {
+                    "nullable": true,
+                    "type": "string",
+                    "maxLength": 300,
+                    "format": "uri"
+                  },
+                  "examples": {
+                    "maxItems": 6,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "nullable": true,
+                          "type": "string",
+                          "maxLength": 120
+                        },
+                        "prompt": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "result": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 12000
+                        }
+                      },
+                      "required": [
+                        "prompt",
+                        "result"
+                      ]
+                    }
+                  },
+                  "requirements": {
+                    "maxItems": 12,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    }
+                  },
                   "featured": {
                     "type": "boolean"
                   }
@@ -32778,6 +33812,180 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "cover": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "height": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "alt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "blurDataUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "mimeType",
+                        "width",
+                        "height",
+                        "alt",
+                        "blurDataUrl",
+                        "variants"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gallery": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "videoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "demoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4000
+                          },
+                          "result": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12000
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "featured": {
                       "type": "boolean"
                     },
@@ -32847,6 +34055,12 @@
                     "lines",
                     "hasFile",
                     "version",
+                    "cover",
+                    "gallery",
+                    "videoUrl",
+                    "demoUrl",
+                    "examples",
+                    "requirements",
                     "featured",
                     "downloads",
                     "publishedAt",
@@ -33002,6 +34216,180 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "cover": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "height": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "alt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "blurDataUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "mimeType",
+                        "width",
+                        "height",
+                        "alt",
+                        "blurDataUrl",
+                        "variants"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gallery": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "videoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "demoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4000
+                          },
+                          "result": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12000
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "featured": {
                       "type": "boolean"
                     },
@@ -33071,6 +34459,12 @@
                     "lines",
                     "hasFile",
                     "version",
+                    "cover",
+                    "gallery",
+                    "videoUrl",
+                    "demoUrl",
+                    "examples",
+                    "requirements",
                     "featured",
                     "downloads",
                     "publishedAt",
@@ -33191,6 +34585,180 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "cover": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "height": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "alt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "blurDataUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "mimeType",
+                        "width",
+                        "height",
+                        "alt",
+                        "blurDataUrl",
+                        "variants"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gallery": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "videoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "demoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4000
+                          },
+                          "result": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12000
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "featured": {
                       "type": "boolean"
                     },
@@ -33260,6 +34828,12 @@
                     "lines",
                     "hasFile",
                     "version",
+                    "cover",
+                    "gallery",
+                    "videoUrl",
+                    "demoUrl",
+                    "examples",
+                    "requirements",
                     "featured",
                     "downloads",
                     "publishedAt",
@@ -33380,6 +34954,180 @@
                       "nullable": true,
                       "type": "string"
                     },
+                    "cover": {
+                      "nullable": true,
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "mimeType": {
+                          "type": "string"
+                        },
+                        "width": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "height": {
+                          "nullable": true,
+                          "type": "number"
+                        },
+                        "alt": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "blurDataUrl": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "variants": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "url": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "url",
+                              "width",
+                              "height"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "mimeType",
+                        "width",
+                        "height",
+                        "alt",
+                        "blurDataUrl",
+                        "variants"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "gallery": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "width": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "height": {
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "alt": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "blurDataUrl": {
+                            "nullable": true,
+                            "type": "string"
+                          },
+                          "variants": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "url": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "height": {
+                                  "type": "number"
+                                }
+                              },
+                              "required": [
+                                "url",
+                                "width",
+                                "height"
+                              ],
+                              "additionalProperties": false
+                            }
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "url",
+                          "mimeType",
+                          "width",
+                          "height",
+                          "alt",
+                          "blurDataUrl",
+                          "variants"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "videoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "demoUrl": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "examples": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "nullable": true,
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "prompt": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 4000
+                          },
+                          "result": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 12000
+                          }
+                        },
+                        "required": [
+                          "prompt",
+                          "result"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "requirements": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "featured": {
                       "type": "boolean"
                     },
@@ -33449,6 +35197,12 @@
                     "lines",
                     "hasFile",
                     "version",
+                    "cover",
+                    "gallery",
+                    "videoUrl",
+                    "demoUrl",
+                    "examples",
+                    "requirements",
                     "featured",
                     "downloads",
                     "publishedAt",

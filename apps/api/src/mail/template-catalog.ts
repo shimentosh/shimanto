@@ -385,6 +385,7 @@ export const templateCatalog: { [K in TemplateKey]: Entry<K> } = {
     trigger: 'Someone enters their email on /skills or a free tool’s page to get it.',
     audience: 'customer',
     sample: () => ({
+      name: 'Rahim',
       skill: 'Carousel writer',
       url: 'https://shimanto.xyz/skills/access?token=sample&skill=carousel-writer',
       libraryUrl: 'https://shimanto.xyz/skills',

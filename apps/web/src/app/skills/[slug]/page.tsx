@@ -1,10 +1,12 @@
-import { SKILL_PREVIEW_LINES } from '@shimanto/types';
+import { type PublicMedia, SKILL_PREVIEW_LINES, youtubeId } from '@shimanto/types';
 import { Card, Container, Icon, accentBg, cn } from '@shimanto/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/page/breadcrumbs';
 import { InlineText } from '@/components/page/inline-text';
+import { ScreenshotSlider } from '@/components/page/screenshot-slider';
 import { Section, SectionTitle } from '@/components/page/section';
+import { YouTubeLite } from '@/components/page/youtube-lite';
 import { CATEGORY_LOOK, agentLabel, categoryOf, downloadsLabel } from '@/components/skills/meta';
 import { SkillCard } from '@/components/skills/skill-card';
 import { SkillGet } from '@/components/skills/skill-get';
@@ -70,6 +72,14 @@ function Description({ text }: { text: string }) {
   );
 }
 
+/** An uploaded image as a slide: sizes come from the upload, with a safe default. */
+const toShot = (m: PublicMedia) => ({
+  src: m.url,
+  alt: m.alt ?? '',
+  width: m.width ?? 1600,
+  height: m.height ?? 1000,
+});
+
 export default async function SkillPage({ params }: Props) {
   const { slug } = await params;
   const skill = await getSkill(slug);
@@ -83,6 +93,9 @@ export default async function SkillPage({ params }: Props) {
     .sort((a, b) => Number(b.category === skill.category) - Number(a.category === skill.category))
     .slice(0, 3);
   const folder = `~/.claude/skills/${skill.slug}/`;
+  const shots = [...(skill.cover ? [skill.cover] : []), ...skill.gallery].map(toShot);
+  const videoId = skill.videoUrl ? youtubeId(skill.videoUrl) : null;
+  const video = videoId ? { id: videoId, title: `${skill.name} demo` } : undefined;
 
   return (
     <main id="main">
@@ -138,9 +151,73 @@ export default async function SkillPage({ params }: Props) {
                 ))}
               </ul>
 
+              {skill.demoUrl && (
+                <a
+                  href={skill.demoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="press-soft rounded-pill mt-6 inline-flex items-center gap-2 px-5 py-2.5 font-medium"
+                >
+                  See a live example
+                  <Icon name="external" className="size-4" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              )}
+
+              {(shots.length > 0 || video) && (
+                <div className="mt-10">
+                  {shots.length > 0 ? (
+                    <ScreenshotSlider shots={shots} video={video} unoptimized />
+                  ) : (
+                    <YouTubeLite
+                      id={video!.id}
+                      title={video!.title}
+                      className="rounded-card overflow-hidden"
+                    />
+                  )}
+                </div>
+              )}
+
               {skill.description && (
                 <div className="mt-10 max-w-[64ch]">
                   <Description text={skill.description} />
+                </div>
+              )}
+
+              {skill.examples.length > 0 && (
+                <div className="mt-12">
+                  <h2 className="text-2xl font-medium tracking-[-0.02em]">See it in action</h2>
+                  <ol className="mt-5 grid gap-5">
+                    {skill.examples.map((example, i) => (
+                      <li key={i} className="border-ink/10 rounded-card overflow-hidden border">
+                        {example.title && (
+                          <p className="border-ink/10 bg-ink/[0.03] border-b px-5 py-3 text-sm font-medium">
+                            {example.title}
+                          </p>
+                        )}
+                        <div className="grid md:grid-cols-2">
+                          <div className="p-5">
+                            <p className="text-ink-soft flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
+                              <Icon name="chat" className="size-4" />
+                              You ask
+                            </p>
+                            <p className="mt-2 leading-relaxed whitespace-pre-wrap">
+                              {example.prompt}
+                            </p>
+                          </div>
+                          <div className="border-ink/10 bg-build/10 border-t p-5 md:border-t-0 md:border-l">
+                            <p className="text-ink-soft flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
+                              <Icon name="spark" className="size-4" />
+                              You get
+                            </p>
+                            <p className="mt-2 max-h-96 overflow-auto leading-relaxed whitespace-pre-wrap">
+                              {example.result}
+                            </p>
+                          </div>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
               )}
 
@@ -218,6 +295,19 @@ export default async function SkillPage({ params }: Props) {
                 <div className="mt-6">
                   <SkillGet slug={skill.slug} hasFile={skill.hasFile} />
                 </div>
+                {skill.requirements.length > 0 && (
+                  <div className="border-ink/10 mt-6 border-t pt-5">
+                    <p className="text-sm font-medium">What you need</p>
+                    <ul className="text-ink-soft mt-3 space-y-2 text-sm">
+                      {skill.requirements.map((item) => (
+                        <li key={item} className="flex gap-2.5">
+                          <Icon name="check" className="text-ink mt-0.5 size-4" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </Card>
             </aside>
           </div>

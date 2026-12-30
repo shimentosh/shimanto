@@ -36,7 +36,7 @@ export function SubscribeForm({
   cta?: string;
   /** `dark` for the night-coloured band. */
   tone?: 'light' | 'dark';
-  /** Field over button, for a narrow column. */
+  /** Fields over the button, for a narrow column. */
   stacked?: boolean;
   className?: string;
 }) {
@@ -47,11 +47,13 @@ export function SubscribeForm({
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const email = String(form.get('email') ?? '').trim();
+    const name = String(form.get('name') ?? '').trim();
     const params = new URLSearchParams(window.location.search);
     const utm = Object.fromEntries([...params].filter(([k]) => k.startsWith('utm_')));
     setState({ kind: 'sending' });
     try {
       await api.post('/v1/subscribers', {
+        name,
         email,
         skill,
         tool,
@@ -65,12 +67,22 @@ export function SubscribeForm({
       const fields = fieldErrors(error);
       setState({
         kind: 'error',
-        message: fields.email ? 'That email doesn’t look right.' : errorMessage(error),
+        message: fields.name
+          ? 'Please enter your name.'
+          : fields.email
+            ? 'That email doesn’t look right.'
+            : errorMessage(error),
       });
     }
   }
 
   const dark = tone === 'dark';
+  const field = cn(
+    'rounded-pill min-w-0 border px-5 py-3 text-base outline-none',
+    dark
+      ? 'border-cream/25 bg-cream/10 text-cream placeholder:text-cream/50 focus:border-cream/60'
+      : 'border-ink/15 bg-paper text-ink placeholder:text-ink-soft/70 focus:border-ink/40',
+  );
 
   if (state.kind === 'sent') {
     return (
@@ -106,10 +118,24 @@ export function SubscribeForm({
 
   return (
     <form onSubmit={onSubmit} className={cn('relative', className)}>
-      <label htmlFor={`${id}-email`} className="sr-only">
-        Your email
-      </label>
-      <div className={cn('flex flex-col gap-2', !stacked && 'sm:flex-row')}>
+      <div className={cn('grid gap-2', !stacked && 'sm:grid-cols-2')}>
+        <label htmlFor={`${id}-name`} className="sr-only">
+          Your name
+        </label>
+        <input
+          id={`${id}-name`}
+          name="name"
+          type="text"
+          required
+          maxLength={100}
+          autoComplete="name"
+          placeholder="Your name"
+          aria-invalid={state.kind === 'error' || undefined}
+          className={field}
+        />
+        <label htmlFor={`${id}-email`} className="sr-only">
+          Your email
+        </label>
         <input
           id={`${id}-email`}
           name="email"
@@ -120,12 +146,7 @@ export function SubscribeForm({
           placeholder="you@example.com"
           aria-describedby={`${id}-note`}
           aria-invalid={state.kind === 'error' || undefined}
-          className={cn(
-            'rounded-pill min-w-0 flex-1 border px-5 py-3 text-base outline-none',
-            dark
-              ? 'border-cream/25 bg-cream/10 text-cream placeholder:text-cream/50 focus:border-cream/60'
-              : 'border-ink/15 bg-paper text-ink placeholder:text-ink-soft/70 focus:border-ink/40',
-          )}
+          className={field}
         />
         {/* Left empty by people; bots fill it in. */}
         <input
@@ -139,7 +160,10 @@ export function SubscribeForm({
         <button
           type="submit"
           disabled={state.kind === 'sending'}
-          className="group press-buy rounded-pill inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold whitespace-nowrap disabled:opacity-60"
+          className={cn(
+            'group press-buy rounded-pill inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold whitespace-nowrap disabled:opacity-60',
+            !stacked && 'sm:col-span-2 sm:justify-self-start',
+          )}
         >
           {state.kind === 'sending' ? 'Sending…' : cta}
           <span aria-hidden="true" className="transition-transform group-hover:translate-x-0.5">

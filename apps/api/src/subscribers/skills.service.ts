@@ -1,8 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import {
   type AdminSkill,
+  type PublicMedia,
   type PublicSkill,
   SKILL_PREVIEW_LINES,
+  type SkillExample,
   type SkillAgent,
   type SkillCategory,
   type SkillDownload,
@@ -14,11 +16,16 @@ import { type Actor, AuditService } from '../audit/audit.service.js';
 import { unprocessable } from '../common/validate.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { JobsService } from '../jobs/jobs.types.js';
+import { toPublicMedia } from '../media/media.mapper.js';
 import { StorageService } from '../media/storage.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { SubscribersService } from './subscribers.service.js';
 
-const include = { file: true } satisfies Prisma.SkillInclude;
+const include = {
+  file: true,
+  cover: true,
+  images: { include: { media: true }, orderBy: { order: 'asc' } },
+} satisfies Prisma.SkillInclude;
 type Row = Prisma.SkillGetPayload<{ include: typeof include }>;
 
 /**
@@ -48,6 +55,14 @@ export class SkillsService {
       lines: s.content ? s.content.split('\n').length : 0,
       hasFile: Boolean(s.file),
       version: s.version,
+      cover: toPublicMedia(s.cover, this.storage.publicUrl),
+      gallery: s.images
+        .map((i) => toPublicMedia(i.media, this.storage.publicUrl))
+        .filter((m): m is PublicMedia => m !== null),
+      videoUrl: s.videoUrl,
+      demoUrl: s.demoUrl,
+      examples: (s.examples as unknown as SkillExample[]) ?? [],
+      requirements: s.requirements,
       featured: s.featured,
       downloads: s.downloads,
       publishedAt: s.publishedAt?.toISOString() ?? null,
@@ -158,11 +173,31 @@ export class SkillsService {
     }
   }
 
+  /** The cover and screenshots: public images from the media library, each once. */
+  private async assertImages(coverId?: string | null, galleryIds: string[] = []) {
+    if (new Set(galleryIds).size !== galleryIds.length) {
+      unprocessable('The same image is in the screenshots twice', 'galleryIds');
+    }
+    const ids = [...new Set([...(coverId ? [coverId] : []), ...galleryIds])];
+    if (ids.length === 0) return;
+    const media = await this.prisma.media.findMany({ where: { id: { in: ids } } });
+    const ok = media.filter(
+      (m) => m.mimeType.startsWith('image/') && !m.key.startsWith('private/'),
+    );
+    if (ok.length !== ids.length) {
+      unprocessable(
+        'Images must be public images uploaded to the media library',
+        coverId && !ok.some((m) => m.id === coverId) ? 'coverId' : 'galleryIds',
+      );
+    }
+  }
+
   async create(input: SkillInput, actor: Actor): Promise<AdminSkill> {
     if (!input.content?.trim() && !input.fileId) {
       unprocessable('A skill needs its SKILL.md text or an attached zip', 'content');
     }
     await this.assertFile(input.fileId);
+    await this.assertImages(input.coverId, input.galleryIds);
     try {
       const skill = await this.prisma.skill.create({
         data: {
@@ -176,6 +211,12 @@ export class SkillsService {
           content: input.content ?? null,
           fileId: input.fileId ?? null,
           version: input.version ?? null,
+          coverId: input.coverId ?? null,
+          videoUrl: input.videoUrl ?? null,
+          demoUrl: input.demoUrl ?? null,
+          examples: input.examples,
+          requirements: input.requirements,
+          images: { create: input.galleryIds.map((mediaId, order) => ({ mediaId, order })) },
           featured: input.featured,
         },
         include,
@@ -190,6 +231,7 @@ export class SkillsService {
   async update(id: string, input: SkillUpdate, actor: Actor): Promise<AdminSkill> {
     const before = await this.row(id);
     if (input.fileId) await this.assertFile(input.fileId);
+    await this.assertImages(input.coverId, input.galleryIds);
     const content = input.content === undefined ? before.content : input.content;
     const fileId = input.fileId === undefined ? before.fileId : input.fileId;
     if (!content?.trim() && !fileId) {
@@ -199,6 +241,17 @@ export class SkillsService {
       const skill = await this.prisma.skill.update({
         where: { id: before.id },
         data: {
+          ...(input.galleryIds && {
+            images: {
+              deleteMany: {},
+              create: input.galleryIds.map((mediaId, order) => ({ mediaId, order })),
+            },
+          }),
+          coverId: input.coverId,
+          videoUrl: input.videoUrl,
+          demoUrl: input.demoUrl,
+          examples: input.examples,
+          requirements: input.requirements,
           slug: input.slug,
           name: input.name,
           summary: input.summary,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SlugSchema } from './commerce.js';
+import { PublicMediaSchema, SlugSchema, youtubeId } from './commerce.js';
 import { LocaleSchema } from './enums.js';
 
 // ───────────── Skills library ─────────────
@@ -43,6 +43,15 @@ export const SkillAgentSchema = z.enum(
 export const SkillStatusSchema = z.enum(['DRAFT', 'PUBLISHED', 'ARCHIVED']);
 export type SkillStatus = z.infer<typeof SkillStatusSchema>;
 
+/** A worked example on a skill's page: what you ask the agent, and what you get back. */
+export const SkillExampleSchema = z.object({
+  /** Optional label, e.g. "A LinkedIn carousel". */
+  title: z.string().trim().max(120).nullish(),
+  prompt: z.string().trim().min(1).max(4000),
+  result: z.string().trim().min(1).max(12_000),
+});
+export type SkillExample = z.infer<typeof SkillExampleSchema>;
+
 /** A skill as the public site shows it. The download itself needs a subscriber's access. */
 export const PublicSkillSchema = z.object({
   slug: z.string(),
@@ -59,6 +68,17 @@ export const PublicSkillSchema = z.object({
   /** Whether a zip is attached (multi-file skills); otherwise the download is SKILL.md. */
   hasFile: z.boolean(),
   version: z.string().nullable(),
+  /** On the card and at the top of the page. */
+  cover: PublicMediaSchema.nullable(),
+  /** Screenshots, in order. */
+  gallery: z.array(PublicMediaSchema),
+  /** A YouTube demo video. */
+  videoUrl: z.string().nullable(),
+  /** A link to a live example of what it makes. */
+  demoUrl: z.string().nullable(),
+  examples: z.array(SkillExampleSchema),
+  /** What you need to use it. */
+  requirements: z.array(z.string()),
   featured: z.boolean(),
   downloads: z.number().int(),
   publishedAt: z.string().nullable(),
@@ -80,6 +100,7 @@ export const AdminSkillSchema = PublicSkillSchema.extend({
 export type AdminSkill = z.infer<typeof AdminSkillSchema>;
 
 const tag = z.string().trim().min(1).max(40);
+const webUrl = z.url({ protocol: /^https?$/ }).max(300);
 
 /** Paths under /skills the site uses itself, so no skill can take them. */
 const RESERVED_SKILL_SLUGS = ['access', 'unsubscribe'];
@@ -100,6 +121,14 @@ const SkillFields = z.object({
   /** A private file from Admin → Files (a zip with SKILL.md and its scripts). */
   fileId: z.string().nullish(),
   version: z.string().trim().max(40).nullish(),
+  /** A public image (Admin → Media, or the MCP's upload_skill_image) for the card and the page. */
+  coverId: z.string().nullish(),
+  /** Public images for the page's screenshots, in order. Replaces the whole set. */
+  galleryIds: z.array(z.string()).max(12),
+  videoUrl: webUrl.refine((v) => youtubeId(v) !== null, 'a YouTube video link').nullish(),
+  demoUrl: webUrl.nullish(),
+  examples: z.array(SkillExampleSchema).max(6),
+  requirements: z.array(z.string().trim().min(1).max(160)).max(12),
   featured: z.boolean(),
 });
 
@@ -107,6 +136,9 @@ export const SkillInputSchema = SkillFields.extend({
   tags: SkillFields.shape.tags.default([]),
   agents: SkillFields.shape.agents.default(['claude-code']),
   featured: SkillFields.shape.featured.default(false),
+  galleryIds: SkillFields.shape.galleryIds.default([]),
+  examples: SkillFields.shape.examples.default([]),
+  requirements: SkillFields.shape.requirements.default([]),
 });
 export type SkillInput = z.infer<typeof SkillInputSchema>;
 
@@ -128,6 +160,8 @@ export type SubscriberStatus = z.infer<typeof SubscriberStatusSchema>;
 
 /** The email box on the site: one field, plus what they came for and where from. */
 export const SubscribeInputSchema = z.object({
+  /** What to call them: always asked, with the email. */
+  name: z.string().trim().min(1, 'Enter your name').max(100),
   email: z.email().max(254),
   /** The skill they asked for: it is delivered in the email. */
   skill: SlugSchema.optional(),
@@ -154,6 +188,7 @@ export type SubscriberAccess = z.infer<typeof SubscriberAccessSchema>;
 export const AdminSubscriberSchema = z.object({
   id: z.string(),
   email: z.string(),
+  name: z.string().nullable(),
   status: SubscriberStatusSchema,
   source: z.string().nullable(),
   /** The skill they first came for. */

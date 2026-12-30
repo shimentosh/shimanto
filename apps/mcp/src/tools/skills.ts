@@ -48,6 +48,44 @@ const skillFields = {
     ),
   version: z.string().max(40).optional(),
   featured: z.boolean().optional().describe('Shown first in the library'),
+  videoUrl: z
+    .string()
+    .url()
+    .nullable()
+    .optional()
+    .describe('YouTube link to a demo video, played on the page (null removes it)'),
+  demoUrl: z
+    .string()
+    .url()
+    .nullable()
+    .optional()
+    .describe('Link to a live example of what the skill makes (null removes it)'),
+  examples: z
+    .array(
+      z.object({
+        title: z.string().max(120).optional().describe('e.g. "A LinkedIn carousel"'),
+        prompt: z.string().min(1).max(4000).describe('What you ask the agent'),
+        result: z.string().min(1).max(12_000).describe('What it gives back'),
+      }),
+    )
+    .max(6)
+    .optional()
+    .describe('Worked examples shown as "you ask" → "you get". Replaces the old list.'),
+  requirements: z
+    .array(z.string().min(1).max(160))
+    .max(12)
+    .optional()
+    .describe('What you need to use it, one line each, e.g. "Claude Code", "A Canva account"'),
+  coverId: z
+    .string()
+    .nullable()
+    .optional()
+    .describe('Image id from upload_skill_image to use as the cover (null removes it)'),
+  galleryIds: z
+    .array(z.string())
+    .max(12)
+    .optional()
+    .describe('Screenshot image ids in order: reorders or removes; replaces the whole set'),
 };
 
 interface SkillRow {
@@ -99,11 +137,23 @@ export const registerSkills: Register = (server, { api, siteUrl }) => {
           '/admin/skills',
           query,
         );
-        // The list leaves out the SKILL.md text: get_skill has it.
-        return rows.map(({ content: _content, description: _description, ...row }) => ({
-          ...row,
-          url: link(row.slug),
-        }));
+        // The list leaves out the long parts (SKILL.md, examples, images): get_skill has them.
+        return rows.map(
+          ({
+            content: _content,
+            description: _description,
+            preview: _preview,
+            examples: _examples,
+            gallery,
+            cover,
+            ...row
+          }) => ({
+            ...row,
+            cover: Boolean(cover),
+            screenshots: Array.isArray(gallery) ? gallery.length : 0,
+            url: link(row.slug),
+          }),
+        );
       }),
   );
 
@@ -123,7 +173,7 @@ export const registerSkills: Register = (server, { api, siteUrl }) => {
     {
       title: 'Add a skill',
       description:
-        'Adds a skill to the library as a DRAFT. Pass its SKILL.md as `content`; for a skill with scripts or several files, also upload a zip with upload_skill_file. Publish with set_skill_status.',
+        'Adds a skill to the library as a DRAFT. Pass its SKILL.md as `content`, and make the page rich: a description, worked `examples`, `requirements` and a YouTube `videoUrl`. Then add a cover and screenshots with upload_skill_image, a zip with upload_skill_file if it has several files, and publish with set_skill_status.',
       inputSchema: {
         ...skillFields,
         name: z.string().min(1).max(120),
@@ -187,6 +237,41 @@ export const registerSkills: Register = (server, { api, siteUrl }) => {
   );
 
   server.registerTool(
+    'upload_skill_image',
+    {
+      title: 'Add an image to a skill',
+      description:
+        'Uploads a PNG/JPEG/WebP/AVIF from a local path or URL and puts it on a skill: as the cover (card and top of the page) or as a screenshot at the end of its gallery.',
+      inputSchema: {
+        skill: skillRef,
+        source: z.string().describe('Absolute file path, or an http(s) URL'),
+        alt: z.string().min(1).max(200).describe('What the image shows, for screen readers'),
+        as: z.enum(['cover', 'screenshot']).optional().describe('Default: cover'),
+      },
+      annotations: WRITE,
+    },
+    ({ skill, source, alt, as = 'cover' }) =>
+      run(async () => {
+        const media = await api.upload<{ id: string; url: string }>('/admin/media', source, {
+          alt,
+          visibility: 'public',
+        });
+        const current = await api.get<{ gallery: Array<{ id: string }> }>(
+          `/admin/skills/${encodeURIComponent(skill)}`,
+        );
+        const body =
+          as === 'cover'
+            ? { coverId: media.id }
+            : { galleryIds: [...current.gallery.map((g) => g.id), media.id] };
+        const updated = await api.patch<SkillRow>(
+          `/admin/skills/${encodeURIComponent(skill)}`,
+          body,
+        );
+        return { ...brief(updated), image: media, usedAs: as };
+      }),
+  );
+
+  server.registerTool(
     'set_skill_status',
     {
       title: 'Publish, unpublish or archive a skill',
@@ -235,7 +320,8 @@ export const registerSkills: Register = (server, { api, siteUrl }) => {
     'list_subscribers',
     {
       title: 'List email subscribers',
-      description: 'Newest first. Filter by status or search an email, page or skill.',
+      description:
+        'Newest first, with each name and email. Filter by status or search a name, email, page or skill.',
       inputSchema: {
         status: z.enum(['PENDING', 'CONFIRMED', 'UNSUBSCRIBED']).optional(),
         q: z.string().max(120).optional(),
