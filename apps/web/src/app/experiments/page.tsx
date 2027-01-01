@@ -1,12 +1,16 @@
-import { Chip, type IconName, Squiggle } from '@shimanto/ui';
+import { Chip, type IconName } from '@shimanto/ui';
 import type { ExperimentStage } from '@shimanto/types';
-import Link from 'next/link';
-import { EntryList } from '@/components/page/article';
 import { RelatedPosts } from '@/components/blog/related-posts';
-import { EmptyState } from '@/components/page/empty-state';
-import { FlowSteps } from '@/components/page/flow-steps';
-import { CtaBand, Masthead, ctaPrimary, ctaSecondary } from '@/components/page/masthead';
-import { Section, SectionTitle } from '@/components/page/section';
+import {
+  FeedBar,
+  FeedButton,
+  FeedEmpty,
+  FeedHeading,
+  FeedIntro,
+  IconTile,
+} from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbJsonLd, EntryList } from '@/components/page/article';
 import { experimentStages, experiments } from '@/content/catalog';
 import { postsIn } from '@/lib/blog';
 import { pageMetadata } from '@/lib/seo';
@@ -29,79 +33,84 @@ const stageIcon: Record<ExperimentStage, IconName> = {
 export default function ExperimentsPage() {
   const stageOf = Object.fromEntries(experimentStages.map((s) => [s.stage, s]));
   return (
-    <main id="main">
-      <Masthead
-        crumbs={[{ label: 'Experiments', href: '/experiments' }]}
-        kicker={`Experiments / ${experiments.length} logged`}
-        world="create"
-        title={
-          <>
-            Testing in <Squiggle world="create">public</Squiggle>.
-          </>
-        }
-        intro="Prototypes, AI experiments and the things that didn't work. Failures stay up, with what they taught me."
-      />
-      <Section labelledBy="stages-title">
-        <SectionTitle
-          id="stages-title"
-          eyebrow="The pipeline"
-          title="Every experiment has a stage."
-        />
-        <div className="mt-12">
-          <FlowSteps
-            label="Experiment stages"
-            steps={experimentStages.map((stage) => ({
-              label: stage.label,
-              note: stage.note,
-              tone: stage.tone,
-              icon: stageIcon[stage.stage],
-              count: experiments.filter((e) => e.stage === stage.stage).length,
+    <FeedPage
+      source="experiments-rail"
+      bar={<FeedBar title="Experiments" subtitle={`${experiments.length} logged`} />}
+    >
+      <BreadcrumbJsonLd crumbs={[{ label: 'Experiments', href: '/experiments' }]} />
+      <FeedIntro>
+        <p className="font-bold">Testing in public.</p>
+        <p className="text-ink-soft">
+          Prototypes, AI experiments and the things that didn&apos;t work. Failures stay up, with
+          what they taught me.
+        </p>
+      </FeedIntro>
+
+      <section aria-labelledby="log-title">
+        <FeedHeading id="log-title">What’s on the bench</FeedHeading>
+        {experiments.length > 0 ? (
+          <EntryList
+            basePath="/experiments"
+            label="Experiments"
+            entries={experiments.map((e) => ({
+              ...e,
+              badge: (
+                <Chip variant="status" tone={stageOf[e.stage]?.tone}>
+                  {stageOf[e.stage]?.label}
+                </Chip>
+              ),
             }))}
           />
-        </div>
-      </Section>
-      <Section divided labelledBy="log-title">
-        <SectionTitle id="log-title" eyebrow="The log" title="What’s on the bench." />
-        <div className="mt-8">
-          {experiments.length > 0 ? (
-            <EntryList
-              basePath="/experiments"
-              label="Experiments"
-              entries={experiments.map((e) => ({
-                ...e,
-                badge: (
-                  <Chip variant="status" tone={stageOf[e.stage]?.tone}>
-                    {stageOf[e.stage]?.label}
-                  </Chip>
-                ),
-              }))}
-            />
-          ) : (
-            <EmptyState
-              art="flask"
-              tone="create"
-              title="The lab notebook opens soon."
-              body="Experiments get logged here from the idea stage, so you can follow along before anything is polished."
-              cta={{ href: '/tools', label: 'Try my free tools' }}
-            />
-          )}
-        </div>
-        <RelatedPosts posts={postsIn(['AI', 'Product building'])} />
-      </Section>
-      <Section className="pb-24 md:pb-32">
-        <CtaBand
-          eyebrow="Got an idea worth testing?"
-          title="Some of the best experiments start as someone else’s question."
-          world="create"
-        >
-          <Link href="/collaborate?intent=OTHER" className={ctaPrimary}>
-            Send an idea →
-          </Link>
-          <Link href="/lab" className={ctaSecondary}>
+        ) : (
+          <FeedEmpty
+            title="The lab notebook opens soon."
+            body="Experiments get logged here from the idea stage, so you can follow along before anything is polished."
+          >
+            <FeedButton href="/tools" variant="outline">
+              Try my free tools
+            </FeedButton>
+          </FeedEmpty>
+        )}
+      </section>
+
+      <section aria-labelledby="stages-title">
+        <FeedHeading id="stages-title">Every experiment has a stage</FeedHeading>
+        <ol aria-label="Experiment stages">
+          {experimentStages.map((stage) => {
+            const count = experiments.filter((e) => e.stage === stage.stage).length;
+            return (
+              <li
+                key={stage.stage}
+                className="border-ink/10 flex items-center gap-3 border-b px-4 py-3"
+              >
+                <IconTile icon={stageIcon[stage.stage]} tone={stage.tone} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[15px] font-bold">{stage.label}</p>
+                  <p className="text-ink-soft text-[14px]">{stage.note}</p>
+                </div>
+                <span className="text-ink-soft shrink-0 text-[14px] tabular-nums">{count}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <RelatedPosts posts={postsIn(['AI', 'Product building'])} />
+
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6">
+        <p className="min-w-0 flex-1 basis-64 text-[15px]">
+          <span className="block font-bold">Got an idea worth testing?</span>
+          <span className="text-ink-soft">
+            Some of the best experiments start as someone else’s question.
+          </span>
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <FeedButton href="/collaborate?intent=OTHER">Send an idea</FeedButton>
+          <FeedButton href="/lab" variant="outline">
             Marketing Lab
-          </Link>
-        </CtaBand>
-      </Section>
-    </main>
+          </FeedButton>
+        </div>
+      </div>
+    </FeedPage>
   );
 }

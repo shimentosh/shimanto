@@ -11,9 +11,9 @@ const glow: Record<Accent, string> = {
 };
 
 /**
- * Compact editorial page header: breadcrumbs, a mono kicker with a world dot, the H1 on the left
- * and the intro on the right, closed by a hairline. Optional `children` render under the rule
- * (stats, filters). Replaces the illustrated PageHero where a page should get to content fast.
+ * Compact page header: breadcrumbs, a small kicker with a world dot, the H1 and a short intro,
+ * closed by a hairline. Optional `children` render under the rule (stats, filters). Sized like
+ * the feed pages: a ~26px title and 15px text, nothing display-sized.
  */
 export function Masthead({
   crumbs,
@@ -31,32 +31,28 @@ export function Masthead({
   children?: ReactNode;
 }) {
   return (
-    <header className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
+    <header className="pt-24 pb-6 lg:pt-8">
       <Container>
         <Breadcrumbs items={crumbs} />
-        <div className="border-ink/10 mt-10 grid items-end gap-6 border-b pb-10 md:grid-cols-[1.3fr_1fr] md:gap-12">
-          <div>
-            <p className="text-ink-soft flex items-center gap-2.5 font-mono text-xs tracking-[0.14em] uppercase">
-              <span aria-hidden="true" className={cn('size-2 rounded-full', accentBg[world])} />
-              {kicker}
-            </p>
-            <h1 className="mt-5 text-[clamp(44px,6vw,84px)] leading-[0.96] font-medium tracking-[-0.05em] text-balance">
-              {title}
-            </h1>
-          </div>
+        <div className="border-ink/10 mt-5 border-b pb-5">
+          <p className="text-ink-soft flex items-center gap-2 text-[13px] font-medium">
+            <span aria-hidden="true" className={cn('size-2 rounded-full', accentBg[world])} />
+            {kicker}
+          </p>
+          <h1 className="mt-2 text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-balance">
+            {title}
+          </h1>
           {intro && (
-            <p className="text-ink-soft max-w-[40ch] text-lg leading-relaxed md:justify-self-end md:text-right">
-              {intro}
-            </p>
+            <p className="text-ink-soft mt-2 max-w-[60ch] text-[15px] leading-[1.5]">{intro}</p>
           )}
         </div>
-        {children && <div className="mt-8">{children}</div>}
+        {children && <div className="mt-5">{children}</div>}
       </Container>
     </header>
   );
 }
 
-/** Closing call to action: a night card with a world-coloured glow, a heading and actions. */
+/** Closing call to action: a dark card with a world-coloured glow, a heading and actions. */
 export function CtaBand({
   eyebrow,
   title,
@@ -72,25 +68,25 @@ export function CtaBand({
 }) {
   return (
     <div
-      className="bg-night text-cream rounded-sheet flex flex-col items-start justify-between gap-8 p-8 ring-1 ring-white/10 md:flex-row md:items-center md:p-12"
+      className="bg-night text-cream flex flex-col items-start justify-between gap-4 rounded-2xl p-5 ring-1 ring-white/10 sm:flex-row sm:items-center"
       style={{
         backgroundImage: `radial-gradient(120% 140% at 100% 0%, ${glow[world]}, transparent 55%)`,
       }}
     >
-      <div>
-        <p className="font-mono text-xs tracking-[0.14em] text-white/60 uppercase">{eyebrow}</p>
-        <h2 className="mt-3 max-w-[22ch] text-2xl font-medium tracking-[-0.03em] md:text-4xl">
+      <div className="min-w-0">
+        <p className="text-[13px] font-medium text-white/60">{eyebrow}</p>
+        <h2 className="mt-1 text-[20px] leading-tight font-extrabold tracking-[-0.01em]">
           {title}
         </h2>
-        {body && <p className="mt-3 max-w-[48ch] text-white/70">{body}</p>}
+        {body && <p className="mt-1 text-[15px] text-white/70">{body}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-3">{children}</div>
+      <div className="flex flex-wrap items-center gap-2">{children}</div>
     </div>
   );
 }
 
-/** Pill links styled for the night CtaBand. */
+/** Pill links styled for the dark CtaBand. */
 export const ctaPrimary =
-  'bg-cream text-night rounded-pill inline-flex items-center gap-2 px-5 py-2.5 font-medium transition-opacity hover:opacity-90';
+  'bg-cream text-night rounded-pill inline-flex h-9 items-center gap-1.5 px-4 text-[15px] font-bold transition-opacity hover:opacity-90';
 export const ctaSecondary =
-  'rounded-pill inline-flex items-center px-5 py-2.5 font-medium ring-1 ring-white/20 transition-colors hover:bg-white/10';
+  'rounded-pill inline-flex h-9 items-center px-4 text-[15px] font-bold ring-1 ring-white/20 transition-colors hover:bg-white/10';

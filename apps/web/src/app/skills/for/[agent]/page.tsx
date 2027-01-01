@@ -51,7 +51,7 @@ export default async function AgentPage({ params }: Props) {
       ]}
       eyebrow={
         <span className="inline-flex items-center gap-2">
-          <AgentLogo agent={agent} className="size-5" />
+          <AgentLogo agent={agent} className="size-3.5" />
           {skills.length > 0
             ? `${skills.length} free skills for ${agentLabel(agent)}`
             : agentLabel(agent)}
@@ -66,14 +66,13 @@ export default async function AgentPage({ params }: Props) {
       description={seo.intro}
       current={agent}
       aside={
-        <ol className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
+        <ol className="mt-3 grid gap-1.5 text-[14px]">
           {seo.install.map((step, i) => (
-            <li
-              key={step}
-              className="border-ink/10 rounded-card border p-4 text-sm leading-relaxed"
-            >
-              <span className="text-ink-soft block font-medium">Step {i + 1}</span>
-              {step}
+            <li key={step} className="flex gap-2.5">
+              <span className="bg-ink/[0.07] grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-bold">
+                {i + 1}
+              </span>
+              <span className="text-ink-soft pt-0.5">{step}</span>
             </li>
           ))}
         </ol>

@@ -1,10 +1,16 @@
 import { SKILL_CATEGORIES } from '@shimanto/types';
-import { Squiggle } from '@shimanto/ui';
+import {
+  FeedBar,
+  FeedEmpty,
+  FeedFaq,
+  FeedHeading,
+  FeedIntro,
+  FeedTabs,
+} from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
 import { JsonLd } from '@/components/page/json-ld';
-import { PageHero } from '@/components/page/page-hero';
-import { Section, SectionTitle } from '@/components/page/section';
 import { SkillLibrary } from '@/components/skills/skill-library';
-import { AgentLinks, CategoryLinks } from '@/components/skills/skill-shelf';
+import { AgentLinks, skillTabs } from '@/components/skills/skill-shelf';
 import { SubscribeForm } from '@/components/skills/subscribe-form';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
@@ -71,7 +77,21 @@ export default async function SkillsPage() {
   const shelves = new Set(skills.map((s) => s.category)).size;
 
   return (
-    <main id="main">
+    <FeedPage
+      source="skills-rail"
+      bar={
+        <FeedBar
+          title="AI skills"
+          subtitle={
+            skills.length > 0
+              ? `${skills.length} free skill${skills.length === 1 ? '' : 's'} · ${shelves} categor${shelves === 1 ? 'y' : 'ies'}`
+              : 'Free skills for Claude Code and other AI agents'
+          }
+        >
+          <FeedTabs label="Skill categories" items={skillTabs(skills)} current="/skills" />
+        </FeedBar>
+      }
+    >
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -102,94 +122,57 @@ export default async function SkillsPage() {
           ],
         }}
       />
-      <PageHero
-        art="toolbox"
-        eyebrow="Free AI skills"
-        world="build"
-        index={
-          skills.length > 0
-            ? `${skills.length} skill${skills.length === 1 ? '' : 's'} · ${shelves} categor${shelves === 1 ? 'y' : 'ies'}`
-            : undefined
-        }
-        crumbs={[{ label: 'Skills', href: '/skills' }]}
-        title={
-          <>
-            AI skills that do the work, <Squiggle world="build">free</Squiggle>.
-          </>
-        }
-        intro="Ready-made skills for Claude Code and other AI agents, sorted by the job they do. Pick one, enter your email, and it lands in your inbox."
-      >
-        <ol className="grid gap-3 sm:grid-cols-3">
-          {STEPS.map((step, i) => (
-            <li key={step.title} className="border-ink/10 rounded-card border p-4">
-              <p className="text-ink-soft text-sm font-medium">Step {i + 1}</p>
-              <p className="mt-1 font-medium">{step.title}</p>
-              <p className="text-ink-soft mt-1 text-sm leading-relaxed">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-      </PageHero>
+      <FeedIntro>
+        <p>
+          Free, ready-made skills for Claude Code, Codex, Gemini and Cursor, sorted by the job they
+          do. Pick one, get the link by email, drop it into your AI.
+        </p>
+        <AgentLinks className="mt-3" />
+      </FeedIntro>
 
-      <Section labelledBy="library-title">
+      <section aria-labelledby="library-title">
         <h2 id="library-title" className="sr-only">
           The library
         </h2>
         {skills.length > 0 ? (
           <SkillLibrary skills={skills} />
         ) : (
-          <div className="border-ink/15 rounded-card border border-dashed p-8 md:p-12">
-            <p className="text-ink-soft text-sm font-medium">Opening soon</p>
-            <p className="mt-3 max-w-[30ch] text-2xl leading-tight font-medium tracking-[-0.03em]">
-              The first skills are being packed.
-            </p>
-            <p className="text-ink-soft mt-3 max-w-[52ch]">
-              Leave your email and the link comes to you the day they’re up, across{' '}
-              {SKILL_CATEGORIES.slice(0, 5)
-                .map((c) => c.label.toLowerCase())
-                .join(', ')}{' '}
-              and more.
-            </p>
-            <SubscribeForm source="skills-soon" cta="Tell me when" className="mt-6 max-w-xl" />
-          </div>
+          <FeedEmpty
+            title="The first skills are being packed."
+            body={`Leave your email and the link comes to you the day they’re up, across ${SKILL_CATEGORIES.slice(
+              0,
+              5,
+            )
+              .map((c) => c.label.toLowerCase())
+              .join(', ')} and more.`}
+          >
+            <SubscribeForm
+              source="skills-soon"
+              cta="Tell me when"
+              stacked
+              className="mx-auto max-w-sm text-left"
+            />
+          </FeedEmpty>
         )}
-      </Section>
+      </section>
 
-      {skills.length > 0 && (
-        <Section>
-          <div className="bg-night text-cream rounded-card grid gap-8 p-8 md:grid-cols-[1fr_1.1fr] md:items-center md:p-12">
-            <div>
-              <p className="text-cream/70 text-sm font-medium">New skills, first</p>
-              <h2 className="font-display mt-3 text-[clamp(28px,3.4vw,42px)] leading-[1.05] font-semibold tracking-[-0.03em]">
-                Get every new skill in your inbox.
-              </h2>
-              <p className="text-cream/75 mt-3 leading-relaxed">
-                One email unlocks the whole library on your browser, and you hear first when a new
-                skill goes up.
-              </p>
-            </div>
-            <SubscribeForm source="skills-library" cta="Unlock the library" tone="dark" />
-          </div>
-        </Section>
-      )}
+      <FeedHeading id="how-title">How it works</FeedHeading>
+      <ol className="border-ink/10 grid gap-3 border-b px-4 py-4">
+        {STEPS.map((step, i) => (
+          <li key={step.title} className="flex gap-3">
+            <span className="bg-build text-night grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold">
+              {i + 1}
+            </span>
+            <span className="min-w-0 text-[15px] leading-snug">
+              <span className="block font-bold">{step.title}</span>
+              <span className="text-ink-soft">{step.body}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
 
-      <Section labelledBy="browse-title" divided>
-        <SectionTitle id="browse-title" eyebrow="Browse" title="Skills by category." />
-        <CategoryLinks skills={skills} className="mt-10" />
-        <h3 className="mt-14 text-2xl font-medium tracking-[-0.02em]">Skills by AI tool</h3>
-        <AgentLinks className="mt-6" />
-      </Section>
-
-      <Section className="pb-32 md:pb-40" labelledBy="skills-faq-title" divided>
-        <SectionTitle id="skills-faq-title" eyebrow="Questions" title="Good to know." />
-        <dl className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
-          {FAQ.map((item) => (
-            <div key={item.q}>
-              <dt className="text-xl font-medium">{item.q}</dt>
-              <dd className="text-ink-soft mt-2 leading-relaxed">{item.a}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-    </main>
+      <FeedHeading id="skills-faq-title">Good to know</FeedHeading>
+      <FeedFaq items={FAQ} />
+    </FeedPage>
   );
 }

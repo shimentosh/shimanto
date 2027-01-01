@@ -1,6 +1,9 @@
 import { Icon } from '@shimanto/ui';
 import Link from 'next/link';
+import { SocialIcon } from '@/components/page/social-icon';
+import { countedProfiles, totalReach } from '@/components/page/social-reach';
 import { home } from '@/content/home';
+import { formatAudience } from '@/content/navigation';
 import { site } from '@/lib/site';
 import { Avatar, Verified } from './meta';
 
@@ -46,10 +49,42 @@ export function ProfileHeader({
           <Verified className="size-[22px]" />
         </h1>
         <p className="text-ink-soft text-[15px]">{site.tagline}</p>
-        <p className="mt-3 text-[15px] leading-[1.5]">
-          {site.description} Everything I build for my own work, the tools and AI skills, is here
-          for you, most of it free.
-        </p>
+        <p className="mt-3 text-[15px] leading-[1.5]">{site.description}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[15px]">
+          <Link href="/social" className="group inline-flex items-center gap-2">
+            <span className="flex -space-x-1.5">
+              {countedProfiles.map((p) => (
+                <SocialIcon
+                  key={p.label}
+                  platform={p.label}
+                  className="ring-canvas size-6 rounded-full! ring-2"
+                />
+              ))}
+            </span>
+            <span>
+              <b className="font-bold tabular-nums">{formatAudience(totalReach)}+</b>{' '}
+              <span className="text-ink-soft group-hover:underline">followers</span>
+            </span>
+          </Link>
+          <ul className="flex flex-wrap gap-1.5">
+            {countedProfiles.map((p) =>
+              p.href ? (
+                <li key={p.label}>
+                  <a
+                    href={p.href}
+                    target="_blank"
+                    rel="me noopener"
+                    aria-label={`${p.label}: ${formatAudience(p.audience ?? 0)} ${p.audienceLabel}`}
+                    className="border-ink/15 hover:border-ink/40 hover:bg-ink/[0.04] rounded-pill inline-flex h-7 items-center gap-1.5 border pr-2.5 pl-1 text-[13px] transition-colors"
+                  >
+                    <SocialIcon platform={p.label} className="size-5 rounded-full!" />
+                    <b className="font-semibold tabular-nums">{formatAudience(p.audience ?? 0)}</b>
+                  </a>
+                </li>
+              ) : null,
+            )}
+          </ul>
+        </div>
         <p className="text-ink-soft mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
           <span className="inline-flex items-center gap-1.5">
             <Icon name="globe" className="size-4" />
@@ -62,6 +97,13 @@ export function ProfileHeader({
           <Link href="/about" className="inline-flex items-center gap-1.5 hover:underline">
             <Icon name="user" className="size-4" />
             About me
+          </Link>
+          <Link
+            href="/bio"
+            className="text-ink decoration-build inline-flex items-center gap-1.5 font-medium underline decoration-2 underline-offset-2"
+          >
+            <Icon name="external" className="text-ink-soft size-4" />
+            {site.domain}/bio
           </Link>
         </p>
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">

@@ -1,8 +1,10 @@
-import { type Accent, Container, Icon, Squiggle, accentBg, cn } from '@shimanto/ui';
+import { type Accent, Icon, accentBg, cn } from '@shimanto/ui';
 import { LeadIntentSchema } from '@shimanto/types';
+import { FeedBar, FeedHeading, FeedIntro } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbSchema } from '@/components/page/feed-bits';
 import { CollaborateForm, type PublicIntent } from '@/components/page/collaborate-form';
-import { AuthorAvatar } from '@/components/page/article';
-import { Masthead } from '@/components/page/masthead';
+import { Avatar, Verified } from '@/components/timeline/meta';
 import { site } from '@/lib/site';
 import { pageMetadata } from '@/lib/seo';
 
@@ -30,76 +32,68 @@ export default async function CollaboratePage({ searchParams }: Props) {
   const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
 
   return (
-    <main id="main">
-      <Masthead
-        crumbs={[{ label: 'Collaborate', href: '/collaborate' }]}
-        kicker="Collaborate / Build · Consult · Partner"
-        world="spark"
-        title={
-          <>
-            Let&apos;s <Squiggle world="build">build</Squiggle> something.
-          </>
-        }
-        intro="Got a business, a product or a messy process that needs a system? Pick what fits and tell me what you're building."
-      />
-      <section className="pb-24 md:pb-32">
-        <Container className="grid items-start gap-6 lg:grid-cols-[1fr_340px] lg:gap-8">
-          <div className="border-ink/10 bg-paper rounded-sheet border p-6 md:p-10">
-            <CollaborateForm initialIntent={initialIntent} />
-          </div>
-          <aside className="space-y-4 lg:sticky lg:top-28">
-            <div className="border-ink/10 rounded-sheet bg-ink/[0.03] border p-6">
-              <div className="flex items-center gap-4">
-                <AuthorAvatar tone="build" size={56} />
-                <div>
-                  <p className="font-medium">{site.name}</p>
-                  <p className="text-ink-soft text-sm">You talk to me, not a sales team.</p>
-                </div>
-              </div>
-              <p className="text-ink-soft mt-6 font-mono text-xs tracking-[0.14em] uppercase">
-                What happens next
-              </p>
-              <ol className="relative mt-4 space-y-5">
-                <span
-                  aria-hidden="true"
-                  className="bg-ink/15 absolute top-3 bottom-3 left-[13px] w-px"
-                />
-                {nextSteps.map((step, i) => (
-                  <li key={step.text} className="relative flex items-start gap-3.5">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'on-world ring-canvas relative grid size-7 shrink-0 place-items-center rounded-full font-mono text-[11px] font-medium ring-4',
-                        accentBg[step.tone],
-                      )}
-                    >
-                      {i + 1}
-                    </span>
-                    <span className="pt-0.5 leading-snug">{step.text}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-            {email && (
-              <a
-                href={`mailto:${email}`}
-                className="group border-ink/10 hover:border-ink/25 rounded-sheet flex items-center gap-4 border p-6 transition-colors"
+    <FeedPage
+      source="collaborate-rail"
+      bar={<FeedBar title="Let’s build something" subtitle="Build · Consult · Partner" />}
+    >
+      <BreadcrumbSchema items={[{ label: 'Collaborate', href: '/collaborate' }]} />
+      {/* Who you're writing to, like the top of a DM */}
+      <FeedIntro className="flex gap-3">
+        <Avatar size={40} />
+        <div className="min-w-0">
+          <p className="flex flex-wrap items-center gap-x-1 font-bold">
+            {site.name}
+            <Verified className="size-4" />
+            <span className="text-ink-soft font-normal">· You talk to me, not a sales team.</span>
+          </p>
+          <p className="mt-1">
+            Got a business, a product or a messy process that needs a system? Pick what fits and
+            tell me what you&apos;re building.
+          </p>
+        </div>
+      </FeedIntro>
+
+      <div className="border-ink/10 border-b">
+        <CollaborateForm initialIntent={initialIntent} />
+      </div>
+
+      <section aria-labelledby="next-title">
+        <FeedHeading id="next-title">What happens next</FeedHeading>
+        <ol className="border-ink/10 border-b px-4 py-3">
+          {nextSteps.map((step, i) => (
+            <li key={step.text} className="flex items-center gap-3 py-1.5 text-[15px]">
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'on-world grid size-7 shrink-0 place-items-center rounded-full text-[13px] font-bold',
+                  accentBg[step.tone],
+                )}
               >
-                <span
-                  aria-hidden="true"
-                  className="bg-signal on-world grid size-11 shrink-0 place-items-center rounded-xl"
-                >
-                  <Icon name="mail" className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="text-ink-soft block text-sm">Prefer email?</span>
-                  <span className="block font-medium break-all group-hover:underline">{email}</span>
-                </span>
-              </a>
-            )}
-          </aside>
-        </Container>
+                {i + 1}
+              </span>
+              {step.text}
+            </li>
+          ))}
+        </ol>
       </section>
-    </main>
+
+      {email && (
+        <a
+          href={`mailto:${email}`}
+          className="group border-ink/10 hover:bg-ink/[0.02] flex items-center gap-3 border-b px-4 py-3 transition-colors"
+        >
+          <span
+            aria-hidden="true"
+            className="bg-signal on-world grid size-10 shrink-0 place-items-center rounded-full"
+          >
+            <Icon name="mail" className="size-[18px]" />
+          </span>
+          <span className="min-w-0 text-[15px]">
+            <span className="text-ink-soft block text-[14px]">Prefer email?</span>
+            <span className="block font-bold break-all group-hover:underline">{email}</span>
+          </span>
+        </a>
+      )}
+    </FeedPage>
   );
 }

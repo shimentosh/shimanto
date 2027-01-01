@@ -14,7 +14,7 @@ export const metadata = pageMetadata({
   title: 'Links',
   description:
     'Every place to find Shimanto: the Journey with Shimanto community on WhatsApp, Telegram and Discord, plus YouTube, Instagram, Facebook and TikTok.',
-  path: '/links',
+  path: '/bio',
 });
 
 /** The pages worth a tap from a bio, most wanted first. */
@@ -83,7 +83,7 @@ export default function LinksPage() {
           >
             {site.domain}
           </Link>
-          <ShareButton url={absoluteUrl('/links')} title={`${site.name} — links`} />
+          <ShareButton url={absoluteUrl('/bio')} title={`${site.name} — links`} />
         </div>
 
         {/* Profile */}

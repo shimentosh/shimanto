@@ -17,12 +17,12 @@ export function Unsubscribe({ token }: { token: string }) {
   if (state === 'done') {
     return (
       <div role="status">
-        <p className="text-2xl font-medium tracking-[-0.02em]">You’re unsubscribed.</p>
-        <p className="text-ink-soft mt-3 leading-relaxed">
+        <p className="text-[20px] leading-tight font-extrabold">You’re unsubscribed.</p>
+        <p className="text-ink-soft mt-1 text-[15px] leading-[1.5]">
           No more emails from the skills library. Changed your mind? Enter your email on any skill
           to join again.
         </p>
-        <Button href="/skills" variant="secondary" className="mt-6">
+        <Button href="/skills" variant="secondary" className="mt-4">
           Back to the skills
         </Button>
       </div>
@@ -31,11 +31,11 @@ export function Unsubscribe({ token }: { token: string }) {
 
   return (
     <div>
-      <p className="text-ink-soft leading-relaxed">
+      <p className="text-ink-soft text-[15px] leading-[1.5]">
         You’ll stop getting emails about new skills, and downloads stay locked until you join again.
       </p>
       <Button
-        className="mt-6"
+        className="mt-4"
         disabled={state === 'sending'}
         onClick={async () => {
           setState('sending');

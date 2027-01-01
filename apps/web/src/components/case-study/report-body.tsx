@@ -11,14 +11,6 @@ const borderTone: Record<Accent, string> = {
   spark: 'border-spark',
 };
 
-const textTone: Record<Accent, string> = {
-  build: 'text-build',
-  create: 'text-create',
-  signal: 'text-signal',
-  idea: 'text-idea',
-  spark: 'text-spark',
-};
-
 /**
  * Anchor id per chapter, shared by the chapter headings and the contents rail. Uses the chapter's
  * own id; a missing or repeated one gets a numbered fallback so every anchor resolves.
@@ -47,28 +39,28 @@ function ReportBlockView({
   switch (block.type) {
     case 'h3':
       return (
-        <h3 id={block.id} className="scroll-mt-28 pt-2 text-xl font-medium">
+        <h3 id={block.id} className="scroll-mt-32 pt-1 text-[18px] leading-snug font-bold">
           {block.text}
         </h3>
       );
     case 'list': {
       const ListTag = block.ordered ? 'ol' : 'ul';
       return (
-        <ListTag className="space-y-3">
+        <ListTag className="space-y-2">
           {block.items.map((item, n) => (
-            <li key={n} className="relative pl-10">
+            <li key={n} className="relative pl-7">
               {block.ordered ? (
                 <span
                   aria-hidden="true"
-                  className="text-ink-soft absolute top-0 left-0 font-mono text-sm leading-[inherit]"
+                  className="text-ink-soft absolute top-0 left-0 text-[15px] leading-[inherit] font-semibold tabular-nums"
                 >
-                  {String(n + 1).padStart(2, '0')}
+                  {n + 1}.
                 </span>
               ) : (
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'absolute top-[0.75em] left-1.5 size-2 rounded-full',
+                    'absolute top-[0.7em] left-1.5 size-1.5 rounded-full',
                     accentBg[tone],
                   )}
                 />
@@ -81,43 +73,30 @@ function ReportBlockView({
     }
     case 'quote':
       return (
-        <blockquote className="relative py-6 pl-14 md:pl-16">
-          <span
-            aria-hidden="true"
-            className={cn(
-              'absolute top-0 left-0 font-serif text-[88px] leading-none',
-              textTone[tone],
-            )}
-          >
-            “
-          </span>
-          <p className="text-[clamp(24px,2.6vw,30px)] leading-snug font-medium tracking-[-0.025em] text-balance">
+        <blockquote className={cn('border-l-4 py-1 pl-4', borderTone[tone])}>
+          <p className="text-[19px] leading-snug font-semibold tracking-[-0.01em]">
             <ReportText text={block.text} />
           </p>
-          {block.cite && (
-            <footer className="text-ink-soft mt-4 font-mono text-xs tracking-[0.14em] uppercase">
-              — {block.cite}
-            </footer>
-          )}
+          {block.cite && <footer className="text-ink-soft mt-2 text-[14px]">— {block.cite}</footer>}
         </blockquote>
       );
     case 'callout':
       return (
         <aside
           className={cn(
-            'bg-ink/[0.04] rounded-card border-l-4 px-6 py-5 text-[17px]',
+            'bg-ink/[0.04] rounded-2xl border-l-4 px-4 py-3 text-[15px] leading-[1.5]',
             borderTone[block.tone ?? tone],
           )}
         >
-          {block.title && <p className="font-medium">{block.title}</p>}
-          <p className={cn('text-ink-soft', block.title && 'mt-1')}>
+          {block.title && <p className="font-bold">{block.title}</p>}
+          <p className={cn('text-ink-soft', block.title && 'mt-0.5')}>
             <ReportText text={block.text} />
           </p>
         </aside>
       );
     case 'code':
       return (
-        <pre className="bg-night text-cream rounded-card overflow-x-auto border border-white/10 p-6 font-mono text-sm leading-relaxed">
+        <pre className="bg-night text-cream overflow-x-auto rounded-2xl border border-white/10 p-4 font-mono text-[13px] leading-relaxed">
           <code data-lang={block.lang}>{block.code}</code>
         </pre>
       );
@@ -131,16 +110,16 @@ function ReportBlockView({
           role="region"
           aria-label={columns ? `Table: ${columns}` : 'Table'}
           tabIndex={0}
-          className="border-ink/10 rounded-card overflow-x-auto overscroll-x-contain border"
+          className="border-ink/10 overflow-x-auto overscroll-x-contain rounded-2xl border"
         >
-          <table className="w-full border-collapse text-left text-[16px] leading-snug">
+          <table className="w-full border-collapse text-left text-[14px] leading-snug">
             <thead>
               <tr className="bg-ink/[0.04]">
                 {block.header.map((h, c) => (
                   <th
                     key={c}
                     scope="col"
-                    className="text-ink-soft px-4 py-3 align-bottom font-mono text-xs font-normal tracking-[0.12em] uppercase"
+                    className="text-ink-soft px-3 py-2 align-bottom text-[13px] font-semibold"
                   >
                     <ReportText text={h} />
                   </th>
@@ -151,7 +130,7 @@ function ReportBlockView({
               {block.rows.map((row, r) => (
                 <tr key={r} className="border-ink/10 border-t">
                   {row.map((cell, c) => (
-                    <td key={c} className="min-w-[12ch] px-4 py-3 align-top">
+                    <td key={c} className="min-w-[12ch] px-3 py-2 align-top">
                       <ReportText text={cell} />
                     </td>
                   ))}
@@ -164,7 +143,7 @@ function ReportBlockView({
     }
     default:
       return (
-        <p className={cn(lead && 'text-[21px]')}>
+        <p className={cn(lead && 'text-[18px]')}>
           <ReportText text={block.text} />
         </p>
       );
@@ -172,7 +151,7 @@ function ReportBlockView({
 }
 
 /**
- * The chapters in the blog's 68ch reading column: numbered chapter heads (h2), subsections (h3),
+ * The chapters in the feed's reading column: numbered chapter heads (h2), subsections (h3),
  * the blog's block styles, plus numbered figures, data tables and `[n]` citations that jump to the
  * source list.
  */
@@ -180,24 +159,21 @@ export function ReportBody({ report, tone }: { report: CaseStudyReport; tone: Ac
   const ids = chapterIds(report);
   let figures = 0;
   return (
-    <div className="max-w-[68ch] space-y-6 text-[19px] leading-[1.8]">
+    <div className="space-y-5 text-[17px] leading-[1.65] break-words">
       {report.chapters.map((chapter, c) => {
         const id = ids[c] ?? chapter.id;
         const firstParagraph = c === 0 ? chapter.blocks.findIndex((b) => b.type === 'p') : -1;
         return (
-          <section key={id} aria-labelledby={id} className="space-y-6">
+          <section key={id} aria-labelledby={id} className="space-y-5">
             <h2
               id={id}
               className={cn(
-                'scroll-mt-28 text-2xl leading-tight font-medium tracking-[-0.03em] md:text-[32px]',
-                c > 0 && 'border-ink/10 border-t pt-10',
+                'scroll-mt-32 text-[22px] leading-tight font-extrabold tracking-[-0.01em]',
+                c > 0 && 'pt-4',
               )}
             >
-              <span
-                aria-hidden="true"
-                className={cn('mb-3 block font-mono text-xs tracking-[0.14em]', textTone[tone])}
-              >
-                {String(c + 1).padStart(2, '0')}
+              <span aria-hidden="true" className="text-ink-soft mr-2 tabular-nums">
+                {c + 1}.
               </span>
               {chapter.title}
             </h2>

@@ -1,12 +1,13 @@
-import { Button, Icon, Squiggle } from '@shimanto/ui';
+import { Icon } from '@shimanto/ui';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CommunityJoin } from '@/components/page/community-join';
-import { PageHero } from '@/components/page/page-hero';
-import { Section, SectionTitle } from '@/components/page/section';
+import type { ReactNode } from 'react';
+import { FeedBar, FeedHeading, FeedIntro, FeedPicture } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbSchema, textLink } from '@/components/page/feed-bits';
 import { SocialIcon } from '@/components/page/social-icon';
 import { musicChannel, youtubeChannel } from '@/content/catalog';
-import { formatAudience, socialProfiles } from '@/content/navigation';
+import { community, formatAudience, socialProfiles } from '@/content/navigation';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -16,137 +17,162 @@ export const metadata = pageMetadata({
   path: '/social',
 });
 
+/** A row that opens another site in a new tab; `rel` is kept as given (profiles use rel="me"). */
+function OutRow({
+  href,
+  rel = 'noopener',
+  lead,
+  title,
+  meta,
+  aside,
+  children,
+}: {
+  href: string;
+  rel?: string;
+  lead: ReactNode;
+  title: ReactNode;
+  meta?: ReactNode;
+  aside?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <article className="border-ink/10 hover:bg-ink/[0.02] relative flex gap-3 border-b px-4 py-3 transition-colors">
+      {lead}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="text-[15px] leading-snug font-bold">
+              <a
+                href={href}
+                rel={rel}
+                target="_blank"
+                className="after:absolute after:inset-0 hover:underline"
+              >
+                {title}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </h3>
+            {meta && <p className="text-ink-soft truncate text-[14px]">{meta}</p>}
+          </div>
+          <div className="flex shrink-0 items-center gap-2 text-[14px]">
+            {aside}
+            <Icon name="external" className="text-ink-soft size-4" />
+          </div>
+        </div>
+        {children}
+      </div>
+    </article>
+  );
+}
+
 export default function SocialPage() {
   const profiles = socialProfiles.filter((p) => p.href);
   return (
-    <main id="main">
-      <PageHero
-        art="megaphone"
-        eyebrow="Social universe"
-        stickers={profiles.map((p) => p.label)}
-        world="build"
-        crumbs={[{ label: 'Social Universe', href: '/social' }]}
-        title={
-          <>
-            Distributed everywhere. <Squiggle world="build">Owned</Squiggle> here.
-          </>
-        }
-        intro="Social media is where ideas travel. This site is where they live. Follow along wherever you already are."
-      />
+    <FeedPage
+      source="social-rail"
+      bar={<FeedBar title="Social Universe" subtitle={profiles.map((p) => p.label).join(' · ')} />}
+    >
+      <BreadcrumbSchema items={[{ label: 'Social Universe', href: '/social' }]} />
+      <FeedIntro>
+        <p className="font-bold">Distributed everywhere. Owned here.</p>
+        <p className="text-ink-soft">
+          Social media is where ideas travel. This site is where they live. Follow along wherever
+          you already are.
+        </p>
+      </FeedIntro>
 
-      <Section labelledBy="platforms-title">
-        <SectionTitle id="platforms-title" eyebrow="Platforms" title="Pick your feed." />
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2">
+      <section aria-labelledby="platforms-title">
+        <FeedHeading id="platforms-title">Pick your feed</FeedHeading>
+        <ul>
           {profiles.map((profile) => (
             <li key={profile.label}>
-              <a
+              <OutRow
                 href={profile.href!}
                 rel="me noopener"
-                target="_blank"
-                className="group border-ink/10 bg-paper hover:border-ink/25 rounded-card flex h-full items-center gap-5 border p-5 transition-[transform,border-color] duration-300 motion-safe:hover:-translate-y-0.5 md:p-6"
-              >
-                <SocialIcon platform={profile.label} className="size-14 rounded-2xl" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xl font-medium tracking-[-0.02em]">
-                    {profile.label}
-                  </span>
-                  <span className="text-ink-soft block truncate">{profile.handle}</span>
-                  {profile.audience && (
-                    <span className="mt-1 block text-sm font-medium">
-                      {formatAudience(profile.audience)}{' '}
-                      <span className="text-ink-soft font-normal">{profile.audienceLabel}</span>
+                lead={<SocialIcon platform={profile.label} className="size-10" />}
+                title={profile.label}
+                meta={profile.handle}
+                aside={
+                  profile.audience && (
+                    <span>
+                      <b className="font-bold">{formatAudience(profile.audience)}</b>{' '}
+                      <span className="text-ink-soft">{profile.audienceLabel}</span>
                     </span>
-                  )}
-                </span>
-                <span className="border-ink/15 group-hover:bg-ink group-hover:text-canvas grid size-11 shrink-0 place-items-center rounded-full border transition-colors">
-                  <Icon name="external" className="size-4" />
-                </span>
-                <span className="sr-only">(follow on {profile.label}, opens in a new tab)</span>
-              </a>
+                  )
+                }
+              />
             </li>
           ))}
         </ul>
-        <CommunityJoin className="mt-6" />
-      </Section>
+      </section>
 
-      <Section divided className="pb-32 md:pb-40" labelledBy="channels-title">
-        <SectionTitle
-          id="channels-title"
-          eyebrow="On YouTube"
-          title={
-            <>
-              Where the <Squiggle world="create">music</Squiggle> lives.
-            </>
-          }
-        />
-        <div className="mt-10 grid gap-4 md:grid-cols-2">
-          <a
-            href={musicChannel.url}
-            target="_blank"
-            rel="noopener"
-            className="group rounded-card relative block overflow-hidden"
-          >
-            <span className="relative block aspect-video">
-              <Image
-                src={`/music/${musicChannel.videos[0].id}.jpg`}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 50vw, 100vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+      <section aria-labelledby="community-title">
+        <FeedHeading id="community-title">Join {community.name}</FeedHeading>
+        <p className="text-ink-soft border-ink/10 border-b px-4 py-3 text-[15px]">
+          Community · free to join. {community.tagline}
+        </p>
+        <ul>
+          {community.links.map((link) => (
+            <li key={link.label}>
+              <OutRow
+                href={link.href}
+                lead={<SocialIcon platform={link.label} className="size-10" />}
+                title={link.label}
+                meta={`${link.kind} · ${link.handle}`}
+                aside={<span className="font-semibold">Join</span>}
               />
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent"
-              />
-            </span>
-            <span className="absolute inset-x-0 bottom-0 p-5 text-white md:p-6">
-              <span className="text-sm font-medium text-white/75">Now · {musicChannel.handle}</span>
-              <span className="mt-1 block text-2xl font-medium tracking-[-0.03em]">
-                {musicChannel.videos.length} music videos and counting
-              </span>
-            </span>
-            <span className="sr-only">(opens on YouTube)</span>
-          </a>
-          <Link
-            href="/work/mentosuncle"
-            className="group border-ink/10 bg-paper hover:border-ink/25 rounded-card flex flex-col justify-between gap-8 border p-6 transition-colors md:p-8"
-          >
-            <span className="flex items-center gap-4">
-              <Image
-                src={youtubeChannel.avatar}
-                alt=""
-                width={56}
-                height={56}
-                className="size-14 rounded-full"
-              />
-              <span>
-                <span className="text-ink-soft block text-sm font-medium">
-                  Before · {youtubeChannel.years}
-                </span>
-                <span className="block text-2xl font-medium tracking-[-0.03em]">
-                  {youtubeChannel.name}
-                </span>
-              </span>
-            </span>
-            <span className="grid grid-cols-3 gap-4">
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="channels-title">
+        <FeedHeading id="channels-title">Where the music lives</FeedHeading>
+        <OutRow
+          href={musicChannel.url}
+          lead={<SocialIcon platform="YouTube" className="size-10" />}
+          title={musicChannel.name}
+          meta={`Now · ${musicChannel.handle}`}
+        >
+          <p className="mt-1 text-[15px]">{musicChannel.videos.length} music videos and counting</p>
+          <FeedPicture src={`/music/${musicChannel.videos[0].id}.jpg`} />
+        </OutRow>
+        <article className="border-ink/10 hover:bg-ink/[0.02] relative flex gap-3 border-b px-4 py-3 transition-colors">
+          <Image
+            src={youtubeChannel.avatar}
+            alt=""
+            width={40}
+            height={40}
+            className="size-10 shrink-0 rounded-full"
+          />
+          <div className="min-w-0 flex-1">
+            <h3 className="text-[15px] leading-snug font-bold">
+              <Link
+                href="/work/mentosuncle"
+                className="after:absolute after:inset-0 hover:underline"
+              >
+                {youtubeChannel.name}
+              </Link>
+            </h3>
+            <p className="text-ink-soft text-[14px]">Before · {youtubeChannel.years}</p>
+            <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 text-[15px]">
               {youtubeChannel.stats.map((stat) => (
-                <span key={stat.label}>
-                  <span className="block text-3xl font-medium tracking-tighter">{stat.value}</span>
-                  <span className="text-ink-soft block text-sm">{stat.label}</span>
-                </span>
+                <li key={stat.label}>
+                  <b className="font-bold">{stat.value}</b>{' '}
+                  <span className="text-ink-soft">{stat.label}</span>
+                </li>
               ))}
-            </span>
-            <span className="font-medium underline decoration-1 underline-offset-[6px] group-hover:decoration-2">
-              Read the story →
-            </span>
-          </Link>
-        </div>
-        <div className="mt-10">
-          <Button href="/creative" variant="text">
-            Watch the music in the creative archive →
-          </Button>
-        </div>
-      </Section>
-    </main>
+            </ul>
+            <p className="mt-1.5 text-[15px] font-semibold">Read the story →</p>
+          </div>
+        </article>
+      </section>
+
+      <p className="px-4 py-5 text-[15px]">
+        <Link href="/creative" className={textLink}>
+          Watch the music in the creative archive
+        </Link>
+      </p>
+    </FeedPage>
   );
 }

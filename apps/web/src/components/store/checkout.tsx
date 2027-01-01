@@ -206,12 +206,14 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
   if (!items.length) {
     return (
       <div className="mx-auto max-w-xl text-center">
-        <div className="mx-auto w-48">
+        <div className="mx-auto w-32">
           <Spot name="package" />
         </div>
-        <h1 className="mt-6 text-4xl font-medium tracking-[-0.04em]">Your cart is empty</h1>
+        <h1 className="mt-4 text-[24px] leading-tight font-extrabold tracking-[-0.02em]">
+          Your cart is empty
+        </h1>
         <p className="text-ink-soft mt-3">Pick something from the store to check out.</p>
-        <Button href="/products" className="mt-8">
+        <Button href="/products" className="mt-6">
           Browse the store
         </Button>
       </div>
@@ -265,7 +267,7 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
               <Icon name="arrowLeft" className="size-4" />
               Back
             </button>
-            <h1 className="mt-3 text-[clamp(32px,4.5vw,52px)] leading-[1.02] font-medium tracking-[-0.045em]">
+            <h1 className="mt-2 text-[26px] leading-tight font-extrabold tracking-[-0.02em]">
               {free ? 'Claim it in a minute.' : 'Almost yours.'}
             </h1>
           </div>
@@ -286,7 +288,7 @@ export function Checkout({ slugs, embedded = false }: { slugs?: string[]; embedd
       <div
         className={cn(
           'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(340px,420px)] lg:gap-12',
-          !embedded && 'mt-8 lg:mt-10',
+          !embedded && 'mt-6',
         )}
       >
         <aside className={cn('lg:sticky lg:order-2', embedded ? 'lg:top-0' : 'lg:top-28')}>

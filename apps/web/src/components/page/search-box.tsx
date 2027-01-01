@@ -32,10 +32,10 @@ export function SearchBox({
       <label htmlFor={inputId} className="sr-only">
         Search the site
       </label>
-      <div className="border-ink/20 rounded-pill flex items-center gap-3 border px-5 py-3.5 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-[var(--signal)]">
+      <div className="border-ink/20 rounded-pill bg-ink/[0.04] flex items-center gap-3 border px-4 py-2.5 focus-within:outline-3 focus-within:outline-offset-3 focus-within:outline-[var(--signal)]">
         <svg
           viewBox="0 0 24 24"
-          className="text-ink-soft size-6 shrink-0"
+          className="text-ink-soft size-5 shrink-0"
           fill="none"
           aria-hidden="true"
         >
@@ -49,25 +49,25 @@ export function SearchBox({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Ventures, products, notes, skills…"
-          className="placeholder:text-ink-soft/70 min-w-0 flex-1 bg-transparent text-lg outline-none focus-visible:shadow-none focus-visible:outline-none md:text-xl"
+          className="placeholder:text-ink-soft/70 min-w-0 flex-1 bg-transparent text-[15px] outline-none focus-visible:shadow-none focus-visible:outline-none"
         />
       </div>
 
-      <p aria-live="polite" className="text-ink-soft mt-6 text-sm">
+      <p aria-live="polite" className="text-ink-soft mt-3 text-[13px]">
         {deferred
           ? `${results.length} result${results.length === 1 ? '' : 's'}`
           : 'Start typing to search'}
       </p>
 
       {results.length > 0 && (
-        <ul className="border-ink/10 mt-4 border-b">
+        <ul className="border-ink/10 mt-2 border-b">
           {results.map((doc) => (
             <li key={`${doc.kind}-${doc.href}-${doc.title}`}>
               <Link
                 href={doc.href}
-                className="group border-ink/10 flex items-center justify-between gap-4 border-t py-4"
+                className="group border-ink/10 flex items-center justify-between gap-4 border-t py-3"
               >
-                <span className="text-lg font-medium group-hover:underline">{doc.title}</span>
+                <span className="text-[15px] font-bold group-hover:underline">{doc.title}</span>
                 <Chip className="shrink-0">{doc.kind}</Chip>
               </Link>
             </li>
@@ -76,9 +76,12 @@ export function SearchBox({
       )}
 
       {deferred && results.length === 0 && (
-        <p className="mt-4 text-lg">
+        <p className="mt-3 text-[15px]">
           Nothing matches &ldquo;{deferred}&rdquo;. Try a venture name, or{' '}
-          <Link href="/collaborate" className="font-medium underline underline-offset-4">
+          <Link
+            href="/collaborate"
+            className="decoration-build font-semibold underline underline-offset-4"
+          >
             ask me directly
           </Link>
           .

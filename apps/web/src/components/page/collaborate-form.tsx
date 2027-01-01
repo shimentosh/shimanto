@@ -1,9 +1,10 @@
 'use client';
 
 import { BUDGET_RANGES, type LeadIntent, TIMELINES } from '@shimanto/types';
-import { type Accent, Button, accentBg, cn } from '@shimanto/ui';
+import { type Accent, accentBg, cn } from '@shimanto/ui';
 import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { submitLead } from '@/app/collaborate/actions';
+import { FeedButton } from '@/components/feed/feed';
 
 export type PublicIntent = Exclude<LeadIntent, 'SUPPORT' | 'UNPAID_ORDER'>;
 
@@ -77,7 +78,7 @@ const empty: Fields = {
 };
 
 const inputClass =
-  'border-ink/15 placeholder:text-ink-soft/70 rounded-button w-full border bg-transparent px-4 py-3 text-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--signal)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--create)]';
+  'border-ink/15 placeholder:text-ink-soft/70 rounded-xl w-full border bg-transparent px-3.5 py-2.5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-[var(--signal)] aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-[var(--create)]';
 
 /**
  * Intent-based multi-step lead form (brief §5 /collaborate): intent → details → project → send.
@@ -158,31 +159,35 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
 
   if (done) {
     return (
-      <div className="border-ink/15 rounded-card relative isolate overflow-hidden border p-8 text-center md:p-16">
+      <div className="relative isolate overflow-hidden px-4 py-10 text-center">
         <Confetti />
-        <h2 ref={headingRef} tabIndex={-1} className="text-h2 font-medium outline-none">
+        <h2
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-[22px] leading-tight font-extrabold tracking-[-0.01em] outline-none"
+        >
           Message received.
         </h2>
-        <p className="mx-auto mt-6 max-w-[40ch] text-xl">
+        <p className="text-ink-soft mx-auto mt-2 max-w-[44ch] text-[15px] leading-[1.5]">
           Thanks, {fields.name.split(' ')[0]}. A confirmation is on its way to {fields.email}, and I
           reply to every real message personally.
         </p>
-        <div className="mt-10 flex justify-center">
-          <Button href="/work">Explore the work meanwhile</Button>
+        <div className="mt-5 flex justify-center">
+          <FeedButton href="/work">Explore the work meanwhile</FeedButton>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="border-ink/15 rounded-card border p-6 md:p-10">
+    <div className="px-4 py-4">
       <ol aria-label="Progress" className="flex flex-wrap items-center gap-2">
         {steps.map((label, i) => (
           <li
             key={label}
             aria-current={i === step ? 'step' : undefined}
             className={cn(
-              'rounded-pill px-3 py-1 font-mono text-xs tracking-[0.14em] uppercase',
+              'rounded-pill px-2.5 py-0.5 text-[13px] font-medium',
               i === step
                 ? 'bg-ink text-canvas'
                 : i < step
@@ -203,7 +208,7 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
           if (step === 1 && validateDetails()) setStep(2);
           else if (step === lastStep) submit();
         }}
-        className="mt-8"
+        className="mt-5"
       >
         {/* Honeypot: hidden from people and assistive tech. */}
         <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -224,17 +229,17 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
               <h2
                 ref={headingRef}
                 tabIndex={-1}
-                className="text-3xl font-medium tracking-[-0.03em] outline-none md:text-4xl"
+                className="text-[20px] leading-tight font-extrabold tracking-[-0.01em] outline-none"
               >
                 What brings you here?
               </h2>
             </legend>
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
               {intents.map((option) => (
                 <label
                   key={option.id}
                   className={cn(
-                    'rounded-card group relative flex cursor-pointer items-start gap-4 border p-5 transition-colors',
+                    'group relative flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--signal)]',
                     intent === option.id
                       ? 'bg-ink text-canvas border-transparent'
                       : 'border-ink/15 hover:border-ink/40',
@@ -253,11 +258,11 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
                   />
                   <span
                     aria-hidden="true"
-                    className={cn('mt-1.5 size-3 shrink-0 rounded-full', accentBg[option.tone])}
+                    className={cn('mt-1.5 size-2.5 shrink-0 rounded-full', accentBg[option.tone])}
                   />
                   <span>
-                    <span className="block text-lg font-medium">{option.label}</span>
-                    <span className="block text-sm opacity-70">{option.note}</span>
+                    <span className="block text-[15px] font-bold">{option.label}</span>
+                    <span className="block text-[13px] opacity-70">{option.note}</span>
                   </span>
                 </label>
               ))}
@@ -270,11 +275,11 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
             <h2
               ref={headingRef}
               tabIndex={-1}
-              className="text-3xl font-medium tracking-[-0.03em] outline-none md:text-4xl"
+              className="text-[20px] leading-tight font-extrabold tracking-[-0.01em] outline-none"
             >
               Who am I talking to?
             </h2>
-            <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label="Name" error={errors.name} htmlFor={`${formId}-name`}>
                 <input
                   id={`${formId}-name`}
@@ -301,7 +306,7 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
               <Field
                 label="Company (optional)"
                 htmlFor={`${formId}-company`}
-                className="md:col-span-2"
+                className="sm:col-span-2"
               >
                 <input
                   id={`${formId}-company`}
@@ -320,12 +325,12 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
             <h2
               ref={headingRef}
               tabIndex={-1}
-              className="text-3xl font-medium tracking-[-0.03em] outline-none md:text-4xl"
+              className="text-[20px] leading-tight font-extrabold tracking-[-0.01em] outline-none"
             >
               {needsProject ? 'Tell me about the project.' : 'What’s on your mind?'}
             </h2>
             {needsProject && (
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
+              <div className="mt-4 grid gap-4">
                 <ChoiceGroup
                   legend="Budget range"
                   options={BUDGET_RANGES}
@@ -344,7 +349,7 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
               label="Message"
               error={errors.message}
               htmlFor={`${formId}-message`}
-              className="mt-6"
+              className="mt-4"
             >
               <textarea
                 id={`${formId}-message`}
@@ -361,23 +366,30 @@ export function CollaborateForm({ initialIntent }: { initialIntent?: PublicInten
         )}
 
         {formError && (
-          <p role="alert" className="bg-create on-world rounded-button mt-6 px-4 py-3 font-medium">
+          <p
+            role="alert"
+            className="bg-create on-world mt-4 rounded-xl px-4 py-2.5 text-[15px] font-medium"
+          >
             {formError}
           </p>
         )}
 
         {step > 0 && (
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => setStep((s) => s - 1)}
-              className="font-medium underline decoration-2 underline-offset-[6px]"
+              className="decoration-build text-[15px] font-semibold underline decoration-2 underline-offset-4"
             >
               ‹ Back
             </button>
-            <Button type="submit" disabled={pending}>
+            <button
+              type="submit"
+              disabled={pending}
+              className="bg-ink text-canvas rounded-pill inline-flex h-9 items-center px-4 text-[15px] font-bold transition-opacity hover:opacity-90 disabled:opacity-50"
+            >
               {step === lastStep ? (pending ? 'Sending…' : 'Send message') : 'Continue'}
-            </Button>
+            </button>
           </div>
         )}
       </form>
@@ -400,12 +412,12 @@ function Field({
 }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="mb-2 block font-medium">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[14px] font-semibold">
         {label}
       </label>
       {children}
       {error && (
-        <p id={`${htmlFor}-err`} className="mt-2 text-sm font-medium text-[var(--create)]">
+        <p id={`${htmlFor}-err`} className="mt-1.5 text-[13px] font-medium text-[var(--create)]">
           {error}
         </p>
       )}
@@ -426,15 +438,15 @@ function ChoiceGroup({
 }) {
   return (
     <fieldset>
-      <legend className="mb-3 font-medium">
+      <legend className="mb-2 text-[14px] font-semibold">
         {legend} <span className="text-ink-soft font-normal">(optional)</span>
       </legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {options.map((option) => (
           <label
             key={option}
             className={cn(
-              'rounded-pill cursor-pointer border px-4 py-2 text-sm font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--signal)]',
+              'rounded-pill cursor-pointer border px-3 py-1 text-[13px] font-medium transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--signal)]',
               value === option
                 ? 'bg-ink text-canvas border-transparent'
                 : 'border-ink/15 hover:border-ink/40',

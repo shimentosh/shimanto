@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 
 /** Pages that bring their own header and footer: ad landings (Content OS, ClientOS) and the bio
  * link page. */
-const STANDALONE = ['/content-os', '/clientos', '/links'];
+const STANDALONE = ['/content-os', '/clientos', '/bio'];
 
 export function isStandalone(pathname: string | null): boolean {
   return (

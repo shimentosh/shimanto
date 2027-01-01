@@ -1,4 +1,4 @@
-import { Section, SectionTitle } from '@/components/page/section';
+import { FeedHeading } from '@/components/feed/feed';
 import { getProductReviews } from '@/lib/reviews';
 import { ReviewGrid, ReviewSummary, englishReviewLabels } from './review-list';
 
@@ -11,16 +11,20 @@ export async function ProductReviews({ slug }: { slug: string }) {
   const data = await getProductReviews(slug);
   if (data.count === 0) return null;
   return (
-    <Section divided labelledBy="reviews-title">
-      <SectionTitle id="reviews-title" eyebrow="Reviews" title="What people say." />
-      <div className="mt-10 grid gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:items-start lg:gap-8">
-        <ReviewSummary data={data} labels={englishReviewLabels} className="lg:sticky lg:top-24" />
+    <section aria-labelledby="reviews-title">
+      <FeedHeading id="reviews-title">What people say</FeedHeading>
+      <div className="border-ink/10 grid gap-3 border-b px-4 py-4">
+        <ReviewSummary
+          data={data}
+          labels={englishReviewLabels}
+          className="rounded-2xl p-4 md:p-5 [&>div:first-child>p:first-child]:text-[40px]"
+        />
         <ReviewGrid
           reviews={data.reviews}
           labels={englishReviewLabels}
-          className="md:columns-2 xl:columns-2"
+          className="columns-1 md:columns-1 xl:columns-1 [&>figure]:mb-3 [&>figure]:rounded-2xl [&>figure]:p-4 md:[&>figure]:p-5"
         />
       </div>
-    </Section>
+    </section>
   );
 }

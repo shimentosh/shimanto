@@ -21,7 +21,7 @@ const kindLabel: Record<string, string> = {
 export function ReportFigure({
   figure,
   number,
-  sizes = '(min-width: 1024px) 760px, 100vw',
+  sizes = '(min-width: 640px) 608px, 100vw',
   cover = false,
 }: {
   figure: Figure;
@@ -35,8 +35,8 @@ export function ReportFigure({
   const remote = /^(https?:)?\/\//.test(figure.src);
   const label = Object.hasOwn(kindLabel, figure.kind) ? kindLabel[figure.kind] : 'Figure';
   return (
-    <figure className="my-10">
-      <div className="border-ink/10 rounded-card overflow-hidden border">
+    <figure className={cover ? 'mt-3' : 'my-6'}>
+      <div className="border-ink/10 overflow-hidden rounded-2xl border">
         <Image
           src={figure.src}
           // Publishing OS requires alt text before publishing; a draft may not have it yet.
@@ -51,14 +51,14 @@ export function ReportFigure({
         />
       </div>
       {(figure.caption || figure.credit) && (
-        <figcaption className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[15px] leading-snug">
-          <span className="text-ink-soft font-mono text-xs tracking-[0.14em] uppercase">
+        <figcaption className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[14px] leading-snug">
+          <span className="text-ink-soft font-semibold">
             {label}
             {number !== undefined && ` ${number}`}
           </span>
           <span className="min-w-0 flex-1 wrap-break-word">{figure.caption}</span>
           {figure.credit && (
-            <span className="text-ink-soft min-w-0 basis-full font-mono text-xs wrap-anywhere">
+            <span className="text-ink-soft min-w-0 basis-full text-[13px] wrap-anywhere">
               {figure.credit}
             </span>
           )}

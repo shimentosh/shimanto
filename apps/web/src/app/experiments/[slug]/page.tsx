@@ -37,37 +37,36 @@ export default async function ExperimentPage({ params }: Props) {
   const next = experiments[index + 1];
 
   return (
-    <main id="main">
-      <ArticleLayout
-        entry={experiment}
-        eyebrow="Experiment"
-        tone={stage?.tone ?? 'create'}
-        url={absoluteUrl(`/experiments/${experiment.slug}`)}
-        badges={
-          stage && (
-            <Chip variant="status" tone={stage.tone}>
-              {stage.label}
-            </Chip>
-          )
-        }
-        crumbs={[
-          { label: 'Experiments', href: '/experiments' },
-          { label: experiment.title, href: `/experiments/${experiment.slug}` },
-        ]}
-        after={
-          experiment.lesson && (
-            <aside className="bg-create on-world rounded-card p-8">
-              <p className="font-mono text-xs tracking-[0.2em] uppercase">What I learned</p>
-              <p className="mt-3 text-2xl leading-snug font-medium">{experiment.lesson}</p>
-            </aside>
-          )
-        }
-        related={<RelatedPosts posts={postsIn(['AI', 'Product building'])} />}
-        prev={prev && { href: `/experiments/${prev.slug}`, title: prev.title }}
-        next={next && { href: `/experiments/${next.slug}`, title: next.title }}
-        backHref="/experiments"
-        backLabel="All experiments"
-      />
-    </main>
+    <ArticleLayout
+      entry={experiment}
+      eyebrow="Experiment"
+      tone={stage?.tone ?? 'create'}
+      url={absoluteUrl(`/experiments/${experiment.slug}`)}
+      source="experiments-rail"
+      badges={
+        stage && (
+          <Chip variant="status" tone={stage.tone}>
+            {stage.label}
+          </Chip>
+        )
+      }
+      crumbs={[
+        { label: 'Experiments', href: '/experiments' },
+        { label: experiment.title, href: `/experiments/${experiment.slug}` },
+      ]}
+      after={
+        experiment.lesson && (
+          <aside className="border-create bg-ink/[0.04] rounded-2xl border-l-4 px-4 py-3">
+            <p className="text-ink-soft text-[14px] font-bold">What I learned</p>
+            <p className="mt-0.5 text-[17px] leading-snug font-semibold">{experiment.lesson}</p>
+          </aside>
+        )
+      }
+      related={<RelatedPosts posts={postsIn(['AI', 'Product building'])} />}
+      prev={prev && { href: `/experiments/${prev.slug}`, title: prev.title }}
+      next={next && { href: `/experiments/${next.slug}`, title: next.title }}
+      backHref="/experiments"
+      backLabel="All experiments"
+    />
   );
 }

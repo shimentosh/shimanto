@@ -26,6 +26,8 @@ const nextConfig: NextConfig = {
       { source: '/bn/checkout/:path*', destination: '/checkout/:path*', permanent: false },
       // The ClientOS lifetime-deal page moved from /clientos/bd/v2 to /clientos/bd; ads keep working.
       { source: '/clientos/bd/v2', destination: '/clientos/bd', permanent: false },
+      // The link-in-bio page moved from /links to /bio; links already in bios keep working.
+      { source: '/links', destination: '/bio', permanent: true },
     ];
   },
 };

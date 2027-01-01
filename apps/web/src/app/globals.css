@@ -949,7 +949,7 @@ body:has(main.clos-v2) {
   --paper: #0f0f10;
 }
 
-/* The bio link page (app/links): drifting aurora, a staggered rise, a sheen across the featured link. */
+/* The bio link page (app/bio): drifting aurora, a staggered rise, a sheen across the featured link. */
 @media (prefers-reduced-motion: no-preference) {
   .links-blob {
     animation: links-drift 18s ease-in-out infinite alternate;

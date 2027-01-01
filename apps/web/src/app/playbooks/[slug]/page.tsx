@@ -1,18 +1,19 @@
-import { Button, Container, accentBg, cn } from '@shimanto/ui';
+import { accentBg, cn } from '@shimanto/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { PostRow } from '@/components/blog/post-row';
 import { ReadingProgress } from '@/components/blog/reading-progress';
-import { RelatedPosts } from '@/components/blog/related-posts';
 import { ShareLinks } from '@/components/blog/share-links';
-import { ArticleBody, AuthorCard, formatDate } from '@/components/page/article';
-import { Breadcrumbs } from '@/components/page/breadcrumbs';
+import { FeedBar, FeedButton, FeedHeading, FeedTabs } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { ArticleBody, formatDate } from '@/components/page/article';
 import { JsonLd } from '@/components/page/json-ld';
-import { Toc } from '@/components/page/toc';
-import { PlaybookCard } from '@/components/playbook/playbook-card';
 import { PlaybookChecklist } from '@/components/playbook/playbook-checklist';
+import { PlaybookRow } from '@/components/playbook/playbook-row';
 import { PlaybookSteps } from '@/components/playbook/playbook-steps';
 import { TemplateDownloads } from '@/components/playbook/template-downloads';
+import { Avatar, Verified } from '@/components/timeline/meta';
 import { playbooks } from '@/content/playbooks';
 import { postsIn } from '@/lib/blog';
 import {
@@ -63,13 +64,15 @@ export default async function PlaybookPage({ params }: Props) {
   const newer = all[index - 1];
   const older = all[index + 1];
   const related = relatedPlaybooks(playbook);
+  const posts = postsIn(relatedTopics[playbook.category] ?? ['Automation']);
   const url = absoluteUrl(`/playbooks/${playbook.slug}`);
+  const templates = playbook.templates.length;
 
   const sections = [
-    { id: 'overview', text: 'Overview' },
-    { id: 'steps', text: 'The steps' },
-    { id: 'checklist', text: 'Checklist' },
-    ...(playbook.templates.length ? [{ id: 'templates', text: 'Templates' }] : []),
+    { href: '#overview', label: 'Overview' },
+    { href: '#steps', label: 'Steps', count: playbook.steps.length },
+    { href: '#checklist', label: 'Checklist' },
+    ...(templates ? [{ href: '#templates', label: 'Templates', count: templates }] : []),
   ];
 
   const facts = [
@@ -79,8 +82,23 @@ export default async function PlaybookPage({ params }: Props) {
     { term: 'Level', value: playbook.level },
   ];
 
+  // Below the sticky bar and its tabs.
+  const anchor = 'scroll-mt-44 lg:scroll-mt-28';
+
   return (
-    <main id="main">
+    <FeedPage
+      source="playbook-rail"
+      bar={
+        <FeedBar
+          as="p"
+          back="/playbooks"
+          title="Playbook"
+          subtitle={`${playbook.category} · ${stepCount(playbook)} · ${playbook.time}`}
+        >
+          <FeedTabs label="On this page" items={sections} />
+        </FeedBar>
+      }
+    >
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -102,225 +120,213 @@ export default async function PlaybookPage({ params }: Props) {
       />
       <ReadingProgress targetId="playbook-body" tone={tone} />
 
-      {/* Header */}
-      <header className="pt-28 md:pt-36 lg:pt-12">
-        <Container>
-          <Breadcrumbs
-            items={[
-              { label: 'Playbooks', href: '/playbooks' },
-              { label: playbook.title, href: `/playbooks/${playbook.slug}` },
-            ]}
-          />
-          <div className="mt-10 max-w-3xl">
-            <p className="text-ink-soft flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
-              <span className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className={cn('size-2 rounded-full', accentBg[tone])} />
-                {playbook.category}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>{stepCount(playbook)}</span>
-              {playbook.templates.length > 0 && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {playbook.templates.length} template
-                    {playbook.templates.length === 1 ? '' : 's'}
-                  </span>
-                </>
-              )}
-            </p>
-            <h1 className="mt-4 text-[clamp(36px,5vw,60px)] leading-[1.04] font-medium tracking-[-0.045em] text-balance">
-              {playbook.title}
-            </h1>
-            <p className="text-ink-soft mt-5 text-lg leading-relaxed md:text-xl">
-              {playbook.summary}
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Button href="#steps">Start the playbook</Button>
-              {playbook.templates[0] && (
-                <a
-                  href={templateHref(playbook, playbook.templates[0])}
-                  download={playbook.templates[0].file}
-                  className="border-ink/20 hover:border-ink/50 rounded-pill inline-flex items-center gap-2 border px-5 py-2.5 font-medium transition-colors"
-                >
-                  Download the template ↓
-                </a>
-              )}
-            </div>
-          </div>
-
-          <dl className="border-ink/10 mt-12 grid gap-6 border-y py-6 sm:grid-cols-2 lg:grid-cols-4">
-            {facts.map((fact) => (
-              <div key={fact.term}>
-                <dt className="text-ink-soft text-sm">{fact.term}</dt>
-                <dd className="mt-1 font-medium">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="text-ink-soft mt-4 text-sm">
-            <span className="text-ink font-medium">Tools:</span> {playbook.tools.join(' · ')}
+      {/* Header, like the top of a post: who wrote it, the title, what you get */}
+      <header className="border-ink/10 border-b px-4 pt-3 pb-4">
+        <div className="flex items-center gap-3">
+          <Avatar size={40} />
+          <p className="min-w-0 text-[15px] leading-tight">
+            <span className="flex items-center gap-1 font-bold">
+              {site.name} <Verified />
+            </span>
+            <span className="text-ink-soft block text-[14px]">
+              <time dateTime={playbook.publishedAt}>{formatDate(playbook.publishedAt)}</time>
+            </span>
           </p>
-        </Container>
+        </div>
+        <p className="text-ink-soft mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className={cn('size-2 rounded-full', accentBg[tone])} />
+            {playbook.category}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>{stepCount(playbook)}</span>
+          {templates > 0 && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>
+                {templates} template{templates === 1 ? '' : 's'}
+              </span>
+            </>
+          )}
+        </p>
+        <h1 className="mt-1.5 text-[24px] leading-tight font-extrabold tracking-[-0.02em] text-balance">
+          {playbook.title}
+        </h1>
+        <p className="text-ink-soft mt-1.5 text-[15px] leading-[1.5]">{playbook.summary}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <FeedButton href="#steps">Start the playbook</FeedButton>
+          {playbook.templates[0] && (
+            <a
+              href={templateHref(playbook, playbook.templates[0])}
+              download={playbook.templates[0].file}
+              className="border-ink/25 hover:bg-ink/5 rounded-pill inline-flex h-9 items-center gap-1.5 border px-4 text-[15px] font-bold transition-colors"
+            >
+              Download the template ↓
+            </a>
+          )}
+        </div>
+
+        <dl className="border-ink/10 mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-4">
+          {facts.map((fact) => (
+            <div key={fact.term} className="min-w-0">
+              <dt className="text-ink-soft text-[13px]">{fact.term}</dt>
+              <dd className="text-[15px] leading-snug font-medium">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="text-ink-soft mt-3 text-[14px]">
+          <span className="text-ink font-medium">Tools:</span> {playbook.tools.join(' · ')}
+        </p>
       </header>
 
-      <Container className="mt-14 md:mt-16">
-        <div className="grid gap-12 lg:grid-cols-[1fr_220px] lg:gap-16">
-          <div id="playbook-body" className="min-w-0">
-            <section id="overview" aria-labelledby="overview-title" className="scroll-mt-28">
-              <h2 id="overview-title" className="text-ink-soft text-sm font-medium">
-                Overview
-              </h2>
-              <div className="mt-4">
-                <ArticleBody blocks={playbook.body} tone={tone} />
-              </div>
-            </section>
-
-            <section
-              id="steps"
-              aria-labelledby="steps-title"
-              className="border-ink/10 mt-16 scroll-mt-28 border-t pt-12"
-            >
-              <p className="text-ink-soft text-sm font-medium">
-                {stepCount(playbook)} · {playbook.time}
-              </p>
-              <h2
-                id="steps-title"
-                className="mt-2 text-2xl font-medium tracking-[-0.03em] md:text-4xl"
-              >
-                The steps
-              </h2>
-              <div className="mt-10">
-                <PlaybookSteps steps={playbook.steps} tone={tone} />
-              </div>
-            </section>
-
-            <section
-              id="checklist"
-              aria-labelledby="checklist-title"
-              className="border-ink/10 mt-16 scroll-mt-28 border-t pt-12"
-            >
-              <p className="text-ink-soft text-sm font-medium">Before you call it done</p>
-              <h2
-                id="checklist-title"
-                className="mt-2 text-2xl font-medium tracking-[-0.03em] md:text-4xl"
-              >
-                The checklist
-              </h2>
-              <div className="mt-8">
-                <PlaybookChecklist slug={playbook.slug} items={playbook.checklist} tone={tone} />
-              </div>
-            </section>
-
-            {playbook.templates.length > 0 && (
-              <section
-                id="templates"
-                aria-labelledby="templates-title"
-                className="border-ink/10 mt-16 scroll-mt-28 border-t pt-12"
-              >
-                <p className="text-ink-soft text-sm font-medium">Free to download</p>
-                <h2
-                  id="templates-title"
-                  className="mt-2 text-2xl font-medium tracking-[-0.03em] md:text-4xl"
-                >
-                  Templates
-                </h2>
-                <div className="mt-8">
-                  <TemplateDownloads playbook={playbook} tone={tone} />
-                </div>
-              </section>
-            )}
-
-            <div className="border-ink/10 mt-16 flex flex-wrap items-center justify-between gap-6 border-t pt-10">
-              <div>
-                <p className="text-ink-soft text-sm font-medium">Use this playbook</p>
-                <p className="mt-1 max-w-[30ch] text-xl leading-snug font-medium md:text-2xl">
-                  Want it running in your business, not just on paper?
-                </p>
-              </div>
-              <Button href="/collaborate?intent=CONSULTING" variant="secondary">
-                Set it up with me
-              </Button>
-            </div>
-
-            <div className="max-w-[68ch]">
-              <AuthorCard tone={tone} />
-            </div>
+      <div id="playbook-body">
+        <section id="overview" aria-labelledby="overview-title" className={anchor}>
+          <FeedHeading id="overview-title">Overview</FeedHeading>
+          <div className="border-ink/10 border-b px-4 py-4">
+            <ArticleBody blocks={playbook.body} tone={tone} />
           </div>
+        </section>
 
-          <aside>
-            <div className="space-y-10 lg:sticky lg:top-28">
-              <div className="hidden lg:block">
-                <Toc headings={sections} />
-              </div>
-              <ShareLinks url={url} title={playbook.title} />
-              <p className="text-ink-soft text-sm">
-                Published{' '}
-                <time dateTime={playbook.publishedAt}>{formatDate(playbook.publishedAt)}</time>
-              </p>
-            </div>
-          </aside>
-        </div>
-
-        {(older || newer) && (
-          <nav
-            aria-label="More playbooks"
-            className="border-ink/10 mt-20 grid gap-8 border-t pt-10 md:grid-cols-2"
+        <section id="steps" aria-labelledby="steps-title" className={anchor}>
+          <FeedHeading
+            id="steps-title"
+            action={
+              <span className="text-ink-soft text-[14px] font-normal">
+                {stepCount(playbook)} · {playbook.time}
+              </span>
+            }
           >
-            {older ? (
-              <Link href={`/playbooks/${older.slug}`} className="group block">
-                <span className="text-ink-soft text-sm">← Older</span>
-                <span className="mt-2 block text-xl leading-snug font-medium group-hover:underline">
-                  {older.title}
-                </span>
-              </Link>
-            ) : (
-              <span />
-            )}
-            {newer && (
-              <Link href={`/playbooks/${newer.slug}`} className="group block md:text-right">
-                <span className="text-ink-soft text-sm">Newer →</span>
-                <span className="mt-2 block text-xl leading-snug font-medium group-hover:underline">
-                  {newer.title}
-                </span>
-              </Link>
-            )}
-          </nav>
-        )}
+            The steps
+          </FeedHeading>
+          <div className="border-ink/10 border-b px-4 py-4">
+            <PlaybookSteps steps={playbook.steps} tone={tone} />
+          </div>
+        </section>
 
-        {related.length > 0 && (
-          <section aria-labelledby="related-title" className="border-ink/10 mt-20 border-t pt-12">
-            <div className="flex flex-wrap items-end justify-between gap-6">
-              <div>
-                <p className="text-ink-soft text-sm font-medium">Keep building</p>
-                <h2
-                  id="related-title"
-                  className="mt-2 text-2xl font-medium tracking-[-0.03em] md:text-4xl"
-                >
-                  More playbooks.
-                </h2>
-              </div>
-              <Button href="/playbooks" variant="text">
-                All playbooks →
-              </Button>
-            </div>
-            <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((p) => (
-                <li key={p.slug}>
-                  <PlaybookCard playbook={p} />
-                </li>
-              ))}
-            </ul>
+        <section id="checklist" aria-labelledby="checklist-title" className={anchor}>
+          <FeedHeading
+            id="checklist-title"
+            action={
+              <span className="text-ink-soft text-[14px] font-normal">Before you call it done</span>
+            }
+          >
+            The checklist
+          </FeedHeading>
+          <div className="border-ink/10 border-b px-4 py-4">
+            <PlaybookChecklist slug={playbook.slug} items={playbook.checklist} tone={tone} />
+          </div>
+        </section>
+
+        {templates > 0 && (
+          <section id="templates" aria-labelledby="templates-title" className={anchor}>
+            <FeedHeading
+              id="templates-title"
+              action={
+                <span className="text-ink-soft text-[14px] font-normal">Free to download</span>
+              }
+            >
+              Templates
+            </FeedHeading>
+            <TemplateDownloads playbook={playbook} tone={tone} />
           </section>
         )}
+      </div>
 
-        <div className="pb-24 md:pb-32">
-          <RelatedPosts
-            posts={postsIn(relatedTopics[playbook.category] ?? ['Automation'])}
-            title="Read the thinking behind it."
-            className="mt-20"
-          />
+      <div className="border-ink/10 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-4">
+        <p className="min-w-0 flex-1 basis-64 text-[15px]">
+          <span className="block font-bold">Use this playbook</span>
+          <span className="text-ink-soft">
+            Want it running in your business, not just on paper?
+          </span>
+        </p>
+        <FeedButton href="/collaborate?intent=CONSULTING" variant="outline">
+          Set it up with me
+        </FeedButton>
+      </div>
+
+      {/* Who wrote it, and sharing */}
+      <div className="border-ink/10 border-b px-4 py-4">
+        <div className="flex gap-3">
+          <Avatar size={40} />
+          <div className="min-w-0 flex-1 text-[15px] leading-[1.5]">
+            <p className="flex items-center gap-1 font-bold">
+              Written by {site.name} <Verified />
+            </p>
+            <p className="text-ink-soft">
+              {site.tagline} {site.description}
+            </p>
+            <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-medium">
+              <Link
+                href="/collaborate"
+                className="decoration-build underline decoration-2 underline-offset-4"
+              >
+                Build with me
+              </Link>
+              <Link href="/about" className="hover:underline">
+                More about me
+              </Link>
+            </p>
+          </div>
         </div>
-      </Container>
-    </main>
+        <div className="mt-4">
+          <ShareLinks url={url} title={playbook.title} />
+        </div>
+      </div>
+
+      {(older || newer) && (
+        <nav aria-label="More playbooks" className="border-ink/10 border-b">
+          {[older && { label: '← Older', item: older }, newer && { label: 'Newer →', item: newer }]
+            .filter((x): x is { label: string; item: NonNullable<typeof older> } => Boolean(x))
+            .map(({ label, item }) => (
+              <Link
+                key={item.slug}
+                href={`/playbooks/${item.slug}`}
+                className="group hover:bg-ink/[0.02] border-ink/10 block border-b px-4 py-3 transition-colors last:border-b-0"
+              >
+                <span className="text-ink-soft block text-[13px]">{label}</span>
+                <span className="block text-[15px] leading-snug font-bold group-hover:underline">
+                  {item.title}
+                </span>
+              </Link>
+            ))}
+        </nav>
+      )}
+
+      {related.length > 0 && (
+        <section aria-labelledby="related-title">
+          <FeedHeading
+            id="related-title"
+            action={
+              <Link href="/playbooks" className="hover:underline">
+                All playbooks
+              </Link>
+            }
+          >
+            More playbooks
+          </FeedHeading>
+          {related.map((p) => (
+            <PlaybookRow key={p.slug} playbook={p} />
+          ))}
+        </section>
+      )}
+
+      {posts.length > 0 && (
+        <section aria-labelledby="posts-title">
+          <FeedHeading
+            id="posts-title"
+            action={
+              <Link href="/blog" className="hover:underline">
+                All notes
+              </Link>
+            }
+          >
+            Read the thinking behind it
+          </FeedHeading>
+          {posts.map((post) => (
+            <PostRow key={post.slug} post={post} headingLevel="h3" />
+          ))}
+        </section>
+      )}
+    </FeedPage>
   );
 }

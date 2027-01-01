@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { PostListItem } from '@/components/blog/post-card';
+import { PostFollow } from '@/components/blog/post-follow';
+import { PostRow } from '@/components/blog/post-row';
+import { FeedHeading, FeedPicture } from '@/components/feed/feed';
 import { ArticleLayout } from '@/components/page/article';
 import { JsonLd } from '@/components/page/json-ld';
-import { CommunityJoin } from '@/components/page/community-join';
-import { FollowAlong } from '@/components/page/social-reach';
 import { publishingOsCovers } from '@/content/publishing-os';
 import { getAllPosts } from '@/lib/articles';
 import { issueNumber, relatedPosts, worldFor } from '@/lib/blog';
@@ -62,9 +62,10 @@ export default async function BlogPostPage({ params }: Props) {
   const older = all[index + 1];
   const related = relatedPosts(post, 3, all);
   const url = absoluteUrl(`/blog/${post.slug}`);
+  const local = publishingOsCovers[post.slug];
 
   return (
-    <main id="main">
+    <>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -85,32 +86,29 @@ export default async function BlogPostPage({ params }: Props) {
         kicker={`Nº ${issueNumber(post.slug, all)}`}
         tone={worldFor(post)}
         url={url}
+        source="blog-post-rail"
         crumbs={[
           { label: 'Blog', href: '/blog' },
           { label: post.title, href: `/blog/${post.slug}` },
         ]}
-        after={
-          <>
-            <FollowAlong />
-            <CommunityJoin className="mt-6" />
-          </>
+        cover={
+          local ? (
+            <FeedPicture src={local.src} alt={local.alt} />
+          ) : post.cover ? (
+            <FeedPicture src={post.cover.url} alt={post.cover.alt ?? ''} remote />
+          ) : undefined
         }
+        after={<PostFollow />}
         prev={older && { href: `/blog/${older.slug}`, title: older.title }}
         next={newer && { href: `/blog/${newer.slug}`, title: newer.title }}
         related={
           related.length > 0 && (
-            <section aria-labelledby="related-title" className="border-ink/10 mt-20 border-t pt-12">
-              <p className="text-ink-soft text-sm font-medium">Keep reading</p>
-              <h2
-                id="related-title"
-                className="mt-2 text-2xl font-medium tracking-[-0.03em] md:text-4xl"
-              >
-                More from the notebook.
-              </h2>
-              <ol className="border-ink/10 mt-8 border-b">
+            <section aria-labelledby="related-title">
+              <FeedHeading id="related-title">More from the notebook</FeedHeading>
+              <ol>
                 {related.map((p) => (
                   <li key={p.slug}>
-                    <PostListItem post={p} />
+                    <PostRow post={p} />
                   </li>
                 ))}
               </ol>
@@ -120,6 +118,6 @@ export default async function BlogPostPage({ params }: Props) {
         backHref="/blog"
         backLabel="All notes"
       />
-    </main>
+    </>
   );
 }

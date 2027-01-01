@@ -1,8 +1,10 @@
-import { Button, cn } from '@shimanto/ui';
+import { cn } from '@shimanto/ui';
+import Link from 'next/link';
+import { FeedHeading } from '@/components/feed/feed';
 import type { Entry } from '@/content/catalog';
-import { PostCard } from './post-card';
+import { PostRow } from './post-row';
 
-/** "Keep reading" row of blog cards. Renders nothing when there are no posts. */
+/** "Keep reading": a heading and the posts as feed rows. Renders nothing when there are no posts. */
 export function RelatedPosts({
   posts,
   eyebrow = 'From the blog',
@@ -10,28 +12,27 @@ export function RelatedPosts({
   className,
 }: {
   posts: Entry[];
+  /** The section's accessible description. */
   eyebrow?: string;
   title?: string;
   className?: string;
 }) {
   if (posts.length === 0) return null;
   return (
-    <section aria-label={title} className={cn('border-ink/10 mt-16 border-t pt-12', className)}>
-      <div className="flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <p className="text-ink-soft text-sm font-medium">{eyebrow}</p>
-          <h2 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.03em] md:text-4xl">
-            {title}
-          </h2>
-        </div>
-        <Button href="/blog" variant="text">
-          All notes →
-        </Button>
-      </div>
-      <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+    <section aria-label={`${eyebrow}: ${title}`} className={cn(className)}>
+      <FeedHeading
+        action={
+          <Link href="/blog" className="decoration-build underline decoration-2 underline-offset-4">
+            All notes
+          </Link>
+        }
+      >
+        {title}
+      </FeedHeading>
+      <ul>
         {posts.map((post) => (
           <li key={post.slug}>
-            <PostCard post={post} />
+            <PostRow post={post} />
           </li>
         ))}
       </ul>

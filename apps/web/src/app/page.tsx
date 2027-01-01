@@ -12,13 +12,13 @@ import { getTimeline } from '@/lib/timeline';
 export const revalidate = 300;
 
 const startHere: Array<{ href: string; label: string; body: string; icon: IconName }> = [
-  { href: '/about', label: 'About me', body: 'Who I am and how I got here', icon: 'user' },
-  { href: '/work', label: 'Work', body: 'Systems I’ve built for businesses', icon: 'briefcase' },
-  { href: '/products', label: 'Products', body: 'Courses and kits you can buy', icon: 'cart' },
+  { href: '/about', label: 'About me', body: 'My story', icon: 'user' },
+  { href: '/work', label: 'Work', body: 'What I’ve built', icon: 'briefcase' },
+  { href: '/products', label: 'Products', body: 'Kits and courses', icon: 'cart' },
   {
     href: '/collaborate',
     label: 'Work with me',
-    body: 'Tell me what you’re building',
+    body: 'Start a project',
     icon: 'chat',
   },
 ];
@@ -55,7 +55,7 @@ export default async function HomePage() {
       </div>
       <aside
         aria-label="More"
-        className="sticky top-0 hidden h-dvh w-[350px] shrink-0 [scrollbar-width:none] flex-col gap-4 overflow-y-auto py-3 xl:flex"
+        className="sticky top-0 hidden h-dvh w-[350px] shrink-0 [scrollbar-width:none] flex-col gap-4 overflow-y-auto py-3 xl:flex [&>*]:shrink-0"
       >
         <RailSearch />
         <FreeBox />

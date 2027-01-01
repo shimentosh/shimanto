@@ -73,9 +73,9 @@ export function PlaybookChecklist({
   }
 
   return (
-    <div className="border-ink/15 rounded-card border p-6 md:p-8">
+    <div className="border-ink/15 rounded-2xl border p-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <p aria-live="polite" className="font-medium">
+        <p aria-live="polite" className="text-[15px] font-bold">
           {done.size} of {items.length} done
           {done.size === items.length && items.length > 0 && ' 🎉'}
         </p>
@@ -94,7 +94,7 @@ export function PlaybookChecklist({
                 setCopied(false);
               }
             }}
-            className="border-ink/15 hover:border-ink/40 rounded-pill border px-3.5 py-1.5 text-sm font-medium transition-colors"
+            className="border-ink/20 hover:bg-ink/5 rounded-pill border px-3 py-1 text-[13px] font-bold transition-colors"
           >
             {copied ? 'Copied ✓' : 'Copy as Markdown'}
           </button>
@@ -102,13 +102,13 @@ export function PlaybookChecklist({
             type="button"
             onClick={() => write(key, '[]')}
             disabled={done.size === 0}
-            className="border-ink/15 hover:border-ink/40 rounded-pill border px-3.5 py-1.5 text-sm font-medium transition-colors disabled:opacity-40"
+            className="border-ink/20 hover:bg-ink/5 rounded-pill border px-3 py-1 text-[13px] font-bold transition-colors disabled:opacity-40"
           >
             Reset
           </button>
         </div>
       </div>
-      <div aria-hidden="true" className="bg-ink/10 mt-4 h-1.5 overflow-hidden rounded-full">
+      <div aria-hidden="true" className="bg-ink/10 mt-3 h-1 overflow-hidden rounded-full">
         <div
           className={cn(
             'h-full origin-left rounded-full transition-transform duration-500',
@@ -117,7 +117,7 @@ export function PlaybookChecklist({
           style={{ transform: `scaleX(${progress})` }}
         />
       </div>
-      <ul className="mt-6 space-y-2">
+      <ul className="-mx-2 mt-3 space-y-0.5">
         {items.map((item, i) => {
           const checked = done.has(i);
           return (
@@ -125,7 +125,7 @@ export function PlaybookChecklist({
               <label
                 htmlFor={`${id}-${i}`}
                 className={cn(
-                  'rounded-button flex cursor-pointer items-start gap-4 px-4 py-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--signal)]',
+                  'flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--signal)]',
                   'hover:bg-ink/5',
                 )}
               >
@@ -139,7 +139,7 @@ export function PlaybookChecklist({
                 <span
                   aria-hidden="true"
                   className={cn(
-                    'mt-0.5 grid size-6 shrink-0 place-items-center rounded-md border-2 text-sm transition-colors',
+                    'mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-2 text-[12px] transition-colors',
                     checked
                       ? cn('text-on-world border-transparent', accentBg[tone])
                       : 'border-ink/25',
@@ -148,7 +148,10 @@ export function PlaybookChecklist({
                   {checked ? '✓' : ''}
                 </span>
                 <span
-                  className={cn('text-lg', checked && 'text-ink-soft line-through decoration-2')}
+                  className={cn(
+                    'text-[15px] leading-[1.45]',
+                    checked && 'text-ink-soft line-through decoration-2',
+                  )}
                 >
                   {item}
                 </span>
@@ -157,7 +160,7 @@ export function PlaybookChecklist({
           );
         })}
       </ul>
-      <p className="text-ink-soft mt-5 text-sm">Your ticks are saved in this browser only.</p>
+      <p className="text-ink-soft mt-3 text-[13px]">Your ticks are saved in this browser only.</p>
     </div>
   );
 }

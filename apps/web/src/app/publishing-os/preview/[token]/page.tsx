@@ -2,11 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
-import { PostListItem } from '@/components/blog/post-card';
+import { PostFollow } from '@/components/blog/post-follow';
+import { PostRow } from '@/components/blog/post-row';
 import { CaseStudyLayout } from '@/components/case-study/report-layout';
+import { FeedHeading } from '@/components/feed/feed';
 import { ArticleLayout } from '@/components/page/article';
-import { CommunityJoin } from '@/components/page/community-join';
-import { FollowAlong } from '@/components/page/social-reach';
 import type { Entry } from '@/content/catalog';
 import type { CaseStudyReport } from '@/content/case-study-report';
 import { relatedPosts, worldFor } from '@/lib/blog';
@@ -123,7 +123,7 @@ export default async function PublishingOsPreview({ params }: Props) {
   if (draft.kind === 'case_study') {
     const report = draft.caseStudy;
     return (
-      <main id="main">
+      <>
         <DraftBadge meta={draft.meta} />
         <CaseStudyLayout
           report={report}
@@ -135,13 +135,13 @@ export default async function PublishingOsPreview({ params }: Props) {
             { label: report.title, href: `/case-studies/${report.slug}` },
           ]}
         />
-      </main>
+      </>
     );
   }
   const { entry, meta } = draft;
   const related = relatedPosts(entry);
   return (
-    <main id="main">
+    <>
       <DraftBadge meta={meta} />
       <ArticleLayout
         entry={entry}
@@ -149,30 +149,19 @@ export default async function PublishingOsPreview({ params }: Props) {
         kicker="Draft"
         tone={worldFor(entry)}
         url={absoluteUrl(`/blog/${entry.slug}`)}
-        after={
-          <>
-            <FollowAlong />
-            <CommunityJoin className="mt-6" />
-          </>
-        }
+        after={<PostFollow />}
         crumbs={[
           { label: 'Blog', href: '/blog' },
           { label: entry.title, href: `/blog/${entry.slug}` },
         ]}
         related={
           related.length > 0 && (
-            <section aria-labelledby="related-title" className="border-ink/10 mt-20 border-t pt-12">
-              <p className="text-ink-soft text-sm font-medium">Keep reading</p>
-              <h2
-                id="related-title"
-                className="mt-2 text-2xl font-medium tracking-[-0.03em] md:text-4xl"
-              >
-                More from the notebook.
-              </h2>
-              <ol className="border-ink/10 mt-8 border-b">
+            <section aria-labelledby="related-title">
+              <FeedHeading id="related-title">More from the notebook</FeedHeading>
+              <ol>
                 {related.map((p) => (
                   <li key={p.slug}>
-                    <PostListItem post={p} />
+                    <PostRow post={p} />
                   </li>
                 ))}
               </ol>
@@ -182,6 +171,6 @@ export default async function PublishingOsPreview({ params }: Props) {
         backHref="/blog"
         backLabel="All notes"
       />
-    </main>
+    </>
   );
 }

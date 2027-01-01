@@ -1,4 +1,4 @@
-import { Button, Container, Spot, Squiggle } from '@shimanto/ui';
+import { Button, Container, Spot } from '@shimanto/ui';
 import type { Metadata } from 'next';
 import { AccessLinkForm } from '@/components/store/access-link-form';
 import { ConfirmPurchase } from '@/components/store/confirm-purchase';
@@ -39,19 +39,18 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
   return (
     <main id="main">
       {session && <ConfirmPurchase session={session} />}
-      <section className="pt-28 pb-24 md:pt-36 md:pb-32 lg:pt-12">
+      <section className="pt-24 pb-20 md:pt-28 lg:pt-10">
         <Container>
-          <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
+          <div className="grid max-w-3xl items-center gap-6 md:grid-cols-[1fr_auto]">
             <div>
-              <p className="text-ink-soft flex items-center gap-2 text-sm font-medium">
+              <p className="text-ink-soft flex items-center gap-2 text-[14px] font-medium">
                 <span aria-hidden="true" className="bg-build size-2 rounded-full" />
                 {order ? `Order #${order}` : 'Your order'}
               </p>
-              <h1 className="mt-4 max-w-[16ch] text-[clamp(38px,5.4vw,68px)] leading-[1.02] font-medium tracking-[-0.045em]">
-                {free ? 'It’s ' : manual ? 'Order ' : 'Thank '}
-                <Squiggle world="build">{free ? 'yours.' : manual ? 'placed.' : 'you!'}</Squiggle>
+              <h1 className="mt-2 text-[26px] leading-tight font-extrabold tracking-[-0.02em]">
+                {free ? 'It’s yours.' : manual ? 'Order placed.' : 'Thank you!'}
               </h1>
-              <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-relaxed md:text-xl">
+              <p className="text-ink-soft mt-2 max-w-[52ch] text-[15px] leading-[1.5]">
                 {free
                   ? 'It’s in your account, ready to use.'
                   : manual
@@ -60,7 +59,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
                 {!signedIn && ' We also emailed you a link to your account.'}
               </p>
               {!manual && (
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-5 flex flex-wrap items-center gap-3">
                   <Button href={orderUrl}>Open your account</Button>
                   <Button href="/products" variant="secondary">
                     Back to the store
@@ -68,13 +67,13 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
                 </div>
               )}
             </div>
-            <div className="hidden w-64 md:block lg:w-72">
+            <div className="hidden w-28 md:block">
               <Spot name="mail" float />
             </div>
           </div>
 
           {manual && order && (
-            <div className="mt-10 max-w-4xl">
+            <div className="mt-8 max-w-4xl">
               <ManualPaymentForm
                 orderNumber={order}
                 fallback={
@@ -89,19 +88,21 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
             </div>
           )}
 
-          <div className="border-ink/10 mt-16 grid gap-12 border-t pt-12 md:grid-cols-2">
+          <div className="border-ink/10 mt-10 grid max-w-3xl gap-8 border-t pt-8 md:grid-cols-2">
             {!signedIn && (
               <div>
-                <h2 className="text-2xl font-medium tracking-[-0.03em]">No email?</h2>
-                <p className="text-ink-soft mt-2 mb-6">
+                <h2 className="text-[20px] font-extrabold tracking-[-0.01em]">No email?</h2>
+                <p className="text-ink-soft mt-1 mb-4 text-[15px]">
                   Enter your checkout email and we’ll send a sign-in code and link (check Spam too).
                 </p>
                 <AccessLinkForm />
               </div>
             )}
             <div>
-              <h2 className="text-2xl font-medium tracking-[-0.03em]">Need help?</h2>
-              <p className="text-ink-soft mt-2 mb-6">Open a ticket. We reply within a day.</p>
+              <h2 className="text-[20px] font-extrabold tracking-[-0.01em]">Need help?</h2>
+              <p className="text-ink-soft mt-1 mb-4 text-[15px]">
+                Open a ticket. We reply within a day.
+              </p>
               <Button href={`${PORTAL_URL}/support/new`} variant="secondary">
                 Open a ticket
               </Button>

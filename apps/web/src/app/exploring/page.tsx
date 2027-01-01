@@ -1,10 +1,14 @@
-import { Squiggle } from '@shimanto/ui';
-import { CategoryGrid } from '@/components/page/category-grid';
-import { RelatedPosts } from '@/components/blog/related-posts';
-import { EmptyState } from '@/components/page/empty-state';
-import { PageHero } from '@/components/page/page-hero';
-import { Section, SectionTitle } from '@/components/page/section';
-import { nowEntries } from '@/content/catalog';
+import {
+  FeedBar,
+  FeedButton,
+  FeedEmpty,
+  FeedHeading,
+  FeedIntro,
+  IconTile,
+} from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbSchema, FeedNotes, FeedStaticRow } from '@/components/page/feed-bits';
+import { nowEntries, toneFor } from '@/content/catalog';
 import { postsIn } from '@/lib/blog';
 import { pageMetadata } from '@/lib/seo';
 
@@ -17,51 +21,55 @@ export const metadata = pageMetadata({
 export default function ExploringPage() {
   const current = nowEntries[0];
   return (
-    <main id="main">
-      <PageHero
-        art="magnifier"
-        eyebrow="Currently exploring"
-        stickers={['Reading', 'Testing', 'Questioning']}
-        world="idea"
-        crumbs={[{ label: 'Currently exploring', href: '/exploring' }]}
-        title={
-          <>
-            Rabbit holes, <Squiggle world="idea">on purpose</Squiggle>.
-          </>
-        }
-        intro="The questions and tools I'm digging into before they turn into products, playbooks or notes."
-      />
+    <FeedPage
+      source="exploring-rail"
+      bar={<FeedBar title="Currently exploring" subtitle="Reading · Testing · Questioning" />}
+    >
+      <BreadcrumbSchema items={[{ label: 'Currently exploring', href: '/exploring' }]} />
+      <FeedIntro>
+        <p className="font-bold">Rabbit holes, on purpose.</p>
+        <p className="text-ink-soft">
+          The questions and tools I&apos;m digging into before they turn into products, playbooks or
+          notes.
+        </p>
+      </FeedIntro>
+
       {current && (
-        <Section labelledBy="focus-title">
-          <SectionTitle
+        <section aria-labelledby="focus-title">
+          <FeedHeading
             id="focus-title"
-            eyebrow={`As of ${current.label}`}
-            title="Where my head is."
-          />
-          <CategoryGrid
-            label="Current focus"
-            className="mt-10 md:grid-cols-3"
-            items={current.building.map((item) => ({
-              name: item,
-              note: 'Building now',
-              icon: 'spark' as const,
-            }))}
-          />
-        </Section>
+            action={
+              <span className="text-ink-soft text-[14px] font-normal">As of {current.label}</span>
+            }
+          >
+            Where my head is
+          </FeedHeading>
+          <ul aria-label="Current focus">
+            {current.building.map((item, i) => (
+              <li key={item}>
+                <FeedStaticRow
+                  lead={<IconTile icon="spark" tone={toneFor(i)} />}
+                  title={item}
+                  meta="Building now"
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
-      <Section className="pb-32 md:pb-40">
-        <EmptyState
-          art="bulb"
-          tone="idea"
+
+      <div className="border-ink/10 border-b">
+        <FeedEmpty
           title="The exploration log opens soon."
           body="Short entries on what I'm reading, testing and questioning, with links to wherever each thread ends up."
-          cta={{ href: '/experiments', label: 'See the experiments' }}
-        />
-        <RelatedPosts
-          posts={postsIn(['AI', 'Founder notes'])}
-          title={"What I've been thinking about."}
-        />
-      </Section>
-    </main>
+        >
+          <FeedButton href="/experiments" variant="outline">
+            See the experiments
+          </FeedButton>
+        </FeedEmpty>
+      </div>
+
+      <FeedNotes posts={postsIn(['AI', 'Founder notes'])} title="What I've been thinking about" />
+    </FeedPage>
   );
 }

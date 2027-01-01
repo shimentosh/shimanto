@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { CaseStudyLayout, CaseStudyListItem } from '@/components/case-study/report-layout';
+import { FeedHeading } from '@/components/feed/feed';
 import { JsonLd } from '@/components/page/json-ld';
 import { caseStudyReports } from '@/content/case-study-report';
 import { findCaseStudy, relatedCaseStudies, reportWorld } from '@/lib/case-studies';
@@ -50,7 +51,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const url = absoluteUrl(`/case-studies/${report.slug}`);
   const related = relatedCaseStudies(report);
   return (
-    <main id="main">
+    <>
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -88,15 +89,9 @@ export default async function CaseStudyPage({ params }: Props) {
         ]}
         related={
           related.length > 0 && (
-            <section aria-labelledby="related-title" className="border-ink/10 mt-20 border-t pt-12">
-              <p className="text-ink-soft text-sm font-medium">Keep reading</p>
-              <h2
-                id="related-title"
-                className="mt-2 text-2xl font-medium tracking-[-0.03em] md:text-4xl"
-              >
-                More case studies.
-              </h2>
-              <ul className="border-ink/10 mt-8 border-b">
+            <section aria-labelledby="related-title">
+              <FeedHeading id="related-title">More case studies</FeedHeading>
+              <ul>
                 {related.map((r) => (
                   <li key={r.slug}>
                     <CaseStudyListItem report={r} />
@@ -107,6 +102,6 @@ export default async function CaseStudyPage({ params }: Props) {
           )
         }
       />
-    </main>
+    </>
   );
 }

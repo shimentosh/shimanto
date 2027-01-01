@@ -1,10 +1,11 @@
-import { Squiggle } from '@shimanto/ui';
-import Link from 'next/link';
-import { CtaBand, Masthead, ctaPrimary, ctaSecondary } from '@/components/page/masthead';
-import { Section } from '@/components/page/section';
-import { ToolFeature } from '@/components/page/tool-card';
+import { FeedBar, FeedButton, FeedIntro } from '@/components/feed/feed';
+import { FeedFilter } from '@/components/feed/feed-filter';
+import { FeedPage } from '@/components/feed/feed-page';
+import { JsonLd } from '@/components/page/json-ld';
+import { ToolRow } from '@/components/page/tool-row';
 import { tools } from '@/content/tools';
 import { pageMetadata } from '@/lib/seo';
+import { absoluteUrl } from '@/lib/site';
 
 export const metadata = pageMetadata({
   title: 'Tools',
@@ -13,57 +14,53 @@ export const metadata = pageMetadata({
   path: '/tools',
 });
 
+/** Newest first, by the day each tool was first pushed. */
+const sorted = [...tools].sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
+
 export default function ToolsPage() {
+  const free = tools.filter((t) => !t.price).length;
   return (
-    <main id="main">
-      <Masthead
-        crumbs={[{ label: 'Tools', href: '/tools' }]}
-        kicker={`Tools / ${tools.length} ${tools.length === 1 ? 'tool' : 'tools'}`}
-        world="create"
-        title={
-          <>
-            Tools I built. <Squiggle world="create">Free</Squiggle> to use.
-          </>
-        }
-        intro="Extensions, apps, scripts and open-source code I made for my own work, shared so you can use them too."
-      >
-        <ul aria-label="Kinds of tools" className="flex flex-wrap gap-2">
-          {[...new Set(tools.map((t) => t.kind))].map((kind) => (
-            <li key={kind} className="border-ink/15 rounded-pill border px-4 py-1.5 text-sm">
-              {kind}
-            </li>
-          ))}
-        </ul>
-      </Masthead>
+    <FeedPage
+      source="tools-rail"
+      bar={<FeedBar title="Tools" subtitle={`${tools.length} tools · ${free} free to use`} />}
+    >
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'ItemList',
+          itemListElement: sorted.map((t, i) => ({
+            '@type': 'ListItem',
+            position: i + 1,
+            url: absoluteUrl(`/tools/${t.slug}`),
+            name: t.name,
+          })),
+        }}
+      />
+      <FeedIntro>
+        <p className="text-ink-soft">
+          Extensions, apps, scripts and open-source code I made for my own work, shared so you can
+          use them too.
+        </p>
+      </FeedIntro>
 
-      <Section labelledBy="tools-title">
-        <h2 id="tools-title" className="sr-only">
-          All tools
-        </h2>
-        <ul className="grid gap-6">
-          {tools.map((tool, i) => (
-            <li key={tool.slug}>
-              <ToolFeature tool={tool} flip={i % 2 === 1} />
-            </li>
-          ))}
-        </ul>
-      </Section>
+      <FeedFilter
+        label="Kinds of tools"
+        items={sorted.map((tool) => ({
+          key: tool.slug,
+          group: tool.kind,
+          node: <ToolRow tool={tool} headingLevel="h2" />,
+        }))}
+      />
 
-      <Section className="pb-24 md:pb-32">
-        <CtaBand
-          eyebrow="Missing something?"
-          title="Tell me the tool you wish existed."
-          body="The best ones started as a problem someone sent me."
-          world="create"
-        >
-          <Link href="/collaborate?intent=OTHER" className={ctaPrimary}>
-            Suggest a tool →
-          </Link>
-          <Link href="/products" className={ctaSecondary}>
-            Products
-          </Link>
-        </CtaBand>
-      </Section>
-    </main>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6">
+        <p className="min-w-0 flex-1 basis-64 text-[15px]">
+          <span className="block font-bold">Missing something?</span>
+          <span className="text-ink-soft">Tell me the tool you wish existed.</span>
+        </p>
+        <FeedButton href="/collaborate?intent=OTHER" variant="outline">
+          Suggest a tool
+        </FeedButton>
+      </div>
+    </FeedPage>
   );
 }

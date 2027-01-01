@@ -1,9 +1,6 @@
-import { Squiggle } from '@shimanto/ui';
-import Link from 'next/link';
-import { CtaBand, Masthead, ctaPrimary, ctaSecondary } from '@/components/page/masthead';
-import { Section } from '@/components/page/section';
-import { VentureGrid } from '@/components/page/venture-grid';
-import { MoreBuildsNote } from '@/components/page/venture-card';
+import { FeedBar, FeedButton, FeedIntro } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { VentureRow } from '@/components/page/venture-row';
 import { ventures } from '@/content/catalog';
 import { home } from '@/content/home';
 import { pageMetadata } from '@/lib/seo';
@@ -16,59 +13,46 @@ export const metadata = pageMetadata({
 
 export default function WorkPage() {
   const { journey } = home.hero;
-  const byStatus = (status: string) => ventures.filter((v) => v.status === status).length;
-  const stats = [
-    { value: String(ventures.length), label: 'ventures and builds' },
-    { value: String(byStatus('LIVE')), label: 'live right now' },
-    { value: String(byStatus('BUILDING') + byStatus('PARTIAL')), label: 'in progress' },
-    { value: `${new Date().getFullYear() - journey.since}+`, label: 'years building online' },
-  ];
+  const live = ventures.filter((v) => v.status === 'LIVE').length;
+  const years = new Date().getFullYear() - journey.since;
 
   return (
-    <main id="main">
-      <Masthead
-        crumbs={[{ label: 'Work', href: '/work' }]}
-        kicker={`Builds & ventures / ${ventures.length} ventures`}
-        world="build"
-        title={
-          <>
-            Things I&apos;ve <Squiggle world="build">built</Squiggle>.
-          </>
-        }
-        intro="Companies, products and systems. Each one gets a full case study: why it exists, how it works, what it taught me."
-      >
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-6 md:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="border-ink/10 flex flex-col-reverse border-l pl-5">
-              <dt className="text-ink-soft mt-1 text-sm">{stat.label}</dt>
-              <dd className="text-4xl font-medium tracking-[-0.045em] md:text-5xl">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Masthead>
+    <FeedPage
+      source="work-rail"
+      bar={
+        <FeedBar
+          title="Work"
+          subtitle={`${ventures.length} ventures · ${live} live · ${years}+ years building online`}
+        />
+      }
+    >
+      <FeedIntro>
+        <p className="text-ink-soft">
+          Companies, products and systems. Each one has a full case study: why it exists, how it
+          works, what it taught me.
+        </p>
+      </FeedIntro>
 
-      <Section labelledBy="ventures-title">
-        <h2 id="ventures-title" className="sr-only">
-          All ventures
-        </h2>
-        <VentureGrid ventures={ventures} />
-        <MoreBuildsNote />
-      </Section>
+      <ul>
+        {ventures.map((venture, i) => (
+          <li key={venture.slug}>
+            <VentureRow venture={venture} index={i} />
+          </li>
+        ))}
+      </ul>
 
-      <Section className="pb-24 md:pb-32">
-        <CtaBand
-          eyebrow="Got something to build?"
-          title="Let’s make the next one together."
-          world="build"
-        >
-          <Link href="/collaborate?intent=BUILD_SOMETHING" className={ctaPrimary}>
-            Start a project →
-          </Link>
-          <Link href="/experiments" className={ctaSecondary}>
-            See the experiments
-          </Link>
-        </CtaBand>
-      </Section>
-    </main>
+      <p className="text-ink-soft border-ink/10 border-b px-4 py-4 text-[15px]">
+        These are the ones that made it. I’ve built a lot more, and plenty of them failed.{' '}
+        <span className="text-ink font-semibold">Still building.</span>
+      </p>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6">
+        <p className="min-w-0 flex-1 basis-64 text-[15px]">
+          <span className="block font-bold">Got something to build?</span>
+          <span className="text-ink-soft">Let’s make the next one together.</span>
+        </p>
+        <FeedButton href="/collaborate?intent=BUILD_SOMETHING">Start a project</FeedButton>
+      </div>
+    </FeedPage>
   );
 }

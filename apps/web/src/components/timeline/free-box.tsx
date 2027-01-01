@@ -4,29 +4,26 @@ import { Icon, type IconName, cn } from '@shimanto/ui';
 import { useState } from 'react';
 import { SubscribeForm } from '@/components/skills/subscribe-form';
 
-const perks: Array<{ icon: IconName; title: string; body: string }> = [
-  {
-    icon: 'megaphone',
-    title: 'AI news that matters',
-    body: 'What changed in AI, explained in plain words.',
-  },
-  {
-    icon: 'spark',
-    title: 'New tools and AI skills first',
-    body: 'The day I ship them, free to use.',
-  },
-  {
-    icon: 'target',
-    title: 'Where the opportunities are',
-    body: 'How people build businesses and careers with AI.',
-  },
+const perks: Array<{ icon: IconName; title: string }> = [
+  { icon: 'megaphone', title: 'AI news that matters' },
+  { icon: 'spark', title: 'New tools and skills first' },
+  { icon: 'target', title: 'Where the opportunities are' },
 ];
 
 /**
  * The newsletter card: first what a reader gets (AI news, new tools, the opportunities in AI),
  * and the sign-up form only once they choose to join.
  */
-export function FreeBox({ className, id }: { className?: string; id?: string }) {
+export function FreeBox({
+  className,
+  id,
+  source = 'home-newsletter',
+}: {
+  className?: string;
+  id?: string;
+  /** Where the sign-up came from, shown in Admin → Subscribers. */
+  source?: string;
+}) {
   const [open, setOpen] = useState(false);
   const titleId = id ? `${id}-title` : undefined;
 
@@ -50,21 +47,18 @@ export function FreeBox({ className, id }: { className?: string; id?: string }) 
       >
         Stay ahead of AI
       </h2>
-      <ul className="mt-3 grid gap-3">
+      <ul className="mt-3 grid gap-2">
         {perks.map((p) => (
-          <li key={p.title} className="flex gap-3">
-            <span className="bg-ink/[0.07] grid size-9 shrink-0 place-items-center rounded-full">
-              <Icon name={p.icon} className="size-[18px]" />
+          <li key={p.title} className="flex items-center gap-2.5 text-[15px] font-semibold">
+            <span className="bg-ink/[0.07] grid size-8 shrink-0 place-items-center rounded-full">
+              <Icon name={p.icon} className="size-4" />
             </span>
-            <span className="min-w-0">
-              <span className="block text-[15px] leading-snug font-bold">{p.title}</span>
-              <span className="text-ink-soft block text-[14px] leading-snug">{p.body}</span>
-            </span>
+            {p.title}
           </li>
         ))}
       </ul>
       {open ? (
-        <SubscribeForm source="home-newsletter" cta="Join free" stacked className="mt-4" />
+        <SubscribeForm source={source} cta="Join free" stacked className="mt-4" />
       ) : (
         <>
           <button
@@ -75,9 +69,7 @@ export function FreeBox({ className, id }: { className?: string; id?: string }) 
             Join free
             <Icon name="arrowRight" className="size-4" />
           </button>
-          <p className="text-ink-soft mt-2 text-center text-[13px]">
-            Comes with every free tool and AI skill. Unsubscribe anytime.
-          </p>
+          <p className="text-ink-soft mt-2 text-center text-[13px]">Free. Unsubscribe anytime.</p>
         </>
       )}
     </section>

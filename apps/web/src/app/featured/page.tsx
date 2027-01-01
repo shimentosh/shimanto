@@ -1,7 +1,6 @@
-import { Squiggle } from '@shimanto/ui';
-import { EmptyState } from '@/components/page/empty-state';
-import { PageHero } from '@/components/page/page-hero';
-import { Section } from '@/components/page/section';
+import { FeedBar, FeedButton, FeedEmpty, FeedIntro } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbSchema } from '@/components/page/feed-bits';
 import { pageMetadata } from '@/lib/seo';
 
 export const metadata = pageMetadata({
@@ -12,29 +11,23 @@ export const metadata = pageMetadata({
 
 export default function FeaturedPage() {
   return (
-    <main id="main">
-      <PageHero
-        art="mic"
-        eyebrow="Featured"
-        stickers={['Press', 'Podcasts', 'Talks']}
-        world="idea"
-        crumbs={[{ label: 'Featured', href: '/featured' }]}
-        title={
-          <>
-            Press, podcasts &amp; <Squiggle world="idea">talks</Squiggle>.
-          </>
-        }
-        intro="Interviews, features and stages. Listed only when they have actually happened."
-      />
-      <Section className="pb-32 md:pb-40">
-        <EmptyState
-          art="megaphone"
-          tone="idea"
-          title="Nothing listed yet, by design."
-          body="No logo walls of maybes. For interviews, podcasts or speaking, get in touch directly."
-          cta={{ href: '/collaborate?intent=SPEAKING', label: 'Invite me to speak' }}
-        />
-      </Section>
-    </main>
+    <FeedPage
+      source="featured-rail"
+      bar={<FeedBar title="Featured" subtitle="Press · Podcasts · Talks" />}
+    >
+      <BreadcrumbSchema items={[{ label: 'Featured', href: '/featured' }]} />
+      <FeedIntro>
+        <p className="font-bold">Press, podcasts &amp; talks.</p>
+        <p className="text-ink-soft">
+          Interviews, features and stages. Listed only when they have actually happened.
+        </p>
+      </FeedIntro>
+      <FeedEmpty
+        title="Nothing listed yet, by design."
+        body="No logo walls of maybes. For interviews, podcasts or speaking, get in touch directly."
+      >
+        <FeedButton href="/collaborate?intent=SPEAKING">Invite me to speak</FeedButton>
+      </FeedEmpty>
+    </FeedPage>
   );
 }

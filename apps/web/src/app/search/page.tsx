@@ -1,5 +1,6 @@
-import { Container } from '@shimanto/ui';
-import { Breadcrumbs } from '@/components/page/breadcrumbs';
+import { FeedBar } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbSchema } from '@/components/page/feed-bits';
 import { SearchBox } from '@/components/page/search-box';
 import { pageMetadata } from '@/lib/seo';
 import { buildSearchIndex } from '@/lib/search-index';
@@ -15,28 +16,23 @@ export const metadata = {
 
 type Props = { searchParams: Promise<{ q?: string | string[] }> };
 
+const kbd = 'border-ink/15 rounded-md border px-1.5 py-0.5 font-mono text-[12px]';
+
 export default async function SearchPage({ searchParams }: Props) {
   const q = (await searchParams).q;
   return (
-    <main id="main">
-      <section data-world="canvas" className="min-h-[70vh] pt-32 pb-32 md:pt-40 md:pb-40 lg:pt-14">
-        <Container className="max-w-3xl">
-          <Breadcrumbs items={[{ label: 'Search', href: '/search' }]} />
-          <h1 className="text-h2 mt-8 font-medium">Search</h1>
-          <p className="text-ink-soft mt-4 text-lg">
-            Tip: press{' '}
-            <kbd className="border-ink/15 rounded-md border px-1.5 py-0.5 font-mono text-sm">
-              Ctrl
-            </kbd>{' '}
-            +{' '}
-            <kbd className="border-ink/15 rounded-md border px-1.5 py-0.5 font-mono text-sm">K</kbd>{' '}
-            anywhere to jump straight to a page.
-          </p>
-          <div className="mt-10">
-            <SearchBox docs={await buildSearchIndex()} initialQuery={Array.isArray(q) ? q[0] : q} />
-          </div>
-        </Container>
-      </section>
-    </main>
+    <FeedPage
+      source="search-rail"
+      bar={<FeedBar title="Search" subtitle="Ventures, products, notes, skills" />}
+    >
+      <BreadcrumbSchema items={[{ label: 'Search', href: '/search' }]} />
+      <div className="px-4 py-3">
+        <SearchBox docs={await buildSearchIndex()} initialQuery={Array.isArray(q) ? q[0] : q} />
+        <p className="text-ink-soft mt-4 text-[13px]">
+          Tip: press <kbd className={kbd}>Ctrl</kbd> + <kbd className={kbd}>K</kbd> anywhere to jump
+          straight to a page.
+        </p>
+      </div>
+    </FeedPage>
   );
 }

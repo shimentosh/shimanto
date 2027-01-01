@@ -128,7 +128,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             alternative); it scrolls away with the page and pauses offscreen. */}
           <VintageField className="absolute inset-x-0 top-0 -z-10 h-[min(100svh,900px)] [mask-image:linear-gradient(to_bottom,black_60%,transparent)]" />
         </SiteChrome>
-        <div className="lg:flex">
+        {/* Nav, column and rail stay together in the middle on wide screens, like a profile app. */}
+        <div className="lg:mx-auto lg:flex lg:max-w-[1300px]">
           <SiteChrome>
             <SideNav className="hidden lg:flex" />
           </SiteChrome>
@@ -136,10 +137,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {children}
             <SiteChrome>
               <Footer
+                variant="compact"
                 showLocaleSwitch={false}
                 owner={site.name}
                 invite="Got a business, a product or a messy process that needs a system? Tell me what you're building."
-                cta={{ href: '/collaborate', label: 'Start a conversation' }}
+                cta={{ href: '/collaborate', label: 'Let’s build' }}
                 columns={footerColumns}
                 legal={legalNav}
                 email={contactEmail}

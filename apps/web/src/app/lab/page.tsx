@@ -1,10 +1,14 @@
-import { Icon, Squiggle, accentBg, cn } from '@shimanto/ui';
-import Link from 'next/link';
-import { RelatedPosts } from '@/components/blog/related-posts';
-import { EmptyState } from '@/components/page/empty-state';
-import { type FlowStep, FlowSteps } from '@/components/page/flow-steps';
-import { CtaBand, Masthead, ctaPrimary, ctaSecondary } from '@/components/page/masthead';
-import { Section, SectionTitle } from '@/components/page/section';
+import type { Accent, IconName } from '@shimanto/ui';
+import {
+  FeedBar,
+  FeedButton,
+  FeedEmpty,
+  FeedHeading,
+  FeedIntro,
+  IconTile,
+} from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbSchema, FeedCta, FeedNotes, FeedStaticRow } from '@/components/page/feed-bits';
 import { postsIn } from '@/lib/blog';
 import { pageMetadata } from '@/lib/seo';
 
@@ -15,35 +19,15 @@ export const metadata = pageMetadata({
   path: '/lab',
 });
 
-const tracks = [
-  {
-    name: 'Positioning',
-    note: 'Who it is for, and why them',
-    tone: 'build' as const,
-    icon: 'target' as const,
-  },
-  {
-    name: 'Distribution',
-    note: 'Channels, loops and timing',
-    tone: 'create' as const,
-    icon: 'megaphone' as const,
-  },
-  {
-    name: 'Content engines',
-    note: 'Systems that publish daily',
-    tone: 'idea' as const,
-    icon: 'repeat' as const,
-  },
-  {
-    name: 'Conversion',
-    note: 'Pages, offers and funnels',
-    tone: 'signal' as const,
-    icon: 'funnel' as const,
-  },
+const tracks: Array<{ name: string; note: string; tone: Accent; icon: IconName }> = [
+  { name: 'Positioning', note: 'Who it is for, and why them', tone: 'build', icon: 'target' },
+  { name: 'Distribution', note: 'Channels, loops and timing', tone: 'create', icon: 'megaphone' },
+  { name: 'Content engines', note: 'Systems that publish daily', tone: 'idea', icon: 'repeat' },
+  { name: 'Conversion', note: 'Pages, offers and funnels', tone: 'signal', icon: 'funnel' },
 ];
 
 /** The shape of every lab report: setup, test, numbers, decision. */
-const method: FlowStep[] = [
+const method: Array<{ label: string; note: string; tone: Accent; icon: IconName }> = [
   { label: 'Hypothesis', note: 'What I expect, and why', tone: 'idea', icon: 'bulb' },
   { label: 'Setup', note: 'The test, the audience, the budget', tone: 'signal', icon: 'gear' },
   { label: 'Numbers', note: 'What actually happened', tone: 'spark', icon: 'chart' },
@@ -57,71 +41,81 @@ const method: FlowStep[] = [
 
 export default function LabPage() {
   return (
-    <main id="main">
-      <Masthead
-        crumbs={[{ label: 'Marketing Lab', href: '/lab' }]}
-        kicker="Marketing Lab / Growth tests"
-        world="create"
-        title={
-          <>
-            Marketing, run like <Squiggle world="create">experiments</Squiggle>.
-          </>
-        }
-        intro="Hypothesis, test, result. The growth work behind the ventures, including the tests that flopped."
-      />
-      <Section labelledBy="method-title">
-        <SectionTitle id="method-title" eyebrow="The method" title="How every lab report works." />
-        <div className="mt-12">
-          <FlowSteps label="Lab method" steps={method} />
-        </div>
-      </Section>
-      <Section divided labelledBy="tracks-title">
-        <SectionTitle id="tracks-title" eyebrow="Tracks" title="What gets tested here." />
-        <ul aria-label="Lab tracks" className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <FeedPage
+      source="lab-rail"
+      bar={<FeedBar title="Marketing Lab" subtitle="Growth tests, run like experiments" />}
+    >
+      <BreadcrumbSchema items={[{ label: 'Marketing Lab', href: '/lab' }]} />
+      <FeedIntro>
+        <p className="text-ink-soft">
+          Hypothesis, test, result. The growth work behind the ventures, including the tests that
+          flopped.
+        </p>
+      </FeedIntro>
+
+      {/* The method as a thread: one step per row, joined by a line */}
+      <section aria-labelledby="method-title">
+        <FeedHeading id="method-title">How every lab report works</FeedHeading>
+        <ol aria-label="Lab method" className="border-ink/10 border-b">
+          {method.map((step, i) => (
+            <li key={step.label} className="flex gap-3 px-4 pt-3">
+              <div className="flex flex-col items-center">
+                <IconTile icon={step.icon} tone={step.tone} />
+                {i < method.length - 1 && (
+                  <span aria-hidden="true" className="bg-ink/15 mt-1 w-0.5 flex-1" />
+                )}
+              </div>
+              <div className="min-w-0 flex-1 pb-3">
+                <h3 className="text-[15px] leading-snug font-bold">
+                  {step.label} <span className="text-ink-soft font-normal">· Step {i + 1}</span>
+                </h3>
+                <p className="text-[15px] leading-[1.45]">{step.note}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby="tracks-title">
+        <FeedHeading id="tracks-title">What gets tested here</FeedHeading>
+        <ul aria-label="Lab tracks">
           {tracks.map((track) => (
-            <li
-              key={track.name}
-              className={cn(
-                'on-world rounded-card flex min-h-[200px] flex-col p-6',
-                accentBg[track.tone],
-              )}
-            >
-              <Icon name={track.icon} className="size-8" strokeWidth={1.6} />
-              <span className="mt-auto pt-10 text-2xl font-medium tracking-[-0.03em]">
-                {track.name}
-              </span>
-              <span className="mt-1 text-sm opacity-80">{track.note}</span>
+            <li key={track.name}>
+              <FeedStaticRow
+                lead={<IconTile icon={track.icon} tone={track.tone} />}
+                title={track.name}
+                text={track.note}
+              />
             </li>
           ))}
         </ul>
-      </Section>
-      <Section divided>
-        <EmptyState
-          art="megaphone"
-          tone="create"
+      </section>
+
+      <div className="border-ink/10 border-b">
+        <FeedEmpty
           title="The first lab reports are on the bench."
           body="Every report shows the setup, the numbers and the call I made, so you can steal what worked."
-          cta={{ href: '/experiments', label: 'See the experiments' }}
-        />
-        <RelatedPosts
-          posts={postsIn(['Marketing', 'Founder notes'])}
-          title={'Marketing notes, meanwhile.'}
-        />
-      </Section>
-      <Section className="pb-24 md:pb-32">
-        <CtaBand
-          eyebrow="Want this for your product?"
-          title="Positioning, distribution and funnels, tested on real numbers."
-          world="create"
         >
-          <Link href="/collaborate" className={ctaPrimary}>
-            Work with me →
-          </Link>
-          <Link href="/experiments" className={ctaSecondary}>
-            All experiments
-          </Link>
-        </CtaBand>
-      </Section>
-    </main>
+          <FeedButton href="/experiments" variant="outline">
+            See the experiments
+          </FeedButton>
+        </FeedEmpty>
+      </div>
+
+      <FeedNotes
+        posts={postsIn(['Marketing', 'Founder notes'])}
+        title="Marketing notes, meanwhile"
+      />
+
+      <FeedCta
+        title="Want this for your product?"
+        body="Positioning, distribution and funnels, tested on real numbers."
+      >
+        <FeedButton href="/collaborate">Work with me</FeedButton>
+        <FeedButton href="/experiments" variant="outline">
+          All experiments
+        </FeedButton>
+      </FeedCta>
+    </FeedPage>
   );
 }

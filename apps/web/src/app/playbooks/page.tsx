@@ -1,16 +1,9 @@
-import { Squiggle } from '@shimanto/ui';
-import Link from 'next/link';
-import { RelatedPosts } from '@/components/blog/related-posts';
-import { CategoryGrid } from '@/components/page/category-grid';
-import { EmptyState } from '@/components/page/empty-state';
+import { FeedBar, FeedButton, FeedEmpty, FeedIntro } from '@/components/feed/feed';
+import { FeedFilter } from '@/components/feed/feed-filter';
+import { FeedPage } from '@/components/feed/feed-page';
 import { JsonLd } from '@/components/page/json-ld';
-import { CtaBand, Masthead, ctaPrimary, ctaSecondary } from '@/components/page/masthead';
-import { Section, SectionTitle } from '@/components/page/section';
-import { PlaybookBrowser } from '@/components/playbook/playbook-browser';
-import { PlaybookCard } from '@/components/playbook/playbook-card';
-import { playbookCategories } from '@/content/catalog';
-import { postsIn } from '@/lib/blog';
-import { playbookWorld, sortedPlaybooks } from '@/lib/playbooks';
+import { PlaybookRow } from '@/components/playbook/playbook-row';
+import { sortedPlaybooks } from '@/lib/playbooks';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
 
@@ -23,11 +16,18 @@ export const metadata = pageMetadata({
 
 export default function PlaybooksPage() {
   const all = sortedPlaybooks();
-  const featured = all[0];
   const templates = all.reduce((n, p) => n + p.templates.length, 0);
 
   return (
-    <main id="main">
+    <FeedPage
+      source="playbooks-rail"
+      bar={
+        <FeedBar
+          title="Playbooks"
+          subtitle={`${all.length} playbooks · ${templates} templates to download`}
+        />
+      }
+    >
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -40,104 +40,36 @@ export default function PlaybooksPage() {
           })),
         }}
       />
-      <Masthead
-        crumbs={[{ label: 'Playbooks', href: '/playbooks' }]}
-        kicker={`Playbooks / ${all.length} playbooks`}
-        world="signal"
-        title={
-          <>
-            Systems you can <Squiggle world="signal">copy</Squiggle>.
-          </>
-        }
-        intro="Frameworks, workflows and SOPs pulled out of real businesses, with steps, a checklist and templates you can use the same day."
-      >
-        <dl className="grid grid-cols-3 gap-6 md:max-w-2xl">
-          {[
-            { value: all.length, label: 'playbooks' },
-            { value: templates, label: 'downloadable templates' },
-            { value: playbookCategories.length, label: 'kinds of playbook' },
-          ].map((stat) => (
-            <div key={stat.label} className="border-ink/10 flex flex-col-reverse border-l pl-5">
-              <dt className="text-ink-soft mt-1 text-sm">{stat.label}</dt>
-              <dd className="text-4xl font-medium tracking-[-0.045em] md:text-5xl">{stat.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Masthead>
+      <FeedIntro>
+        <p className="text-ink-soft">
+          Frameworks, workflows and SOPs pulled out of real businesses, with steps, a checklist and
+          templates you can use the same day.
+        </p>
+      </FeedIntro>
 
-      {featured ? (
-        <>
-          <Section className="pb-16 md:pb-20">
-            <PlaybookCard playbook={featured} variant="feature" headingLevel="h2" />
-          </Section>
-
-          {all.length > 1 && (
-            <Section divided labelledBy="all-title">
-              <SectionTitle id="all-title" eyebrow="The library" title="Every playbook." />
-              <div className="mt-8">
-                <PlaybookBrowser
-                  categories={playbookCategories.map((c) => c.name)}
-                  items={all.map((p) => ({
-                    slug: p.slug,
-                    category: p.category,
-                    card: <PlaybookCard playbook={p} />,
-                  }))}
-                />
-              </div>
-            </Section>
-          )}
-
-          <Section divided labelledBy="kinds-title">
-            <SectionTitle
-              id="kinds-title"
-              eyebrow="Four kinds"
-              title="How the playbooks are organised."
-            />
-            <CategoryGrid
-              label="Playbook categories"
-              className="mt-10"
-              items={playbookCategories.map((c) => {
-                const count = all.filter((p) => p.category === c.name).length;
-                return {
-                  ...c,
-                  tone: playbookWorld({ category: c.name }),
-                  meta: `${count} playbook${count === 1 ? '' : 's'}`,
-                };
-              })}
-            />
-          </Section>
-        </>
+      {all.length > 0 ? (
+        <FeedFilter
+          label="Kinds of playbook"
+          items={all.map((p) => ({
+            key: p.slug,
+            group: p.category,
+            node: <PlaybookRow playbook={p} />,
+          }))}
+        />
       ) : (
-        <Section>
-          <EmptyState
-            tone="signal"
-            title="The first playbooks are being documented."
-            body="Each one ships with steps, a checklist and a template you can download."
-          />
-        </Section>
+        <FeedEmpty
+          title="The first playbooks are being documented."
+          body="Each one ships with steps, a checklist and a template you can download."
+        />
       )}
 
-      <Section divided>
-        <RelatedPosts
-          className="mt-0"
-          posts={postsIn(['Automation', 'Business', 'Product building'])}
-          title="The thinking behind the playbooks."
-        />
-      </Section>
-      <Section className="pb-24 md:pb-32">
-        <CtaBand
-          eyebrow="Want it done for you?"
-          title="I can set the system up inside your business."
-          world="signal"
-        >
-          <Link href="/collaborate" className={ctaPrimary}>
-            Build it with me →
-          </Link>
-          <Link href="/products" className={ctaSecondary}>
-            Products
-          </Link>
-        </CtaBand>
-      </Section>
-    </main>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6">
+        <p className="min-w-0 flex-1 basis-64 text-[15px]">
+          <span className="block font-bold">Want it done for you?</span>
+          <span className="text-ink-soft">I can set the system up inside your business.</span>
+        </p>
+        <FeedButton href="/collaborate">Build it with me</FeedButton>
+      </div>
+    </FeedPage>
   );
 }

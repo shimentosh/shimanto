@@ -1,70 +1,26 @@
 'use client';
 
-import { SKILL_CATEGORIES, type PublicSkill, type SkillCategory } from '@shimanto/types';
-import { Icon, accentBg, cn } from '@shimanto/ui';
+import type { PublicSkill } from '@shimanto/types';
+import { Icon } from '@shimanto/ui';
 import { useMemo, useState } from 'react';
-import { CATEGORY_LOOK } from './meta';
-import { SkillCard } from './skill-card';
+import { SkillRow } from './skill-row';
 
-/** The library: a search box and a chip per shelf that has skills, over the grid. */
+/** The library as a feed: a search box over one row per skill. Categories are tabs above it. */
 export function SkillLibrary({ skills }: { skills: PublicSkill[] }) {
-  const [category, setCategory] = useState<SkillCategory | 'all'>('all');
   const [query, setQuery] = useState('');
-
-  const shelves = useMemo(
-    () =>
-      SKILL_CATEGORIES.map((c) => ({
-        ...c,
-        count: skills.filter((s) => s.category === c.id).length,
-      })).filter((c) => c.count > 0),
-    [skills],
-  );
-
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return skills.filter(
       (s) =>
-        (category === 'all' || s.category === category) &&
-        (!q ||
-          [s.name, s.summary, s.description ?? '', ...s.tags].join(' ').toLowerCase().includes(q)),
+        !q ||
+        [s.name, s.summary, s.description ?? '', ...s.tags].join(' ').toLowerCase().includes(q),
     );
-  }, [skills, category, query]);
-
-  const chip = (active: boolean) =>
-    cn(
-      'rounded-pill inline-flex items-center gap-2 border px-4 py-2 text-sm font-medium transition-colors',
-      active ? 'bg-ink text-canvas border-ink' : 'border-ink/15 hover:border-ink/40',
-    );
+  }, [skills, query]);
 
   return (
     <div>
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div role="group" aria-label="Categories" className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            aria-pressed={category === 'all'}
-            onClick={() => setCategory('all')}
-            className={chip(category === 'all')}
-          >
-            All <span className="opacity-60">{skills.length}</span>
-          </button>
-          {shelves.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={category === c.id}
-              onClick={() => setCategory(c.id)}
-              className={chip(category === c.id)}
-            >
-              <span
-                aria-hidden="true"
-                className={cn('size-2 rounded-full', accentBg[CATEGORY_LOOK[c.id].tone])}
-              />
-              {c.label} <span className="opacity-60">{c.count}</span>
-            </button>
-          ))}
-        </div>
-        <label className="border-ink/15 bg-paper rounded-pill flex items-center gap-2 border px-4 py-2.5 lg:w-72">
+      <div className="border-ink/10 border-b px-4 py-3">
+        <label className="bg-ink/[0.06] rounded-pill flex h-10 items-center gap-2.5 px-4">
           <Icon name="search" className="text-ink-soft size-4" />
           <span className="sr-only">Search skills</span>
           <input
@@ -72,38 +28,27 @@ export function SkillLibrary({ skills }: { skills: PublicSkill[] }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search skills"
-            className="w-full bg-transparent outline-none"
+            className="w-full bg-transparent text-[15px] outline-none"
           />
         </label>
       </div>
-
-      {category !== 'all' && (
-        <p className="text-ink-soft mt-6">
-          {SKILL_CATEGORIES.find((c) => c.id === category)?.blurb}
-        </p>
-      )}
-
       <p className="sr-only" aria-live="polite">
         {shown.length} skills shown
       </p>
-
       {shown.length > 0 ? (
-        <ul className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <ul>
           {shown.map((skill) => (
             <li key={skill.slug}>
-              <SkillCard skill={skill} />
+              <SkillRow skill={skill} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="border-ink/15 rounded-card text-ink-soft mt-8 border border-dashed p-10 text-center">
+        <p className="text-ink-soft px-4 py-10 text-center text-[15px]">
           No skill matches “{query}” yet.{' '}
           <button
             type="button"
-            onClick={() => {
-              setQuery('');
-              setCategory('all');
-            }}
+            onClick={() => setQuery('')}
             className="text-ink font-medium underline underline-offset-4"
           >
             Show all

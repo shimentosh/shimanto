@@ -23,6 +23,11 @@ export interface FooterProps {
   legal?: NavLink[];
   /** Show the EN / বাংলা switch. Turn off until the /bn pages exist. */
   showLocaleSwitch?: boolean;
+  /**
+   * `compact`: one slim block of small links under the page's centre column, as on a social
+   * feed, instead of the big invite and link columns.
+   */
+  variant?: 'full' | 'compact';
 }
 
 /**
@@ -39,8 +44,58 @@ export function Footer({
   owner,
   legal = [],
   showLocaleSwitch = true,
+  variant = 'full',
 }: FooterProps) {
   const year = new Date().getFullYear();
+  if (variant === 'compact') {
+    const links = [...columns.flatMap((c) => c.links), ...legal];
+    return (
+      <footer className="border-ink/10 mx-auto w-full max-w-[640px] border-t px-4 pt-5 pb-8 text-[13px] sm:border-x lg:mx-0">
+        <nav aria-label="Site">
+          <ul className="text-ink-soft flex flex-wrap gap-x-3 gap-y-1.5">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="hover:text-ink hover:underline">
+                  {link.label}
+                </Link>
+              </li>
+            ))}
+            {socials.map((social) => (
+              <li key={social.href}>
+                <a
+                  href={social.href}
+                  rel="me noopener"
+                  target="_blank"
+                  className="hover:text-ink hover:underline"
+                >
+                  {social.label}
+                </a>
+              </li>
+            ))}
+            {email && (
+              <li>
+                <a href={`mailto:${email}`} className="hover:text-ink hover:underline">
+                  {email}
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+        <div className="text-ink-soft mt-4 flex items-center justify-between gap-3">
+          <p>
+            © {year} {owner}.{' '}
+            <Link href={cta.href} className="text-ink font-semibold hover:underline">
+              {cta.label}
+            </Link>
+          </p>
+          <div className="flex items-center gap-2">
+            {showLocaleSwitch && <LocaleSwitch />}
+            <ThemeToggle className="border-ink/15 border" />
+          </div>
+        </div>
+      </footer>
+    );
+  }
   return (
     <footer className="border-ink/10 border-t pt-16 pb-8 md:pt-24">
       <Container>

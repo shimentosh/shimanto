@@ -25,11 +25,8 @@ export function SkillsCard({ count, className }: { count: number; className?: st
           </span>
         ))}
       </div>
-      <h2 className="mt-3 text-[20px] leading-tight font-extrabold">Free AI skills</h2>
-      <p className="text-ink-soft mt-1 text-[15px] leading-snug">
-        Ready-made skills for Claude Code, Codex, Gemini and Cursor. Install one and your AI does
-        the job your way.
-      </p>
+      <h2 className="mt-3 text-[18px] leading-tight font-extrabold">Free AI skills</h2>
+      <p className="text-ink-soft mt-0.5 text-[14px]">For Claude Code, Codex, Gemini and Cursor.</p>
       <p className="mt-3 text-[15px] font-bold group-hover:underline">
         {count > 0 ? `Browse ${count} skills →` : 'Browse the library →'}
       </p>

@@ -65,7 +65,10 @@ export function GatedDownload({
     return (
       <div className={className}>
         {autoStart && arrival === 'ready' && (
-          <p role="status" className="bg-build/15 mb-4 rounded-2xl px-4 py-3 text-sm font-medium">
+          <p
+            role="status"
+            className="bg-build/15 mb-3 rounded-xl px-3.5 py-2.5 text-[14px] leading-snug font-medium"
+          >
             You’re in. Your download is starting, and every free tool and skill here is now one
             click away.
           </p>
@@ -73,14 +76,14 @@ export function GatedDownload({
         <a
           href={href}
           className={cn(
-            'group press-buy rounded-pill inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold',
+            'bg-build text-night rounded-pill inline-flex h-10 items-center justify-center gap-2 px-5 text-[15px] font-bold transition-opacity hover:opacity-90',
             stacked && 'w-full',
           )}
         >
-          <Icon name="download" className="size-5" />
+          <Icon name="download" className="size-[18px]" />
           {label}
         </a>
-        <p className="text-ink-soft mt-3 text-sm">Free, unlocked on this browser.</p>
+        <p className="text-ink-soft mt-2 text-[13px]">Free, unlocked on this browser.</p>
       </div>
     );
   }
@@ -91,14 +94,14 @@ export function GatedDownload({
         <a
           href={href}
           className={cn(
-            'group press-buy rounded-pill inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold',
+            'bg-build text-night rounded-pill inline-flex h-10 items-center justify-center gap-2 px-5 text-[15px] font-bold transition-opacity hover:opacity-90',
             stacked && 'w-full',
           )}
         >
-          <Icon name="download" className="size-5" />
+          <Icon name="download" className="size-[18px]" />
           {label}
         </a>
-        <p className="text-ink-soft mt-3 text-sm">
+        <p className="text-ink-soft mt-2 text-[13px] leading-snug">
           Free with your account{account.email ? ` (${account.email})` : ''}. You’ll also get new
           skills and tools by email now and then.
         </p>
@@ -109,7 +112,10 @@ export function GatedDownload({
   return (
     <div className={className}>
       {autoStart && arrival === 'need' && (
-        <p role="status" className="bg-spark/15 mb-4 rounded-2xl px-4 py-3 text-sm font-medium">
+        <p
+          role="status"
+          className="bg-spark/15 mb-3 rounded-xl px-3.5 py-2.5 text-[14px] leading-snug font-medium"
+        >
           Enter your email again and we’ll send a fresh link.
         </p>
       )}

@@ -1,6 +1,7 @@
-import { Container } from '@shimanto/ui';
 import Link from 'next/link';
-import { Breadcrumbs } from './breadcrumbs';
+import { FeedBar, FeedTabs } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbSchema } from './feed-bits';
 
 export interface LegalSection {
   heading: string;
@@ -14,7 +15,9 @@ const legalLinks = [
   { href: '/legal/refund', label: 'Refunds' },
 ];
 
-/** Plain, readable legal page: 68ch column, section list, sibling policy links. */
+const linkClass = 'decoration-build font-semibold underline underline-offset-4';
+
+/** A legal page in the feed column: the policies as tabs, then one plain document. */
 export function LegalPage({
   title,
   path,
@@ -30,87 +33,67 @@ export function LegalPage({
 }) {
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
-    <main id="main">
-      <article data-world="canvas" className="pt-32 pb-32 md:pt-40 md:pb-40 lg:pt-14">
-        <Container>
-          <Breadcrumbs items={[{ label: title, href: path }]} />
-          <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_220px]">
-            <div className="max-w-[68ch]">
-              <h1 className="text-h2 font-medium">{title}</h1>
-              <p className="text-ink-soft mt-4 font-mono text-xs tracking-[0.14em] uppercase">
-                Last updated <time dateTime={updated.iso}>{updated.label}</time>
-              </p>
-              <p className="mt-8 text-xl leading-relaxed">{intro}</p>
-              <div className="mt-12 space-y-10">
-                {sections.map((section, i) => (
-                  <section key={section.heading}>
-                    <h2 className="text-2xl font-medium tracking-[-0.02em]">
-                      <span className="text-ink-soft mr-3 font-mono text-sm">
-                        {String(i + 1).padStart(2, '0')}
-                      </span>
-                      {section.heading}
-                    </h2>
-                    <div className="mt-3 space-y-3 text-lg leading-relaxed">
-                      {section.paragraphs.map((p) => (
-                        <p key={p}>{p}</p>
-                      ))}
-                      {section.list && (
-                        <ul className="list-disc space-y-1.5 pl-6">
-                          {section.list.map((item) => (
-                            <li key={item}>{item}</li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </section>
-                ))}
-                <section>
-                  <h2 className="text-2xl font-medium tracking-[-0.02em]">Questions</h2>
-                  <p className="mt-3 text-lg leading-relaxed">
-                    {contact ? (
-                      <>
-                        Email{' '}
-                        <a
-                          href={`mailto:${contact}`}
-                          className="font-medium underline underline-offset-4"
-                        >
-                          {contact}
-                        </a>{' '}
-                        or use the{' '}
-                      </>
-                    ) : (
-                      'Use the '
-                    )}
-                    <Link
-                      href="/collaborate?intent=OTHER"
-                      className="font-medium underline underline-offset-4"
-                    >
-                      contact form
-                    </Link>
-                    .
-                  </p>
-                </section>
-              </div>
+    <FeedPage
+      rail={false}
+      bar={
+        <FeedBar
+          title={title}
+          subtitle={
+            <>
+              Last updated <time dateTime={updated.iso}>{updated.label}</time>
+            </>
+          }
+        >
+          <FeedTabs label="Legal" items={legalLinks} current={path} />
+        </FeedBar>
+      }
+    >
+      <BreadcrumbSchema items={[{ label: title, href: path }]} />
+      <article className="px-4 py-5 text-[15px] leading-[1.6]">
+        <p className="text-[17px] leading-[1.5] font-medium">{intro}</p>
+        {sections.map((section, i) => (
+          <section key={section.heading} className="border-ink/10 mt-6 border-t pt-5">
+            <h2 className="text-[17px] leading-snug font-extrabold">
+              <span className="text-ink-soft mr-2 font-mono text-[13px] font-medium">
+                {String(i + 1).padStart(2, '0')}
+              </span>
+              {section.heading}
+            </h2>
+            <div className="mt-2 space-y-2.5">
+              {section.paragraphs.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+              {section.list && (
+                <ul className="list-disc space-y-1.5 pl-5">
+                  {section.list.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
             </div>
-            <nav aria-label="Legal" className="lg:sticky lg:top-28 lg:self-start">
-              <p className="text-ink-soft font-mono text-xs tracking-[0.2em] uppercase">Policies</p>
-              <ul className="mt-4 space-y-2">
-                {legalLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      aria-current={link.href === path ? 'page' : undefined}
-                      className="text-ink-soft hover:text-ink aria-[current=page]:text-ink font-medium aria-[current=page]:underline aria-[current=page]:underline-offset-4"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          </div>
-        </Container>
+          </section>
+        ))}
+        <section className="border-ink/10 mt-6 border-t pt-5">
+          <h2 className="text-[17px] leading-snug font-extrabold">Questions</h2>
+          <p className="mt-2">
+            {contact ? (
+              <>
+                Email{' '}
+                <a href={`mailto:${contact}`} className={linkClass}>
+                  {contact}
+                </a>{' '}
+                or use the{' '}
+              </>
+            ) : (
+              'Use the '
+            )}
+            <Link href="/collaborate?intent=OTHER" className={linkClass}>
+              contact form
+            </Link>
+            .
+          </p>
+        </section>
       </article>
-    </main>
+    </FeedPage>
   );
 }

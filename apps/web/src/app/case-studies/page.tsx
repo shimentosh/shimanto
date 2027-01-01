@@ -1,7 +1,7 @@
 import { CaseStudyListItem } from '@/components/case-study/report-layout';
-import { EmptyState } from '@/components/page/empty-state';
-import { Masthead } from '@/components/page/masthead';
-import { Section, SectionTitle } from '@/components/page/section';
+import { FeedBar, FeedButton, FeedEmpty, FeedIntro } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbJsonLd } from '@/components/page/article';
 import { caseStudyReports } from '@/content/case-study-report';
 import { pageMetadata } from '@/lib/seo';
 
@@ -14,36 +14,36 @@ export const metadata = pageMetadata({
 
 export default function CaseStudiesPage() {
   return (
-    <main id="main">
-      <Masthead
-        crumbs={[{ label: 'Case studies', href: '/case-studies' }]}
-        kicker={`Case studies / ${caseStudyReports.length} published`}
-        world="signal"
-        title="How it actually happened."
-        intro="Long reads on how companies grew, ranked and built. Every number links to the source that states it."
-      />
-      <Section labelledBy="reports-title" className="pb-24 md:pb-32">
-        <SectionTitle id="reports-title" eyebrow="The reports" title="Read the research." />
-        <div className="mt-8">
-          {caseStudyReports.length > 0 ? (
-            <ul aria-label="Case studies" className="border-ink/10 border-b">
-              {caseStudyReports.map((r) => (
-                <li key={r.slug}>
-                  <CaseStudyListItem report={r} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState
-              art="magnifier"
-              tone="signal"
-              title="The first case study is being researched."
-              body="Each one is built from public sources, with every number cited."
-              cta={{ href: '/blog', label: 'Read the blog' }}
-            />
-          )}
-        </div>
-      </Section>
-    </main>
+    <FeedPage
+      source="case-studies-rail"
+      bar={<FeedBar title="Case studies" subtitle={`${caseStudyReports.length} published`} />}
+    >
+      <BreadcrumbJsonLd crumbs={[{ label: 'Case studies', href: '/case-studies' }]} />
+      <FeedIntro>
+        <p className="font-bold">How it actually happened.</p>
+        <p className="text-ink-soft">
+          Long reads on how companies grew, ranked and built. Every number links to the source that
+          states it.
+        </p>
+      </FeedIntro>
+      {caseStudyReports.length > 0 ? (
+        <ul aria-label="Case studies">
+          {caseStudyReports.map((r) => (
+            <li key={r.slug}>
+              <CaseStudyListItem report={r} headingLevel="h2" />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <FeedEmpty
+          title="The first case study is being researched."
+          body="Each one is built from public sources, with every number cited."
+        >
+          <FeedButton href="/blog" variant="outline">
+            Read the blog
+          </FeedButton>
+        </FeedEmpty>
+      )}
+    </FeedPage>
   );
 }

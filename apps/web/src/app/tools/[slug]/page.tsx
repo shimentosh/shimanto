@@ -1,14 +1,23 @@
-import { Button, Chip, Container, Icon, type IconName, accentBg, cn } from '@shimanto/ui';
+import { Icon, type IconName } from '@shimanto/ui';
 import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Breadcrumbs } from '@/components/page/breadcrumbs';
+import { FeedBar, FeedButton, FeedFaq, FeedHeading } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbLd } from '@/components/page/breadcrumb-ld';
 import { JsonLd } from '@/components/page/json-ld';
-import { Section, SectionTitle } from '@/components/page/section';
 import { ScreenshotSlider } from '@/components/page/screenshot-slider';
-import { ToolCard } from '@/components/page/tool-card';
-import { EnginesSection, FaqSection, ToolboxSection } from '@/components/page/toolbox';
+import {
+  CapabilityRows,
+  Checklist,
+  EnginesFeed,
+  InfoRow,
+  ToolboxFeed,
+} from '@/components/page/tool-detail';
+import { ToolRow } from '@/components/page/tool-row';
 import { GatedDownload } from '@/components/skills/gated-download';
+import { shortDate } from '@/components/timeline/meta';
 import { priceLabel, tools } from '@/content/tools';
 import { pageMetadata } from '@/lib/seo';
 import { toolDownloadHref } from '@/lib/skill-access';
@@ -37,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : meta;
 }
 
-/** Icons for the hero's spec rows and tag chips, keyed by their label. */
+/** Icons for the spec rows and tag chips, keyed by their label. */
 const factIcons: Record<string, IconName> = {
   'Works on': 'monitor',
   'Works in': 'globe',
@@ -59,35 +68,25 @@ const tagIcons: Record<string, IconName> = {
   'Marketing research': 'chart',
 };
 
-/** The external "get it" link, styled like the primary button. */
+/** The external "get it" link, a solid pill. */
 function GetIt({ href, children }: { href: string; children: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group press-ink rounded-pill inline-flex items-center gap-2 px-5 py-3 font-medium whitespace-nowrap md:px-6 md:text-[17px]"
-    >
-      <span>{children}</span>
+    <FeedButton href={href} external>
+      {children}
       <Icon name="external" className="size-4" />
       <span className="sr-only">(opens in a new tab)</span>
-    </a>
+    </FeedButton>
   );
 }
 
-/** The repo link for an open-source tool, styled like the secondary button. */
+/** The repo link for an open-source tool, an outlined pill. */
 function SourceLink({ href }: { href: string }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="press-soft rounded-pill inline-flex items-center gap-2 px-5 py-3 font-medium whitespace-nowrap md:px-6 md:text-[17px]"
-    >
-      <Icon name="github" className="size-5" />
-      <span>View source</span>
+    <FeedButton href={href} variant="outline" external>
+      <Icon name="github" className="size-4" />
+      View source
       <span className="sr-only">(opens in a new tab)</span>
-    </a>
+    </FeedButton>
   );
 }
 
@@ -98,9 +97,13 @@ export default async function ToolPage({ params }: Props) {
   const others = tools.filter((t) => t.slug !== tool.slug);
   // Free tools are handed out by email (it grows the list); paid ones link to the store.
   const free = !tool.price;
+  const price = priceLabel(tool);
 
   return (
-    <main id="main">
+    <FeedPage
+      source={`tool-rail:${tool.slug}`}
+      bar={<FeedBar as="p" back="/tools" title="Tools" subtitle={tool.kind} />}
+    >
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -121,211 +124,62 @@ export default async function ToolPage({ params }: Props) {
           offers: { '@type': 'Offer', price: tool.price ? tool.price.replace(/[^\d.]/g, '') : '0' },
         }}
       />
+      <BreadcrumbLd
+        items={[
+          { label: 'Tools', href: '/tools' },
+          { label: tool.name, href: `/tools/${tool.slug}` },
+        ]}
+      />
 
-      <section className="pt-24 pb-12 md:pt-32 md:pb-16 lg:pt-12">
-        <Container>
-          <Breadcrumbs
-            items={[
-              { label: 'Tools', href: '/tools' },
-              { label: tool.name, href: `/tools/${tool.slug}` },
-            ]}
+      {/* The header, like a profile: logo, name, one meta line, what it does, then the action. */}
+      <header className="border-ink/10 border-b px-4 pt-4 pb-5">
+        <div className="flex items-start gap-3">
+          <Image
+            src={tool.logo.src}
+            alt={tool.logo.alt}
+            width={96}
+            height={96}
+            priority
+            className="border-ink/10 size-12 shrink-0 rounded-xl border"
           />
-          <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-12">
-            <div className="min-w-0">
-              {/* Logo and what it is on one line; the name gets the full width under it. */}
-              <div className="flex items-center gap-3.5">
-                <Image
-                  src={tool.logo.src}
-                  alt={tool.logo.alt}
-                  width={72}
-                  height={72}
-                  priority
-                  className="size-12 rounded-xl md:size-14 md:rounded-2xl"
-                />
-                <p className="text-ink-soft flex flex-wrap items-center gap-2.5 text-sm font-medium">
-                  {tool.kind}
-                  <Chip variant="status" tone={tool.price ? 'spark' : 'build'}>
-                    {priceLabel(tool)}
-                  </Chip>
-                </p>
-              </div>
-              <h1 className="mt-6 text-[clamp(36px,4vw,56px)] leading-[1.02] font-medium tracking-tighter text-balance">
-                {tool.name}
-              </h1>
-              <p className="text-ink-soft mt-5 max-w-[46ch] text-lg leading-relaxed text-pretty md:text-xl md:leading-relaxed">
-                {tool.tagline}
-              </p>
-              {free ? (
-                <GatedDownload
-                  tool={tool.slug}
-                  source={`tool:${tool.slug}`}
-                  href={toolDownloadHref(tool.slug)}
-                  label={tool.cta}
-                  cta="Email me the download"
-                  className="mt-8 max-w-lg"
-                />
-              ) : (
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <GetIt href={tool.href}>{tool.cta}</GetIt>
-                  {tool.source ? (
-                    <SourceLink href={tool.source} />
-                  ) : (
-                    <Button href="/tools" variant="secondary">
-                      All tools
-                    </Button>
-                  )}
-                </div>
-              )}
-              {/* A spec sheet: the price is already beside the logo. */}
-              <dl className="border-ink/10 mt-10 border-t">
-                {tool.facts.map((fact) => (
-                  <div
-                    key={fact.term}
-                    className="border-ink/10 grid grid-cols-[minmax(0,10rem)_minmax(0,1fr)] items-baseline gap-4 border-b py-3.5"
-                  >
-                    <dt className="text-ink-soft flex items-center gap-2.5 text-sm">
-                      <Icon
-                        name={factIcons[fact.term] ?? 'info'}
-                        className="size-4 shrink-0 translate-y-0.5"
-                      />
-                      {fact.term}
-                    </dt>
-                    <dd className="font-medium">{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <ul aria-label="Tags" className="mt-6 flex flex-wrap gap-2">
-                {tool.tags.map((tag) => (
-                  <li key={tag}>
-                    <Chip className="gap-1.5 py-1 pl-2">
-                      <Icon
-                        name={tagIcons[tag] ?? 'tag'}
-                        className="text-ink-soft size-3.5"
-                        strokeWidth={2}
-                      />
-                      {tag}
-                    </Chip>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {tool.screenshots.length > 0 && (
-              <div className="relative min-w-0">
-                <div
-                  aria-hidden="true"
-                  className={cn(
-                    'absolute inset-x-[8%] top-[4%] bottom-[30%] rounded-full opacity-25 blur-[90px]',
-                    accentBg[tool.tone],
-                  )}
-                />
-                <ScreenshotSlider
-                  shots={tool.screenshots}
-                  video={
-                    tool.youtubeId ? { id: tool.youtubeId, title: `${tool.name} video` } : undefined
-                  }
-                />
-              </div>
-            )}
+          <div className="min-w-0">
+            <h1 className="text-[24px] leading-tight font-extrabold tracking-[-0.02em] text-balance">
+              {tool.name}
+            </h1>
+            <p className="text-ink-soft mt-0.5 text-[14px]">
+              {[tool.kind, tool.os, tool.publishedAt && shortDate(tool.publishedAt)]
+                .filter(Boolean)
+                .join(' · ')}
+              {' · '}
+              <span className={free ? 'text-ink font-bold' : 'text-ink font-medium'}>{price}</span>
+            </p>
           </div>
-        </Container>
-      </section>
-
-      {tool.toolbox ? (
-        <ToolboxSection tool={tool} groups={tool.toolbox} />
-      ) : (
-        <Section divided labelledBy="does-title">
-          <SectionTitle id="does-title" eyebrow="What it does" title="Everything in one click." />
-          <ul className="mt-10 grid gap-x-10 gap-y-2 sm:grid-cols-2 lg:grid-cols-4">
-            {tool.capabilities.map((item) => (
-              <li key={item.title} className="border-ink/10 border-t py-6">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'text-on-world grid size-10 place-items-center rounded-full',
-                    accentBg[tool.tone],
-                  )}
-                >
-                  <Icon name={item.icon} />
-                </span>
-                <h3 className="mt-4 text-lg font-medium">{item.title}</h3>
-                <p className="text-ink-soft mt-1">{item.body}</p>
+        </div>
+        <p className="mt-3 text-[15px] leading-[1.5]">{tool.tagline}</p>
+        {tool.tags.length > 0 && (
+          <ul aria-label="Tags" className="mt-3 flex flex-wrap gap-1.5">
+            {tool.tags.map((tag) => (
+              <li
+                key={tag}
+                className="border-ink/15 text-ink-soft rounded-pill inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-[13px]"
+              >
+                <Icon name={tagIcons[tag] ?? 'tag'} className="size-3.5" strokeWidth={2} />
+                {tag}
               </li>
             ))}
           </ul>
-        </Section>
-      )}
+        )}
 
-      {tool.engines && <EnginesSection engines={tool.engines} tone={tool.tone} />}
-
-      <Section divided labelledBy="details-title">
-        <div className="grid gap-12 md:grid-cols-2 md:gap-16">
-          <div>
-            <SectionTitle id="details-title" eyebrow="The details" title="Built for power users." />
-            <ul className="mt-8 space-y-3">
-              {tool.features.map((feature) => (
-                <li key={feature} className="flex items-start gap-3">
-                  <Icon name="check" className="text-ink-soft mt-0.5" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <SectionTitle eyebrow="Who it’s for" title="Who gets the most out of it." />
-            <ul className="mt-8 space-y-3">
-              {tool.audience.map((who) => (
-                <li key={who} className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className={cn('mt-2.5 size-1.5 shrink-0 rounded-full', accentBg[tool.tone])}
-                  />
-                  <span>{who}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </Section>
-
-      {tool.privacy && (
-        <Section>
-          <div className="bg-ink/4 rounded-card flex flex-col gap-6 p-8 md:flex-row md:items-start md:p-12">
-            <span
-              aria-hidden="true"
-              className="bg-ink text-canvas grid size-12 shrink-0 place-items-center rounded-full"
-            >
-              <Icon name="shield" />
-            </span>
-            <div>
-              <h2 className="text-2xl font-medium tracking-[-0.03em] md:text-3xl">
-                Private by design.
-              </h2>
-              <p className="text-ink-soft mt-3 max-w-[62ch] text-lg leading-relaxed">
-                {tool.privacy}
-              </p>
-              {tool.disclaimer && (
-                <p className="text-ink-soft mt-4 max-w-[62ch] text-sm">{tool.disclaimer}</p>
-              )}
-            </div>
-          </div>
-        </Section>
-      )}
-
-      {tool.faq && <FaqSection faq={tool.faq} />}
-
-      {free ? (
-        <Section id="get" className={cn('scroll-mt-24', others.length === 0 && 'pb-32 md:pb-40')}>
-          <div className="bg-ink/4 rounded-card grid gap-8 p-8 md:grid-cols-[1fr_1.1fr] md:items-center md:p-12">
-            <div>
-              <h2 className="text-3xl font-medium tracking-[-0.03em] md:text-5xl">
-                Free. Go grab it.
-              </h2>
-              <p className="text-ink-soft mt-3 text-lg leading-relaxed">
-                Enter your email and the download link comes straight to you. The same email unlocks
-                every other free tool and AI skill on the site.
-              </p>
-            </div>
+        {free ? (
+          <div
+            id="get"
+            className="border-ink/10 mt-4 scroll-mt-32 rounded-2xl border p-4 lg:scroll-mt-20"
+          >
+            <p className="text-[15px] font-bold">Free. Go grab it.</p>
+            <p className="text-ink-soft mt-0.5 mb-3 text-[14px] leading-snug">
+              Enter your email and the download link comes straight to you. The same email unlocks
+              every other free tool and AI skill on the site.
+            </p>
             <GatedDownload
               tool={tool.slug}
               source={`tool:${tool.slug}`}
@@ -335,42 +189,118 @@ export default async function ToolPage({ params }: Props) {
               autoStart
             />
           </div>
-        </Section>
-      ) : (
-        <Section className={cn(others.length === 0 && 'pb-32 md:pb-40')}>
-          <div className="flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h2 className="text-3xl font-medium tracking-[-0.03em] md:text-5xl">
-                Ready when you are.
-              </h2>
-              <p className="text-ink-soft mt-3 text-lg">{tool.price}, straight from the store.</p>
-            </div>
+        ) : (
+          <div className="mt-4 flex flex-wrap items-center gap-2">
             <GetIt href={tool.href}>{tool.cta}</GetIt>
+            {tool.source ? (
+              <SourceLink href={tool.source} />
+            ) : (
+              <FeedButton href="/tools" variant="outline">
+                All tools
+              </FeedButton>
+            )}
           </div>
-        </Section>
+        )}
+      </header>
+
+      {/* A spec sheet: the price is already in the meta line. */}
+      {tool.facts.length > 0 && (
+        <dl className="border-ink/10 border-b px-4 py-3 text-[14px]">
+          {tool.facts.map((fact) => (
+            <div key={fact.term} className="flex items-baseline gap-3 py-1">
+              <dt className="text-ink-soft flex w-36 shrink-0 items-center gap-2">
+                <Icon name={factIcons[fact.term] ?? 'info'} className="size-3.5 shrink-0" />
+                {fact.term}
+              </dt>
+              <dd className="min-w-0 font-medium">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
 
-      {others.length > 0 && (
-        <Section divided labelledBy="more-title" className="pb-32 md:pb-40">
-          <SectionTitle
-            id="more-title"
-            eyebrow="More tools"
-            title="Other things I built."
-            action={
-              <Button href="/tools" variant="text">
-                All tools
-              </Button>
-            }
+      {tool.screenshots.length > 0 && (
+        <div className="border-ink/10 border-b px-4 py-4">
+          <ScreenshotSlider
+            shots={tool.screenshots}
+            video={tool.youtubeId ? { id: tool.youtubeId, title: `${tool.name} video` } : undefined}
           />
-          <ul className="mt-10 grid gap-6 md:grid-cols-2">
-            {others.slice(0, 2).map((other) => (
-              <li key={other.slug}>
-                <ToolCard tool={other} />
-              </li>
-            ))}
-          </ul>
-        </Section>
+        </div>
       )}
-    </main>
+
+      {tool.toolbox ? (
+        <ToolboxFeed tool={tool} groups={tool.toolbox} />
+      ) : (
+        <CapabilityRows tool={tool} />
+      )}
+
+      {tool.engines && <EnginesFeed engines={tool.engines} tone={tool.tone} />}
+
+      <section aria-labelledby="details-title">
+        <FeedHeading id="details-title">The details</FeedHeading>
+        <Checklist items={tool.features} className="border-ink/10 border-b px-4 py-4" />
+      </section>
+
+      {tool.audience.length > 0 && (
+        <section aria-labelledby="audience-title">
+          <FeedHeading id="audience-title">Who it’s for</FeedHeading>
+          <Checklist items={tool.audience} className="border-ink/10 border-b px-4 py-4" />
+        </section>
+      )}
+
+      {tool.privacy && (
+        <InfoRow icon="shield" tone={tool.tone} title="Private by design">
+          <p className="mt-0.5 text-[15px] leading-[1.45]">{tool.privacy}</p>
+          {tool.disclaimer && (
+            <p className="text-ink-soft mt-2 text-[14px] leading-snug">{tool.disclaimer}</p>
+          )}
+        </InfoRow>
+      )}
+
+      {tool.faq && (
+        <section aria-labelledby="faq-title">
+          <FeedHeading id="faq-title">Good questions</FeedHeading>
+          <FeedFaq items={tool.faq} />
+        </section>
+      )}
+
+      <div className="border-ink/10 flex flex-wrap items-center justify-between gap-3 border-b px-4 py-5">
+        <p className="min-w-0 flex-1 basis-56 text-[15px]">
+          <span className="block font-bold">
+            {free ? 'Free. Go grab it.' : 'Ready when you are.'}
+          </span>
+          <span className="text-ink-soft">
+            {free
+              ? 'One email unlocks every free tool and AI skill here.'
+              : `${tool.price}, straight from the store.`}
+          </span>
+        </p>
+        {free ? (
+          <FeedButton href="#get" variant="green">
+            <Icon name="download" className="size-4" />
+            {tool.cta}
+          </FeedButton>
+        ) : (
+          <GetIt href={tool.href}>{tool.cta}</GetIt>
+        )}
+      </div>
+
+      {others.length > 0 && (
+        <section aria-labelledby="more-title">
+          <FeedHeading
+            id="more-title"
+            action={
+              <Link href="/tools" className="decoration-build underline underline-offset-4">
+                All tools
+              </Link>
+            }
+          >
+            Other things I built
+          </FeedHeading>
+          {others.slice(0, 3).map((other) => (
+            <ToolRow key={other.slug} tool={other} />
+          ))}
+        </section>
+      )}
+    </FeedPage>
   );
 }

@@ -1,10 +1,12 @@
-import { Button, Container, Icon, type IconName, Squiggle, accentBg, cn } from '@shimanto/ui';
+import { Icon, type IconName, accentBg, cn } from '@shimanto/ui';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Breadcrumbs } from '@/components/page/breadcrumbs';
+import { FeedBar, FeedButton, FeedHeading, IconTile } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
 import { JsonLd } from '@/components/page/json-ld';
-import { Section, SectionTitle } from '@/components/page/section';
+import { BreadcrumbSchema, textLink } from '@/components/page/feed-bits';
 import { VentureLogo } from '@/components/page/venture-card';
+import { Verified } from '@/components/timeline/meta';
 import {
   aboutChapters,
   aboutQuotes,
@@ -28,6 +30,10 @@ export const metadata = pageMetadata({
 /** One icon per chapter, in story order. */
 const chapterIcon: IconName[] = ['bolt', 'music', 'rocket', 'gear', 'heart'];
 
+/**
+ * The About page, laid out like the home page's profile opened up: the cover, photo, name and
+ * counts, then the story as a thread of chapters, two beliefs and the things I do for fun.
+ */
 export default function AboutPage() {
   const { journey } = home.hero;
   const facts = [
@@ -35,30 +41,21 @@ export default function AboutPage() {
       value: `${new Date().getFullYear() - journey.since}+`,
       label: 'years building online',
       note: `Since ${journey.since}, at ${journey.startedAtAge}`,
-      tone: 'build',
     },
-    {
-      value: String(ventures.length),
-      label: 'ventures and builds',
-      note: 'and counting',
-      tone: 'signal',
-    },
+    { value: String(ventures.length), label: 'ventures and builds', note: 'and counting' },
     {
       value: signatureWin.value,
       label: signatureWin.label,
       note: `on ${signatureWin.platform}`,
-      tone: 'create',
     },
-    {
-      value: '5',
-      label: 'skills, one toolkit',
-      note: 'Business, marketing, tech, AI, automation',
-      tone: 'idea',
-    },
-  ] as const;
+    { value: '5', label: 'skills, one toolkit', note: 'Business, marketing, tech, AI, automation' },
+  ];
 
   return (
-    <main id="main">
+    <FeedPage
+      source="about-rail"
+      bar={<FeedBar as="p" title={site.name} subtitle="Entrepreneur · Founder · Creator" />}
+    >
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -73,239 +70,180 @@ export default function AboutPage() {
         }}
       />
 
-      {/* Hero: the pitch beside an ID-card portrait */}
-      <header className="pt-28 pb-16 md:pt-36 md:pb-24 lg:pt-12">
-        <Container>
-          <Breadcrumbs items={[{ label: 'About', href: '/about' }]} />
-          <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
-            <div>
-              <p className="text-ink-soft flex items-center gap-2.5 font-mono text-xs tracking-[0.14em] uppercase">
-                <span aria-hidden="true" className="bg-create size-2 rounded-full" />
-                About me
-              </p>
-              <h1 className="mt-5 text-[clamp(44px,6vw,84px)] leading-[0.98] font-medium tracking-[-0.05em]">
-                Entrepreneur. Founder. <Squiggle world="create">Creator</Squiggle>.
-              </h1>
-              <p className="text-ink-soft mt-7 max-w-[46ch] text-lg leading-relaxed md:text-xl">
-                {site.description}
-              </p>
-              <div className="mt-9 flex flex-wrap items-center gap-3">
-                <Button href="/collaborate">Build with me</Button>
-                <Button href="/work" variant="secondary">
-                  See my work
-                </Button>
-              </div>
-            </div>
+      <BreadcrumbSchema items={[{ label: 'About', href: '/about' }]} />
 
-            <figure className="mx-auto w-full max-w-[420px]">
-              <div className="bg-create rounded-sheet relative aspect-[4/5] overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="bg-on-world/10 absolute inset-x-[12%] top-[14%] bottom-0 rounded-t-full"
-                />
-                <Image
-                  src={photo}
-                  alt={`${site.name}, smiling with arms crossed`}
-                  priority
-                  sizes="(min-width: 1024px) 420px, 90vw"
-                  className="absolute bottom-0 left-1/2 w-[104%] max-w-none -translate-x-1/2 brightness-[1.03] contrast-[1.18] saturate-[1.45]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent"
-                />
-                <figcaption className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4 text-white">
-                  <span>
-                    <span className="block text-2xl font-medium tracking-[-0.03em]">
-                      {site.name}
-                    </span>
-                    <span className="block text-sm text-white/75">Founder · Builder · Creator</span>
-                  </span>
-                  <span className="rounded-pill bg-white/15 px-3 py-1 font-mono text-[11px] tracking-[0.12em] uppercase backdrop-blur-md">
-                    Online since {journey.since}
-                  </span>
-                </figcaption>
-              </div>
-            </figure>
+      {/* The profile: a cover, the photo over its edge, the name, the pitch and the counts */}
+      <header className="border-ink/10 border-b">
+        <div
+          aria-hidden="true"
+          className={cn('relative h-32 overflow-hidden sm:h-40', accentBg.create)}
+        >
+          <div className="bg-on-world/10 absolute -top-16 -right-10 size-56 rounded-full" />
+          <div className="bg-on-world/10 absolute -bottom-20 left-1/3 size-40 rounded-full" />
+        </div>
+        <div className="px-4 pb-4">
+          <div className="flex items-end justify-between gap-3">
+            <span className="border-canvas bg-create relative -mt-[52px] block size-[104px] shrink-0 overflow-hidden rounded-full border-4 sm:-mt-[64px] sm:size-[128px]">
+              <Image
+                src={photo}
+                alt={`${site.name}, smiling with arms crossed`}
+                priority
+                sizes="128px"
+                className="absolute inset-0 size-full object-cover object-top"
+              />
+            </span>
+            <div className="flex flex-wrap justify-end gap-2 pt-3">
+              <FeedButton href="/work" variant="outline">
+                See my work
+              </FeedButton>
+              <FeedButton href="/collaborate">Build with me</FeedButton>
+            </div>
           </div>
-        </Container>
+          <h1 className="mt-3 flex items-center gap-1.5 text-[24px] leading-tight font-extrabold tracking-[-0.02em]">
+            {site.name}
+            <Verified className="size-[22px]" />
+          </h1>
+          <p className="text-ink-soft text-[15px]">Entrepreneur. Founder. Creator.</p>
+          <p className="mt-3 text-[15px] leading-[1.5]">{site.description}</p>
+          <p className="text-ink-soft mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[15px]">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="globe" className="size-4" />
+              Online since {journey.since}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="music" className="size-4" />
+              {signatureWin.value} {signatureWin.label}
+            </span>
+          </p>
+          <h2 className="sr-only">In numbers</h2>
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[15px]">
+            {facts.map((fact) => (
+              <div key={fact.label} title={fact.note} className="flex flex-row-reverse gap-1">
+                <dt className="text-ink-soft">{fact.label}</dt>
+                <dd className="font-bold">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </header>
 
-      {/* Facts as coloured tiles */}
-      <Section labelledBy="facts-title">
-        <h2 id="facts-title" className="sr-only">
-          In numbers
-        </h2>
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {facts.map((fact) => (
-            <div
-              key={fact.label}
-              className={cn(
-                'on-world rounded-card flex flex-col-reverse justify-end p-6',
-                accentBg[fact.tone],
-              )}
+      {/* The story, one chapter per row, joined by a thread line like a thread of posts */}
+      <section aria-labelledby="story-title">
+        <FeedHeading id="story-title">How I got here</FeedHeading>
+        <ol className="border-ink/10 border-b">
+          {aboutChapters.map((chapter, i) => (
+            <li
+              key={chapter.id}
+              id={chapter.id}
+              className="relative flex scroll-mt-32 gap-3 px-4 pt-3 lg:scroll-mt-16"
             >
-              <dt className="mt-3">
-                <span className="block font-medium">{fact.label}</span>
-                <span className="mt-1 block text-sm opacity-75">{fact.note}</span>
-              </dt>
-              <dd className="text-6xl font-medium tracking-[-0.05em]">{fact.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Section>
-
-      {/* The story as a numbered timeline */}
-      <Section divided labelledBy="story-title">
-        <SectionTitle
-          eyebrow="The story"
-          id="story-title"
-          title={
-            <>
-              How I got <Squiggle world="build">here</Squiggle>.
-            </>
-          }
-        />
-        <ol className="relative mt-12">
-          <span
-            aria-hidden="true"
-            className="bg-ink/10 absolute top-2 bottom-2 left-[23px] w-px md:left-[27px]"
-          />
-          {aboutChapters.map((chapter, i) => {
-            const tone = toneFor(i);
-            return (
-              <li
-                key={chapter.id}
-                id={chapter.id}
-                className="relative grid scroll-mt-28 grid-cols-[48px_1fr] gap-5 pb-14 last:pb-0 md:grid-cols-[56px_1fr] md:gap-10"
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'on-world ring-canvas relative grid size-12 place-items-center rounded-full ring-8 md:size-14',
-                    accentBg[tone],
-                  )}
-                >
-                  <Icon name={chapterIcon[i] ?? 'spark'} className="size-5 md:size-6" />
-                </span>
-                <div className="grid gap-4 pt-1 md:grid-cols-[1fr_1.4fr] md:gap-12">
-                  <div>
-                    <p className="text-ink-soft font-mono text-xs tracking-[0.14em] uppercase">
-                      Chapter {chapter.number}
-                    </p>
-                    <h3 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.035em] md:text-[34px]">
-                      {chapter.title}
-                    </h3>
-                  </div>
-                  <div>
-                    <div className="text-ink-soft space-y-4 text-lg leading-relaxed">
-                      {chapter.body.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                    </div>
-                    {chapter.id === 'music' && (
-                      <div className="mt-5">
-                        <Button href="/creative" variant="text">
-                          Enter the creative archive →
-                        </Button>
-                      </div>
-                    )}
-                    {chapter.id === 'building' && (
-                      <div className="mt-6">
-                        <ul aria-label="Ventures" className="flex flex-wrap gap-2.5">
-                          {ventures.map((venture, v) => (
-                            <li key={venture.slug}>
-                              <Link
-                                href={`/work/${venture.slug}`}
-                                className="border-ink/10 bg-paper hover:border-ink/25 rounded-pill inline-flex items-center gap-2.5 border py-1.5 pr-4 pl-1.5 text-sm font-medium transition-colors"
-                              >
-                                <VentureLogo
-                                  venture={venture}
-                                  tone={toneFor(v)}
-                                  size={28}
-                                  className="text-xs"
-                                />
-                                {venture.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className="mt-5">
-                          <Button href="/work" variant="text">
-                            See the builds →
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </Section>
-
-      {/* Beliefs as big quote cards */}
-      <Section divided labelledBy="beliefs-title">
-        <SectionTitle
-          eyebrow="Beliefs"
-          title="Two lines I keep coming back to."
-          id="beliefs-title"
-        />
-        <ul className="mt-10 grid gap-4 md:grid-cols-2">
-          {aboutQuotes.map((quote, i) => (
-            <li key={quote}>
-              <blockquote
-                className={cn(
-                  'rounded-sheet relative flex h-full min-h-[240px] flex-col justify-end overflow-hidden p-8 md:p-10',
-                  i === 0 ? 'bg-night text-cream ring-1 ring-white/10' : 'bg-spark on-world',
+              <div className="flex flex-col items-center">
+                <IconTile icon={chapterIcon[i] ?? 'spark'} tone={toneFor(i)} />
+                {i < aboutChapters.length - 1 && (
+                  <span aria-hidden="true" className="bg-ink/15 mt-1 w-0.5 flex-1" />
                 )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'absolute top-4 left-7 font-serif text-[120px] leading-none',
-                    i === 0 ? 'text-create' : 'text-on-world/30',
-                  )}
-                >
-                  “
-                </span>
-                <p className="relative text-[clamp(26px,3vw,40px)] leading-[1.1] font-medium tracking-[-0.035em] text-balance">
-                  {quote}
+              </div>
+              <div className="min-w-0 flex-1 pb-4">
+                <h3 className="text-[15px] leading-snug font-bold">
+                  {chapter.title}{' '}
+                  <span className="text-ink-soft font-normal">· Chapter {chapter.number}</span>
+                </h3>
+                <div className="mt-1 space-y-2.5 text-[15px] leading-[1.5]">
+                  {chapter.body.map((paragraph) => (
+                    <p key={paragraph}>{paragraph}</p>
+                  ))}
+                </div>
+                {chapter.id === 'music' && (
+                  <p className="mt-2.5 text-[15px]">
+                    <Link href="/creative" className={textLink}>
+                      Enter the creative archive
+                    </Link>
+                  </p>
+                )}
+                {chapter.id === 'building' && (
+                  <>
+                    <ul aria-label="Ventures" className="mt-3 flex flex-wrap gap-1.5">
+                      {ventures.map((venture, v) => (
+                        <li key={venture.slug}>
+                          <Link
+                            href={`/work/${venture.slug}`}
+                            className="border-ink/15 hover:bg-ink/5 rounded-pill inline-flex items-center gap-2 border py-1 pr-3 pl-1 text-[13px] font-medium transition-colors"
+                          >
+                            <VentureLogo
+                              venture={venture}
+                              tone={toneFor(v)}
+                              size={22}
+                              className="rounded-full text-[10px]"
+                            />
+                            {venture.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-2.5 text-[15px]">
+                      <Link href="/work" className={textLink}>
+                        See the builds
+                      </Link>
+                    </p>
+                  </>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* Beliefs, as two quoted posts */}
+      <section aria-labelledby="beliefs-title">
+        <FeedHeading id="beliefs-title">Two lines I keep coming back to</FeedHeading>
+        <ul>
+          {aboutQuotes.map((quote) => (
+            <li key={quote} className="border-ink/10 border-b px-4 py-4">
+              <blockquote className="border-build border-l-4 pl-4">
+                <p className="text-[19px] leading-snug font-bold tracking-[-0.01em] text-balance">
+                  “{quote}”
                 </p>
               </blockquote>
             </li>
           ))}
         </ul>
-      </Section>
+      </section>
 
       {/* Interests */}
-      <Section divided className="pb-24 md:pb-32" labelledBy="interests-title">
-        <SectionTitle
-          eyebrow="Outside the roadmap"
-          title="Things I can’t stop doing."
+      <section aria-labelledby="interests-title">
+        <FeedHeading
           id="interests-title"
           action={
-            <Button href="/personal" variant="text">
-              The personal side →
-            </Button>
+            <Link href="/personal" className="decoration-build underline underline-offset-4">
+              The personal side
+            </Link>
           }
-        />
-        <ul className="mt-8 flex flex-wrap gap-2.5">
+        >
+          Things I can’t stop doing
+        </FeedHeading>
+        <ul className="border-ink/10 flex flex-wrap gap-1.5 border-b px-4 py-4">
           {interests.map((interest) => (
             <li
               key={interest.name}
-              className="border-ink/15 rounded-pill inline-flex items-center gap-2.5 border py-2 pr-5 pl-3 text-lg"
+              className="border-ink/15 rounded-pill inline-flex items-center gap-2 border py-1 pr-3 pl-2.5 text-[14px]"
             >
               <span
                 aria-hidden="true"
-                className={cn('size-3 rounded-full', accentBg[interest.tone])}
+                className={cn('size-2.5 rounded-full', accentBg[interest.tone])}
               />
               {interest.name}
             </li>
           ))}
         </ul>
-      </Section>
-    </main>
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-6">
+        <p className="min-w-0 flex-1 basis-64 text-[15px]">
+          <span className="block font-bold">Got something to build?</span>
+          <span className="text-ink-soft">Tell me what you’re working on.</span>
+        </p>
+        <FeedButton href="/collaborate">Build with me</FeedButton>
+      </div>
+    </FeedPage>
   );
 }

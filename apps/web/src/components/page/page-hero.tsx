@@ -1,27 +1,27 @@
 import { type Accent, Container, accentBg, cn } from '@shimanto/ui';
 import type { ReactNode } from 'react';
-import { Spot, type SpotName } from '@shimanto/ui';
+import type { SpotName } from '@shimanto/ui';
 import { Breadcrumbs, type Crumb } from './breadcrumbs';
 
 export interface PageHeroProps {
   eyebrow: string;
   title: ReactNode;
   intro?: ReactNode;
-  /** The page's accent: the eyebrow dot and the title's squiggle use it. */
+  /** The page's accent: the eyebrow dot uses it. */
   world?: Accent;
   crumbs?: Crumb[];
   /** Topic tags shown under the intro. */
   stickers?: string[];
   /** Extra context after the eyebrow, e.g. a count. */
   index?: ReactNode;
-  /** Spot illustration on the right (from md up). */
+  /** Kept for older callers; the compact header no longer draws the spot illustration. */
   art?: SpotName;
   children?: ReactNode;
 }
 
 /**
- * Inner-page header: breadcrumbs, a small eyebrow, the H1 and the intro, with an optional spot
- * illustration on the right, on the page background.
+ * Inner-page header, compact: breadcrumbs, a small eyebrow, a ~26px H1, a 15px intro and
+ * optional topic chips, closed by a hairline.
  */
 export function PageHero({
   eyebrow,
@@ -31,54 +31,44 @@ export function PageHero({
   crumbs,
   stickers,
   index,
-  art,
   children,
 }: PageHeroProps) {
   return (
-    <section className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
+    <section className="pt-24 pb-6 lg:pt-8">
       <Container>
         {crumbs && <Breadcrumbs items={crumbs} />}
-        <div className={cn(art && 'grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-12')}>
-          <div className="min-w-0">
-            <p className="text-ink-soft mt-10 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
-              <span className="inline-flex items-center gap-2">
-                <span aria-hidden="true" className={cn('size-2 rounded-full', accentBg[world])} />
-                {eyebrow}
-              </span>
-              {index && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>{index}</span>
-                </>
-              )}
-            </p>
-            <h1 className="font-display mt-4 max-w-[18ch] text-[clamp(38px,5.4vw,68px)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
-              {title}
-            </h1>
-            {intro && (
-              <div className="text-ink-soft mt-5 max-w-[58ch] text-lg leading-relaxed md:text-xl">
-                {intro}
-              </div>
+        <div className="border-ink/10 min-w-0 border-b pb-5">
+          <p className="text-ink-soft mt-5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] font-medium">
+            <span className="inline-flex items-center gap-2">
+              <span aria-hidden="true" className={cn('size-2 rounded-full', accentBg[world])} />
+              {eyebrow}
+            </span>
+            {index && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>{index}</span>
+              </>
             )}
-            {stickers && stickers.length > 0 && (
-              <ul aria-label="Topics" className="mt-7 flex flex-wrap gap-2">
-                {stickers.map((sticker) => (
-                  <li
-                    key={sticker}
-                    className="border-ink/15 text-ink-soft rounded-pill border px-3 py-1 text-sm"
-                  >
-                    {sticker}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {children && <div className="mt-8">{children}</div>}
-          </div>
-          {art && (
-            <div className="hidden w-60 md:mt-10 md:block lg:w-80">
-              <Spot name={art} float />
-            </div>
+          </p>
+          <h1 className="mt-2 max-w-[30ch] text-[26px] leading-tight font-extrabold tracking-[-0.02em] text-balance">
+            {title}
+          </h1>
+          {intro && (
+            <div className="text-ink-soft mt-2 max-w-[60ch] text-[15px] leading-[1.5]">{intro}</div>
           )}
+          {stickers && stickers.length > 0 && (
+            <ul aria-label="Topics" className="mt-3 flex flex-wrap gap-1.5">
+              {stickers.map((sticker) => (
+                <li
+                  key={sticker}
+                  className="border-ink/15 text-ink-soft rounded-pill border px-2.5 py-0.5 text-[13px]"
+                >
+                  {sticker}
+                </li>
+              ))}
+            </ul>
+          )}
+          {children && <div className="mt-4">{children}</div>}
         </div>
       </Container>
     </section>

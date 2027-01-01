@@ -1,18 +1,20 @@
 import { type PublicMedia, SKILL_PREVIEW_LINES, youtubeId } from '@shimanto/types';
-import { Card, Container, Icon, accentBg, cn } from '@shimanto/ui';
+import { Icon } from '@shimanto/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Breadcrumbs } from '@/components/page/breadcrumbs';
+import type { ReactNode } from 'react';
+import { FeedBar, FeedButton, FeedHeading, IconTile } from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
+import { BreadcrumbLd } from '@/components/page/breadcrumb-ld';
 import { InlineText } from '@/components/page/inline-text';
 import { JsonLd } from '@/components/page/json-ld';
 import { ScreenshotSlider } from '@/components/page/screenshot-slider';
-import { Section, SectionTitle } from '@/components/page/section';
 import { YouTubeLite } from '@/components/page/youtube-lite';
 import { AgentLogo } from '@/components/skills/agent-logo';
 import { CATEGORY_LOOK, agentLabel, categoryOf, downloadsLabel } from '@/components/skills/meta';
-import { SkillCard } from '@/components/skills/skill-card';
 import { SkillGet } from '@/components/skills/skill-get';
+import { SkillRow } from '@/components/skills/skill-row';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl } from '@/lib/site';
 import { getSkill, getSkills } from '@/lib/skills';
@@ -74,22 +76,22 @@ const shortDate = (iso: string | null) =>
 function Description({ text }: { text: string }) {
   const blocks = text.trim().split(/\n\s*\n/);
   return (
-    <div className="text-ink-soft space-y-4 text-lg leading-relaxed">
+    <div className="space-y-3 text-[15px] leading-[1.5]">
       {blocks.map((block, i) => {
         const lines = block.split('\n').map((l) => l.trim());
         if (lines[0]?.startsWith('## ')) {
           return (
-            <h2 key={i} className="text-ink pt-4 text-2xl font-medium tracking-[-0.02em]">
+            <h3 key={i} className="pt-2 text-[17px] leading-snug font-bold">
               {lines[0].slice(3)}
-            </h2>
+            </h3>
           );
         }
         if (lines.every((l) => /^[-*] /.test(l))) {
           return (
-            <ul key={i} className="space-y-2">
+            <ul key={i} className="space-y-1.5">
               {lines.map((l, j) => (
-                <li key={j} className="flex gap-3">
-                  <Icon name="check" className="text-ink mt-1 size-4" />
+                <li key={j} className="flex gap-2.5">
+                  <Icon name="check" className="text-ink-soft mt-[3px] size-4 shrink-0" />
                   <span>
                     <InlineText text={l.slice(2)} />
                   </span>
@@ -116,6 +118,20 @@ const toShot = (m: PublicMedia) => ({
   height: m.height ?? 1000,
 });
 
+/** A numbered step in "How to use it". */
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <li className="flex gap-3">
+      <span className="bg-ink text-canvas grid size-6 shrink-0 place-items-center rounded-full text-[13px] font-bold">
+        {n}
+      </span>
+      <span className="min-w-0">{children}</span>
+    </li>
+  );
+}
+
+const code = 'bg-ink/5 text-ink rounded px-1 py-0.5 text-[13px] break-all';
+
 export default async function SkillPage({ params }: Props) {
   const { slug } = await params;
   const skill = await getSkill(slug);
@@ -134,8 +150,9 @@ export default async function SkillPage({ params }: Props) {
   const video = videoId ? { id: videoId, title: `${skill.name} demo` } : undefined;
   const url = absoluteUrl(`/skills/${skill.slug}`);
   const updated = shortDate(skill.updatedAt);
+  const categoryHref = `/skills/category/${skill.category}`;
   const facts = [
-    { label: 'Category', value: category.label, href: `/skills/category/${skill.category}` },
+    { label: 'Category', value: category.label, href: categoryHref },
     { label: 'Format', value: skill.hasFile ? 'Skill folder (.zip)' : 'SKILL.md' },
     ...(skill.version ? [{ label: 'Version', value: `v${skill.version}` }] : []),
     ...(skill.lines > 0 ? [{ label: 'Length', value: `${skill.lines} lines` }] : []),
@@ -145,7 +162,10 @@ export default async function SkillPage({ params }: Props) {
   ];
 
   return (
-    <main id="main">
+    <FeedPage
+      source={`skill-rail:${skill.slug}`}
+      bar={<FeedBar as="p" back="/skills" title="AI skills" subtitle={`${category.label} skill`} />}
+    >
       <JsonLd
         data={{
           '@context': 'https://schema.org',
@@ -167,282 +187,215 @@ export default async function SkillPage({ params }: Props) {
           author: { '@type': 'Person', name: 'Shimanto', url: absoluteUrl('/') },
         }}
       />
-      <section className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
-        <Container>
-          <Breadcrumbs
-            items={[
-              { label: 'Skills', href: '/skills' },
-              { label: category.label, href: `/skills/category/${skill.category}` },
-              { label: skill.name, href: `/skills/${skill.slug}` },
-            ]}
-          />
-          <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-14">
-            <div className="min-w-0">
-              <p className="text-ink-soft flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium">
-                <span className="inline-flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      'text-on-world grid size-7 place-items-center rounded-lg',
-                      accentBg[look.tone],
-                    )}
-                  >
-                    <Icon name={look.icon} className="size-4" />
-                  </span>
-                  {category.label} skill
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>{downloadsLabel(skill.downloads)}</span>
-                {skill.version && (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <span>v{skill.version}</span>
-                  </>
-                )}
-              </p>
-              <h1 className="font-display mt-4 text-[clamp(36px,5vw,62px)] leading-[1.02] font-semibold tracking-[-0.035em] text-balance">
-                {skill.name}
-              </h1>
-              <p className="text-ink mt-5 max-w-[58ch] text-xl leading-relaxed">{skill.summary}</p>
-              <ul aria-label="Works with" className="mt-6 flex flex-wrap gap-2">
-                {skill.agents.map((agent) => (
-                  <li key={agent}>
-                    <Link
-                      href={`/skills/for/${agent}`}
-                      className="border-ink/15 hover:border-ink/40 rounded-pill inline-flex items-center gap-1.5 border px-3 py-1 text-sm font-medium transition-colors"
-                    >
-                      <AgentLogo agent={agent} className="size-4" />
-                      {agentLabel(agent)}
-                    </Link>
-                  </li>
-                ))}
-                {skill.tags.map((tag) => (
-                  <li key={tag} className="text-ink-soft rounded-pill bg-ink/5 px-3 py-1 text-sm">
-                    #{tag}
+      <BreadcrumbLd
+        items={[
+          { label: 'Skills', href: '/skills' },
+          { label: category.label, href: categoryHref },
+          { label: skill.name, href: `/skills/${skill.slug}` },
+        ]}
+      />
+
+      {/* The header, like a profile: tile, name, one meta line, what it does, then the download. */}
+      <header className="border-ink/10 border-b px-4 pt-4 pb-5">
+        <div className="flex items-start gap-3">
+          <IconTile icon={look.icon} tone={look.tone} className="size-12" />
+          <div className="min-w-0">
+            <h1 className="text-[24px] leading-tight font-extrabold tracking-[-0.02em] text-balance">
+              {skill.name}
+            </h1>
+            <p className="text-ink-soft mt-0.5 text-[14px]">
+              <Link href={categoryHref} className="hover:text-ink hover:underline">
+                {category.label} skill
+              </Link>
+              {' · '}
+              {downloadsLabel(skill.downloads)}
+              {skill.version && ` · v${skill.version}`}
+              {updated && ` · ${updated}`}
+            </p>
+          </div>
+        </div>
+        <p className="mt-3 text-[15px] leading-[1.5]">{skill.summary}</p>
+        <ul aria-label="Works with" className="mt-3 flex flex-wrap gap-1.5">
+          {skill.agents.map((agent) => (
+            <li key={agent}>
+              <Link
+                href={`/skills/for/${agent}`}
+                className="border-ink/15 hover:bg-ink/5 rounded-pill inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-[13px] font-medium transition-colors"
+              >
+                <AgentLogo agent={agent} className="size-3.5" />
+                {agentLabel(agent)}
+              </Link>
+            </li>
+          ))}
+          {skill.tags.map((tag) => (
+            <li key={tag} className="text-ink-soft rounded-pill bg-ink/5 px-2.5 py-0.5 text-[13px]">
+              #{tag}
+            </li>
+          ))}
+        </ul>
+
+        <div
+          id="get"
+          className="border-ink/10 mt-4 scroll-mt-32 rounded-2xl border p-4 lg:scroll-mt-20"
+        >
+          <p className="text-[15px] font-bold">Get {skill.name} free</p>
+          <p className="text-ink-soft mt-0.5 mb-3 text-[14px] leading-snug">
+            Enter your email and the download link comes straight to your inbox. It unlocks every
+            skill in the library too.
+          </p>
+          <SkillGet slug={skill.slug} hasFile={skill.hasFile} />
+          {skill.requirements.length > 0 && (
+            <div className="border-ink/10 mt-4 border-t pt-3">
+              <p className="text-[14px] font-bold">What you need</p>
+              <ul className="text-ink-soft mt-1.5 space-y-1 text-[14px]">
+                {skill.requirements.map((item) => (
+                  <li key={item} className="flex gap-2">
+                    <Icon name="check" className="text-ink mt-[3px] size-3.5 shrink-0" />
+                    {item}
                   </li>
                 ))}
               </ul>
-
-              {skill.demoUrl && (
-                <a
-                  href={skill.demoUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="press-soft rounded-pill mt-6 inline-flex items-center gap-2 px-5 py-2.5 font-medium"
-                >
-                  See a live example
-                  <Icon name="external" className="size-4" />
-                  <span className="sr-only">(opens in a new tab)</span>
-                </a>
-              )}
-
-              {(shots.length > 0 || video) && (
-                <div className="mt-10">
-                  {shots.length > 0 ? (
-                    <ScreenshotSlider shots={shots} video={video} unoptimized />
-                  ) : (
-                    <YouTubeLite
-                      id={video!.id}
-                      title={video!.title}
-                      className="rounded-card overflow-hidden"
-                    />
-                  )}
-                </div>
-              )}
-
-              {skill.description && (
-                <div className="mt-10 max-w-[64ch]">
-                  <Description text={skill.description} />
-                </div>
-              )}
-
-              {skill.examples.length > 0 && (
-                <div className="mt-12">
-                  <h2 className="text-2xl font-medium tracking-[-0.02em]">See it in action</h2>
-                  <ol className="mt-5 grid gap-5">
-                    {skill.examples.map((example, i) => (
-                      <li key={i} className="border-ink/10 rounded-card overflow-hidden border">
-                        {example.title && (
-                          <p className="border-ink/10 bg-ink/[0.03] border-b px-5 py-3 text-sm font-medium">
-                            {example.title}
-                          </p>
-                        )}
-                        <div className="grid md:grid-cols-2">
-                          <div className="p-5">
-                            <p className="text-ink-soft flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
-                              <Icon name="chat" className="size-4" />
-                              You ask
-                            </p>
-                            <p className="mt-2 leading-relaxed whitespace-pre-wrap">
-                              {example.prompt}
-                            </p>
-                          </div>
-                          <div className="border-ink/10 bg-build/10 border-t p-5 md:border-t-0 md:border-l">
-                            <p className="text-ink-soft flex items-center gap-2 text-xs font-semibold tracking-wide uppercase">
-                              <Icon name="spark" className="size-4" />
-                              You get
-                            </p>
-                            <p className="mt-2 max-h-96 overflow-auto leading-relaxed whitespace-pre-wrap">
-                              {example.result}
-                            </p>
-                          </div>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-
-              {skill.preview && (
-                <div className="mt-12">
-                  <h2 className="text-2xl font-medium tracking-[-0.02em]">Inside the skill</h2>
-                  <div className="bg-night text-cream/90 rounded-card relative mt-5 overflow-hidden">
-                    <p className="border-cream/10 text-cream/60 flex items-center gap-2 border-b px-5 py-3 font-mono text-xs">
-                      <Icon name="file" className="size-4" />
-                      {skill.hasFile ? `${skill.slug}/SKILL.md` : 'SKILL.md'}
-                    </p>
-                    <pre className="max-h-[440px] overflow-hidden px-5 py-4 font-mono text-[13px] leading-relaxed whitespace-pre-wrap">
-                      {skill.preview}
-                    </pre>
-                    {more > 0 && (
-                      <div className="from-night via-night/90 absolute inset-x-0 bottom-0 flex h-32 items-end bg-gradient-to-t to-transparent px-5 pb-5">
-                        <p className="text-cream text-sm font-medium">
-                          <Icon name="lock" className="mr-2 inline size-4 align-[-3px]" />
-                          {more} more line{more === 1 ? '' : 's'} in the free download
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-12">
-                <h2 className="text-2xl font-medium tracking-[-0.02em]">How to use it</h2>
-                <ol className="text-ink-soft mt-5 space-y-4 text-lg leading-relaxed">
-                  <li className="flex gap-4">
-                    <span className="bg-ink text-canvas grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">
-                      1
-                    </span>
-                    <span>Get the skill free with your email, then download it.</span>
-                  </li>
-                  <li className="flex gap-4">
-                    <span className="bg-ink text-canvas grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">
-                      2
-                    </span>
-                    <span>
-                      For Claude Code, put {skill.hasFile ? 'the unzipped folder' : 'SKILL.md'} in{' '}
-                      <code className="bg-ink/5 text-ink rounded px-1.5 py-0.5 text-base">
-                        {folder}
-                      </code>{' '}
-                      (or{' '}
-                      <code className="bg-ink/5 text-ink rounded px-1.5 py-0.5 text-base">
-                        .claude/skills/
-                      </code>{' '}
-                      inside one project). Other agents: add it where they keep skills or
-                      instructions.
-                    </span>
-                  </li>
-                  <li className="flex gap-4">
-                    <span className="bg-ink text-canvas grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold">
-                      3
-                    </span>
-                    <span>
-                      Ask for the job in plain words. The agent picks the skill up by itself.
-                    </span>
-                  </li>
-                </ol>
-              </div>
             </div>
+          )}
+        </div>
 
-            <aside id="get" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
-              <Card className="border-ink/10 border p-6 md:p-7">
-                <p className="text-ink-soft text-sm font-medium">Free download</p>
-                <h2 className="mt-2 text-2xl leading-tight font-medium tracking-[-0.02em]">
-                  Get {skill.name}
-                </h2>
-                <p className="text-ink-soft mt-2 leading-relaxed">
-                  Enter your email and the download link comes straight to your inbox. It unlocks
-                  every skill in the library too.
-                </p>
-                <div className="mt-6">
-                  <SkillGet slug={skill.slug} hasFile={skill.hasFile} />
-                </div>
-                {skill.requirements.length > 0 && (
-                  <div className="border-ink/10 mt-6 border-t pt-5">
-                    <p className="text-sm font-medium">What you need</p>
-                    <ul className="text-ink-soft mt-3 space-y-2 text-sm">
-                      {skill.requirements.map((item) => (
-                        <li key={item} className="flex gap-2.5">
-                          <Icon name="check" className="text-ink mt-0.5 size-4" />
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </Card>
-
-              <div className="border-ink/10 rounded-card mt-5 border p-6">
-                <p className="text-sm font-medium">Works with</p>
-                <ul className="mt-4 grid gap-2">
-                  {skill.agents.map((agent) => (
-                    <li key={agent}>
-                      <Link
-                        href={`/skills/for/${agent}`}
-                        className="hover:bg-ink/5 -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors"
-                      >
-                        <span className="bg-ink/5 grid size-9 place-items-center rounded-lg">
-                          <AgentLogo agent={agent} className="size-5" />
-                        </span>
-                        <span className="flex-1 font-medium">{agentLabel(agent)}</span>
-                        <Icon name="arrowRight" className="text-ink-soft size-4" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <dl className="border-ink/10 mt-5 grid gap-2.5 border-t pt-5 text-sm">
-                  {facts.map((fact) => (
-                    <div key={fact.label} className="flex justify-between gap-4">
-                      <dt className="text-ink-soft">{fact.label}</dt>
-                      <dd className="text-right font-medium">
-                        {fact.href ? (
-                          <Link href={fact.href} className="underline underline-offset-4">
-                            {fact.value}
-                          </Link>
-                        ) : (
-                          fact.value
-                        )}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            </aside>
+        {skill.demoUrl && (
+          <div className="mt-3">
+            <FeedButton href={skill.demoUrl} variant="outline" external>
+              See a live example
+              <Icon name="external" className="size-4" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </FeedButton>
           </div>
-        </Container>
+        )}
+      </header>
+
+      {(shots.length > 0 || video) && (
+        <div className="border-ink/10 border-b px-4 py-4">
+          {shots.length > 0 ? (
+            <ScreenshotSlider shots={shots} video={video} unoptimized />
+          ) : (
+            <YouTubeLite id={video!.id} title={video!.title} />
+          )}
+        </div>
+      )}
+
+      <dl className="border-ink/10 grid grid-cols-2 gap-x-6 gap-y-2 border-b px-4 py-4 text-[14px]">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex min-w-0 justify-between gap-3">
+            <dt className="text-ink-soft">{fact.label}</dt>
+            <dd className="truncate text-right font-medium">
+              {fact.href ? (
+                <Link href={fact.href} className="decoration-build underline underline-offset-4">
+                  {fact.value}
+                </Link>
+              ) : (
+                fact.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {skill.description && (
+        <div className="border-ink/10 border-b px-4 py-4">
+          <Description text={skill.description} />
+        </div>
+      )}
+
+      {skill.examples.length > 0 && (
+        <section aria-labelledby="examples-title">
+          <FeedHeading id="examples-title">See it in action</FeedHeading>
+          <ol>
+            {skill.examples.map((example, i) => (
+              <li key={i} className="border-ink/10 border-b px-4 py-4">
+                {example.title && <p className="mb-2 text-[15px] font-bold">{example.title}</p>}
+                <div className="flex justify-end">
+                  <div className="bg-ink/[0.06] max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2.5">
+                    <p className="text-ink-soft flex items-center gap-1.5 text-[12px] font-semibold">
+                      <Icon name="chat" className="size-3.5" />
+                      You ask
+                    </p>
+                    <p className="mt-1 text-[15px] leading-[1.45] whitespace-pre-wrap">
+                      {example.prompt}
+                    </p>
+                  </div>
+                </div>
+                <div className="border-ink/10 bg-build/10 mt-2 rounded-2xl rounded-bl-md border px-3.5 py-2.5">
+                  <p className="text-ink-soft flex items-center gap-1.5 text-[12px] font-semibold">
+                    <Icon name="spark" className="size-3.5" />
+                    You get
+                  </p>
+                  <p className="mt-1 max-h-80 overflow-auto text-[15px] leading-[1.45] whitespace-pre-wrap">
+                    {example.result}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {skill.preview && (
+        <section aria-labelledby="inside-title">
+          <FeedHeading id="inside-title">Inside the skill</FeedHeading>
+          <div className="border-ink/10 border-b px-4 py-4">
+            <div className="bg-night text-cream/90 relative overflow-hidden rounded-2xl">
+              <p className="border-cream/10 text-cream/60 flex items-center gap-2 border-b px-4 py-2.5 font-mono text-[12px]">
+                <Icon name="file" className="size-3.5" />
+                {skill.hasFile ? `${skill.slug}/SKILL.md` : 'SKILL.md'}
+              </p>
+              <pre className="max-h-[360px] overflow-hidden px-4 py-3 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap">
+                {skill.preview}
+              </pre>
+              {more > 0 && (
+                <div className="from-night via-night/90 absolute inset-x-0 bottom-0 flex h-24 items-end bg-gradient-to-t to-transparent px-4 pb-3">
+                  <a href="#get" className="text-cream text-[13px] font-medium hover:underline">
+                    <Icon name="lock" className="mr-1.5 inline size-3.5 align-[-2px]" />
+                    {more} more line{more === 1 ? '' : 's'} in the free download
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section aria-labelledby="use-title">
+        <FeedHeading id="use-title">How to use it</FeedHeading>
+        <ol className="border-ink/10 space-y-3 border-b px-4 py-4 text-[15px] leading-[1.5]">
+          <Step n={1}>
+            <a href="#get" className="decoration-build underline underline-offset-4">
+              Get the skill free
+            </a>{' '}
+            with your email, then download it.
+          </Step>
+          <Step n={2}>
+            For Claude Code, put {skill.hasFile ? 'the unzipped folder' : 'SKILL.md'} in{' '}
+            <code className={code}>{folder}</code> (or <code className={code}>.claude/skills/</code>{' '}
+            inside one project). Other agents: add it where they keep skills or instructions.
+          </Step>
+          <Step n={3}>Ask for the job in plain words. The agent picks the skill up by itself.</Step>
+        </ol>
       </section>
 
       {related.length > 0 && (
-        <Section className="pb-32 md:pb-40" labelledBy="related-title" divided>
-          <SectionTitle id="related-title" eyebrow="Keep going" title="More free skills." />
-          <p className="mt-4">
-            <Link
-              href={`/skills/category/${skill.category}`}
-              className="inline-flex items-center gap-2 font-medium underline underline-offset-4"
-            >
-              Every {category.label.toLowerCase()} skill
-              <Icon name="arrowRight" className="size-4" />
-            </Link>
-          </p>
-          <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {related.map((s) => (
-              <li key={s.slug}>
-                <SkillCard skill={s} />
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <section aria-labelledby="related-title">
+          <FeedHeading
+            id="related-title"
+            action={
+              <Link href={categoryHref} className="decoration-build underline underline-offset-4">
+                Every {category.label.toLowerCase()} skill
+              </Link>
+            }
+          >
+            More free skills
+          </FeedHeading>
+          {related.map((s) => (
+            <SkillRow key={s.slug} skill={s} />
+          ))}
+        </section>
       )}
-    </main>
+    </FeedPage>
   );
 }

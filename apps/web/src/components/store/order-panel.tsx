@@ -65,8 +65,8 @@ export function OrderPanel({
   const free = option?.priceLabel === 'Free';
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-      <fieldset className={cn('grid gap-4', tiered && options.length > 1 && 'md:grid-cols-2')}>
+    <div className="grid gap-3">
+      <fieldset className={cn('grid gap-3', options.length === 2 && 'sm:grid-cols-2')}>
         <legend className="sr-only">Choose an option</legend>
         {options.map((o) => {
           const active = o.slug === selected;
@@ -74,7 +74,7 @@ export function OrderPanel({
             <label
               key={o.slug}
               className={cn(
-                'border-ink/15 rounded-card relative flex cursor-pointer flex-col border p-6 transition-colors md:p-7',
+                'border-ink/15 relative flex cursor-pointer flex-col rounded-2xl border p-4 transition-colors',
                 tiered && active && 'border-ink ring-ink ring-1',
                 tiered && 'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-[var(--signal)]',
                 !tiered && 'cursor-default',
@@ -91,16 +91,14 @@ export function OrderPanel({
                 />
               )}
               <div className="flex items-start justify-between gap-3">
-                <span className="text-ink-soft font-mono text-xs tracking-[0.2em] uppercase">
-                  {o.name}
-                </span>
+                <span className="text-ink-soft text-[13px] font-semibold">{o.name}</span>
                 {o.highlight && (
                   <Chip variant="status" tone={tone}>
                     Most popular
                   </Chip>
                 )}
               </div>
-              <p className="mt-4 text-5xl font-medium tracking-[-0.05em]">
+              <p className="mt-2 text-[26px] leading-tight font-extrabold tracking-[-0.02em]">
                 <PriceTag
                   label={o.priceLabel ?? '—'}
                   wasLabel={o.wasLabel}
@@ -108,19 +106,19 @@ export function OrderPanel({
                   tone={tone}
                 />
               </p>
-              <p className="text-ink-soft mt-1 text-sm">
+              <p className="text-ink-soft text-[13px]">
                 {o.priceLabel === 'Free'
                   ? 'No card needed'
                   : o.priceLabel
                     ? 'One-time payment'
                     : 'Pricing announced at launch'}
               </p>
-              {o.note && <p className="mt-1 text-sm font-medium">{o.note}</p>}
-              {o.blurb && <p className="mt-4">{o.blurb}</p>}
+              {o.note && <p className="mt-1 text-[13px] font-medium">{o.note}</p>}
+              {o.blurb && <p className="mt-3 text-[15px] leading-[1.5]">{o.blurb}</p>}
               {o.features.length > 0 && (
-                <ul className="mt-5 space-y-2.5">
+                <ul className="mt-3 space-y-2">
                   {o.features.map((f) => (
-                    <li key={f} className="flex gap-3 text-[15px]">
+                    <li key={f} className="flex gap-2.5 text-[15px] leading-snug">
                       <Check tone={tone} />
                       {f}
                     </li>
@@ -132,15 +130,15 @@ export function OrderPanel({
         })}
       </fieldset>
 
-      <div className="border-ink/15 rounded-card border p-6 md:p-7">
+      <div className="border-ink/15 rounded-2xl border p-4">
         {status === 'available' && option ? (
           <div>
-            <p className="text-ink-soft font-mono text-xs tracking-[0.2em] uppercase">Checkout</p>
-            <p className="mt-2 text-2xl leading-tight font-medium tracking-[-0.03em]">
+            <p className="text-ink-soft text-[13px] font-semibold">Checkout</p>
+            <p className="mt-1 text-[17px] leading-snug font-bold">
               {productName}
               {tiered && <span className="text-ink-soft"> · {option.name}</span>}
             </p>
-            <p className="mt-3 text-4xl font-medium tracking-[-0.04em]">
+            <p className="mt-1 text-[22px] leading-tight font-extrabold tracking-[-0.02em]">
               <PriceTag
                 label={option.priceLabel ?? '—'}
                 wasLabel={option.wasLabel}
@@ -148,12 +146,12 @@ export function OrderPanel({
                 tone={tone}
               />
             </p>
-            {option.note && <p className="mt-1 text-sm font-medium">{option.note}</p>}
+            {option.note && <p className="mt-1 text-[13px] font-medium">{option.note}</p>}
             <Button
               variant="buy"
               href={`/checkout?items=${encodeURIComponent(option.slug)}`}
               className={cn(
-                'mt-6 w-full justify-center py-3 text-lg',
+                'mt-4 w-full justify-center py-2.5 text-[15px] font-bold',
                 !option.purchasable && 'pointer-events-none opacity-50',
               )}
               aria-disabled={!option.purchasable || undefined}
@@ -171,7 +169,7 @@ export function OrderPanel({
             >
               {free ? 'Get it free' : 'Continue to checkout'}
             </Button>
-            <ul className="text-ink-soft mt-5 space-y-1.5 text-sm">
+            <ul className="text-ink-soft mt-4 space-y-1 text-[13px]">
               <li>
                 🔒{' '}
                 {free
@@ -194,10 +192,8 @@ export function OrderPanel({
             <Chip variant="status" tone="idea">
               Sample · preview only
             </Chip>
-            <p className="mt-4 text-2xl leading-tight font-medium tracking-[-0.03em]">
-              This product is an example.
-            </p>
-            <p className="text-ink-soft mt-3">
+            <p className="mt-3 text-[17px] leading-snug font-bold">This product is an example.</p>
+            <p className="text-ink-soft mt-1 text-[15px] leading-[1.5]">
               It shows how this kind of product looks in the store and only appears in development.
               Create a product with the same slug in the admin to start selling it for real.
             </p>
@@ -207,13 +203,11 @@ export function OrderPanel({
             <Chip variant="status" tone="spark">
               Coming soon
             </Chip>
-            <p className="mt-4 text-2xl leading-tight font-medium tracking-[-0.03em]">
-              Not on sale yet.
-            </p>
-            <p className="text-ink-soft mt-3">
+            <p className="mt-3 text-[17px] leading-snug font-bold">Not on sale yet.</p>
+            <p className="text-ink-soft mt-1 text-[15px] leading-[1.5]">
               Ask for early access and you&apos;ll hear first, before the public launch.
             </p>
-            <Button href={`/collaborate?intent=PRODUCT_COLLABORATION`} className="mt-6">
+            <Button href={`/collaborate?intent=PRODUCT_COLLABORATION`} className="mt-4">
               Get early access
             </Button>
           </div>

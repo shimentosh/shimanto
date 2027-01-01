@@ -1,20 +1,29 @@
-import { Button, Chip, Container, Icon, accentBg, cn } from '@shimanto/ui';
+import { Icon, accentBg, cn } from '@shimanto/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Breadcrumbs } from '@/components/page/breadcrumbs';
+import { TrackViewItem } from '@/components/analytics/analytics';
+import {
+  FeedBar,
+  FeedButton,
+  FeedFaq,
+  FeedHeading,
+  IconTile as FeedIcon,
+  FeedRow,
+} from '@/components/feed/feed';
+import { FeedPage } from '@/components/feed/feed-page';
 import { JsonLd } from '@/components/page/json-ld';
 import { ScreenshotSlider } from '@/components/page/screenshot-slider';
-import { Section, SectionTitle } from '@/components/page/section';
 import { YouTubeLite } from '@/components/page/youtube-lite';
 import { CancelledNotice } from '@/components/store/cancelled-notice';
+import { IconTile, TONES, iconFor } from '@/components/store/feature-icon';
 import { type OrderOption, OrderPanel } from '@/components/store/order-panel';
-import { TrackViewItem } from '@/components/analytics/analytics';
 import { PriceTag } from '@/components/store/price-tag';
 import { ProductArt } from '@/components/store/product-art';
-import { ProductCard, StatusChip } from '@/components/store/product-card';
-import { IconTile, TONES, iconFor } from '@/components/store/feature-icon';
+import { StatusChip } from '@/components/store/product-card';
 import { ProductReviews } from '@/components/store/product-reviews';
+import { ProductRow } from '@/components/store/product-row';
+import { ventures } from '@/content/catalog';
 import { kindLabel } from '@/content/products';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl, site } from '@/lib/site';
@@ -22,10 +31,9 @@ import {
   type StoreProduct,
   getStoreProduct,
   getStoreProducts,
-  majorUnits,
   livePrice,
+  majorUnits,
 } from '@/lib/store';
-import { ventures } from '@/content/catalog';
 
 /** Products added later in the admin render on demand, then stay cached until revalidated. */
 export const dynamicParams = true;
@@ -130,6 +138,7 @@ export default async function ProductPage({ params }: Props) {
   const tone = product.world;
   const live = livePrice(product);
   const faq = faqFor(product);
+  const name = splitName(product.name);
   const related = all
     .filter((p) => p.slug !== product.slug && p.status === product.status)
     .slice(0, 3);
@@ -141,9 +150,24 @@ export default async function ProductPage({ params }: Props) {
       : product.status === 'sample'
         ? 'See pricing'
         : 'Get early access';
+  const story =
+    product.ventureSlug && ventures.some((v) => v.slug === product.ventureSlug)
+      ? product.ventureSlug
+      : undefined;
+  const hasAbout = Boolean(product.summary || product.description);
 
   return (
-    <main id="main" className="pb-24 md:pb-0">
+    <FeedPage
+      source="product-rail"
+      bar={
+        <FeedBar
+          as="p"
+          back="/products"
+          title={name.main}
+          subtitle={[kindLabel[product.kind], live.label].filter(Boolean).join(' · ')}
+        />
+      }
+    >
       {product.status === 'available' && (
         <TrackViewItem
           item={{
@@ -191,110 +215,99 @@ export default async function ProductPage({ params }: Props) {
         }}
       />
 
-      {/* Hero */}
-      <section className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
-        <Container>
-          <Breadcrumbs
-            items={[
-              { label: 'Products', href: '/products' },
-              { label: product.name, href: `/products/${product.slug}` },
-            ]}
-          />
-          <div className="mt-10 grid items-center gap-10 md:grid-cols-[1.05fr_1fr] md:gap-14">
-            <div className="rounded-card overflow-hidden">
-              <ProductArt product={product} size="hero" className="aspect-4/3 rounded-none" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-3">
-                <Chip variant="status" tone={tone}>
-                  {kindLabel[product.kind]}
-                </Chip>
-                {product.badge && (
-                  <Chip variant="status" tone="spark">
-                    {product.badge}
-                  </Chip>
-                )}
-                <StatusChip product={product} />
-              </div>
-              <h1 className="mt-4 text-[clamp(38px,5vw,64px)] leading-[1.02] font-medium tracking-[-0.045em] text-balance">
-                {splitName(product.name).main}
-                {splitName(product.name).note && (
-                  <span className="text-ink-soft ml-3 inline-block align-middle text-[0.38em] leading-none font-medium tracking-normal">
-                    <span className="border-ink/15 rounded-pill inline-block border px-3 py-1.5">
-                      {splitName(product.name).note}
-                    </span>
-                  </span>
-                )}
-              </h1>
-              <p className="text-ink-soft mt-4 text-lg leading-relaxed md:text-xl">
-                {product.tagline}
-              </p>
-              <ul className="mt-6 grid gap-2.5">
-                {product.highlights.map((h) => (
-                  <li key={h} className="flex items-start gap-3 leading-snug">
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'text-on-world mt-0.5 grid size-5 shrink-0 place-items-center rounded-full',
-                        accentBg[tone],
-                      )}
-                    >
-                      <Icon name="check" className="size-3" />
-                    </span>
-                    {h}
-                  </li>
-                ))}
-              </ul>
-              <div className="border-ink/10 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4 border-t pt-6">
-                <div className="mr-auto">
-                  <p className="text-3xl font-medium tracking-[-0.03em]">
-                    <PriceTag
-                      label={live.label}
-                      wasLabel={live.wasLabel}
-                      saving={live.saving}
-                      tone={tone}
-                    />
-                  </p>
-                  {live.note && <p className="mt-1 text-sm font-medium">{live.note}</p>}
-                  <p className="text-ink-soft text-sm">
-                    {product.priceLabel && live.amount !== 0
-                      ? `${product.currency} · one-time payment`
-                      : product.status === 'coming-soon'
-                        ? 'Pricing announced at launch'
-                        : 'No card needed'}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  {product.demoUrl && (
-                    <a
-                      href={product.demoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="border-ink/20 hover:border-ink/50 rounded-pill inline-flex items-center gap-2 border px-5 py-3 font-medium transition-colors"
-                    >
-                      Live demo
-                      <Icon name="external" className="size-4" />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  )}
-                  <Button
-                    href="#order"
-                    variant={product.status === 'available' ? 'buy' : 'primary'}
-                  >
-                    {buyLabel}
-                  </Button>
-                </div>
-              </div>
-            </div>
+      {/* Header, like a profile: the art, the name, the price and the buy button */}
+      <header className="border-ink/10 border-b px-4 pt-3 pb-4">
+        <ProductArt
+          product={product}
+          size="hero"
+          className="border-ink/10 aspect-[16/9] rounded-2xl border"
+        />
+        <p className="text-ink-soft mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px]">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className={cn('size-2 rounded-full', accentBg[tone])} />
+            {kindLabel[product.kind]}
+          </span>
+          {product.badge && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{product.badge}</span>
+            </>
+          )}
+          <StatusChip product={product} className="ml-1" />
+        </p>
+        <h1 className="mt-1.5 text-[24px] leading-tight font-extrabold tracking-[-0.02em] text-balance">
+          {name.main}
+          {name.note && (
+            <span className="border-ink/15 text-ink-soft rounded-pill ml-2 inline-block border px-2.5 py-0.5 align-middle text-[13px] font-medium tracking-normal">
+              {name.note}
+            </span>
+          )}
+        </h1>
+        <p className="text-ink-soft mt-1 text-[15px] leading-[1.5]">{product.tagline}</p>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0">
+            <p className="text-[22px] leading-tight font-extrabold tracking-[-0.02em]">
+              <PriceTag
+                label={live.label}
+                wasLabel={live.wasLabel}
+                saving={live.saving}
+                tone={tone}
+              />
+            </p>
+            {live.note && <p className="mt-0.5 text-[13px] font-medium">{live.note}</p>}
+            <p className="text-ink-soft text-[13px]">
+              {product.priceLabel && live.amount !== 0
+                ? `${product.currency} · one-time payment`
+                : product.status === 'coming-soon'
+                  ? 'Pricing announced at launch'
+                  : 'No card needed'}
+            </p>
           </div>
-        </Container>
-      </section>
+          <div className="flex flex-wrap gap-2">
+            {product.demoUrl && (
+              <a
+                href={product.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="border-ink/25 hover:bg-ink/5 rounded-pill inline-flex h-9 items-center gap-1.5 border px-4 text-[15px] font-bold transition-colors"
+              >
+                Live demo
+                <Icon name="external" className="size-4" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            )}
+            <FeedButton href="#order" variant={product.status === 'available' ? 'green' : 'solid'}>
+              {buyLabel}
+            </FeedButton>
+          </div>
+        </div>
+
+        {product.highlights.length > 0 && (
+          <ul className="mt-4 grid gap-1.5 text-[15px] leading-snug">
+            {product.highlights.map((h) => (
+              <li key={h} className="flex items-start gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    'text-on-world mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full',
+                    accentBg[tone],
+                  )}
+                >
+                  <Icon name="check" className="size-3" />
+                </span>
+                {h}
+              </li>
+            ))}
+          </ul>
+        )}
+      </header>
 
       {/* Preview: the gallery (with the video over the first image), or the video alone */}
       {(product.gallery.length > 0 || product.videoId) && (
-        <Section divided labelledBy="preview-title">
-          <SectionTitle id="preview-title" eyebrow="Preview" title="See it before you buy." />
-          <div className="mx-auto mt-10 max-w-5xl">
+        <section aria-labelledby="preview-title">
+          <FeedHeading id="preview-title">Preview</FeedHeading>
+          <div className="border-ink/10 border-b px-4 py-4">
             {product.gallery.length > 0 ? (
               <ScreenshotSlider
                 shots={product.gallery}
@@ -309,233 +322,172 @@ export default async function ProductPage({ params }: Props) {
               <YouTubeLite
                 id={product.videoId!}
                 title={`${product.name} video`}
-                className="rounded-card overflow-hidden"
+                className="overflow-hidden rounded-2xl"
               />
             )}
           </div>
-        </Section>
+        </section>
       )}
 
-      {/* What it is: the story on the left, what's included and the facts on the right */}
-      {(product.summary ||
-        product.description ||
-        product.included?.length ||
-        product.specs?.length) && (
-        <Section divided labelledBy="what-title">
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
-            <div>
-              <p className="text-ink-soft text-sm font-medium">What it is</p>
-              <h2
-                id="what-title"
-                className="mt-3 text-[22px] leading-snug font-medium tracking-[-0.02em] text-balance md:text-[26px]"
-              >
-                {product.summary || product.tagline}
-              </h2>
-              {product.description && (
-                <div className="text-ink-soft mt-6 space-y-4 text-[17px] leading-relaxed">
-                  {product.description
-                    .split(/\n\s*\n/)
-                    .map((paragraph) => paragraph.trim())
-                    .filter(Boolean)
-                    .map((paragraph) => (
-                      <p key={paragraph} className="whitespace-pre-line">
-                        {paragraph}
-                      </p>
-                    ))}
-                </div>
-              )}
-            </div>
-            <div className="space-y-5">
-              {product.included && product.included.length > 0 && (
-                <div className="rounded-card bg-ink/[0.03] ring-ink/10 p-5 ring-1 md:p-6">
-                  <p className="text-sm font-medium">What you get</p>
-                  <ul className="mt-4 grid gap-3">
-                    {product.included.map((item, i) => (
-                      <li key={item} className="flex items-center gap-3.5 leading-snug">
-                        <IconTile icon={iconFor(item)} tone={TONES[i % TONES.length]!} size="sm" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  {product.fileCount !== undefined && product.fileCount > 0 && (
-                    <p className="text-ink-soft border-ink/10 mt-4 border-t pt-4 text-sm">
-                      {product.fileCount} file{product.fileCount === 1 ? '' : 's'}, delivered by
-                      email.
-                    </p>
-                  )}
-                </div>
-              )}
-              {product.specs && product.specs.length > 0 && (
-                <dl className="grid gap-3 sm:grid-cols-2">
-                  {product.specs.map((spec) => (
-                    <div
-                      key={spec.label}
-                      className={cn(
-                        'rounded-card ring-ink/10 flex gap-3.5 p-4 ring-1',
-                        spec.value.length > 40 && 'sm:col-span-2',
-                      )}
-                    >
-                      <IconTile icon={iconFor(spec.label)} tone={tone} size="sm" />
-                      <div className="min-w-0">
-                        <dt className="text-ink-soft text-sm">{spec.label}</dt>
-                        <dd className="mt-0.5 leading-snug font-medium">{spec.value}</dd>
-                      </div>
-                    </div>
-                  ))}
-                </dl>
-              )}
-            </div>
+      {/* What it is */}
+      {hasAbout && (
+        <section aria-labelledby="what-title">
+          <FeedHeading id="what-title">What it is</FeedHeading>
+          <div className="border-ink/10 space-y-3 border-b px-4 py-4 text-[15px] leading-[1.5]">
+            <p className="font-semibold">{product.summary || product.tagline}</p>
+            {product.description
+              ?.split(/\n\s*\n/)
+              .map((paragraph) => paragraph.trim())
+              .filter(Boolean)
+              .map((paragraph) => (
+                <p key={paragraph} className="text-ink-soft whitespace-pre-line">
+                  {paragraph}
+                </p>
+              ))}
           </div>
-        </Section>
+        </section>
+      )}
+
+      {/* What's included */}
+      {product.included && product.included.length > 0 && (
+        <section aria-labelledby="included-title">
+          <FeedHeading id="included-title">What you get</FeedHeading>
+          <ul>
+            {product.included.map((item, i) => (
+              <li
+                key={item}
+                className="border-ink/10 flex items-center gap-3 border-b px-4 py-2.5 text-[15px] leading-snug"
+              >
+                <IconTile icon={iconFor(item)} tone={TONES[i % TONES.length]!} size="sm" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          {product.fileCount !== undefined && product.fileCount > 0 && (
+            <p className="text-ink-soft border-ink/10 border-b px-4 py-3 text-[14px]">
+              {product.fileCount} file{product.fileCount === 1 ? '' : 's'}, delivered by email.
+            </p>
+          )}
+        </section>
+      )}
+
+      {/* The facts */}
+      {product.specs && product.specs.length > 0 && (
+        <section aria-labelledby="specs-title">
+          <FeedHeading id="specs-title">Details</FeedHeading>
+          <dl>
+            {product.specs.map((spec) => (
+              <div key={spec.label} className="border-ink/10 flex gap-3 border-b px-4 py-2.5">
+                <IconTile icon={iconFor(spec.label)} tone={tone} size="sm" />
+                <div className="min-w-0">
+                  <dt className="text-ink-soft text-[13px]">{spec.label}</dt>
+                  <dd className="text-[15px] leading-snug font-medium">{spec.value}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </section>
       )}
 
       {/* Features */}
       {product.features && product.features.length > 0 && (
-        <Section divided labelledBy="features-title">
-          <SectionTitle
-            id="features-title"
-            eyebrow="Inside"
-            title="Built to be used, not just read."
-          />
-          <ul
-            className={cn(
-              'mt-10 grid gap-4 sm:grid-cols-2',
-              product.features.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3',
-            )}
-          >
+        <section aria-labelledby="features-title">
+          <FeedHeading id="features-title">Inside</FeedHeading>
+          <ul>
             {product.features.map((f, i) => (
-              <li
-                key={f.title}
-                className="rounded-card bg-ink/[0.03] ring-ink/10 hover:ring-ink/20 flex flex-col p-6 ring-1 transition-shadow"
-              >
-                <div className="flex items-center justify-between">
-                  <IconTile icon={iconFor(f.title, f.body)} tone={TONES[i % TONES.length]!} />
-                  <span className="text-ink-soft font-mono text-xs" aria-hidden="true">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
+              <li key={f.title} className="border-ink/10 flex gap-3 border-b px-4 py-3">
+                <IconTile icon={iconFor(f.title, f.body)} tone={TONES[i % TONES.length]!} />
+                <div className="min-w-0">
+                  <h3 className="text-[15px] leading-snug font-bold">{f.title}</h3>
+                  <p className="text-ink-soft mt-0.5 text-[15px] leading-[1.45]">{f.body}</p>
                 </div>
-                <p className="mt-5 text-lg leading-snug font-medium">{f.title}</p>
-                <p className="text-ink-soft mt-1.5 leading-relaxed">{f.body}</p>
               </li>
             ))}
           </ul>
-        </Section>
+        </section>
       )}
 
       {/* Pricing + order */}
-      <section id="order" className="scroll-mt-20 pb-16 md:pb-24">
-        <Container>
-          <div className="border-ink/10 border-t pt-12 md:pt-16">
-            <CancelledNotice />
-            <SectionTitle
-              eyebrow="Pricing"
-              title={product.tiers?.length ? 'Pick your plan.' : 'One price. Yours to keep.'}
-            />
-            <div className="mt-10">
-              <OrderPanel
-                productName={product.name}
-                options={orderOptions(product)}
-                tone={tone}
-                status={product.status}
-              />
-            </div>
-          </div>
-        </Container>
+      <section id="order" aria-labelledby="order-title" className="scroll-mt-32">
+        <FeedHeading id="order-title">
+          {product.tiers?.length ? 'Pick your plan.' : 'One price. Yours to keep.'}
+        </FeedHeading>
+        <div className="border-ink/10 border-b px-4 py-4">
+          <CancelledNotice />
+          <OrderPanel
+            productName={product.name}
+            options={orderOptions(product)}
+            tone={tone}
+            status={product.status}
+          />
+        </div>
       </section>
 
       {/* Reviews from customers, once any are approved */}
       <ProductReviews slug={product.slug} />
 
       {/* FAQ */}
-      <Section divided labelledBy="faq-title">
-        <div className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <div>
-            <SectionTitle eyebrow="FAQ" title="Questions, answered." id="faq-title" />
-            <p className="text-ink-soft mt-4">
-              Something else?{' '}
-              <Link
-                href="/collaborate?intent=OTHER"
-                className="text-ink font-medium underline underline-offset-4"
-              >
-                Ask me directly
-              </Link>
-              .
-            </p>
-          </div>
-          <div className="border-ink/10 border-b">
-            {faq.map((item) => (
-              <details key={item.q} className="group border-ink/10 border-t py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
-                  {item.q}
-                  <span
-                    aria-hidden="true"
-                    className="text-ink-soft text-xl transition-transform group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="text-ink-soft mt-3 max-w-[60ch]">{item.a}</p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </Section>
+      <section aria-labelledby="faq-title">
+        <FeedHeading id="faq-title">Questions</FeedHeading>
+        <FeedFaq items={faq} />
+        <p className="text-ink-soft border-ink/10 border-b px-4 py-3 text-[15px]">
+          Something else?{' '}
+          <Link
+            href="/collaborate?intent=OTHER"
+            className="text-ink decoration-build font-medium underline decoration-2 underline-offset-4"
+          >
+            Ask me directly
+          </Link>
+          .
+        </p>
+      </section>
 
       {/* Related */}
-      <Section divided className="pb-24 md:pb-32">
-        {related.length > 0 && (
-          <>
-            <SectionTitle
-              eyebrow="More from the store"
-              title="You might also like."
-              action={
-                <Button href="/products" variant="text">
-                  All products →
-                </Button>
-              }
-            />
-            <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {related.map((p) => (
-                <li key={p.slug}>
-                  <ProductCard product={p} />
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-        {product.ventureSlug && ventures.some((v) => v.slug === product.ventureSlug) && (
-          <p className="text-ink-soft mt-12 text-lg">
-            Curious how {product.name} came to be?{' '}
-            <Link
-              href={`/work/${product.ventureSlug}`}
-              className="text-ink font-medium underline underline-offset-4"
-            >
-              Read the story behind it
-            </Link>
-            .
-          </p>
-        )}
-      </Section>
+      {related.length > 0 && (
+        <section aria-labelledby="related-title">
+          <FeedHeading
+            id="related-title"
+            action={
+              <Link href="/products" className="hover:underline">
+                All products
+              </Link>
+            }
+          >
+            More from the store
+          </FeedHeading>
+          {related.map((p) => (
+            <ProductRow key={p.slug} product={p} />
+          ))}
+        </section>
+      )}
 
-      {/* Sticky mobile buy bar (brief §5) */}
-      <div className="bg-canvas/95 border-ink/10 fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 border-t px-5 py-3 backdrop-blur md:hidden">
-        <span className="min-w-0 truncate font-medium">
+      {story && (
+        <FeedRow
+          href={`/work/${story}`}
+          lead={<FeedIcon icon="book" tone={tone} />}
+          title="The story behind it"
+          meta={`How ${product.name} came to be`}
+        />
+      )}
+
+      {/* Room for the mobile buy bar */}
+      <div aria-hidden="true" className="h-20 md:hidden" />
+
+      {/* Sticky mobile buy bar */}
+      <div className="bg-canvas/95 border-ink/10 fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 flex items-center justify-between gap-3 border-t px-4 py-2.5 backdrop-blur md:hidden">
+        <span className="min-w-0 truncate text-[15px] font-bold">
           {product.name}
           <PriceTag
             label={live.label}
             wasLabel={live.wasLabel}
             compact
-            className="text-ink-soft ml-2 text-sm"
+            className="text-ink-soft ml-2 text-[13px] font-medium"
           />
         </span>
-        <Button
-          href="#order"
-          variant={product.status === 'available' ? 'buy' : 'primary'}
-          className="shrink-0 px-4 py-2 text-sm"
-        >
+        <FeedButton href="#order" variant={product.status === 'available' ? 'green' : 'solid'}>
           {product.status === 'available' ? 'Buy' : 'Details'}
-        </Button>
+        </FeedButton>
       </div>
-    </main>
+    </FeedPage>
   );
 }
