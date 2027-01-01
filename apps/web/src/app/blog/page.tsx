@@ -6,7 +6,7 @@ import { JsonLd } from '@/components/page/json-ld';
 import { Breadcrumbs } from '@/components/page/breadcrumbs';
 import { Section, SectionTitle } from '@/components/page/section';
 import { SocialBanner } from '@/components/page/social-reach';
-import { sortedPosts } from '@/lib/blog';
+import { getAllPosts } from '@/lib/articles';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl, site } from '@/lib/site';
 
@@ -17,8 +17,11 @@ export const metadata = pageMetadata({
   path: '/blog',
 });
 
-export default function BlogPage() {
-  const all = sortedPosts();
+/** Articles written in the admin or by a bot come from the API: refreshed when one changes. */
+export const revalidate = 3600;
+
+export default async function BlogPage() {
+  const all = await getAllPosts();
   const featured = all.find((p) => p.featured) ?? all[0];
   const rest = all.filter((p) => p !== featured);
 
@@ -33,7 +36,7 @@ export default function BlogPage() {
           author: { '@type': 'Person', name: site.name },
         }}
       />
-      <header className="pt-28 md:pt-36">
+      <header className="pt-28 md:pt-36 lg:pt-12">
         <Container>
           <Breadcrumbs items={[{ label: 'Blog', href: '/blog' }]} />
           <div className="border-ink/10 mt-10 grid items-end gap-6 border-b pb-10 md:grid-cols-[1.3fr_1fr] md:gap-12">

@@ -2,6 +2,7 @@ import { Controller, Delete, Get, Header, HttpCode, Param, Patch, Post } from '@
 import { ApiProduces, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import {
+  AccountAccessSchema,
   AdminSkillSchema,
   AdminSubscriberSchema,
   PublicSkillSchema,
@@ -19,7 +20,7 @@ import {
 } from '@shimanto/types';
 import { z } from 'zod';
 import type { AuthUser } from '../auth/auth.types.js';
-import { AdminAuth, CurrentUser } from '../auth/guards.js';
+import { AdminAuth, CurrentCustomerId, CurrentUser, CustomerAuth } from '../auth/guards.js';
 import { ApiZodResponse, ZodBody, ZodPipe, ZodQuery } from '../common/zod.js';
 import { SkillsService } from './skills.service.js';
 import { SubscribersService } from './subscribers.service.js';
@@ -55,6 +56,19 @@ export class PublicSubscribersController {
   @ApiZodResponse(SubscriberAccessSchema)
   access(@ZodBody(SubscriberTokenInputSchema) body: { token: string }) {
     return this.subscribers.redeem(body.token);
+  }
+
+  /**
+   * Signed in on the site: the library opens for the account's email (the same person as the
+   * subscriber with that email). The site keeps the returned token in its cookie.
+   */
+  @Post('from-account')
+  @HttpCode(200)
+  @CustomerAuth()
+  @Throttle({ default: TOKEN_THROTTLE })
+  @ApiZodResponse(AccountAccessSchema)
+  fromAccount(@CurrentCustomerId() customerId: string) {
+    return this.subscribers.forAccount(customerId);
   }
 
   @Post('unsubscribe')

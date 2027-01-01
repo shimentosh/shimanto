@@ -31,7 +31,7 @@ export function Masthead({
   children?: ReactNode;
 }) {
   return (
-    <header className="pt-28 pb-12 md:pt-36 md:pb-16">
+    <header className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
       <Container>
         <Breadcrumbs items={crumbs} />
         <div className="border-ink/10 mt-10 grid items-end gap-6 border-b pb-10 md:grid-cols-[1.3fr_1fr] md:gap-12">

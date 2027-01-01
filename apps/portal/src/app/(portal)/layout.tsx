@@ -15,6 +15,14 @@ const nav: AppNavSection[] = [
     ],
   },
   {
+    title: 'Free for you',
+    items: [
+      { label: 'AI skills', href: `${SITE_URL}/skills`, icon: 'spark' },
+      { label: 'Free tools', href: `${SITE_URL}/tools`, icon: 'wrench' },
+      { label: 'Playbooks', href: `${SITE_URL}/playbooks`, icon: 'book' },
+    ],
+  },
+  {
     title: 'Account',
     items: [
       { label: 'Profile', href: '/account', icon: 'user' },
@@ -24,12 +32,22 @@ const nav: AppNavSection[] = [
   },
 ];
 
+/** The bar along the bottom on phones. */
+const tabs = [
+  { label: 'Home', href: '/', icon: 'home' },
+  { label: 'Products', href: '/products', icon: 'box' },
+  { label: 'Downloads', href: '/downloads', icon: 'download' },
+  { label: 'Support', href: '/support', icon: 'chat' },
+  { label: 'Account', href: '/account', icon: 'user' },
+] satisfies AppNavSection['items'];
+
 function Shell({ children }: { children: React.ReactNode }) {
   const { me, signOut } = useSession();
   return (
     <AppShell
       brand={{ name: 'Shimanto', area: 'My account', href: '/' }}
       nav={nav}
+      tabs={tabs}
       account={
         me && (
           <AppAccount

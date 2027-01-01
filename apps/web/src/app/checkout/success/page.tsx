@@ -39,7 +39,7 @@ export default async function CheckoutSuccessPage({ searchParams }: Props) {
   return (
     <main id="main">
       {session && <ConfirmPurchase session={session} />}
-      <section className="pt-28 pb-24 md:pt-36 md:pb-32">
+      <section className="pt-28 pb-24 md:pt-36 md:pb-32 lg:pt-12">
         <Container>
           <div className="grid items-center gap-10 md:grid-cols-[1fr_auto]">
             <div>

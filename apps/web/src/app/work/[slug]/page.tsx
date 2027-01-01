@@ -90,7 +90,7 @@ export default async function VenturePage({ params }: Props) {
           ...(website ? { sameAs: website.href } : {}),
         }}
       />
-      <section className="pt-28 pb-12 md:pt-36 md:pb-16">
+      <section className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
         <Container>
           <Breadcrumbs
             items={[

@@ -5,25 +5,36 @@ import { ArticleLayout } from '@/components/page/article';
 import { JsonLd } from '@/components/page/json-ld';
 import { CommunityJoin } from '@/components/page/community-join';
 import { FollowAlong } from '@/components/page/social-reach';
-import { posts } from '@/content/catalog';
 import { publishingOsCovers } from '@/content/publishing-os';
-import { issueNumber, relatedPosts, sortedPosts, worldFor } from '@/lib/blog';
+import { getAllPosts } from '@/lib/articles';
+import { issueNumber, relatedPosts, worldFor } from '@/lib/blog';
 import { pageMetadata } from '@/lib/seo';
 import { absoluteUrl, site } from '@/lib/site';
 
-export const dynamicParams = false;
+/** Articles published later (admin, MCP) render on demand, then stay cached until they change. */
+export const dynamicParams = true;
+export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return posts.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getAllPosts()).map((p) => ({ slug: p.slug }));
 }
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = posts.find((p) => p.slug === slug);
+  const post = (await getAllPosts()).find((p) => p.slug === slug);
   if (!post) return {};
-  const cover = publishingOsCovers[post.slug];
+  const cover =
+    publishingOsCovers[post.slug] ??
+    (post.cover
+      ? {
+          src: post.cover.url,
+          width: post.cover.width ?? 1200,
+          height: post.cover.height ?? 630,
+          alt: post.cover.alt ?? post.title,
+        }
+      : undefined);
   return {
     ...pageMetadata({ title: post.title, description: post.summary, path: `/blog/${post.slug}` }),
     openGraph: {
@@ -43,13 +54,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
-  const all = sortedPosts();
+  const all = await getAllPosts();
   const index = all.findIndex((p) => p.slug === slug);
   const post = all[index];
   if (!post) notFound();
   const newer = all[index - 1];
   const older = all[index + 1];
-  const related = relatedPosts(post);
+  const related = relatedPosts(post, 3, all);
   const url = absoluteUrl(`/blog/${post.slug}`);
 
   return (
@@ -71,7 +82,7 @@ export default async function BlogPostPage({ params }: Props) {
       <ArticleLayout
         entry={post}
         eyebrow={post.category}
-        kicker={`Nº ${issueNumber(post.slug)}`}
+        kicker={`Nº ${issueNumber(post.slug, all)}`}
         tone={worldFor(post)}
         url={url}
         crumbs={[

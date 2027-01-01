@@ -35,7 +35,7 @@ export function PageHero({
   children,
 }: PageHeroProps) {
   return (
-    <section className="pt-28 pb-12 md:pt-36 md:pb-16">
+    <section className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
       <Container>
         {crumbs && <Breadcrumbs items={crumbs} />}
         <div className={cn(art && 'grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-12')}>

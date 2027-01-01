@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type {
+  AccountAccess,
   AdminSubscriber,
   SubscribeInput,
   SubscriberAccess,
@@ -164,9 +165,55 @@ export class SubscribersService {
     return { ...row.subscriber, tokenId: row.id };
   }
 
+  /** Whether this email has an active account on the site that has proved its inbox. */
+  private async verifiedAccount(email: string): Promise<boolean> {
+    const customer = await this.prisma.customer.findUnique({
+      where: { email },
+      select: { status: true, emailVerifiedAt: true },
+    });
+    return customer?.status === 'ACTIVE' && customer.emailVerifiedAt !== null;
+  }
+
   /**
-   * The emailed link, opened: confirms the inbox (first time) and answers who it is, so the site
-   * can keep the token in a cookie. An unsubscribed email stays unsubscribed.
+   * One person, one email: a subscriber who has proved their inbox gets an account with the same
+   * email (passwordless; they sign in with an emailed code), or their existing account is marked
+   * verified. No email is sent for it. A disabled account is left alone.
+   */
+  private async linkAccount(subscriber: Subscriber): Promise<void> {
+    const existing = await this.prisma.customer.findUnique({ where: { email: subscriber.email } });
+    if (existing) {
+      if (existing.status !== 'ACTIVE' || (existing.emailVerifiedAt && existing.name)) return;
+      await this.prisma.customer.update({
+        where: { id: existing.id },
+        data: {
+          ...(!existing.emailVerifiedAt && { emailVerifiedAt: new Date() }),
+          ...(!existing.name && subscriber.name && { name: subscriber.name }),
+        },
+      });
+      return;
+    }
+    try {
+      await this.prisma.customer.create({
+        data: {
+          email: subscriber.email,
+          name: subscriber.name,
+          locale: subscriber.locale,
+          emailVerifiedAt: new Date(),
+          firstSource: subscriber.source ? `subscribe:${subscriber.source}`.slice(0, 120) : null,
+        },
+      });
+    } catch (error) {
+      // Signed up in the store at the same moment: that account stands.
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
+        throw error;
+      }
+    }
+  }
+
+  /**
+   * The emailed link, opened: confirms the inbox (first time), links the account with the same
+   * email, and answers who it is, so the site can keep the token in a cookie. An unsubscribed
+   * email stays unsubscribed.
    */
   async redeem(token: string): Promise<SubscriberAccess> {
     const subscriber = await this.byToken(token);
@@ -174,23 +221,93 @@ export class SubscribersService {
       where: { id: subscriber.tokenId },
       data: { lastUsedAt: new Date() },
     });
-    if (subscriber.status === 'PENDING') {
-      const confirmed = await this.prisma.subscriber.update({
-        where: { id: subscriber.id },
-        data: { status: 'CONFIRMED', confirmedAt: subscriber.confirmedAt ?? new Date() },
-      });
-      return { email: confirmed.email, status: confirmed.status };
-    }
-    return { email: subscriber.email, status: subscriber.status };
+    const current =
+      subscriber.status === 'PENDING'
+        ? await this.prisma.subscriber.update({
+            where: { id: subscriber.id },
+            data: { status: 'CONFIRMED', confirmedAt: subscriber.confirmedAt ?? new Date() },
+          })
+        : subscriber;
+    // On the list, with the inbox proved: the account with this email is theirs too.
+    if (current.status === 'CONFIRMED') await this.linkAccount(current);
+    return {
+      email: current.email,
+      status: current.status,
+      access: current.status === 'CONFIRMED' || (await this.verifiedAccount(current.email)),
+    };
   }
 
-  /** For a download: the confirmed subscriber this token belongs to. */
+  /**
+   * For a download: the subscriber this token belongs to, if the email may download (confirmed,
+   * or has a verified account on the site).
+   */
   async confirmed(token: string): Promise<Subscriber> {
     const subscriber = await this.byToken(token).catch(() => null);
-    if (!subscriber || subscriber.status !== 'CONFIRMED') {
+    if (
+      !subscriber ||
+      (subscriber.status !== 'CONFIRMED' && !(await this.verifiedAccount(subscriber.email)))
+    ) {
       throw new ForbiddenException('Enter your email to get this skill');
     }
     return subscriber;
+  }
+
+  /**
+   * A signed-in account opening the library: the subscriber with the same email (made, or
+   * confirmed, here, as downloading while signed in is asking for the skills) and a fresh token
+   * for the site's cookie. An unsubscribed email stays unsubscribed but can still download.
+   * An account that hasn't proved its inbox yet is sent to the email form instead.
+   */
+  async forAccount(customerId: string): Promise<AccountAccess> {
+    const customer = await this.prisma.customer.findUnique({ where: { id: customerId } });
+    if (!customer || customer.status !== 'ACTIVE') {
+      throw new ForbiddenException('This account is disabled. Please contact support.');
+    }
+    if (!customer.emailVerifiedAt) {
+      throw new ForbiddenException(
+        'Confirm your email first: we sent you a link when you signed up',
+      );
+    }
+    const email = customer.email.toLowerCase();
+    const existing = await this.prisma.subscriber.findUnique({ where: { email } });
+    let subscriber: Subscriber;
+    if (!existing) {
+      try {
+        subscriber = await this.prisma.subscriber.create({
+          data: {
+            email,
+            name: customer.name,
+            status: 'CONFIRMED',
+            confirmedAt: new Date(),
+            source: 'account',
+            locale: customer.locale,
+          },
+        });
+      } catch (error) {
+        if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) {
+          throw error;
+        }
+        subscriber = await this.prisma.subscriber.findUniqueOrThrow({ where: { email } });
+      }
+    } else if (existing.status === 'PENDING' || (!existing.name && customer.name)) {
+      subscriber = await this.prisma.subscriber.update({
+        where: { id: existing.id },
+        data: {
+          ...(existing.status === 'PENDING' && {
+            status: 'CONFIRMED' as const,
+            confirmedAt: existing.confirmedAt ?? new Date(),
+          }),
+          ...(!existing.name && customer.name && { name: customer.name }),
+        },
+      });
+    } else {
+      subscriber = existing;
+    }
+    const token = randomBytes(32).toString('base64url');
+    await this.prisma.subscriberToken.create({
+      data: { subscriberId: subscriber.id, tokenHash: hashToken(token), lastUsedAt: new Date() },
+    });
+    return { token, email: subscriber.email, status: subscriber.status, access: true };
   }
 
   async unsubscribe(token: string): Promise<{ ok: true }> {
@@ -240,22 +357,31 @@ export class SubscribersService {
       this.prisma.subscriber.count({ where }),
     ]);
     const page = rows.slice(0, query.limit);
-    const customers = new Set(
+    const accounts = new Map(
       (
         await this.prisma.customer.findMany({
           where: { email: { in: page.map((s) => s.email) } },
-          select: { email: true },
+          select: { email: true, _count: { select: { orders: true } } },
         })
-      ).map((c) => c.email.toLowerCase()),
+      ).map((c) => [c.email.toLowerCase(), c._count.orders > 0]),
     );
     return {
-      items: page.map((s) => this.toAdmin(s, s._count.downloads, customers.has(s.email))),
+      items: page.map((s) =>
+        this.toAdmin(s, s._count.downloads, {
+          account: accounts.has(s.email),
+          customer: accounts.get(s.email) ?? false,
+        }),
+      ),
       nextCursor: rows.length > query.limit ? (page.at(-1)?.id ?? null) : null,
       total,
     };
   }
 
-  private toAdmin(s: Subscriber, downloads: number, customer: boolean): AdminSubscriber {
+  private toAdmin(
+    s: Subscriber,
+    downloads: number,
+    { account, customer }: { account: boolean; customer: boolean },
+  ): AdminSubscriber {
     return {
       id: s.id,
       email: s.email,
@@ -266,6 +392,7 @@ export class SubscribersService {
       utm: (s.utm as Record<string, string> | null) ?? null,
       locale: s.locale,
       downloads,
+      account,
       customer,
       confirmedAt: s.confirmedAt?.toISOString() ?? null,
       unsubscribedAt: s.unsubscribedAt?.toISOString() ?? null,

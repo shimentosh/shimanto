@@ -3,6 +3,7 @@ import { caseStudyReports } from '@/content/case-study-report';
 import { experiments, playbooks, posts, ventures } from '@/content/catalog';
 import { tools } from '@/content/tools';
 import { absoluteUrl } from '@/lib/site';
+import { getArticles } from '@/lib/articles';
 import { getSkills } from '@/lib/skills';
 import { getStoreProducts } from '@/lib/store';
 
@@ -48,16 +49,26 @@ const staticRoutes = [
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = (await getStoreProducts()).filter((p) => p.status !== 'sample');
   const skills = await getSkills();
+  const taken = new Set(posts.map((p) => p.slug));
+  const articles = (await getArticles()).filter((a) => !taken.has(a.slug));
   return [
     ...staticRoutes.map((path) => ({ url: absoluteUrl(path) })),
     ...ventures.map((v) => ({ url: absoluteUrl(`/work/${v.slug}`) })),
     ...tools.map((t) => ({ url: absoluteUrl(`/tools/${t.slug}`) })),
     ...products.map((p) => ({ url: absoluteUrl(`/products/${p.slug}`) })),
     ...skills.map((s) => ({ url: absoluteUrl(`/skills/${s.slug}`), lastModified: s.updatedAt })),
+    // Shelves with something on them; empty ones are noindex until their first skill.
+    ...[...new Set(skills.map((s) => s.category))].map((c) => ({
+      url: absoluteUrl(`/skills/category/${c}`),
+    })),
+    ...[...new Set(skills.flatMap((s) => s.agents))].map((a) => ({
+      url: absoluteUrl(`/skills/for/${a}`),
+    })),
     ...posts.map((p) => ({
       url: absoluteUrl(`/blog/${p.slug}`),
       lastModified: p.updatedAt ?? p.publishedAt,
     })),
+    ...articles.map((a) => ({ url: absoluteUrl(`/blog/${a.slug}`), lastModified: a.updatedAt })),
     ...playbooks.map((p) => ({
       url: absoluteUrl(`/playbooks/${p.slug}`),
       lastModified: p.updatedAt ?? p.publishedAt,

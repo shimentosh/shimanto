@@ -1,16 +1,20 @@
 import { type PublicMedia, SKILL_PREVIEW_LINES, youtubeId } from '@shimanto/types';
 import { Card, Container, Icon, accentBg, cn } from '@shimanto/ui';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Breadcrumbs } from '@/components/page/breadcrumbs';
 import { InlineText } from '@/components/page/inline-text';
+import { JsonLd } from '@/components/page/json-ld';
 import { ScreenshotSlider } from '@/components/page/screenshot-slider';
 import { Section, SectionTitle } from '@/components/page/section';
 import { YouTubeLite } from '@/components/page/youtube-lite';
+import { AgentLogo } from '@/components/skills/agent-logo';
 import { CATEGORY_LOOK, agentLabel, categoryOf, downloadsLabel } from '@/components/skills/meta';
 import { SkillCard } from '@/components/skills/skill-card';
 import { SkillGet } from '@/components/skills/skill-get';
 import { pageMetadata } from '@/lib/seo';
+import { absoluteUrl } from '@/lib/site';
 import { getSkill, getSkills } from '@/lib/skills';
 
 /** Skills added later render on demand, then stay cached until the API refreshes them. */
@@ -27,12 +31,44 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const skill = await getSkill(slug);
   if (!skill) return {};
-  return pageMetadata({
-    title: `${skill.name}: free AI skill`,
-    description: skill.summary,
-    path: `/skills/${skill.slug}`,
-  });
+  const category = categoryOf(skill.category).label;
+  const forAgent = skill.agents.includes('claude-code')
+    ? 'Claude Code'
+    : agentLabel(skill.agents[0] ?? 'claude-code');
+  return {
+    ...pageMetadata({
+      title: `${skill.name}: Free ${category} Skill for ${forAgent}`,
+      description: skill.summary,
+      path: `/skills/${skill.slug}`,
+      image: skill.cover
+        ? {
+            url: skill.cover.url,
+            width: skill.cover.width ?? undefined,
+            height: skill.cover.height ?? undefined,
+            alt: skill.cover.alt ?? skill.name,
+          }
+        : undefined,
+    }),
+    keywords: [
+      skill.name.toLowerCase(),
+      `${category.toLowerCase()} skill`,
+      ...skill.agents.map((a) => `${agentLabel(a).toLowerCase()} skill`),
+      ...skill.tags,
+      'SKILL.md',
+      'free ai skill',
+    ],
+  };
 }
+
+/** A date as "12 Jan 2026". */
+const shortDate = (iso: string | null) =>
+  iso
+    ? new Date(iso).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : null;
 
 /** The description's light markdown: paragraphs, "## " headings and "- " lists, with links. */
 function Description({ text }: { text: string }) {
@@ -96,14 +132,47 @@ export default async function SkillPage({ params }: Props) {
   const shots = [...(skill.cover ? [skill.cover] : []), ...skill.gallery].map(toShot);
   const videoId = skill.videoUrl ? youtubeId(skill.videoUrl) : null;
   const video = videoId ? { id: videoId, title: `${skill.name} demo` } : undefined;
+  const url = absoluteUrl(`/skills/${skill.slug}`);
+  const updated = shortDate(skill.updatedAt);
+  const facts = [
+    { label: 'Category', value: category.label, href: `/skills/category/${skill.category}` },
+    { label: 'Format', value: skill.hasFile ? 'Skill folder (.zip)' : 'SKILL.md' },
+    ...(skill.version ? [{ label: 'Version', value: `v${skill.version}` }] : []),
+    ...(skill.lines > 0 ? [{ label: 'Length', value: `${skill.lines} lines` }] : []),
+    { label: 'Downloads', value: downloadsLabel(skill.downloads) },
+    ...(updated ? [{ label: 'Updated', value: updated }] : []),
+    { label: 'Price', value: 'Free' },
+  ];
 
   return (
     <main id="main">
-      <section className="pt-28 pb-12 md:pt-36 md:pb-16">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: skill.name,
+          description: skill.summary,
+          url,
+          applicationCategory: 'DeveloperApplication',
+          applicationSubCategory: `${category.label} AI skill`,
+          operatingSystem: skill.agents.map(agentLabel).join(', '),
+          keywords: skill.tags.join(', ') || undefined,
+          ...(skill.version ? { softwareVersion: skill.version } : {}),
+          ...(skill.cover ? { image: skill.cover.url } : {}),
+          ...(shots.length > 1 ? { screenshot: shots.map((s) => s.src) } : {}),
+          ...(skill.publishedAt ? { datePublished: skill.publishedAt } : {}),
+          dateModified: skill.updatedAt,
+          isAccessibleForFree: true,
+          offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', url },
+          author: { '@type': 'Person', name: 'Shimanto', url: absoluteUrl('/') },
+        }}
+      />
+      <section className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
         <Container>
           <Breadcrumbs
             items={[
               { label: 'Skills', href: '/skills' },
+              { label: category.label, href: `/skills/category/${skill.category}` },
               { label: skill.name, href: `/skills/${skill.slug}` },
             ]}
           />
@@ -137,11 +206,14 @@ export default async function SkillPage({ params }: Props) {
               <p className="text-ink mt-5 max-w-[58ch] text-xl leading-relaxed">{skill.summary}</p>
               <ul aria-label="Works with" className="mt-6 flex flex-wrap gap-2">
                 {skill.agents.map((agent) => (
-                  <li
-                    key={agent}
-                    className="border-ink/15 rounded-pill border px-3 py-1 text-sm font-medium"
-                  >
-                    {agentLabel(agent)}
+                  <li key={agent}>
+                    <Link
+                      href={`/skills/for/${agent}`}
+                      className="border-ink/15 hover:border-ink/40 rounded-pill inline-flex items-center gap-1.5 border px-3 py-1 text-sm font-medium transition-colors"
+                    >
+                      <AgentLogo agent={agent} className="size-4" />
+                      {agentLabel(agent)}
+                    </Link>
                   </li>
                 ))}
                 {skill.tags.map((tag) => (
@@ -309,6 +381,42 @@ export default async function SkillPage({ params }: Props) {
                   </div>
                 )}
               </Card>
+
+              <div className="border-ink/10 rounded-card mt-5 border p-6">
+                <p className="text-sm font-medium">Works with</p>
+                <ul className="mt-4 grid gap-2">
+                  {skill.agents.map((agent) => (
+                    <li key={agent}>
+                      <Link
+                        href={`/skills/for/${agent}`}
+                        className="hover:bg-ink/5 -mx-2 flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors"
+                      >
+                        <span className="bg-ink/5 grid size-9 place-items-center rounded-lg">
+                          <AgentLogo agent={agent} className="size-5" />
+                        </span>
+                        <span className="flex-1 font-medium">{agentLabel(agent)}</span>
+                        <Icon name="arrowRight" className="text-ink-soft size-4" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <dl className="border-ink/10 mt-5 grid gap-2.5 border-t pt-5 text-sm">
+                  {facts.map((fact) => (
+                    <div key={fact.label} className="flex justify-between gap-4">
+                      <dt className="text-ink-soft">{fact.label}</dt>
+                      <dd className="text-right font-medium">
+                        {fact.href ? (
+                          <Link href={fact.href} className="underline underline-offset-4">
+                            {fact.value}
+                          </Link>
+                        ) : (
+                          fact.value
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
             </aside>
           </div>
         </Container>
@@ -317,6 +425,15 @@ export default async function SkillPage({ params }: Props) {
       {related.length > 0 && (
         <Section className="pb-32 md:pb-40" labelledBy="related-title" divided>
           <SectionTitle id="related-title" eyebrow="Keep going" title="More free skills." />
+          <p className="mt-4">
+            <Link
+              href={`/skills/category/${skill.category}`}
+              className="inline-flex items-center gap-2 font-medium underline underline-offset-4"
+            >
+              Every {category.label.toLowerCase()} skill
+              <Icon name="arrowRight" className="size-4" />
+            </Link>
+          </p>
           <ul className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {related.map((s) => (
               <li key={s.slug}>

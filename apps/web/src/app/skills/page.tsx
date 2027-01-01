@@ -1,21 +1,35 @@
 import { SKILL_CATEGORIES } from '@shimanto/types';
 import { Squiggle } from '@shimanto/ui';
+import { JsonLd } from '@/components/page/json-ld';
 import { PageHero } from '@/components/page/page-hero';
 import { Section, SectionTitle } from '@/components/page/section';
 import { SkillLibrary } from '@/components/skills/skill-library';
+import { AgentLinks, CategoryLinks } from '@/components/skills/skill-shelf';
 import { SubscribeForm } from '@/components/skills/subscribe-form';
 import { pageMetadata } from '@/lib/seo';
+import { absoluteUrl } from '@/lib/site';
 import { getSkills } from '@/lib/skills';
 
 /** New skills come in through the admin or the MCP; publishing one refreshes this page. */
 export const revalidate = 3600;
 
-export const metadata = pageMetadata({
-  title: 'Free AI skills',
-  description:
-    'Ready-made AI skills for Claude Code, Codex and other agents: content, marketing, SEO, video, design and more. Free, sent to your inbox.',
-  path: '/skills',
-});
+export const metadata = {
+  ...pageMetadata({
+    title: 'Free Claude Code Skills & AI Agent Skills Library',
+    description:
+      'Free, ready-made AI skills (SKILL.md) for Claude Code, Claude, Codex, Gemini and Cursor, sorted by category: video, design, content, marketing, SEO, coding and more.',
+    path: '/skills',
+  }),
+  keywords: [
+    'claude code skills',
+    'claude skills',
+    'free ai skills',
+    'agent skills',
+    'SKILL.md',
+    'codex skills',
+    'ai agent skills library',
+  ],
+};
 
 const STEPS = [
   { title: 'Pick a skill', body: 'Browse by category or search for the job you want done.' },
@@ -43,6 +57,10 @@ const FAQ = [
     a: 'Yes. You give an email, the link arrives, and the skill is yours. Now and then you’ll get an email when a new skill is added.',
   },
   {
+    q: 'How do I install a skill in Claude Code?',
+    a: 'Unzip the download and put the folder in ~/.claude/skills/ (or .claude/skills/ inside one project). Restart Claude Code and ask for the job; it picks the skill up by itself.',
+  },
+  {
     q: 'What happens to my email?',
     a: 'It’s used only to send you skills and the occasional update from Shimanto. It’s never sold or shared, and you can unsubscribe from any email.',
   },
@@ -54,6 +72,36 @@ export default async function SkillsPage() {
 
   return (
     <main id="main">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'CollectionPage',
+              name: 'Free Claude Code Skills & AI Agent Skills Library',
+              url: absoluteUrl('/skills'),
+              mainEntity: {
+                '@type': 'ItemList',
+                numberOfItems: skills.length,
+                itemListElement: skills.map((s, i) => ({
+                  '@type': 'ListItem',
+                  position: i + 1,
+                  url: absoluteUrl(`/skills/${s.slug}`),
+                  name: s.name,
+                })),
+              },
+            },
+            {
+              '@type': 'FAQPage',
+              mainEntity: FAQ.map((item) => ({
+                '@type': 'Question',
+                name: item.q,
+                acceptedAnswer: { '@type': 'Answer', text: item.a },
+              })),
+            },
+          ],
+        }}
+      />
       <PageHero
         art="toolbox"
         eyebrow="Free AI skills"
@@ -123,6 +171,13 @@ export default async function SkillsPage() {
           </div>
         </Section>
       )}
+
+      <Section labelledBy="browse-title" divided>
+        <SectionTitle id="browse-title" eyebrow="Browse" title="Skills by category." />
+        <CategoryLinks skills={skills} className="mt-10" />
+        <h3 className="mt-14 text-2xl font-medium tracking-[-0.02em]">Skills by AI tool</h3>
+        <AgentLinks className="mt-6" />
+      </Section>
 
       <Section className="pb-32 md:pb-40" labelledBy="skills-faq-title" divided>
         <SectionTitle id="skills-faq-title" eyebrow="Questions" title="Good to know." />

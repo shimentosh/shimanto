@@ -23,6 +23,7 @@ import { VintageField } from '@/components/home/vintage-field';
 import { Lightbox } from '@/components/page/lightbox';
 import { SiteChrome } from '@/components/page/site-chrome';
 import { SiteCommandPalette } from '@/components/page/site-command-palette';
+import { SideNav } from '@/components/shell/side-nav';
 import { PORTAL_URL, PUBLIC_API_URL } from '@/lib/public-env';
 import { site, siteUrl } from '@/lib/site';
 import { getTrackingConfig } from '@/lib/tracking';
@@ -104,42 +105,54 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           Skip to content
         </a>
         <SiteChrome focus>
-          <FloatingNav
-            logo={<Logo name={site.name} />}
-            links={primaryNav}
-            groups={menuGroups}
-            cta={ctaNav}
-            account={{ href: accountNav.href, label: 'Log in' }}
-            session={{ url: `${PUBLIC_API_URL}/v1/customer/auth/session`, href: PORTAL_URL }}
-            showAccount
-            showLocaleSwitch={false}
-            tabs={[
-              { href: '/', label: 'Home', icon: 'home' },
-              { href: '/tools', label: 'Tools', icon: 'wrench' },
-              { href: '/skills', label: 'Skills', icon: 'spark' },
-              { href: '/blog', label: 'Blog', icon: 'pen' },
-            ]}
-          />
+          {/* Phones and tablets: the top bar and the bottom tab bar. Wide screens: SideNav. */}
+          <div className="lg:hidden">
+            <FloatingNav
+              logo={<Logo name={site.name} />}
+              links={primaryNav}
+              groups={menuGroups}
+              cta={ctaNav}
+              account={{ href: accountNav.href, label: 'Log in' }}
+              session={{ url: `${PUBLIC_API_URL}/v1/customer/auth/session`, href: PORTAL_URL }}
+              showAccount
+              showLocaleSwitch={false}
+              tabs={[
+                { href: '/', label: 'Home', icon: 'home' },
+                { href: '/tools', label: 'Tools', icon: 'wrench' },
+                { href: '/skills', label: 'Skills', icon: 'spark' },
+                { href: '/blog', label: 'Blog', icon: 'pen' },
+              ]}
+            />
+          </div>
           {/* The vintage halftone poster at the top of every page (HeroField is the 3D particle-ocean
             alternative); it scrolls away with the page and pauses offscreen. */}
           <VintageField className="absolute inset-x-0 top-0 -z-10 h-[min(100svh,900px)] [mask-image:linear-gradient(to_bottom,black_60%,transparent)]" />
         </SiteChrome>
-        {children}
-        <SiteChrome>
-          <Footer
-            showLocaleSwitch={false}
-            owner={site.name}
-            invite="Got a business, a product or a messy process that needs a system? Tell me what you're building."
-            cta={{ href: '/collaborate', label: 'Start a conversation' }}
-            columns={footerColumns}
-            legal={legalNav}
-            email={contactEmail}
-            socials={[
-              ...socialProfiles.flatMap((p) => (p.href ? [{ label: p.label, href: p.href }] : [])),
-              ...community.links.map((l) => ({ label: l.label, href: l.href })),
-            ]}
-          />
-        </SiteChrome>
+        <div className="lg:flex">
+          <SiteChrome>
+            <SideNav className="hidden lg:flex" />
+          </SiteChrome>
+          <div className="min-w-0 flex-1">
+            {children}
+            <SiteChrome>
+              <Footer
+                showLocaleSwitch={false}
+                owner={site.name}
+                invite="Got a business, a product or a messy process that needs a system? Tell me what you're building."
+                cta={{ href: '/collaborate', label: 'Start a conversation' }}
+                columns={footerColumns}
+                legal={legalNav}
+                email={contactEmail}
+                socials={[
+                  ...socialProfiles.flatMap((p) =>
+                    p.href ? [{ label: p.label, href: p.href }] : [],
+                  ),
+                  ...community.links.map((l) => ({ label: l.label, href: l.href })),
+                ]}
+              />
+            </SiteChrome>
+          </div>
+        </div>
         <SiteCommandPalette />
         <Lightbox />
         <CustomCursor />

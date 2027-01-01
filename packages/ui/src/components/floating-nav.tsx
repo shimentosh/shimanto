@@ -60,7 +60,7 @@ export interface FloatingNavProps {
   showLocaleSwitch?: boolean;
 }
 
-type SignedIn = { name: string | null; email: string | null };
+export type SignedIn = { name: string | null; email: string | null };
 const SESSION_KEY = 'sx:session';
 
 // The last known sign-in, kept in localStorage so a reload shows the right button straight away.
@@ -95,8 +95,11 @@ function subscribeSession(fn: () => void) {
   };
 }
 
-/** Who is signed in, for the header: the cached answer at once, then the API's. Null if nobody. */
-function useSignedIn(url: string | undefined): SignedIn | null {
+/**
+ * Who is signed in (the header's answer, shared with the rest of the page): the cached answer at
+ * once, then the API's. Null if nobody. `url` is the API's customer session endpoint.
+ */
+export function useSignedIn(url: string | undefined): SignedIn | null {
   const raw = useSyncExternalStore(subscribeSession, readSession, () => null);
   useEffect(() => {
     if (!url) return;

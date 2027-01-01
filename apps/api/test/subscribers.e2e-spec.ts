@@ -8,6 +8,7 @@ import {
   loginCookies,
   mailsTo,
   resetDb,
+  setCookies,
   tokenFrom,
 } from './harness.js';
 
@@ -131,7 +132,7 @@ describe('Skills library and email subscribers (e2e)', () => {
     await h.http.post('/v1/skills/carousel-writer/download').send({ token }).expect(403);
 
     const access = await h.http.post('/v1/subscribers/access').send({ token }).expect(200);
-    expect(access.body).toEqual({ email, status: 'CONFIRMED' });
+    expect(access.body).toEqual({ email, status: 'CONFIRMED', access: true });
 
     const download = await h.http
       .post('/v1/skills/carousel-writer/download')
@@ -155,6 +156,8 @@ describe('Skills library and email subscribers (e2e)', () => {
       source: '/skills/carousel-writer',
       firstSkill: 'carousel-writer',
       downloads: 1,
+      // Confirming made the account with the same email; nothing bought yet.
+      account: true,
       customer: false,
     });
     const stats = await h.http.get('/v1/admin/subscribers/stats').set('Cookie', admin).expect(200);
@@ -210,6 +213,74 @@ describe('Skills library and email subscribers (e2e)', () => {
       'email,name,status,source,first_skill,confirmed_at,created_at',
     );
     expect(csv.text).toContain('busy@example.com,Reader Rahman,UNSUBSCRIBED');
+  });
+
+  it('makes one account per email: a confirmed subscriber signs in with a code', async () => {
+    const email = 'reader@example.com';
+    const account = await h.prisma.customer.findUniqueOrThrow({ where: { email } });
+    expect(account).toMatchObject({ name: 'Reader Rahman', passwordHash: null });
+    expect(account.emailVerifiedAt).not.toBeNull();
+    const before = mailsTo(h, email).length;
+    await h.http.post('/v1/customer/auth/login-link').send({ email }).expect(202);
+    expect(mailsTo(h, email)).toHaveLength(before + 1);
+    expect(lastMailTo(h, email)?.text).toContain('/auth/link?token=');
+
+    // Someone on the list from before accounts were linked gets one when they ask to sign in.
+    await h.prisma.subscriber.create({
+      data: {
+        email: 'old@example.com',
+        name: 'Old Reader',
+        status: 'CONFIRMED',
+        confirmedAt: new Date(),
+      },
+    });
+    await h.http
+      .post('/v1/customer/auth/login-link')
+      .send({ email: 'old@example.com' })
+      .expect(202);
+    expect(lastMailTo(h, 'old@example.com')?.text).toContain('/auth/link?token=');
+    expect(
+      await h.prisma.customer.findUnique({ where: { email: 'old@example.com' } }),
+    ).toMatchObject({ name: 'Old Reader' });
+
+    // Never confirmed: no account, nothing sent.
+    await subscribe({ email: 'pending@example.com' }).expect(201);
+    const sent = mailsTo(h, 'pending@example.com').length;
+    await h.http
+      .post('/v1/customer/auth/login-link')
+      .send({ email: 'pending@example.com' })
+      .expect(202);
+    expect(mailsTo(h, 'pending@example.com')).toHaveLength(sent);
+    expect(
+      await h.prisma.customer.findUnique({ where: { email: 'pending@example.com' } }),
+    ).toBeNull();
+  });
+
+  it('opens the library to a signed-in account without the email form', async () => {
+    await h.http.post('/v1/subscribers/from-account').expect(401);
+
+    const email = 'buyer@example.com';
+    await h.prisma.customer.create({ data: { email, name: 'Bina Buyer' } });
+    await h.http.post('/v1/customer/auth/login-link').send({ email }).expect(202);
+    const link = tokenFrom(lastMailTo(h, email), '/auth/link');
+    const signIn = await h.http.post('/v1/customer/auth/link').send({ token: link }).expect(200);
+    const cookie = cookieHeader(setCookies(signIn), ['sx_cs']);
+
+    const res = await h.http.post('/v1/subscribers/from-account').set('Cookie', cookie).expect(200);
+    expect(res.body).toMatchObject({ email, status: 'CONFIRMED', access: true });
+    await h.http
+      .post('/v1/skills/carousel-writer/download')
+      .send({ token: res.body.token })
+      .expect(200);
+    expect(await h.prisma.subscriber.findUnique({ where: { email } })).toMatchObject({
+      name: 'Bina Buyer',
+      status: 'CONFIRMED',
+      source: 'account',
+    });
+
+    // An account that hasn't proved its inbox is sent to the email form instead.
+    await h.prisma.customer.update({ where: { email }, data: { emailVerifiedAt: null } });
+    await h.http.post('/v1/subscribers/from-account').set('Cookie', cookie).expect(403);
   });
 
   it('needs an admin for the list and the skills', async () => {

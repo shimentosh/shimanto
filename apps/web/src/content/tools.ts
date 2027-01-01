@@ -33,6 +33,8 @@ export interface ToolboxGroup {
 /** A tool I built and share. Listed on /tools, with its own page at /tools/[slug]. */
 export interface Tool {
   slug: string;
+  /** When it went up on the site (its first push), for the timeline. ISO date. */
+  publishedAt?: string;
   name: string;
   kind: ToolKind;
   /** One line: what it does for you. Used on the card and as the meta description. */
@@ -84,6 +86,7 @@ export const priceLabel = (tool: Tool) => tool.price ?? 'Free';
 export const tools: Tool[] = [
   {
     slug: 'brand-hq',
+    publishedAt: '2026-12-07',
     name: 'Brand HQ',
     kind: 'Source code',
     tagline:
@@ -226,6 +229,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'scalekit',
+    publishedAt: '2026-10-10',
     name: 'ScaleKit',
     kind: 'Desktop app',
     tagline:
@@ -379,6 +383,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'financeos',
+    publishedAt: '2026-10-09',
     name: 'FinanceOS',
     kind: 'Web app',
     tagline:
@@ -540,6 +545,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'google-drive-backup-downloader',
+    publishedAt: '2026-10-09',
     name: 'Google Drive Backup Downloader',
     kind: 'Desktop app',
     tagline:
@@ -694,6 +700,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'dotcontent',
+    publishedAt: '2026-10-09',
     name: 'dotcontent',
     kind: 'Web app',
     tagline:
@@ -832,6 +839,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'cookie-migrator',
+    publishedAt: '2026-10-09',
     name: 'Cookie Migrator',
     kind: 'Chrome extension',
     tagline:
@@ -950,6 +958,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'minions',
+    publishedAt: '2026-10-08',
     name: 'Minions',
     kind: 'Web app',
     tagline:
@@ -1105,6 +1114,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'shotmate',
+    publishedAt: '2026-10-08',
     name: 'ShotMate',
     kind: 'Desktop app',
     tagline:
@@ -1221,6 +1231,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'dotmate',
+    publishedAt: '2026-10-05',
     name: 'DotMate',
     kind: 'Desktop app',
     tagline:
@@ -1580,6 +1591,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'chatgpt-auto-chat',
+    publishedAt: '2026-10-05',
     name: 'ChatGPT Auto Chat',
     kind: 'Chrome extension',
     tagline:
@@ -1670,6 +1682,7 @@ export const tools: Tool[] = [
   },
   {
     slug: 'instagram-scraper',
+    publishedAt: '2026-10-05',
     name: 'Instagram Scraper',
     kind: 'Chrome extension',
     tagline:

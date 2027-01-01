@@ -58,9 +58,9 @@ export function issueNumber(slug: string, list: Entry[] = posts): string {
 }
 
 /** Same category first, then shared tags, then newest. */
-export function relatedPosts(entry: Entry, limit = 3): Entry[] {
+export function relatedPosts(entry: Entry, limit = 3, list: Entry[] = posts): Entry[] {
   const tags = new Set(entry.tags ?? []);
-  return sortedPosts()
+  return sortedPosts(list)
     .filter((p) => p.slug !== entry.slug)
     .map((p) => ({
       p,

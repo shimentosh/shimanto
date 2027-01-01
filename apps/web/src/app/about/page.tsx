@@ -74,7 +74,7 @@ export default function AboutPage() {
       />
 
       {/* Hero: the pitch beside an ID-card portrait */}
-      <header className="pt-28 pb-16 md:pt-36 md:pb-24">
+      <header className="pt-28 pb-16 md:pt-36 md:pb-24 lg:pt-12">
         <Container>
           <Breadcrumbs items={[{ label: 'About', href: '/about' }]} />
           <div className="mt-10 grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-16">

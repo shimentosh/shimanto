@@ -1,14 +1,15 @@
-import { sortedPosts } from '@/lib/blog';
+import { getAllPosts } from '@/lib/articles';
 import { absoluteUrl, site } from '@/lib/site';
 
-export const dynamic = 'force-static';
+/** Articles from the API join the feed; rebuilt hourly. */
+export const revalidate = 3600;
 
 const escape = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** RSS 2.0 feed of the blog (brief §3 utility routes). */
-export function GET() {
-  const items = sortedPosts()
+export async function GET() {
+  const items = (await getAllPosts())
     .map((post) => {
       const url = absoluteUrl(`/blog/${post.slug}`);
       return `    <item>

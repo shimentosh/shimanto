@@ -250,6 +250,8 @@ model Media {
   skills        Skill[]          @relation("SkillFile")
   skillCovers   Skill[]          @relation("SkillCover")
   skillImages   SkillImage[]
+  updates       Update[]
+  articleCovers Article[]
 }
 
 // ─────────────────────────────── Products ───────────────────────────────
@@ -1003,4 +1005,65 @@ model SkillDownload {
 
   @@index([skillId, createdAt])
   @@index([subscriberId])
+}
+
+enum UpdateStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// A short post on the site's timeline (like a tweet): what was shipped, learned or launched.
+/// Written in the admin or by a bot through the MCP.
+model Update {
+  id          String       @id @default(cuid())
+  body        String
+  /// One link the post points to, shown as a card under it.
+  link        String?
+  linkLabel   String?
+  /// A public image from the media library.
+  imageId     String?
+  pinned      Boolean      @default(false)
+  status      UpdateStatus @default(PUBLISHED)
+  /// When it happened (can be set in the past to log earlier work).
+  publishedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  /// Set on a reply in a thread: the thread's first post.
+  parentId String?
+
+  image   Media?   @relation(fields: [imageId], references: [id], onDelete: SetNull)
+  parent  Update?  @relation("Thread", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Update[] @relation("Thread")
+
+  @@index([status, publishedAt])
+  @@index([parentId])
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+}
+
+/// A blog post written in the admin or by a bot through the MCP (the older posts live in the site's
+/// code). The body is light markdown.
+model Article {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  summary     String
+  body        String
+  /// One of BLOG_CATEGORIES in @shimanto/types.
+  category    String
+  tags        String[]      @default([])
+  coverId     String?
+  featured    Boolean       @default(false)
+  status      ArticleStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  cover Media? @relation(fields: [coverId], references: [id], onDelete: SetNull)
+
+  @@index([status, publishedAt])
 }

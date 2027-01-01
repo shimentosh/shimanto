@@ -1,7 +1,7 @@
 'use client';
 
 import { errorMessage } from '@shimanto/sdk';
-import type { CustomerDashboard } from '@shimanto/types';
+import type { CustomerDashboard, PublicUpdate } from '@shimanto/types';
 import {
   ActionButton,
   DataTable,
@@ -10,7 +10,6 @@ import {
   LoadingState,
   Notice,
   PageHeader,
-  StatRow,
   StatusBadge,
   formatDate,
   formatMoney,
@@ -23,6 +22,7 @@ import { api } from '@/lib/api';
 import { CommunityPanel, ownedCommunity } from '@/components/community';
 import { GuidePanel, ownedGuides } from '@/components/setup-guide';
 import { Panel } from '@/components/panel';
+import { ProfileCard } from '@/components/profile-card';
 import { SITE_URL } from '@/lib/config';
 import { useSession } from '@/lib/session';
 import { useApi } from '@/lib/use-api';
@@ -67,14 +67,38 @@ export function DashboardView() {
   const { me } = useSession();
   const welcome = useSearchParams().get('welcome');
   const { data, error, loading, reload } = useApi<CustomerDashboard>('/v1/account/dashboard');
+  const updates = useApi<PublicUpdate[]>('/v1/updates');
   const firstName = me?.name?.split(' ')[0];
 
   return (
     <>
-      <PageHeader
-        title={firstName ? `Hi, ${firstName}` : 'Your account'}
-        description="Your orders, downloads, repository access and support in one place."
-      />
+      {me ? (
+        <ProfileCard
+          me={me}
+          stats={
+            data
+              ? [
+                  { label: 'Products', value: data.products.length, href: '/products' },
+                  { label: 'Downloads', value: data.downloadCount, href: '/downloads' },
+                  { label: 'Orders', value: data.recentOrders.length, href: '/orders' },
+                  { label: 'Open tickets', value: data.openTickets.length, href: '/support' },
+                ]
+              : []
+          }
+          shortcuts={[
+            { label: 'Downloads', href: '/downloads', icon: 'download' },
+            { label: 'AI skills', href: `${SITE_URL}/skills`, icon: 'spark' },
+            { label: 'Free tools', href: `${SITE_URL}/tools`, icon: 'wrench' },
+            { label: 'Get help', href: '/support/new', icon: 'chat' },
+            { label: 'Store', href: `${SITE_URL}/products`, icon: 'cart' },
+          ]}
+        />
+      ) : (
+        <PageHeader
+          title={firstName ? `Hi, ${firstName}` : 'Your account'}
+          description="Your orders, downloads, repository access and support in one place."
+        />
+      )}
 
       <div className="mb-8 grid gap-3">
         {welcome === 'reset' && (
@@ -120,16 +144,6 @@ export function DashboardView() {
         <ErrorState message={error} onRetry={() => void reload()} />
       ) : data ? (
         <>
-          <StatRow
-            className="mb-10"
-            stats={[
-              { label: 'Products', value: data.products.length, href: '/products' },
-              { label: 'Downloads', value: data.downloadCount, href: '/downloads' },
-              { label: 'Recent orders', value: data.recentOrders.length, href: '/orders' },
-              { label: 'Open tickets', value: data.openTickets.length, href: '/support' },
-            ]}
-          />
-
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <Panel
               icon="receipt"
@@ -187,6 +201,54 @@ export function DashboardView() {
             </Panel>
 
             <div className="grid gap-6">
+              <Panel icon="spark" title="Free for you">
+                <p className="text-ink-soft text-[15px]">
+                  Your account unlocks every free tool, AI skill and playbook. Open one on the site
+                  while you’re signed in and download it straight away.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <ActionButton size="sm" href={`${SITE_URL}/skills`}>
+                    AI skills
+                  </ActionButton>
+                  <ActionButton size="sm" variant="secondary" href={`${SITE_URL}/tools`}>
+                    Free tools
+                  </ActionButton>
+                  <ActionButton size="sm" variant="secondary" href={`${SITE_URL}/playbooks`}>
+                    Playbooks
+                  </ActionButton>
+                </div>
+              </Panel>
+
+              {updates.data && updates.data.length > 0 && (
+                <Panel
+                  icon="send"
+                  title="What’s new"
+                  actions={
+                    <ActionButton size="sm" variant="ghost" href={`${SITE_URL}/#timeline`}>
+                      Timeline
+                    </ActionButton>
+                  }
+                >
+                  <ul className="divide-ink/[0.07] divide-y">
+                    {updates.data.slice(0, 3).map((u) => (
+                      <li key={u.id}>
+                        <a
+                          href={`${SITE_URL}/posts/${u.id}`}
+                          className="group block py-3 first:pt-0 last:pb-0"
+                        >
+                          <span className="text-ink-soft block text-xs">
+                            {formatDate(u.publishedAt)}
+                          </span>
+                          <span className="line-clamp-3 text-[15px] group-hover:underline">
+                            {u.body}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </Panel>
+              )}
+
               {data.products.length > 0 && (
                 <Panel
                   icon="box"

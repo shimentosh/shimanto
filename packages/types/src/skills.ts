@@ -103,7 +103,7 @@ const tag = z.string().trim().min(1).max(40);
 const webUrl = z.url({ protocol: /^https?$/ }).max(300);
 
 /** Paths under /skills the site uses itself, so no skill can take them. */
-const RESERVED_SKILL_SLUGS = ['access', 'unsubscribe'];
+const RESERVED_SKILL_SLUGS = ['access', 'unsubscribe', 'category', 'for'];
 
 /** The fields of a skill, without defaults (so an update only changes what it sends). */
 const SkillFields = z.object({
@@ -182,8 +182,17 @@ export const SubscriberTokenInputSchema = z.object({ token: z.string().min(20).m
 export const SubscriberAccessSchema = z.object({
   email: z.string(),
   status: SubscriberStatusSchema,
+  /**
+   * Whether this email may download the free skills and tools: a confirmed subscriber, or anyone
+   * with a verified account on the site (they're the same person, one email).
+   */
+  access: z.boolean(),
 });
 export type SubscriberAccess = z.infer<typeof SubscriberAccessSchema>;
+
+/** A signed-in account's library access: the token the site keeps in its cookie. */
+export const AccountAccessSchema = SubscriberAccessSchema.extend({ token: z.string() });
+export type AccountAccess = z.infer<typeof AccountAccessSchema>;
 
 export const AdminSubscriberSchema = z.object({
   id: z.string(),
@@ -196,6 +205,8 @@ export const AdminSubscriberSchema = z.object({
   utm: z.record(z.string(), z.string()).nullable(),
   locale: LocaleSchema,
   downloads: z.number().int(),
+  /** Whether this email has an account on the site (same email; signing in links the two). */
+  account: z.boolean(),
   /** Whether this email has also bought (or ordered free) from the store. */
   customer: z.boolean(),
   confirmedAt: z.string().nullable(),

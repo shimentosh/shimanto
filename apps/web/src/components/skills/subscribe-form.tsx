@@ -1,7 +1,8 @@
 'use client';
 
 import { createHttpClient, errorMessage, fieldErrors } from '@shimanto/sdk';
-import { Icon, cn } from '@shimanto/ui';
+import { Icon, cn, useSignedIn } from '@shimanto/ui';
+import Link from 'next/link';
 import { type FormEvent, useId, useState } from 'react';
 import { PUBLIC_API_URL } from '@/lib/public-env';
 
@@ -16,7 +17,8 @@ type State =
 /**
  * The email box of the skills library. Posts straight from the browser (so the API's rate limit
  * sees each visitor), then asks them to open the email: the link in it confirms the address and
- * unlocks the download.
+ * unlocks the download. Someone signed in to their account already has it all (one email, one
+ * person), so the general boxes tell them that instead of asking again.
  */
 export function SubscribeForm({
   skill,
@@ -42,6 +44,7 @@ export function SubscribeForm({
 }) {
   const id = useId();
   const [state, setState] = useState<State>({ kind: 'idle' });
+  const account = useSignedIn(`${PUBLIC_API_URL}/v1/customer/auth/session`);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,6 +86,38 @@ export function SubscribeForm({
       ? 'border-cream/25 bg-cream/10 text-cream placeholder:text-cream/50 focus:border-cream/60'
       : 'border-ink/15 bg-paper text-ink placeholder:text-ink-soft/70 focus:border-ink/40',
   );
+
+  if (account && !skill && !tool && state.kind === 'idle') {
+    return (
+      <div
+        role="status"
+        className={cn(
+          'rounded-card flex gap-4 border p-5',
+          dark ? 'border-cream/20' : 'border-build/50 bg-build/10',
+          className,
+        )}
+      >
+        <Icon name="check" className="mt-0.5 size-6" />
+        <div>
+          <p className="font-medium">
+            You’re in{account.name ? `, ${account.name.split(' ')[0]}` : ''}
+          </p>
+          <p
+            className={cn('mt-1 text-sm leading-relaxed', dark ? 'text-cream/75' : 'text-ink-soft')}
+          >
+            You’re signed in{account.email ? ` as ${account.email}` : ''}, so every free skill and
+            tool here downloads with one click. No second sign-up needed.
+          </p>
+          <Link
+            href="/skills"
+            className="mt-2 inline-block text-sm font-medium underline underline-offset-4"
+          >
+            Browse the skills
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (state.kind === 'sent') {
     return (

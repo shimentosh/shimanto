@@ -62,6 +62,8 @@ export {
   nextNavState,
   type FloatingNavProps,
   type NavVisibility,
+  type SignedIn,
+  useSignedIn,
 } from './components/floating-nav';
 export { MenuSheet, MobileMenuSheet, type MenuSheetProps } from './components/menu-sheet';
 export { Footer, type FooterProps } from './components/footer';

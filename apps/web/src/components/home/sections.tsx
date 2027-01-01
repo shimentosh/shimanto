@@ -109,7 +109,7 @@ export function HeroSection() {
     { value: String(ventures.length), label: 'ventures built' },
   ];
   return (
-    <section className="pt-24 pb-6 md:pt-28">
+    <section className="pt-24 pb-6 md:pt-28 lg:pt-12">
       <Container className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
         <div className="min-w-0">
           <p className="text-ink-soft flex items-center gap-2 text-sm font-medium">

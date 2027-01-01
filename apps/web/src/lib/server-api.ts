@@ -69,12 +69,14 @@ export async function postApiJson(
 export async function sendApiJson(
   path: string,
   body: unknown,
+  /** Extra request headers, e.g. a visitor's session cookie passed on to the API. */
+  headers: Record<string, string> = {},
 ): Promise<{ status: number; data: unknown }> {
   for (const base of apiBases()) {
     try {
       const res = await fetch(`${base}${path}`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { ...headers, 'content-type': 'application/json' },
         body: JSON.stringify(body),
         cache: 'no-store',
         signal: AbortSignal.timeout(8000),

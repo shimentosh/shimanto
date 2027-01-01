@@ -29,7 +29,49 @@ export interface AppShellProps {
   account?: ReactNode;
   /** Extra links at the very bottom (e.g. "Back to site"). */
   footer?: ReactNode;
+  /** Up to five tabs in a bar along the bottom on phones, as in an app. */
+  tabs?: AppNavItem[];
   children: ReactNode;
+}
+
+/** The app-style tab bar at the bottom of small screens. */
+function TabBar({ tabs, pathname }: { tabs: AppNavItem[]; pathname: string }) {
+  const current = activeHref(
+    pathname,
+    tabs.map((t) => t.href),
+  );
+  return (
+    <nav aria-label="Tabs" className="fixed inset-x-0 bottom-0 z-40 lg:hidden print:hidden">
+      <ul
+        className="bg-canvas/90 border-ink/10 grid border-t pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
+        style={{ gridTemplateColumns: `repeat(${Math.min(tabs.length, 5)}, minmax(0, 1fr))` }}
+      >
+        {tabs.slice(0, 5).map((tab) => {
+          const active = tab.href === current;
+          return (
+            <li key={tab.href}>
+              <Link
+                href={tab.href}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'relative flex flex-col items-center gap-1 py-2 text-[11px] font-medium transition-[color,transform] duration-200 active:scale-95',
+                  active ? 'text-ink' : 'text-ink-soft',
+                )}
+              >
+                <Icon name={tab.icon} className="size-[22px]" />
+                {tab.label}
+                {tab.badge !== undefined && tab.badge !== null && tab.badge !== 0 && (
+                  <span className="bg-build text-night absolute top-1 left-1/2 ml-2 min-w-4 rounded-full px-1 text-center text-[10px] leading-4 font-bold">
+                    {tab.badge}
+                  </span>
+                )}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
 }
 
 function matches(pathname: string, href: string) {
@@ -117,7 +159,7 @@ function NavList({
  * Admin / portal frame: a quiet sidebar on the cream canvas and the page on a paper sheet
  * (the site's sheet language). On small screens the sidebar becomes a slide-in menu.
  */
-export function AppShell({ brand, nav, account, footer, children }: AppShellProps) {
+export function AppShell({ brand, nav, account, footer, tabs, children }: AppShellProps) {
   const pathname = usePathname() ?? '/';
   const [open, setOpen] = useState(false);
   // Close the mobile menu after navigating (state adjusted during render, not in an effect).
@@ -182,11 +224,18 @@ export function AppShell({ brand, nav, account, footer, children }: AppShellProp
         </RadixDialog.Root>
       </header>
 
-      <main id="main" className="min-w-0 flex-1 px-3 pb-3 lg:py-3 lg:pr-3 lg:pl-0">
+      <main
+        id="main"
+        className={cn(
+          'min-w-0 flex-1 px-3 pb-3 lg:py-3 lg:pr-3 lg:pl-0',
+          tabs?.length && 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-3',
+        )}
+      >
         <div className="bg-paper min-h-[calc(100dvh-5rem)] rounded-[24px] px-5 py-7 sm:px-8 lg:min-h-[calc(100dvh-1.5rem)] lg:px-10 lg:py-9">
           <div className="mx-auto max-w-6xl">{children}</div>
         </div>
       </main>
+      {tabs && tabs.length > 0 && <TabBar tabs={tabs} pathname={pathname} />}
     </div>
   );
 }

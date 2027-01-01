@@ -12,3 +12,4 @@ export * from './reviews.js';
 export * from './api-keys.js';
 export * from './manual-proof.js';
 export * from './skills.js';
+export * from './updates.js';

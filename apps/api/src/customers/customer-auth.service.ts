@@ -238,9 +238,10 @@ export class CustomerAuthService {
    * and a link (one tap on the same device). Always "sent", so the response can't probe emails.
    */
   async requestLoginLink(emailInput: string): Promise<void> {
-    const customer = await this.prisma.customer.findUnique({
-      where: { email: emailInput.toLowerCase() },
-    });
+    const email = emailInput.toLowerCase();
+    const customer =
+      (await this.prisma.customer.findUnique({ where: { email } })) ??
+      (await this.accountForSubscriber(email));
     if (!customer || customer.status !== 'ACTIVE') return;
     const link = await this.tokens.issue(customer.id, 'LOGIN_LINK');
     const code = await this.tokens.issueCode(customer.id);
@@ -256,6 +257,32 @@ export class CustomerAuthService {
         minutes: TOKEN_TTL_MINUTES.LOGIN_CODE,
       },
     });
+  }
+
+  /**
+   * Someone on the email list asking to sign in: they're the same person as an account with that
+   * email, so it's made now (passwordless) and the code goes to the inbox they've already proved.
+   * Not on the list, or never confirmed: no account, and nothing is sent.
+   */
+  private async accountForSubscriber(email: string): Promise<Customer | null> {
+    const subscriber = await this.prisma.subscriber.findUnique({ where: { email } });
+    if (!subscriber?.confirmedAt) return null;
+    try {
+      return await this.prisma.customer.create({
+        data: {
+          email,
+          name: subscriber.name,
+          locale: subscriber.locale,
+          emailVerifiedAt: subscriber.confirmedAt,
+          firstSource: subscriber.source ? `subscribe:${subscriber.source}`.slice(0, 120) : null,
+        },
+      });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        return this.prisma.customer.findUnique({ where: { email } });
+      }
+      throw error;
+    }
   }
 
   /** Signs in with the emailed 6-digit code. Like the link, it proves the inbox. */

@@ -103,7 +103,7 @@ export default async function PlaybookPage({ params }: Props) {
       <ReadingProgress targetId="playbook-body" tone={tone} />
 
       {/* Header */}
-      <header className="pt-28 md:pt-36">
+      <header className="pt-28 md:pt-36 lg:pt-12">
         <Container>
           <Breadcrumbs
             items={[

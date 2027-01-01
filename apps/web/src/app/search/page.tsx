@@ -19,7 +19,7 @@ export default async function SearchPage({ searchParams }: Props) {
   const q = (await searchParams).q;
   return (
     <main id="main">
-      <section data-world="canvas" className="min-h-[70vh] pt-32 pb-32 md:pt-40 md:pb-40">
+      <section data-world="canvas" className="min-h-[70vh] pt-32 pb-32 md:pt-40 md:pb-40 lg:pt-14">
         <Container className="max-w-3xl">
           <Breadcrumbs items={[{ label: 'Search', href: '/search' }]} />
           <h1 className="text-h2 mt-8 font-medium">Search</h1>

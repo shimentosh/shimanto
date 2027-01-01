@@ -192,7 +192,7 @@ export default async function ProductPage({ params }: Props) {
       />
 
       {/* Hero */}
-      <section className="pt-28 pb-12 md:pt-36 md:pb-16">
+      <section className="pt-28 pb-12 md:pt-36 md:pb-16 lg:pt-12">
         <Container>
           <Breadcrumbs
             items={[

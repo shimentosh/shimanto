@@ -33,6 +33,8 @@ function Shell({ children }: { children: React.ReactNode }) {
     {
       title: 'Store',
       items: [
+        { label: 'Updates', href: '/updates', icon: 'send' },
+        { label: 'Articles', href: '/articles', icon: 'pen' },
         { label: 'Skills', href: '/skills', icon: 'spark' },
         { label: 'Files', href: '/files', icon: 'file' },
         { label: 'Coupons', href: '/coupons', icon: 'tag' },

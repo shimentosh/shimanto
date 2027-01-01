@@ -91,7 +91,7 @@ export default function DesignSystemPage() {
       <WorldBackground />
 
       {/* ── Intro + tokens ─────────────────────────────── */}
-      <SectionSheet className="pt-36 md:pt-44">
+      <SectionSheet className="pt-36 md:pt-44 lg:pt-14">
         <p className="text-ink-soft font-mono text-sm tracking-[0.2em] uppercase">
           Internal · v0.2
         </p>

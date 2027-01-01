@@ -149,7 +149,7 @@ export function CaseStudyLayout({
   return (
     <article className="pb-24 md:pb-32">
       <ReadingProgress targetId="report-body" tone={tone} />
-      <header className="pt-28 md:pt-36">
+      <header className="pt-28 md:pt-36 lg:pt-12">
         <Container>
           <Breadcrumbs items={crumbs} align="center" />
           <div className="mx-auto mt-12 max-w-4xl text-center md:mt-16">

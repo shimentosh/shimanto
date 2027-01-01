@@ -31,7 +31,7 @@ export function LegalPage({
   const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
     <main id="main">
-      <article data-world="canvas" className="pt-32 pb-32 md:pt-40 md:pb-40">
+      <article data-world="canvas" className="pt-32 pb-32 md:pt-40 md:pb-40 lg:pt-14">
         <Container>
           <Breadcrumbs items={[{ label: title, href: path }]} />
           <div className="mt-10 grid gap-12 lg:grid-cols-[1fr_220px]">

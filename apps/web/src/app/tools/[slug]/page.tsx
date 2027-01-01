@@ -122,7 +122,7 @@ export default async function ToolPage({ params }: Props) {
         }}
       />
 
-      <section className="pt-24 pb-12 md:pt-32 md:pb-16">
+      <section className="pt-24 pb-12 md:pt-32 md:pb-16 lg:pt-12">
         <Container>
           <Breadcrumbs
             items={[

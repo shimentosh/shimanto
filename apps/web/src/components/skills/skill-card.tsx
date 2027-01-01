@@ -2,6 +2,7 @@ import type { PublicSkill } from '@shimanto/types';
 import { Card, Icon, accentBg, cn } from '@shimanto/ui';
 import Image from 'next/image';
 import Link from 'next/link';
+import { AgentLogo } from './agent-logo';
 import { CATEGORY_LOOK, agentLabel, categoryOf, downloadsLabel } from './meta';
 
 /** One skill in the library: shelf, name, what it does, where it runs. Links to its page. */
@@ -57,8 +58,9 @@ export function SkillCard({ skill }: { skill: PublicSkill }) {
           {skill.agents.slice(0, 3).map((agent) => (
             <span
               key={agent}
-              className="border-ink/15 text-ink-soft rounded-pill border px-2.5 py-0.5 text-xs"
+              className="border-ink/15 text-ink-soft rounded-pill inline-flex items-center gap-1.5 border px-2.5 py-0.5 text-xs"
             >
+              <AgentLogo agent={agent} className="size-3.5" />
               {agentLabel(agent)}
             </span>
           ))}

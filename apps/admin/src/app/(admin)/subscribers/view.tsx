@@ -212,7 +212,7 @@ export function SubscribersView() {
                     </p>
                     <p className="text-ink-soft truncate text-sm">
                       {r.email}
-                      {r.customer && ' · also a customer'}
+                      {r.customer ? ' · customer' : r.account ? ' · has an account' : ''}
                     </p>
                   </div>
                 ),

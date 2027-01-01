@@ -16,7 +16,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
   const valid = typeof token === 'string' && token.length >= 20 && token.length <= 200;
   return (
     <main id="main">
-      <section className="pt-36 pb-32 md:pt-44 md:pb-40">
+      <section className="pt-36 pb-32 md:pt-44 md:pb-40 lg:pt-14">
         <Container>
           <div className="mx-auto max-w-xl">
             <p className="text-ink-soft text-sm font-medium">Skills library emails</p>

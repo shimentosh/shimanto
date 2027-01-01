@@ -78,6 +78,9 @@ describe('shimanto MCP server', () => {
         'order_action',
         'reply_ticket',
         'moderate_review',
+        'post_update',
+        'list_updates',
+        'write_article',
       ]),
     );
     expect(tools.find((t) => t.name === 'order_action')?.annotations?.destructiveHint).toBe(true);
@@ -223,6 +226,7 @@ describe('shimanto MCP server', () => {
       expect.arrayContaining(['payment_link', 'reply_ticket', 'order_action', 'list_orders']),
     );
     expect(names).not.toContain('create_product');
+    expect(names).not.toContain('post_update');
     expect(names).not.toContain('set_discount');
     expect(names).not.toContain('create_coupon');
     const action = tools.find((t) => t.name === 'order_action')?.inputSchema.properties?.action as {

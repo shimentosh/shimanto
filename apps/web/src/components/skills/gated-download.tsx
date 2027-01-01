@@ -1,7 +1,8 @@
 'use client';
 
-import { Icon, cn } from '@shimanto/ui';
+import { Icon, cn, useSignedIn } from '@shimanto/ui';
 import { useEffect, useSyncExternalStore } from 'react';
+import { PUBLIC_API_URL } from '@/lib/public-env';
 import { SKILL_UNLOCKED_COOKIE } from '@/lib/skill-access';
 import { SubscribeForm } from './subscribe-form';
 
@@ -18,7 +19,9 @@ const readArrival = () => {
 
 /**
  * The "get it" box for anything free behind an email (a skill, a tool). A browser that already
- * opened an email link gets the download button; anyone else gets the email form. Arriving from
+ * opened an email link gets the download button, and so does anyone signed in to their account
+ * (same email, same person: the download route opens the library for them); anyone else gets the
+ * email form. Arriving from
  * the email (`?ready=1`) starts the download straight away, in the box marked `autoStart` only.
  * Reads the browser on render, so the page itself stays static.
  */
@@ -49,6 +52,7 @@ export function GatedDownload({
 }) {
   const open = useSyncExternalStore(noSubscribe, readUnlocked, () => false);
   const arrival = useSyncExternalStore(noSubscribe, readArrival, () => '');
+  const account = useSignedIn(`${PUBLIC_API_URL}/v1/customer/auth/session`);
 
   useEffect(() => {
     if (!autoStart || arrival !== 'ready' || !open) return;
@@ -77,6 +81,27 @@ export function GatedDownload({
           {label}
         </a>
         <p className="text-ink-soft mt-3 text-sm">Free, unlocked on this browser.</p>
+      </div>
+    );
+  }
+
+  if (account && arrival !== 'need') {
+    return (
+      <div className={className}>
+        <a
+          href={href}
+          className={cn(
+            'group press-buy rounded-pill inline-flex items-center justify-center gap-2 px-6 py-3.5 font-semibold',
+            stacked && 'w-full',
+          )}
+        >
+          <Icon name="download" className="size-5" />
+          {label}
+        </a>
+        <p className="text-ink-soft mt-3 text-sm">
+          Free with your account{account.email ? ` (${account.email})` : ''}. You’ll also get new
+          skills and tools by email now and then.
+        </p>
       </div>
     );
   }
