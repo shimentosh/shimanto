@@ -180,9 +180,9 @@ describe('API key access levels and the hosted MCP server (e2e)', () => {
   it('refuses MCP without an API key, even for a signed-in admin', async () => {
     await mcp(toolsList).expect(401);
     await mcp(toolsList).set('Cookie', session).expect(401);
-    await h.http
-      .get('/mcp')
-      .set(bearer((await keyWith()).key))
-      .expect(405);
+    // Make the key before opening the request: supertest closes its server after each request,
+    // so one opened first would point at a closed port.
+    const { key } = await keyWith();
+    await h.http.get('/mcp').set(bearer(key)).expect(405);
   });
 });
